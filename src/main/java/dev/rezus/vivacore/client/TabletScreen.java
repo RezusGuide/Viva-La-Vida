@@ -1,0 +1,751 @@
+package dev.rezus.vivacore.client;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import dev.rezus.vivacore.VivaClientConfig;
+import dev.rezus.vivacore.VivaConfig;
+import dev.rezus.vivacore.VivaCore;
+import dev.rezus.vivacore.VivaRegistries;
+import dev.rezus.vivacore.knowledge.ClientKnowledge;
+import dev.rezus.vivacore.knowledge.Knowledge;
+import dev.rezus.vivacore.knowledge.Tablet;
+import dev.rezus.vivacore.knowledge.net.TabletNetwork;
+import dev.rezus.vivacore.stage.Stages;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.BooleanSupplier;
+import javax.annotation.Nullable;
+import net.minecraft.Util;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
+
+/**
+ * Планшет знаний (задача 13; заметка «07 Книга знаний»). Что изучено, клиент знает от AStages, остальное — прогресс,
+ * заметки, испытание — приходит с сервера вместе с экраном. Чужого и будущего экран не раскрывает: «???» и счётчики.
+ * Размер окна — от 304×228 до 460×290 единиц GUI: у Minecraft экран не меньше 320×240 при любом масштабе.
+ */
+public final class TabletScreen extends Screen {
+    private static final int MIN_W = 304, MAX_W = 460, MIN_H = 228, MAX_H = 290;
+    private static final int PAD = 18, LINE = 10, MEDAL = 24, SLOT = 18;
+
+    private enum Tab { KNOWLEDGE, TRIAL, ZHIVA }
+
+    /** Строка списка: заголовок стадии (k = null) или знание. */
+    private record Row(int stage, @Nullable Knowledge k, int height) {}
+
+    /** Ячейка состава на экране: подсказка и щелчок. */
+    private record Spot(int x, int y, List<Component> tooltip, @Nullable ItemStack stack) {
+        boolean contains(double mx, double my) {
+            return mx >= x && mx < x + SLOT && my >= y && my < y + SLOT;
+        }
+    }
+
+    private final TabletNetwork.State data;
+    private final Map<String, String> notes;
+    private final Map<String, TabletNetwork.Progress> progress = new HashMap<>();
+    private final List<String> story = new ArrayList<>();
+    private final Set<Integer> folded = new HashSet<>();
+    private final long openedAt = Util.getMillis();
+
+    private Tab tab = Tab.KNOWLEDGE;
+    @Nullable
+    private Knowledge selected;
+    private String query = "";
+    private String noteDraft = "";
+    private int storyPage;
+    private double listScroll, bodyScroll;
+    private int listHeight, bodyHeight;
+    private int knownCount = -1;
+    private int lastPhase;
+    /** Планшет открыт сразу на знании — прокрутить к нему список. */
+    private boolean reveal = true;
+    /** Что тянут мышью: TRUE — полосу списка, FALSE — полосу описания. */
+    @Nullable
+    private Boolean dragging;
+
+    private final List<Row> rows = new ArrayList<>();
+    private final List<Spot> spots = new ArrayList<>();
+    @Nullable
+    private EditBox search, note;
+    private int left, top, w, h, listW, bodyX, bodyW, areaY, areaH, tabsRight;
+
+    public TabletScreen(TabletNetwork.State data) {
+        super(Component.translatable("vivacore.tablet.title"));
+        this.data = data;
+        this.notes = new HashMap<>(data.notes());
+        for (TabletNetwork.Progress p : data.progress()) progress.put(p.id(), p);
+        for (int i = 1; I18n.exists("vivacore.zhiva.story.page." + i); i++) story.add("vivacore.zhiva.story.page." + i);
+        switch (data.page()) {
+            case Tablet.PAGE_TRIAL -> tab = Tab.TRIAL;
+            case Tablet.PAGE_ZHIVA -> tab = data.revealed() ? Tab.ZHIVA : Tab.KNOWLEDGE;
+            default -> select(ClientKnowledge.index().get(data.page()));
+        }
+    }
+
+    // --- данные ---
+
+    private static boolean knows(Knowledge k) {
+        return ClientKnowledge.knows(k);
+    }
+
+    private int stage() {
+        return Math.max(data.stage(), ClientKnowledge.serverStage());
+    }
+
+    private static int known(Collection<Knowledge> list) {
+        int n = 0;
+        for (Knowledge k : list) if (knows(k)) n++;
+        return n;
+    }
+
+    /** Будущее знание не выбирается: о нём известно только, что оно есть. */
+    private void select(@Nullable Knowledge k) {
+        if (k != null && !knows(k) && k.stage() > stage()) k = null;
+        saveNote();
+        selected = k;
+        bodyScroll = 0;
+        noteDraft = k == null ? "" : notes.getOrDefault(k.id(), "");
+    }
+
+    private void saveNote() {
+        if (selected == null || !knows(selected)) return;
+        String text = noteDraft.strip();
+        if (text.equals(notes.getOrDefault(selected.id(), ""))) return;
+        if (text.isEmpty()) notes.remove(selected.id());
+        else notes.put(selected.id(), text);
+        PacketDistributor.sendToServer(new TabletNetwork.SetNote(selected.id(), text));
+    }
+
+    private void buildRows() {
+        rows.clear();
+        String q = query.strip().toLowerCase(Locale.ROOT);
+        for (int s = 1; s <= Stages.NAMES.size(); s++) {
+            List<Knowledge> all = ClientKnowledge.index().ofStage(s);
+            if (!q.isEmpty()) {
+                // неизученное поиском не найти: иначе название можно подобрать
+                for (Knowledge k : all) if (knows(k) && matches(k, q)) rows.add(new Row(s, k, MEDAL + 1));
+                continue;
+            }
+            rows.add(new Row(s, null, 24));
+            if (folded.contains(s)) continue;
+            for (Knowledge k : all) if (knows(k)) rows.add(new Row(s, k, MEDAL + 1));
+            if (s <= stage()) for (Knowledge k : all) if (!knows(k)) rows.add(new Row(s, k, MEDAL + 1));
+        }
+        listHeight = rows.stream().mapToInt(Row::height).sum();
+    }
+
+    private boolean matches(Knowledge k, String q) {
+        return k.title().getString().toLowerCase(Locale.ROOT).contains(q)
+                || notes.getOrDefault(k.id(), "").toLowerCase(Locale.ROOT).contains(q);
+    }
+
+    private static List<ItemStack> stacks(Knowledge k) {
+        List<ItemStack> out = new ArrayList<>();
+        k.items().forEach(i -> out.add(new ItemStack(i)));
+        if (out.isEmpty()) for (Block b : k.blocks()) if (b.asItem() != Items.AIR) out.add(new ItemStack(b));
+        return out;
+    }
+
+    private static ItemStack egg(EntityType<?> type) {
+        var egg = SpawnEggItem.byId(type);
+        return new ItemStack(egg == null ? VivaRegistries.KNOWLEDGE_PAGE.get() : egg);
+    }
+
+    private static ItemStack icon(Knowledge k) {
+        List<ItemStack> s = stacks(k);
+        if (!s.isEmpty()) return s.getFirst();
+        return k.entities().isEmpty() ? new ItemStack(VivaRegistries.KNOWLEDGE_PAGE.get()) : egg(k.entities().iterator().next());
+    }
+
+    // --- вид ---
+
+    /** «Маска спадает»: 0 — цела, 1–3 — трещины, 4–6 — осколки, 7 — конец. */
+    private int maskPhase() {
+        if (!data.unmask()) return 7;
+        long t = Util.getMillis() - openedAt - 900;
+        if (t < 0) return 0;
+        return t < 1500 ? 1 + (int) (t / 500) : Math.min(7, 4 + (int) ((t - 1500) / 260));
+    }
+
+    private TabletTheme theme() {
+        return data.revealed() && maskPhase() >= 4 ? TabletTheme.TECH : TabletTheme.WARM;
+    }
+
+    private boolean recipesShown() {
+        return selected != null && knows(selected) && KnowledgeClient.canShowRecipes() && !stacks(selected).isEmpty();
+    }
+
+    @Override
+    protected void init() {
+        w = Mth.clamp(width - 16, MIN_W, MAX_W);
+        h = Mth.clamp(height - 12, MIN_H, MAX_H);
+        left = (width - w) / 2;
+        top = (height - h) / 2 + 2;
+        areaY = top + 42;
+        areaH = top + h - 17 - areaY;
+        listW = Mth.clamp((w - 2 * PAD) * 2 / 5, 116, 168);
+        bodyX = left + PAD + listW + 4;
+        bodyW = left + w - PAD - bodyX;
+        search = null;
+        note = null;
+        buildRows();
+        if (reveal) showSelected();
+        reveal = false;
+        clampScroll();
+
+        int x = left + PAD;
+        for (Tab t : Tab.values()) {
+            if (t == Tab.ZHIVA && !data.revealed()) continue;
+            Component name = Component.translatable("vivacore.tablet.tab." + t.name().toLowerCase(Locale.ROOT));
+            int tw = font.width(name) + 14;
+            addRenderableWidget(new TabletButton(x, top + 21, tw, 18, name, "tab", () -> tab == t, () -> {
+                saveNote();
+                tab = t;
+                bodyScroll = 0;
+                rebuildWidgets();
+            }));
+            x += tw + 2;
+        }
+        tabsRight = x;
+
+        int bottom = areaY + areaH;
+        if (tab == Tab.KNOWLEDGE) {
+            search = field(left + PAD + 18, areaY + 5, listW - 24, "vivacore.tablet.search", 40, query);
+            search.setResponder(s -> {
+                if (s.equals(query)) return;
+                query = s;
+                listScroll = 0;
+                buildRows();
+            });
+            if (selected != null && knows(selected)) {
+                note = field(bodyX + 21, bottom - 17, bodyW - 30, "vivacore.tablet.note", VivaConfig.knowledgeNoteLength(), noteDraft);
+                note.setResponder(s -> noteDraft = s);
+                if (recipesShown()) {
+                    List<ItemStack> items = stacks(selected);
+                    addRenderableWidget(new TabletButton(bodyX + 4, bottom - 42, bodyW - 8, 18,
+                            Component.translatable("vivacore.tablet.recipes"), "button", () -> false, () -> KnowledgeClient.showRecipes(items)));
+                }
+            }
+        } else if (tab == Tab.ZHIVA) {
+            addRenderableWidget(new TabletButton(left + PAD + 5, bottom - 23, 30, 18, Component.literal("<"), "button",
+                    () -> false, () -> turn(-1))).active = storyPage > 0;
+            addRenderableWidget(new TabletButton(left + w - PAD - 35, bottom - 23, 30, 18, Component.literal(">"), "button",
+                    () -> false, () -> turn(1))).active = storyPage < story.size() - 1;
+        }
+    }
+
+    private void turn(int by) {
+        storyPage = Mth.clamp(storyPage + by, 0, Math.max(0, story.size() - 1));
+        bodyScroll = 0;
+        rebuildWidgets();
+    }
+
+    private EditBox field(int x, int y, int width, String hintKey, int max, String value) {
+        Component hint = Component.translatable(hintKey);
+        EditBox box = new EditBox(font, x, y, width, 10, hint);
+        box.setBordered(false);
+        box.setMaxLength(max);
+        box.setValue(value);
+        box.setHint(hint.copy().withColor(theme().dim & 0xFFFFFF));
+        box.setTextColor(theme().text);
+        return addRenderableWidget(box);
+    }
+
+    @Override
+    public void tick() {
+        int now = known(ClientKnowledge.index().all());
+        if (now != knownCount) { // узнал что-то с открытым планшетом
+            boolean first = knownCount < 0;
+            knownCount = now;
+            if (!first) rebuildWidgets();
+        }
+        int phase = maskPhase();
+        if (data.unmask() && phase != lastPhase) {
+            if (phase <= 4) {
+                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(
+                        phase == 4 ? SoundEvents.GLASS_BREAK : SoundEvents.AMETHYST_BLOCK_HIT, phase == 4 ? 0.7f : 0.5f + phase * 0.1f));
+            }
+            boolean flip = phase >= 4 && lastPhase < 4;
+            lastPhase = phase;
+            if (flip) rebuildWidgets();
+        }
+    }
+
+    // --- рисование ---
+
+    @Override
+    public void renderBackground(GuiGraphics g, int mx, int my, float partial) {
+        super.renderBackground(g, mx, my, partial);
+        TabletTheme t = theme();
+        spots.clear();
+        if (left >= 42) { // знамёна — только когда по бокам есть место
+            String banner = "banner_" + VivaClientConfig.tabletEmblem();
+            t.draw(g, banner, left - 38, top + 14, 33, 46);
+            t.draw(g, banner, left + w + 5, top + 14, 33, 46);
+        }
+        t.draw(g, "frame", left, top, w, h);
+        int phase = maskPhase();
+        if (phase != 4 && phase != 5) title(g, t); // под осколками табличка торчала бы сверху
+        Collection<Knowledge> all = ClientKnowledge.index().all();
+        Component count = Component.translatable("vivacore.tablet.count", known(all), all.size());
+        int right = left + w - PAD - 2;
+        if (right - font.width(count) < tabsRight + 2) { // тесно — только числа
+            count = Component.translatable("vivacore.tablet.stage_count", known(all), all.size());
+        }
+        g.drawString(font, count, right - font.width(count), top + 26, t.dim);
+
+        switch (tab) {
+            case KNOWLEDGE -> {
+                renderList(g, t, mx, my);
+                renderDetails(g, t);
+            }
+            case TRIAL -> renderTrial(g, t);
+            case ZHIVA -> renderZhiva(g, t);
+        }
+    }
+
+    private void title(GuiGraphics g, TabletTheme t) {
+        Component name = Component.translatable(t == TabletTheme.TECH ? "vivacore.tablet.title.tech" : "vivacore.tablet.title");
+        int pw = font.width(name) + 44;
+        t.draw(g, "plaque", (width - pw) / 2, top - 3, pw, 21);
+        t.draw(g, "gem", (width - pw) / 2 + 7, top + 3, 9, 9);
+        t.draw(g, "gem", (width + pw) / 2 - 16, top + 3, 9, 9);
+        g.drawCenteredString(font, name, width / 2, top + 4, t.title);
+    }
+
+    private int listY() {
+        return areaY + 20;
+    }
+
+    private int listH() {
+        return areaH - 20;
+    }
+
+    private void renderList(GuiGraphics g, TabletTheme t, int mx, int my) {
+        int x = left + PAD;
+        t.draw(g, search != null && search.isFocused() ? "field_focused" : "field", x, areaY, listW, 18);
+        t.draw(g, "lens", x + 5, areaY + 5, 9, 9);
+        t.draw(g, "panel", x, listY(), listW, listH());
+        if (rows.isEmpty()) {
+            text(g, Component.translatable("vivacore.tablet.search.none"), x + 6, listY() + 6, listW - 12, t.dim);
+            return;
+        }
+        int inner = listW - 15;
+        g.enableScissor(x + 3, listY() + 3, x + listW - 3, listY() + listH() - 3);
+        int y = listY() + 4 - (int) listScroll;
+        for (Row r : rows) {
+            if (y + r.height > listY() && y < listY() + listH()) {
+                boolean hover = inList(mx, my) && my >= y && my < y + r.height;
+                if (r.k == null) renderStage(g, t, r.stage, x + 4, y, inner, hover);
+                else renderRow(g, t, r.k, x + 4, y, inner, hover);
+            }
+            y += r.height;
+        }
+        g.disableScissor();
+        scrollbar(g, t, x + listW - 10, listY() + 4, listH() - 8, listScroll, listHeight, listH() - 8);
+    }
+
+    private void renderStage(GuiGraphics g, TabletTheme t, int stage, int x, int y, int width, boolean hover) {
+        List<Knowledge> all = ClientKnowledge.index().ofStage(stage);
+        boolean future = stage > stage();
+        t.draw(g, hover ? "tab_hover" : "tab", x, y, width, 23);
+        if (future) t.draw(g, "lock", x + 7, y + 6, 8, 10);
+        else t.draw(g, "stage_" + stage, x + 3, y + 3, 16, 16);
+        // название будущей стадии не секрет, секрет — её знания
+        line(g, Stages.title(stage), x + 22, y + 3, width - 24, future ? t.dim : t.title);
+        line(g, future ? Component.translatable("vivacore.tablet.future", all.size())
+                : Component.translatable("vivacore.tablet.stage_count", known(all), all.size()), x + 22, y + 12, width - 24, t.dim);
+    }
+
+    private void renderRow(GuiGraphics g, TabletTheme t, Knowledge k, int x, int y, int width, boolean hover) {
+        boolean known = knows(k);
+        medal(g, t, k, x, y);
+        if (k == selected) t.draw(g, "medal_selected", x, y, MEDAL, MEDAL);
+        int color = k == selected ? t.title : hover ? t.accent : known ? t.text : t.dim;
+        if (!known) {
+            g.drawString(font, Knowledge.HIDDEN, x + MEDAL + 4, y + 8, color);
+            return;
+        }
+        List<FormattedCharSequence> lines = font.split(k.title(), width - MEDAL - 4);
+        int ty = y + (lines.size() > 1 ? 3 : 8);
+        for (int i = 0; i < Math.min(2, lines.size()); i++) g.drawString(font, lines.get(i), x + MEDAL + 4, ty + i * LINE, color);
+        if (notes.containsKey(k.id())) { // перо поверх иконки: есть заметка
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 200);
+            t.draw(g, "feather", x + MEDAL - 9, y + MEDAL - 11, 11, 11);
+            g.pose().popPose();
+        }
+    }
+
+    private void medal(GuiGraphics g, TabletTheme t, Knowledge k, int x, int y) {
+        boolean known = knows(k);
+        t.draw(g, known ? "medal_known" : "medal_open", x, y, MEDAL, MEDAL);
+        if (known) g.renderFakeItem(icon(k), x + 4, y + 4);
+        else t.draw(g, "question", x + 8, y + 7, 8, 10);
+    }
+
+    private void renderDetails(GuiGraphics g, TabletTheme t) {
+        t.draw(g, "panel", bodyX, areaY, bodyW, areaH);
+        if (selected == null) {
+            int y = areaY + Math.max(8, (areaH - 64 - 40) / 2);
+            t.draw(g, "scene", bodyX + (bodyW - 72) / 2, y, 72, 64);
+            y += 70;
+            Component hint = Component.translatable(t == TabletTheme.TECH ? "vivacore.tablet.empty.tech" : "vivacore.tablet.empty");
+            for (FormattedCharSequence l : font.split(hint, bodyW - 16)) {
+                g.drawString(font, l, bodyX + (bodyW - font.width(l)) / 2, y, t.dim);
+                y += LINE;
+            }
+            return;
+        }
+        boolean known = knows(selected);
+        int bottom = areaY + areaH - 4;
+        if (known) {
+            t.draw(g, note != null && note.isFocused() ? "field_focused" : "field", bodyX + 4, bottom - 18, bodyW - 8, 18);
+            t.draw(g, "feather", bodyX + 8, bottom - 15, 11, 11);
+            bottom -= recipesShown() ? 40 : 20;
+        }
+        int x = bodyX + 7, width = bodyW - 18, viewTop = areaY + 4, viewH = bottom - viewTop;
+        bodyScroll = Mth.clamp(bodyScroll, 0, Math.max(0, bodyHeight - viewH));
+        g.enableScissor(bodyX + 3, viewTop, bodyX + bodyW - 3, bottom);
+        int y = viewTop + 3 - (int) bodyScroll, start = y;
+        medal(g, t, selected, x, y);
+        int ty = y;
+        for (FormattedCharSequence l : font.split(known ? selected.title() : Knowledge.HIDDEN, width - MEDAL - 5)) {
+            g.drawString(font, l, x + MEDAL + 5, ty + 3, t.title);
+            ty += LINE;
+        }
+        g.drawString(font, selected.stageTitle(), x + MEDAL + 5, ty + 3, t.dim);
+        y = Math.max(y + MEDAL, ty + 3 + LINE) + 3;
+        t.draw(g, "line", x, y + 3, width, 3);
+        t.draw(g, "gem", x + width / 2 - 4, y, 9, 9);
+        y += 13;
+        if (known) {
+            if (!selected.text().isEmpty()) y = text(g, selected.description(), x, y, width, t.text) + 5;
+            y = renderContents(g, t, x, y, width, viewTop, bottom);
+        } else {
+            y = text(g, Component.translatable("vivacore.tablet.open.about"), x, y, width, t.dim) + 5;
+            if (!selected.hint().isEmpty()) y = text(g, selected.hintText(), x, y, width, t.text) + 6;
+            TabletNetwork.Progress p = progress.get(selected.id());
+            if (p != null) {
+                g.drawString(font, Component.translatable("vivacore.knowledge.progress", p.found(), p.total()), x, y, t.accent);
+                bar(g, t, x, y + 11, width, p.found(), p.total());
+                y += 20;
+            }
+        }
+        g.disableScissor();
+        bodyHeight = y - start + 4;
+        scrollbar(g, t, bodyX + bodyW - 10, viewTop + 1, viewH - 2, bodyScroll, bodyHeight, viewH);
+    }
+
+    /** Предметы и мобы знания. Щелчок по предмету — его рецепты. */
+    private int renderContents(GuiGraphics g, TabletTheme t, int x, int y, int width, int viewTop, int viewBottom) {
+        List<ItemStack> icons = stacks(selected);
+        int items = icons.size();
+        List<EntityType<?>> entities = List.copyOf(selected.entities());
+        for (EntityType<?> e : entities) icons.add(egg(e));
+        if (icons.isEmpty()) return y;
+        g.drawString(font, Component.translatable("vivacore.tablet.items"), x, y, t.title);
+        y += 11;
+        int perRow = Math.max(1, width / SLOT);
+        for (int i = 0; i < icons.size(); i++) {
+            int sx = x + i % perRow * SLOT, sy = y + i / perRow * SLOT;
+            if (sy + SLOT <= viewTop || sy >= viewBottom) continue;
+            ItemStack stack = icons.get(i);
+            t.draw(g, "slot", sx, sy, SLOT, SLOT);
+            g.renderFakeItem(stack, sx + 1, sy + 1);
+            spots.add(i < items ? new Spot(sx, sy, getTooltipFromItem(minecraft, stack), stack)
+                    : new Spot(sx, sy, List.of(entities.get(i - items).getDescription()), null));
+        }
+        return y + (icons.size() + perRow - 1) / perRow * SLOT;
+    }
+
+    private void renderTrial(GuiGraphics g, TabletTheme t) {
+        int x = left + PAD, width = w - 2 * PAD;
+        t.draw(g, "panel", x, areaY, width, areaH);
+        int stage = data.stage(), total = ClientKnowledge.index().ofStage(stage).size(), found = Math.max(0, total - data.missing().size());
+        t.draw(g, "stage_" + stage, x + 8, areaY + 6, 16, 16);
+        line(g, Component.translatable("vivacore.tablet.trial.title", Stages.title(stage)), x + 29, areaY + 5, width - 38, t.title);
+        line(g, Component.translatable("vivacore.tablet.trial.count", found, total), x + 29, areaY + 15, width - 38, t.dim);
+        bar(g, t, x + 8, areaY + 27, width - 16, found, Math.max(1, total));
+        int viewTop = areaY + 38, bottom = areaY + areaH - 4, inner = width - 24;
+        bodyScroll = Mth.clamp(bodyScroll, 0, Math.max(0, bodyHeight - (bottom - viewTop)));
+        g.enableScissor(x + 3, viewTop, x + width - 3, bottom);
+        int y = viewTop - (int) bodyScroll, start = y;
+        String key = total == 0 ? "none" : data.missing().isEmpty() ? "ready" : "missing";
+        y = text(g, Component.translatable("vivacore.tablet.trial." + key), x + 8, y, inner, t.text) + 5;
+        for (String id : data.missing()) {
+            Knowledge k = ClientKnowledge.index().get(id);
+            if (k == null) continue;
+            boolean noHint = k.hint().isEmpty();
+            t.draw(g, "medal_open", x + 8, y, MEDAL, MEDAL);
+            t.draw(g, "question", x + 16, y + 7, 8, 10);
+            g.drawString(font, Knowledge.HIDDEN, x + 38, y + (noHint ? 8 : 2), t.title);
+            int end = noHint ? y : text(g, k.hintText(), x + 38, y + 12, inner - 30, t.dim);
+            y = Math.max(y + MEDAL, end) + 4;
+        }
+        g.disableScissor();
+        bodyHeight = y - start;
+        scrollbar(g, t, x + width - 10, viewTop, bottom - viewTop, bodyScroll, bodyHeight, bottom - viewTop);
+    }
+
+    private void renderZhiva(GuiGraphics g, TabletTheme t) {
+        int x = left + PAD, wide = w - 2 * PAD;
+        t.draw(g, "panel", x, areaY, wide, areaH);
+        t.draw(g, "emblem_" + VivaClientConfig.tabletEmblem(), x + 8, areaY + 6, 21, 21);
+        g.drawString(font, Component.translatable("vivacore.zhiva.terminal.story"), x + 36, areaY + 12, t.title);
+        t.draw(g, "line", x + 8, areaY + 31, wide - 16, 3);
+        if (story.isEmpty()) return;
+        int viewTop = areaY + 38, bottom = areaY + areaH - 26;
+        bodyScroll = Mth.clamp(bodyScroll, 0, Math.max(0, bodyHeight - (bottom - viewTop)));
+        g.enableScissor(x + 3, viewTop, x + wide - 3, bottom);
+        int y = viewTop - (int) bodyScroll;
+        bodyHeight = text(g, Component.translatable(story.get(storyPage)), x + 10, y, wide - 28, t.text) - y;
+        g.disableScissor();
+        scrollbar(g, t, x + wide - 10, viewTop, bottom - viewTop, bodyScroll, bodyHeight, bottom - viewTop);
+        g.drawCenteredString(font, Component.translatable("vivacore.tablet.page", storyPage + 1, story.size()), width / 2, areaY + areaH - 18, t.dim);
+    }
+
+    /** Текст с переносом; вернёт y под последней строкой. */
+    private int text(GuiGraphics g, Component c, int x, int y, int width, int color) {
+        for (FormattedCharSequence l : font.split(c, width)) {
+            g.drawString(font, l, x, y, color);
+            y += LINE;
+        }
+        return y;
+    }
+
+    /** Одна строка, длинная — с многоточием. */
+    private void line(GuiGraphics g, Component c, int x, int y, int width, int color) {
+        String s = c.getString();
+        if (font.width(s) > width) s = font.plainSubstrByWidth(s, width - font.width("…")) + "…";
+        g.drawString(font, s, x, y, color);
+    }
+
+    private static void bar(GuiGraphics g, TabletTheme t, int x, int y, int width, int value, int max) {
+        t.draw(g, "bar", x, y, width, 7);
+        int fill = Mth.clamp((width - 4) * value / max, 0, width - 4);
+        if (fill > 1) t.draw(g, "bar_fill", x + 2, y + 2, fill, 3);
+    }
+
+    private static void scrollbar(GuiGraphics g, TabletTheme t, int x, int y, int height, double scroll, int content, int view) {
+        if (content <= view) return;
+        t.draw(g, "track", x, y, 6, height);
+        int size = Math.max(14, height * view / content);
+        t.draw(g, "thumb", x, y + (int) ((height - size) * scroll / (content - view)), 6, size);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mx, int my, float partial) {
+        super.render(g, mx, my, partial);
+        int phase = maskPhase();
+        if (phase >= 1 && phase <= 6) {
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 400); // выше иконок предметов
+            RenderSystem.enableBlend();
+            g.blit(ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "textures/gui/tablet/mask_" + phase + ".png"),
+                    left, top, w, h, 0, 0, 256, 224, 256, 224);
+            g.pose().popPose();
+            return;
+        }
+        for (Spot s : spots) {
+            if (s.contains(mx, my) && my < areaY + areaH - (recipesShown() ? 44 : 24)) {
+                g.renderComponentTooltip(font, s.tooltip, mx, my);
+                return;
+            }
+        }
+        if (note != null && mx >= bodyX + 4 && mx < bodyX + 20 && my >= areaY + areaH - 22 && my < areaY + areaH - 4) {
+            g.renderTooltip(font, Component.translatable("vivacore.tablet.note.tooltip"), mx, my);
+        }
+    }
+
+    // --- ввод ---
+
+    private boolean inList(double mx, double my) {
+        return tab == Tab.KNOWLEDGE && mx >= left + PAD && mx < left + PAD + listW && my >= listY() + 3 && my < listY() + listH() - 3;
+    }
+
+    private void showSelected() {
+        int y = 0;
+        for (Row r : rows) {
+            if (r.k != null && r.k == selected) listScroll = y - (listH() - r.height) / 2.0;
+            y += r.height;
+        }
+    }
+
+    private void clampScroll() {
+        listScroll = Mth.clamp(listScroll, 0, Math.max(0, listHeight - (listH() - 8)));
+    }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        if (super.mouseClicked(mx, my, button)) return true;
+        setFocused(null);
+        if (button != 0) return false;
+        if (inList(mx, my)) {
+            if (listHeight > listH() - 8 && mx >= left + PAD + listW - 11) {
+                dragging = true;
+                return mouseDragged(mx, my, button, 0, 0);
+            }
+            return clickRow(my);
+        }
+        for (Spot s : spots) {
+            if (s.stack != null && s.contains(mx, my)) {
+                click();
+                KnowledgeClient.showRecipes(List.of(s.stack));
+                return true;
+            }
+        }
+        if (mx >= left + w - PAD - 11 && mx < left + w - PAD && my >= areaY && my < areaY + areaH) {
+            dragging = false;
+            return mouseDragged(mx, my, button, 0, 0);
+        }
+        return false;
+    }
+
+    private boolean clickRow(double my) {
+        int y = listY() + 4 - (int) listScroll;
+        for (Row r : rows) {
+            if (my >= y && my < y + r.height) {
+                click();
+                if (r.k != null) select(r.k);
+                else if (!folded.remove(r.stage)) folded.add(r.stage);
+                rebuildWidgets();
+                return true;
+            }
+            y += r.height;
+        }
+        return false;
+    }
+
+    private void click() {
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+    }
+
+    @Override
+    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+        if (dragging == null) return super.mouseDragged(mx, my, button, dx, dy);
+        if (dragging) {
+            listScroll = (my - listY() - 10) / Math.max(1, listH() - 20) * (listHeight - listH() + 8);
+            clampScroll();
+        } else { // верхнюю границу поставит отрисовка
+            bodyScroll = Math.max(0, (my - areaY - 10) / Math.max(1, areaH - 20) * bodyHeight);
+        }
+        return true;
+    }
+
+    @Override
+    public boolean mouseReleased(double mx, double my, int button) {
+        dragging = null;
+        return super.mouseReleased(mx, my, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double sx, double sy) {
+        if (inList(mx, my)) {
+            listScroll -= sy * 20;
+            clampScroll();
+        } else {
+            bodyScroll = Math.max(0, bodyScroll - sy * 16);
+        }
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int modifiers) {
+        boolean typing = getFocused() instanceof EditBox;
+        if (typing && (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER)) {
+            saveNote();
+            setFocused(null);
+            return true;
+        }
+        if (super.keyPressed(key, scan, modifiers)) return true;
+        if (!typing && (TabletClient.KEY.matches(key, scan) || minecraft.options.keyInventory.matches(key, scan))) {
+            onClose();
+            return true;
+        }
+        return false;
+    }
+
+    /** Любое закрытие: Esc, смерть, переход в рецепты JEI. */
+    @Override
+    public void removed() {
+        saveNote();
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    // --- для dev-скриншотов ---
+
+    void devSearch(String text) {
+        if (search != null) search.setValue(text);
+    }
+
+    void devSelect(String id) {
+        select(ClientKnowledge.index().get(id));
+        rebuildWidgets();
+    }
+
+    void devNote(String text) {
+        if (note != null) note.setValue(text);
+        saveNote();
+    }
+
+    /** Кнопка или вкладка планшета. Нажатая и выбранная — тёплый коричневый. */
+    private final class TabletButton extends AbstractButton {
+        private final String sprite;
+        private final BooleanSupplier chosen;
+        private final Runnable action;
+
+        TabletButton(int x, int y, int w, int h, Component text, String sprite, BooleanSupplier chosen, Runnable action) {
+            super(x, y, w, h, text);
+            this.sprite = sprite;
+            this.chosen = chosen;
+            this.action = action;
+        }
+
+        @Override
+        public void onPress() {
+            action.run();
+        }
+
+        @Override
+        protected void renderWidget(GuiGraphics g, int mx, int my, float partial) {
+            TabletTheme t = theme();
+            String hover = isHoveredOrFocused() ? "_hover" : "";
+            String state = sprite.equals("tab") ? chosen.getAsBoolean() ? "_selected" : hover
+                    : !active ? "_disabled" : isHovered() && minecraft.mouseHandler.isLeftPressed() ? "_pressed" : hover;
+            t.draw(g, sprite + state, getX(), getY(), getWidth(), getHeight());
+            renderString(g, font, !active ? t.dim : chosen.getAsBoolean() || isHoveredOrFocused() ? t.title : t.text);
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput out) {
+            defaultButtonNarrationText(out);
+        }
+    }
+}

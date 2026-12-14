@@ -1,6 +1,7 @@
 package dev.rezus.vivacore.knowledge;
 
 import dev.rezus.vivacore.compat.AStagesBridge;
+import dev.rezus.vivacore.VivaConfig;
 import dev.rezus.vivacore.compat.CuriosCompat;
 import dev.rezus.vivacore.stage.ServerStage;
 import net.minecraft.network.chat.Component;
@@ -9,6 +10,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.FurnaceResultSlot;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BlockItem;
@@ -149,9 +151,15 @@ public final class KnowledgeEvents {
         }
     }
 
-    /** Слот результата крафта (верстак, 2×2, кузнечный стол, камнерез, наковальня): неизвестное не забрать. */
+    /** Слот готового продукта (верстак, 2×2, кузнечный стол, камнерез, наковальня, печи, котелки модов): неизвестное не забрать. */
     public static boolean blocksResult(Slot slot, Player p) {
-        return slot.container instanceof ResultContainer && slot.hasItem() && !KnowledgeAccess.allowed(p, slot.getItem());
+        return isResultSlot(slot) && slot.hasItem() && !KnowledgeAccess.allowed(p, slot.getItem());
+    }
+
+    private static boolean isResultSlot(Slot slot) {
+        if (slot.container instanceof ResultContainer || slot instanceof FurnaceResultSlot) return true;
+        // свои слоты модов (knowledge.resultSlots); ванильный Slot — почти всегда, на нём не задерживаемся
+        return slot.getClass() != Slot.class && VivaConfig.knowledgeResultSlots().contains(slot.getClass().getName());
     }
 
     private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};

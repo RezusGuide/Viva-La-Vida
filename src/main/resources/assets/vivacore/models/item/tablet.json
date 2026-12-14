@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "vivacore:item/tablet"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "vivacore:revealed": 1
+      },
+      "model": "vivacore:item/tablet_tech"
+    }
+  ]
+}

@@ -530,6 +530,8 @@ public final class VivaConfig {
     public static final ModConfigSpec.IntValue KNOWLEDGE_INVENTORY_INTERVAL;
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_CRYSTAL_CONSUMED;
     public static final ModConfigSpec.IntValue KNOWLEDGE_COMMAND_PERMISSION;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> KNOWLEDGE_RESULT_SLOTS;
+    public static final ModConfigSpec.IntValue KNOWLEDGE_NOTE_LENGTH;
 
     static {
         BUILDER.comment("Знания игроков: файлы — data/vivacore/knowledge, инструкция — docs/knowledge.md").push("knowledge");
@@ -588,6 +590,15 @@ public final class VivaConfig {
         KNOWLEDGE_COMMAND_PERMISSION = BUILDER
                 .comment("Уровень прав для /viva knowledge status, list, grant, revoke, page")
                 .defineInRange("commandPermissionLevel", 2, 0, 4);
+        KNOWLEDGE_RESULT_SLOTS = BUILDER
+                .comment("Слоты готового продукта в меню модов: неизвестный предмет из них не забрать. Полное имя класса слота;",
+                        "верстак, печь, коптильня, плавильня, камнерез, кузнечный стол и наковальня закрыты всегда")
+                .defineListAllowEmpty("resultSlots", java.util.List.of(
+                        "vectorwing.farmersdelight.common.block.entity.container.CookingPotResultSlot"),
+                        () -> "mod.package.ResultSlot", o -> o instanceof String);
+        KNOWLEDGE_NOTE_LENGTH = BUILDER
+                .comment("Планшет: длина личной заметки к знанию, символов")
+                .defineInRange("noteLength", 30, 1, 100);
         BUILDER.pop();
     }
 
@@ -791,6 +802,8 @@ public final class VivaConfig {
     public static double catChatterHearRange() { return d(CAT_CHATTER_HEAR_RANGE); }
     public static int catChatterCooldownSeconds() { return i(CAT_CHATTER_COOLDOWN); }
     public static int catChatterReplyTicks() { return i(CAT_CHATTER_REPLY_TICKS); }
+    public static java.util.List<? extends String> knowledgeResultSlots() { return c(KNOWLEDGE_RESULT_SLOTS); }
+    public static int knowledgeNoteLength() { return i(KNOWLEDGE_NOTE_LENGTH); }
     public static boolean knowledgeEnabled() { return b(KNOWLEDGE_ENABLED); }
     public static boolean knowledgeCreativeBypass() { return b(KNOWLEDGE_CREATIVE_BYPASS); }
     public static int knowledgeDefaultStage() { return i(KNOWLEDGE_DEFAULT_STAGE); }

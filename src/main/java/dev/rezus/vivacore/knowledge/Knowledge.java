@@ -46,13 +46,13 @@ public record Knowledge(String id, String name, String text, String hint, int st
         return keyOrText.isEmpty() ? Component.empty() : Component.translatableWithFallback(keyOrText, keyOrText);
     }
 
-    /** [Название] для чата: наведение — описание, клик — /viva knowledge info (в задаче 13 — планшет). */
+    /** [Название] для чата: наведение — описание, клик — планшет на этом знании. */
     public Component link() {
         Component hover = text.isEmpty() ? title() : title().copy().append("\n").append(description().copy().withStyle(ChatFormatting.GRAY));
         return Component.literal("[").append(title()).append("]").withStyle(s -> s
                 .withColor(ChatFormatting.AQUA)
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, hover))
-                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/viva knowledge info " + id)));
+                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/viva knowledge open " + id)));
     }
 
     public boolean hasRule(LearnRule.Type type) {

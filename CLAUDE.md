@@ -169,6 +169,16 @@
   `compat/AStagesClientBridge` (клиент); запреты и «???» — свои, почему — `docs/astages-recon.md`.
   Можно ли пользоваться предметом — только `KnowledgeAccess.allowed(player, …)`. Новый способ использовать предмет в
   обход ПКМ (своё меню, свой пакет) обязан спросить эту проверку сам.
+  Слот готового продукта — `KnowledgeEvents.blocksResult`: `ResultContainer`, `FurnaceResultSlot` и классы слотов модов из
+  конфига `knowledge.resultSlots` (задача 13: выход печей раньше не проверялся). Воронка и другие машины знания не
+  спрашивают — закрыт сам предмет: им всё равно не воспользоваться.
+- Планшет (задача 13, номера в «09 Тесты» нет): сервер — `knowledge/Tablet` (выдача, данные экрана, заметки) и
+  `knowledge/net/TabletNetwork`; клиент — `client/TabletScreen`, вид — `TabletTheme` (warm / tech, одинаковые имена
+  спрайтов). Экран открывает только сервер пакетом `State`; заметки лежат в attachment `vivacore:tablet`, другим
+  игрокам не уходят. Картинки рисует `python art/tablet/make_tablet.py` (чистый Python, без PIL; техническому виду нужен
+  `../vlv-models/gui/tablet_screen.png`) — png руками не править. Скриншоты и проверки: `-PvivaDevAction=tablet`, кадры —
+  в `client/TabletDevScene`. Самый тесный экран — 320×240 единиц GUI (960×720, масштаб 3): новое проверять на нём.
+  Сюжетные страницы Живы — только в планшете; терминал устройства открывает их пакетом `Open("@zhiva")`.
 - AStages 2.5.3 — обязательная зависимость, All Rights Reserved: jar лежит в корне (`/*.jar` в .gitignore) или в
   инстансе Prism, в репозиторий и внутрь мода не попадает. Имена jar — в `gradle.properties`.
 - GameTest знаний подменяют индекс и стадию в пределах одного тика (`KnowledgeGameTests.with`). Тестам боя и построек

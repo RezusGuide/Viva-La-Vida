@@ -8,6 +8,8 @@ import java.util.List;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.VanillaTypes;
+import mezz.jei.api.recipe.IFocus;
+import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -31,13 +33,24 @@ public final class JeiKnowledgePlugin implements IModPlugin {
         runtime = r;
         removed = new ArrayList<>();
         KnowledgeClient.setViewerRefresh(JeiKnowledgePlugin::refresh);
+        KnowledgeClient.setRecipeViewer(JeiKnowledgePlugin::showRecipes);
         refresh();
     }
 
     @Override
     public void onRuntimeUnavailable() {
+        KnowledgeClient.setRecipeViewer(null);
         runtime = null;
         removed = new ArrayList<>();
+    }
+
+    /** Кнопка «Рецепты» планшета: как сделать эти предметы. «Назад» в JEI возвращает в планшет. */
+    private static void showRecipes(List<ItemStack> stacks) {
+        if (runtime == null) return;
+        var focuses = runtime.getJeiHelpers().getFocusFactory();
+        List<IFocus<?>> list = new ArrayList<>();
+        for (ItemStack s : stacks) list.add(focuses.createFocus(RecipeIngredientRole.OUTPUT, VanillaTypes.ITEM_STACK, s));
+        runtime.getRecipesGui().show(list);
     }
 
     private static void refresh() {

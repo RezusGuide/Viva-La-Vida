@@ -1,0 +1,87 @@
+package dev.rezus.vivacore.knowledge;
+
+import dev.rezus.vivacore.VivaConfig;
+import dev.rezus.vivacore.VivaRegistries;
+import dev.rezus.vivacore.knowledge.net.TabletNetwork;
+import dev.rezus.vivacore.stage.ServerStage;
+import dev.rezus.vivacore.zhiva.Zhiva;
+import dev.rezus.vivacore.zhiva.ZhivaState;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.StringUtil;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+
+/**
+ * Планшет знаний, серверная часть (задача 13; заметка «07 Книга знаний», в «09 Тесты» своего номера нет). Экран ничего
+ * не решает: просит открыть — сервер собирает данные именно этого игрока; заметку проверяет и хранит сервер.
+ */
+public final class Tablet {
+    private Tablet() {}
+
+    /** Страницы, кроме id знания. «@» в id знания быть не может. */
+    public static final String PAGE_MAIN = "", PAGE_TRIAL = "@trial", PAGE_ZHIVA = "@zhiva";
+
+    /** Предмет — один раз за игру. Потерянный планшет не страшен: клавиша открывает экран и без него. */
+    public static boolean giveIfNeeded(ServerPlayer p) {
+        TabletData data = p.getData(VivaRegistries.TABLET_DATA);
+        if (data.given() || p instanceof FakePlayer) return false;
+        p.setData(VivaRegistries.TABLET_DATA, data.withGiven());
+        ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(VivaRegistries.TABLET.get()));
+        return true;
+    }
+
+    /** Открыть экран у игрока. false — у клиента нет нашего канала. */
+    public static boolean open(ServerPlayer p, String page) {
+        if (!TabletNetwork.canReceive(p)) return false;
+        TabletNetwork.send(p, state(p, page));
+        return true;
+    }
+
+    /** Данные для экрана. Первый вызов после правды о Живе включает «маска спадает» и запоминает, что она показана. */
+    public static TabletNetwork.State state(ServerPlayer p, String page) {
+        TabletData data = p.getData(VivaRegistries.TABLET_DATA);
+        boolean revealed = Zhiva.state(p) == ZhivaState.REVEALED;
+        boolean unmask = revealed && !data.maskFallen();
+        // правду «отозвали» командой — маска снова на месте
+        if (revealed != data.maskFallen()) p.setData(VivaRegistries.TABLET_DATA, data.withMaskFallen(revealed));
+
+        KnowledgeIndex index = KnowledgeManager.index(p.server);
+        int stage = ServerStage.get(p.server);
+        Map<String, String> notes = new HashMap<>();
+        List<TabletNetwork.Progress> progress = new ArrayList<>();
+        for (Knowledge k : index.all()) {
+            if (KnowledgeManager.knows(p.getUUID(), k)) {
+                String note = data.notes().get(k.id());
+                if (note != null) notes.put(k.id(), note);
+            } else if (k.stage() <= stage && k.hasRule(LearnRule.Type.INGREDIENTS)) {
+                KnowledgeRecipes.Progress pr = Learning.progress(p, k);
+                if (pr.total() > 0) progress.add(new TabletNetwork.Progress(k.id(), pr.found(), pr.total()));
+            }
+        }
+        List<String> missing = StageTrial.missing(p.server, stage).stream().map(Knowledge::id).toList();
+        return new TabletNetwork.State(page, revealed, unmask, stage, notes, progress, missing);
+    }
+
+    /** Личная заметка — только к изученному. Вернёт, что сохранено, или null, если нельзя. */
+    @javax.annotation.Nullable
+    public static String setNote(ServerPlayer p, String id, String raw) {
+        Knowledge k = KnowledgeManager.index(p.server).get(id);
+        if (k == null || !KnowledgeManager.knows(p.getUUID(), k)) return null;
+        String text = clean(raw);
+        p.setData(VivaRegistries.TABLET_DATA, p.getData(VivaRegistries.TABLET_DATA).withNote(id, text));
+        return text;
+    }
+
+    /** Без § и управляющих символов, не длиннее knowledge.noteLength; эмодзи пополам не режем. */
+    static String clean(String raw) {
+        String s = StringUtil.filterText(raw).strip();
+        int max = VivaConfig.knowledgeNoteLength();
+        if (s.length() <= max) return s;
+        return s.substring(0, Character.isHighSurrogate(s.charAt(max - 1)) ? max - 1 : max).strip();
+    }
+}

@@ -11,6 +11,7 @@ import dev.rezus.vivacore.gametest.TestPlayers;
 import dev.rezus.vivacore.knowledge.item.KnowledgePageItem;
 import dev.rezus.vivacore.knowledge.item.MemoryCrystal;
 import dev.rezus.vivacore.knowledge.net.KnowledgeNetwork;
+import dev.rezus.vivacore.knowledge.net.TabletNetwork;
 import dev.rezus.vivacore.stage.ServerStage;
 import dev.rezus.vivacore.stage.Stages;
 import io.netty.buffer.Unpooled;
@@ -29,17 +30,25 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.BlastFurnaceMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.FurnaceMenu;
+import net.minecraft.world.inventory.SimpleContainerData;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.SmokerMenu;
 import net.minecraft.world.inventory.StonecutterMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -326,6 +335,53 @@ public final class KnowledgeGameTests {
         });
     }
 
+    /** Слот готового продукта чужого мода — для проверки knowledge.resultSlots. */
+    private static final class ModResultSlot extends Slot {
+        ModResultSlot(Container c, int slot) {
+            super(c, slot, 0, 0);
+        }
+    }
+
+    /** Печь, коптильня, плавильня и слоты модов из конфига: неизвестный продукт не забрать (дыра задачи 12). Тест 12. */
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void knowledgeFurnace(GameTestHelper h) {
+        Knowledge ingot = k("ingot", "\"minecraft:iron_ingot\"");
+        with(h, 1, List.of(ingot), () -> {
+            for (int type = 0; type < 3; type++) {
+                SimpleContainer box = new SimpleContainer(3);
+                box.setItem(2, new ItemStack(Items.IRON_INGOT, 5));
+                ServerPlayer p = player(h);
+                var data = new SimpleContainerData(4);
+                AbstractContainerMenu menu = switch (type) {
+                    case 0 -> new FurnaceMenu(1, p.getInventory(), box, data);
+                    case 1 -> new SmokerMenu(1, p.getInventory(), box, data);
+                    default -> new BlastFurnaceMenu(1, p.getInventory(), box, data);
+                };
+                for (ClickType click : List.of(ClickType.PICKUP, ClickType.QUICK_MOVE, ClickType.SWAP, ClickType.THROW)) {
+                    menu.clicked(2, 0, click, p);
+                    h.assertTrue(box.getItem(2).getCount() == 5 && menu.getCarried().isEmpty(), "печь " + type + " отдала неизвестное: " + click);
+                }
+                h.assertTrue(!menu.getSlot(2).mayPickup(p), "слот печи разрешает забрать неизвестное");
+                // вход печи и топливо — не продукт: положил по ошибке — забери
+                box.setItem(0, new ItemStack(Items.IRON_INGOT));
+                menu.clicked(0, 0, ClickType.QUICK_MOVE, p);
+                h.assertTrue(box.getItem(0).isEmpty(), "предмет застрял во входе печи");
+                grant(p, ingot);
+                menu.clicked(2, 0, ClickType.QUICK_MOVE, p);
+                h.assertTrue(box.getItem(2).isEmpty(), "печь " + type + " не отдала известное");
+            }
+            SimpleContainer pot = new SimpleContainer(new ItemStack(Items.IRON_INGOT));
+            ServerPlayer p = player(h);
+            List<? extends String> before = VivaConfig.KNOWLEDGE_RESULT_SLOTS.get();
+            Slot slot = new ModResultSlot(pot, 0);
+            h.assertTrue(slot.mayPickup(p), "незнакомый слот закрыт без строки в конфиге");
+            VivaConfig.KNOWLEDGE_RESULT_SLOTS.set(List.of(ModResultSlot.class.getName()));
+            boolean closed = !slot.mayPickup(p);
+            VivaConfig.KNOWLEDGE_RESULT_SLOTS.set(before);
+            h.assertTrue(closed, "слот из knowledge.resultSlots не закрыт");
+        });
+    }
+
     /** Крафт: 2×2, Shift, камнерез. Результат виден как «???», но не забирается; со знанием — забирается. */
     @GameTest(template = EMPTY, batch = BATCH)
     public static void knowledgeCraft(GameTestHelper h) {
@@ -453,8 +509,19 @@ public final class KnowledgeGameTests {
     }
 
     /** 3: взгляд ~1,5 с на блок и на моба; сквозь стену, издалека, с перерывом — нет. */
-    @GameTest(template = EMPTY, batch = BATCH)
+    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 200)
     public static void learnLook(GameTestHelper h) {
+        // моб стоит в соседнем чанке: сервер не сразу подключает там сущностей, и луч их не находит (1 прогон из 10)
+        BlockPos from = h.absolutePos(BlockPos.ZERO);
+        ChunkPos a = new ChunkPos(from), b = new ChunkPos(from.offset(1, 0, 16));
+        ChunkPos.rangeClosed(a, b).forEach(c -> h.getLevel().setChunkForced(c.x, c.z, true));
+        h.runAfterDelay(20, () -> {
+            learnLookReady(h);
+            ChunkPos.rangeClosed(a, b).forEach(c -> h.getLevel().setChunkForced(c.x, c.z, false));
+        });
+    }
+
+    private static void learnLookReady(GameTestHelper h) {
         Knowledge gold = k("gold", 1, "\"minecraft:gold_block\"", ",\"learn\":[{\"type\":\"look\"}]");
         Knowledge pigK = k("pig", 1, "", ",\"entities\":[\"minecraft:pig\"],\"learn\":[{\"type\":\"look\"}]");
         with(h, 1, List.of(gold, pigK), () -> {
@@ -597,5 +664,59 @@ public final class KnowledgeGameTests {
         } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
             return -1;
         }
+    }
+
+    // --- планшет (задача 13; своего номера в «09 Тесты» нет) ---
+
+    /** Предмет выдаётся один раз. */
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void tabletGivenOnce(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        h.assertTrue(Tablet.giveIfNeeded(p), "планшет не выдан");
+        h.assertTrue(!Tablet.giveIfNeeded(p), "планшет выдан второй раз");
+        h.assertTrue(p.getInventory().countItem(VivaRegistries.TABLET.get()) == 1, "планшетов в инвентаре не один");
+        h.succeed();
+    }
+
+    /** Заметка: до 30 символов, без §, только к изученному; другому игроку не приходит. */
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void tabletNote(GameTestHelper h) {
+        Knowledge bread = k("bread", "\"minecraft:bread\""), stone = k("stone", "\"minecraft:stone\"");
+        with(h, 1, List.of(bread, stone), () -> {
+            ServerPlayer author = player(h), other = player(h);
+            grant(author, bread);
+            grant(other, bread);
+            String saved = Tablet.setNote(author, bread.id(), "  §cя".repeat(40));
+            h.assertTrue(saved != null && saved.length() <= VivaConfig.knowledgeNoteLength() && saved.indexOf('§') < 0, "заметка: " + saved);
+            h.assertTrue(Tablet.setNote(author, stone.id(), "x") == null, "заметка к неизученному сохранилась");
+            h.assertTrue(Tablet.setNote(author, "nosuch", "x") == null, "заметка к несуществующему сохранилась");
+            h.assertTrue(saved.equals(Tablet.state(author, "").notes().get(bread.id())), "автор не видит свою заметку");
+            h.assertTrue(Tablet.state(other, "").notes().isEmpty(), "чужая заметка видна");
+            Tablet.setNote(author, bread.id(), "");
+            h.assertTrue(Tablet.state(author, "").notes().isEmpty(), "пустая заметка не удалилась");
+        });
+    }
+
+    /** Данные экрана: прогресс, испытание, «маска спадает» один раз — и без потерь в пакете. */
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void tabletSync(GameTestHelper h) {
+        Knowledge furnace = k("furnace", "\"minecraft:furnace\""), bread = k("bread", "\"minecraft:bread\"");
+        Knowledge future = k("future", 2, "\"minecraft:torch\"", "");
+        with(h, 1, List.of(furnace, bread, future), () -> {
+            ServerPlayer p = player(h);
+            grant(p, bread);
+            TabletNetwork.State s = Tablet.state(p, bread.id());
+            h.assertTrue(s.stage() == 1 && !s.revealed() && !s.unmask() && s.page().equals(bread.id()), "вид до правды: " + s);
+            h.assertTrue(s.missing().equals(List.of(furnace.id())), "испытание: " + s.missing());
+            h.assertTrue(s.progress().size() == 1 && s.progress().getFirst().id().equals(furnace.id()), "прогресс раскрывает лишнее: " + s.progress());
+            RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
+            TabletNetwork.State.CODEC.encode(buf, s);
+            h.assertTrue(TabletNetwork.State.CODEC.decode(buf).equals(s), "потеряно при передаче");
+
+            p.setData(VivaRegistries.ZHIVA, p.getData(VivaRegistries.ZHIVA).withState(dev.rezus.vivacore.zhiva.ZhivaState.REVEALED));
+            TabletNetwork.State first = Tablet.state(p, Tablet.PAGE_ZHIVA);
+            h.assertTrue(first.revealed() && first.unmask(), "маска не спала");
+            h.assertTrue(!Tablet.state(p, "").unmask(), "маска спадает второй раз");
+        });
     }
 }

@@ -77,6 +77,16 @@ public final class VivaRegistries {
                     .copyOnDeath()
                     .build());
 
+    /** Планшет: выдан ли предмет, показана ли «маска спадает», личные заметки. Клиентам сама запись не отправляется. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<dev.rezus.vivacore.knowledge.TabletData>> TABLET_DATA =
+            ATTACHMENTS.register("tablet", () -> AttachmentType.builder(() -> dev.rezus.vivacore.knowledge.TabletData.DEFAULT)
+                    .serialize(dev.rezus.vivacore.knowledge.TabletData.CODEC)
+                    .copyOnDeath()
+                    .build());
+
+    public static final DeferredItem<dev.rezus.vivacore.knowledge.item.TabletItem> TABLET = ITEMS.register("tablet",
+            () -> new dev.rezus.vivacore.knowledge.item.TabletItem(new Item.Properties().stacksTo(1)));
+
     /** Знание на «Странице знания» — id файла. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> KNOWLEDGE_ID =
             DATA_COMPONENTS.register("knowledge", () -> DataComponentType.<String>builder()
@@ -126,6 +136,7 @@ public final class VivaRegistries {
                         out.accept(IMPLANT_DEVICE_ITEM.get());
                         dev.rezus.vivacore.orion.block.OrionBlocks.items().forEach(i -> out.accept(i.get()));
                         dev.rezus.vivacore.orion.OrionItems.all().forEach(i -> out.accept(i.get()));
+                        out.accept(TABLET.get());
                         out.accept(KNOWLEDGE_PAGE.get());
                         out.accept(MEMORY_CRYSTAL.get());
                     })

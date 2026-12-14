@@ -32,7 +32,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * /viva knowledge … Всем игрокам: info, crystal. Операторам: status, list, grant, revoke, page.
+ * /viva knowledge … Всем игрокам: open, info, crystal. Операторам: status, list, grant, revoke, page.
  * grant и revoke тихие, стадию не проверяют и работают с игроками не в сети.
  */
 public final class KnowledgeCommands {
@@ -67,6 +67,7 @@ public final class KnowledgeCommands {
     public static LiteralArgumentBuilder<CommandSourceStack> build(String word) {
         return Commands.literal(word)
                 .then(Commands.literal("info").then(idArg(false).executes(KnowledgeCommands::info)))
+                .then(Commands.literal("open").then(idArg(false).executes(KnowledgeCommands::open)))
                 .then(Commands.literal("crystal").then(idArg(false).executes(KnowledgeCommands::crystal)))
                 .then(op("status").executes(ctx -> status(ctx, ServerStage.get(ctx.getSource().getServer())))
                         .then(Commands.argument("stage", StringArgumentType.word())
@@ -111,6 +112,13 @@ public final class KnowledgeCommands {
         }
         ctx.getSource().sendSuccess(() -> out, false);
         return known ? 1 : 0;
+    }
+
+    /** Клик по названию в чате: планшет на этом знании. Нет экрана (консоль, чужой клиент) — ответ текстом. */
+    private static int open(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        Knowledge k = id(ctx);
+        ServerPlayer p = ctx.getSource().getPlayer();
+        return p != null && Tablet.open(p, k.id()) ? 1 : info(ctx);
     }
 
     private static int crystal(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {

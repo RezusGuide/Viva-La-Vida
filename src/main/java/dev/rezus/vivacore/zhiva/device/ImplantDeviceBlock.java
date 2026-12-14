@@ -32,7 +32,7 @@ public class ImplantDeviceBlock extends FacingShapedBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player instanceof ServerPlayer serverPlayer) {
-            ZhivaNetwork.openTerminal(serverPlayer, pos, false);
+            ZhivaNetwork.openTerminal(serverPlayer, pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }

@@ -1,0 +1,106 @@
+package dev.rezus.vivacore.knowledge.net;
+
+import dev.rezus.vivacore.VivaCore;
+import dev.rezus.vivacore.client.TabletClient;
+import dev.rezus.vivacore.knowledge.Tablet;
+import io.netty.buffer.ByteBuf;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+
+/** Пакеты планшета: просьба открыть, данные экрана, сохранение заметки. */
+public final class TabletNetwork {
+    private TabletNetwork() {}
+
+    private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> type(String name) {
+        return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, name));
+    }
+
+    private static final StreamCodec<ByteBuf, String> ID = ByteBufCodecs.stringUtf8(256);
+
+    /** «Найдено found из total». */
+    public record Progress(String id, int found, int total) {
+        static final StreamCodec<ByteBuf, Progress> CODEC = StreamCodec.composite(
+                ID, Progress::id, ByteBufCodecs.VAR_INT, Progress::found, ByteBufCodecs.VAR_INT, Progress::total, Progress::new);
+    }
+
+    /**
+     * Сервер → клиент: открыть планшет.
+     *
+     * @param page     id знания или страница {@link Tablet}
+     * @param revealed правда о Живе открыта — технический вид
+     * @param unmask   показать «маска спадает»
+     * @param missing  знания текущей стадии, которых нет ни у кого
+     */
+    public record State(String page, boolean revealed, boolean unmask, int stage, Map<String, String> notes,
+                        List<Progress> progress, List<String> missing) implements CustomPacketPayload {
+        public static final Type<State> TYPE = TabletNetwork.type("tablet_state");
+        private static final StreamCodec<ByteBuf, Map<String, String>> NOTES = ByteBufCodecs.map(HashMap::new, ID, ID);
+        private static final StreamCodec<ByteBuf, List<Progress>> PROGRESS = Progress.CODEC.apply(ByteBufCodecs.list());
+        private static final StreamCodec<ByteBuf, List<String>> IDS = ID.apply(ByteBufCodecs.list());
+        public static final StreamCodec<ByteBuf, State> CODEC = StreamCodec.of((buf, s) -> {
+            ID.encode(buf, s.page);
+            buf.writeBoolean(s.revealed);
+            buf.writeBoolean(s.unmask);
+            buf.writeByte(s.stage);
+            NOTES.encode(buf, s.notes);
+            PROGRESS.encode(buf, s.progress);
+            IDS.encode(buf, s.missing);
+        }, buf -> new State(ID.decode(buf), buf.readBoolean(), buf.readBoolean(), buf.readByte(),
+                NOTES.decode(buf), PROGRESS.decode(buf), IDS.decode(buf)));
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** Клиент → сервер: клавиша или кнопка «открыть планшет». */
+    public record Open(String page) implements CustomPacketPayload {
+        public static final Type<Open> TYPE = TabletNetwork.type("tablet_open");
+        public static final StreamCodec<ByteBuf, Open> CODEC = ID.map(Open::new, Open::page);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** Клиент → сервер: личная заметка к знанию. */
+    public record SetNote(String id, String text) implements CustomPacketPayload {
+        public static final Type<SetNote> TYPE = TabletNetwork.type("tablet_note");
+        public static final StreamCodec<ByteBuf, SetNote> CODEC =
+                StreamCodec.composite(ID, SetNote::id, ID, SetNote::text, SetNote::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public static void register(RegisterPayloadHandlersEvent event) {
+        var registrar = event.registrar("1");
+        registrar.playToClient(State.TYPE, State.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> TabletClient.show(payload)));
+        registrar.playToServer(Open.TYPE, Open.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer p) Tablet.open(p, payload.page());
+        }));
+        registrar.playToServer(SetNote.TYPE, SetNote.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer p) Tablet.setNote(p, payload.id(), payload.text());
+        }));
+    }
+
+    public static boolean canReceive(ServerPlayer p) {
+        return p.connection != null && p.connection.hasChannel(State.TYPE);
+    }
+
+    public static void send(ServerPlayer p, State state) {
+        PacketDistributor.sendToPlayer(p, state);
+    }
+}

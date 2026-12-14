@@ -4,6 +4,7 @@ import dev.rezus.vivacore.VivaConfig;
 import dev.rezus.vivacore.VivaCore;
 import dev.rezus.vivacore.VivaRegistries;
 import dev.rezus.vivacore.client.ZhivaClientHooks;
+import dev.rezus.vivacore.knowledge.Tablet;
 import dev.rezus.vivacore.zhiva.Zhiva;
 import dev.rezus.vivacore.zhiva.ZhivaMessages;
 import dev.rezus.vivacore.zhiva.ZhivaState;
@@ -31,16 +32,14 @@ public final class ZhivaNetwork {
         return ByteBufCodecs.idMapper(i -> values[i], ordinal);
     }
 
-    /** Сервер → клиент: открыть/обновить терминал. story — показать сюжет (сразу после вставки чипа). */
-    public record OpenTerminal(BlockPos pos, ZhivaState state, Zhiva.ChipStatus chip, boolean story)
-            implements CustomPacketPayload {
+    /** Сервер → клиент: открыть/обновить терминал. */
+    public record OpenTerminal(BlockPos pos, ZhivaState state, Zhiva.ChipStatus chip) implements CustomPacketPayload {
         public static final Type<OpenTerminal> TYPE =
                 new Type<>(ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "zhiva_terminal_open"));
         public static final StreamCodec<ByteBuf, OpenTerminal> CODEC = StreamCodec.composite(
                 BlockPos.STREAM_CODEC, OpenTerminal::pos,
                 enumCodec(ZhivaState.values(), ZhivaState::ordinal), OpenTerminal::state,
                 enumCodec(Zhiva.ChipStatus.values(), Zhiva.ChipStatus::ordinal), OpenTerminal::chip,
-                ByteBufCodecs.BOOL, OpenTerminal::story,
                 OpenTerminal::new);
 
         @Override
@@ -74,13 +73,13 @@ public final class ZhivaNetwork {
         registrar.playToServer(TerminalAction.TYPE, TerminalAction.CODEC, ZhivaNetwork::handleAction);
     }
 
-    public static void openTerminal(ServerPlayer player, BlockPos pos, boolean story) {
+    public static void openTerminal(ServerPlayer player, BlockPos pos) {
         // у клиента без Viva Core (и у тестового игрока) нашего канала нет — ничего не шлём
         if (player.connection == null || !player.connection.hasChannel(OpenTerminal.TYPE)) {
             return;
         }
         PacketDistributor.sendToPlayer(player,
-                new OpenTerminal(pos, Zhiva.state(player), Zhiva.chipStatus(player), story));
+                new OpenTerminal(pos, Zhiva.state(player), Zhiva.chipStatus(player)));
     }
 
     /** Может ли игрок пользоваться устройством в pos (блок на месте, рядом). */
@@ -113,7 +112,9 @@ public final class ZhivaNetwork {
             case NO_CHIP -> ZhivaMessages.send(player, Component.translatable("vivacore.zhiva.device.no_chip"));
             case WRONG_STATE -> ZhivaMessages.send(player, Component.translatable("vivacore.zhiva.device.wrong_state"));
         }
-        openTerminal(player, pos, result == Zhiva.Result.OK && action == Action.INSERT);
+        // чип вернулся на место — правда о Живе: её страницы теперь в планшете, с «маска спадает» (задача 13)
+        if (result == Zhiva.Result.OK && action == Action.INSERT && Tablet.open(player, Tablet.PAGE_ZHIVA)) return result;
+        openTerminal(player, pos);
         return result;
     }
 }

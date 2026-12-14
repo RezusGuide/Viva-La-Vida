@@ -7,6 +7,7 @@ public final class VivaClientConfig {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
     public static final ModConfigSpec.IntValue SWARM_UNITS;
+    public static final ModConfigSpec.IntValue TABLET_EMBLEM;
     public static final ModConfigSpec.DoubleValue TRACER_SPEED;
     public static final ModConfigSpec.DoubleValue TRACER_LENGTH;
     public static final ModConfigSpec.DoubleValue TRACER_WIDTH;
@@ -34,6 +35,11 @@ public final class VivaClientConfig {
                 .comment("Вспышки, трассеры и снаряды ОРИОНа ближе этого к камере не рисуются (иначе заслоняют экран), блоки")
                 .defineInRange("hideNearCamera", 1.5, 0.0, 8.0);
         BUILDER.pop();
+        BUILDER.comment("Планшет знаний (задача 13)").push("tablet");
+        TABLET_EMBLEM = BUILDER
+                .comment("Символ Живы на знамёнах: 1 — ветвь, 2 — солнце и росток, 3 — колосья")
+                .defineInRange("emblem", 2, 1, 3);
+        BUILDER.pop();
     }
 
     public static final ModConfigSpec SPEC = BUILDER.build();
@@ -49,6 +55,8 @@ public final class VivaClientConfig {
     public static double tracerWidth() { return d(TRACER_WIDTH); }
     public static double muzzleFlashSize() { return d(FLASH_SIZE); }
     public static double hideNearCamera() { return d(NEAR_CAMERA); }
+
+    public static int tabletEmblem() { return SPEC.isLoaded() ? TABLET_EMBLEM.get() : TABLET_EMBLEM.getDefault(); }
 
     public static int swarmUnits() {
         return SPEC.isLoaded() ? SWARM_UNITS.get() : SWARM_UNITS.getDefault();

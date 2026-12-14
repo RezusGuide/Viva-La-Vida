@@ -7,6 +7,9 @@ import dev.rezus.vivacore.knowledge.ClientKnowledge;
 import dev.rezus.vivacore.knowledge.Knowledge;
 import dev.rezus.vivacore.knowledge.KnowledgeAccess;
 import dev.rezus.vivacore.knowledge.KnowledgeIndex;
+import java.util.List;
+import java.util.function.Consumer;
+import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -25,6 +28,9 @@ public final class KnowledgeClient {
 
     /** JEI подключает сюда своё обновление; без JEI — ничего. */
     private static Runnable viewerRefresh = () -> {};
+    /** Показать рецепты этих предметов; null — просмотрщика рецептов нет. */
+    @Nullable
+    private static Consumer<List<ItemStack>> recipes;
 
     public static void init(IEventBus bus) {
         bus.addListener(EventPriority.LOWEST, KnowledgeClient::onTooltip);
@@ -42,6 +48,18 @@ public final class KnowledgeClient {
 
     public static void setViewerRefresh(Runnable r) {
         viewerRefresh = r;
+    }
+
+    public static void setRecipeViewer(@Nullable Consumer<List<ItemStack>> viewer) {
+        recipes = viewer;
+    }
+
+    public static boolean canShowRecipes() {
+        return recipes != null;
+    }
+
+    public static void showRecipes(List<ItemStack> stacks) {
+        if (recipes != null && !stacks.isEmpty()) recipes.accept(stacks);
     }
 
     private static void refreshLater() {
