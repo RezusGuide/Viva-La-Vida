@@ -492,6 +492,32 @@ public final class VivaConfig {
     /** Неизвестные предметы в JEI: подпись «???» или нет в списке совсем. */
     public enum RecipeViewer { QUESTION_MARKS, HIDDEN }
 
+    public static final ModConfigSpec.BooleanValue CAT_CHATTER_ENABLED;
+    public static final ModConfigSpec.DoubleValue CAT_CHATTER_RANGE;
+    public static final ModConfigSpec.DoubleValue CAT_CHATTER_HEAR_RANGE;
+    public static final ModConfigSpec.IntValue CAT_CHATTER_COOLDOWN;
+    public static final ModConfigSpec.IntValue CAT_CHATTER_REPLY_TICKS;
+
+    static {
+        BUILDER.comment("Личные коты (мод «Кот-компаньон»): реплики о котах других игроков. Без мода раздел не работает").push("companion");
+        CAT_CHATTER_ENABLED = BUILDER
+                .comment("Коты разных игроков при встрече говорят друг о друге")
+                .define("chatter", true);
+        CAT_CHATTER_RANGE = BUILDER
+                .comment("С какого расстояния коты замечают друг друга, блоки")
+                .defineInRange("range", 10.0, 2.0, 32.0);
+        CAT_CHATTER_HEAR_RANGE = BUILDER
+                .comment("Игроки в таком радиусе видят реплику в чате, блоки")
+                .defineInRange("hearRange", 24.0, 4.0, 64.0);
+        CAT_CHATTER_COOLDOWN = BUILDER
+                .comment("Пауза между разговорами одной пары котов, секунды")
+                .defineInRange("cooldownSeconds", 300, 10, 86400);
+        CAT_CHATTER_REPLY_TICKS = BUILDER
+                .comment("Через сколько тиков отвечает второй кот")
+                .defineInRange("replyTicks", 60, 1, 600);
+        BUILDER.pop();
+    }
+
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_ENABLED;
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_CREATIVE_BYPASS;
     public static final ModConfigSpec.IntValue KNOWLEDGE_DEFAULT_STAGE;
@@ -760,6 +786,11 @@ public final class VivaConfig {
     }
 
     // --- knowledge ---
+    public static boolean catChatterEnabled() { return b(CAT_CHATTER_ENABLED); }
+    public static double catChatterRange() { return d(CAT_CHATTER_RANGE); }
+    public static double catChatterHearRange() { return d(CAT_CHATTER_HEAR_RANGE); }
+    public static int catChatterCooldownSeconds() { return i(CAT_CHATTER_COOLDOWN); }
+    public static int catChatterReplyTicks() { return i(CAT_CHATTER_REPLY_TICKS); }
     public static boolean knowledgeEnabled() { return b(KNOWLEDGE_ENABLED); }
     public static boolean knowledgeCreativeBypass() { return b(KNOWLEDGE_CREATIVE_BYPASS); }
     public static int knowledgeDefaultStage() { return i(KNOWLEDGE_DEFAULT_STAGE); }
