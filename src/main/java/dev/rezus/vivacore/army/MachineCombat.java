@@ -51,7 +51,7 @@ public final class MachineCombat {
         }
         LivingEntity target = m.getTarget();
         if (target == null || !target.isAlive() || !Factions.isTarget(m, target)
-                || m.distanceTo(target) > VivaConfig.machineFireRange(t) * 1.5 + 4) {
+                || m.distanceTo(target) > m.fireRange() * 1.5 + 4) {
             stopLaser();
             burstLeft = 0;
             return;
@@ -192,8 +192,8 @@ public final class MachineCombat {
             // пули — мгновенный выстрел без сущности (задача 9, тест 38)
             MachineType t = m.machine();
             byte tracer = t.weapon() == MachineType.Weapon.SNIPER ? ArmyNetwork.KIND_SNIPER : ArmyNetwork.KIND_BULLET;
-            Hitscan.fire(level, m, from, Hitscan.spread(m.getRandom(), dir, spread),
-                    VivaConfig.machineFireRange(t) * VivaConfig.armyHitscanRangeFactor(), damage, null, tracer);
+            Hitscan.fire(level, m, from, Hitscan.spread(m.getRandom(), dir, spread * m.spreadFactor()),
+                    m.fireRange() * VivaConfig.armyHitscanRangeFactor(), damage, null, tracer);
         } else {
             // ракеты, снаряд танка, сквозной снаряд тяжёлых — сущности, но не больше лимита на участок
             if (!ArmyLimits.canSpawnProjectile(level, from)) return;

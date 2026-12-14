@@ -41,7 +41,10 @@ public final class ArmyEntities {
         TYPES.put(MachineType.SCOUT_DRONE, SCOUT_DRONE);
         for (MachineType mt : MachineType.values()) {
             if (mt == MachineType.SCOUT_DRONE) continue;
-            if (mt.movement == MachineType.Movement.FLYING) {
+            if (mt == MachineType.HELICOPTER) {
+                TYPES.put(mt, VivaRegistries.ENTITIES.register(mt.id, () -> builder(
+                        EntityType.Builder.<AttackHelicopter>of((t, l) -> new AttackHelicopter(t, l, mt), MobCategory.MONSTER), mt)));
+            } else if (mt.movement == MachineType.Movement.FLYING) {
                 TYPES.put(mt, VivaRegistries.ENTITIES.register(mt.id, () -> builder(
                         EntityType.Builder.<FlyingMachine>of((t, l) -> new FlyingMachine(t, l, mt), MobCategory.MONSTER), mt)));
             } else {

@@ -113,6 +113,17 @@ public final class VivaConfig {
     public static final ModConfigSpec.BooleanValue ARMY_HITSCAN_BULLETS;
     public static final ModConfigSpec.IntValue ARMY_DIRECT_DRIVE;
     public static final ModConfigSpec.IntValue ARMY_SHUTDOWN_SECONDS;
+    public static final ModConfigSpec.DoubleValue ARMY_ALERT_RANGE;
+    public static final ModConfigSpec.IntValue ARMY_GRUDGE_TICKS;
+    public static final ModConfigSpec.DoubleValue HELI_CRUISE_HEIGHT;
+    public static final ModConfigSpec.DoubleValue HELI_ORBIT_RADIUS;
+    public static final ModConfigSpec.DoubleValue HELI_PATROL_RADIUS;
+    public static final ModConfigSpec.DoubleValue HELI_ATTACK_RANGE;
+    public static final ModConfigSpec.DoubleValue HELI_SEARCH_RANGE;
+    public static final ModConfigSpec.DoubleValue HELI_CLIMB_SPEED;
+    public static final ModConfigSpec.DoubleValue HELI_SPREAD_FACTOR;
+    public static final ModConfigSpec.IntValue HELI_RUN_INTERVAL;
+    public static final ModConfigSpec.DoubleValue HELI_RUN_HEIGHT_FACTOR;
     public static final ModConfigSpec.DoubleValue ARMY_HITSCAN_RANGE_FACTOR;
     public static final ModConfigSpec.DoubleValue ARMY_TRACER_SEND_RANGE;
     public static final ModConfigSpec.IntValue ARMY_MAX_PROJECTILES;
@@ -126,6 +137,8 @@ public final class VivaConfig {
     private static final java.util.Map<dev.rezus.vivacore.army.MachineType, Machine> MACHINES =
             new java.util.EnumMap<>(dev.rezus.vivacore.army.MachineType.class);
     private static final ModConfigSpec.DoubleValue[] heliRocket = new ModConfigSpec.DoubleValue[3];
+    private static final ModConfigSpec.DoubleValue[] heli = new ModConfigSpec.DoubleValue[8];
+    private static final ModConfigSpec.IntValue[] heliRun = new ModConfigSpec.IntValue[1];
     private static final ModConfigSpec.IntValue[] heliRocketCd = new ModConfigSpec.IntValue[1];
     private static final ModConfigSpec.DoubleValue[] tankPower = new ModConfigSpec.DoubleValue[1];
     private static final ModConfigSpec.DoubleValue[] heavyShield = new ModConfigSpec.DoubleValue[2];
@@ -254,6 +267,12 @@ public final class VivaConfig {
         ARMY_HITSCAN_BULLETS = BUILDER
                 .comment("Пули — мгновенный выстрел (true) или, как в задаче 7, снаряды-сущности (false; для сравнения нагрузки)")
                 .define("hitscanBullets", true);
+        ARMY_ALERT_RANGE = BUILDER
+                .comment("Машина, заметив врага, показывает его своим в таком радиусе, блоки (0 — каждый воюет сам)")
+                .defineInRange("alertRange", 32.0, 0.0, 128.0);
+        ARMY_GRUDGE_TICKS = BUILDER
+                .comment("Сколько тиков машина и её союзники атакуют того, кто её ударил, даже если его нет в списках целей")
+                .defineInRange("grudgeTicks", 400, 0, 12000);
         ARMY_HITSCAN_RANGE_FACTOR = BUILDER
                 .comment("Дальность мгновенного выстрела = дальность огня машины (army.<id>.fireRange) × это")
                 .defineInRange("hitscanRangeFactor", 1.5, 1.0, 4.0);
@@ -294,6 +313,17 @@ public final class VivaConfig {
                 heliRocket[1] = BUILDER.comment("сила взрыва (TNT = 4)").defineInRange("explosionPower", 2.0, 0.0, 8.0);
                 heliRocket[2] = BUILDER.defineInRange("speed", 1.6, 0.1, 10.0);
                 BUILDER.pop();
+                BUILDER.comment("Полёт и обстрел с высоты. Скорость — army.helicopter.speed, блоки за тик").push("flight");
+                heli[0] = BUILDER.comment("Высота над землёй, блоки").defineInRange("cruiseHeight", 26.0, 4.0, 128.0);
+                heli[1] = BUILDER.comment("Радиус круга вокруг цели, блоки").defineInRange("orbitRadius", 20.0, 4.0, 64.0);
+                heli[2] = BUILDER.comment("Радиус облёта точки появления, когда цели нет, блоки").defineInRange("patrolRadius", 32.0, 4.0, 128.0);
+                heli[3] = BUILDER.comment("Стреляет с такой дистанции, блоки (если fireRange больше — берётся он)").defineInRange("attackRange", 56.0, 8.0, 128.0);
+                heli[4] = BUILDER.comment("Замечает врагов на такой дистанции, блоки (если detectRange больше — берётся он)").defineInRange("searchRange", 64.0, 8.0, 128.0);
+                heli[5] = BUILDER.comment("Скорость набора высоты, блоки за тик").defineInRange("climbSpeed", 0.35, 0.05, 2.0);
+                heli[6] = BUILDER.comment("Разброс пулемёта = spreadDegrees × это: с высоты цель дальше").defineInRange("spreadFactor", 0.35, 0.0, 4.0);
+                heli[7] = BUILDER.comment("Высота захода над целью = cruiseHeight × это").defineInRange("runHeightFactor", 0.65, 0.2, 1.0);
+                heliRun[0] = BUILDER.comment("Раз в столько тиков — заход прямо над целью").defineInRange("runIntervalTicks", 200, 40, 12000);
+                BUILDER.pop();
             }
             if (t == dev.rezus.vivacore.army.MachineType.TANK) {
                 tankPower[0] = BUILDER.comment("Сила взрыва снаряда (TNT = 4)").defineInRange("explosionPower", 3.0, 0.0, 8.0);
@@ -310,6 +340,15 @@ public final class VivaConfig {
             }
             BUILDER.pop();
         }
+        HELI_CRUISE_HEIGHT = heli[0];
+        HELI_ORBIT_RADIUS = heli[1];
+        HELI_PATROL_RADIUS = heli[2];
+        HELI_ATTACK_RANGE = heli[3];
+        HELI_SEARCH_RANGE = heli[4];
+        HELI_CLIMB_SPEED = heli[5];
+        HELI_SPREAD_FACTOR = heli[6];
+        HELI_RUN_HEIGHT_FACTOR = heli[7];
+        HELI_RUN_INTERVAL = heliRun[0];
         HELI_ROCKET_DAMAGE = heliRocket[0];
         HELI_ROCKET_POWER = heliRocket[1];
         HELI_ROCKET_SPEED = heliRocket[2];
@@ -619,6 +658,17 @@ public final class VivaConfig {
     public static int machineBurstGap(dev.rezus.vivacore.army.MachineType t) { return i(MACHINES.get(t).burstGap()); }
     public static double machineSpread(dev.rezus.vivacore.army.MachineType t) { return d(MACHINES.get(t).spread()); }
     public static double machineProjectileSpeed(dev.rezus.vivacore.army.MachineType t) { return d(MACHINES.get(t).projectileSpeed()); }
+    public static double armyAlertRange() { return d(ARMY_ALERT_RANGE); }
+    public static int armyGrudgeTicks() { return i(ARMY_GRUDGE_TICKS); }
+    public static double heliCruiseHeight() { return d(HELI_CRUISE_HEIGHT); }
+    public static double heliOrbitRadius() { return d(HELI_ORBIT_RADIUS); }
+    public static double heliPatrolRadius() { return d(HELI_PATROL_RADIUS); }
+    public static double heliAttackRange() { return d(HELI_ATTACK_RANGE); }
+    public static double heliSearchRange() { return d(HELI_SEARCH_RANGE); }
+    public static double heliClimbSpeed() { return d(HELI_CLIMB_SPEED); }
+    public static double heliSpreadFactor() { return d(HELI_SPREAD_FACTOR); }
+    public static double heliRunHeightFactor() { return d(HELI_RUN_HEIGHT_FACTOR); }
+    public static int heliRunInterval() { return i(HELI_RUN_INTERVAL); }
     public static double heliRocketDamage() { return d(HELI_ROCKET_DAMAGE); }
     public static int heliRocketCooldown() { return i(HELI_ROCKET_COOLDOWN); }
     public static double heliRocketPower() { return d(HELI_ROCKET_POWER); }

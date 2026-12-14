@@ -20,6 +20,7 @@ import net.neoforged.neoforge.common.NeoForge;
  *       в лог: «Viva Core: MSPT …». Для замера нагрузки армии (тест 27).</li>
  *   <li>{@code knowledge} — сцена задачи 12 (тест 12): отказ над хотбаром, «???» в инвентаре, Jade, «Вы изучили».
  *       Кадры: {@code -PvivaDevShots=100,130,165,215,250}.</li>
+ *   <li>{@code helicopter} — вертолёт обстреливает разбойников с высоты (тест 24).</li>
  * </ul>
  */
 public final class DevScreenshots {
@@ -56,6 +57,7 @@ public final class DevScreenshots {
         if (action == null || server == null) return;
         java.util.UUID id = mc.player.getUUID();
         if ("knowledge".equals(action)) KnowledgeDevScene.tick(mc, server, ticksInWorld);
+        if ("helicopter".equals(action)) ArmyDevScene.tick(mc, server, ticksInWorld);
         if ("wave".equals(action) && ticksInWorld == 130) {
             server.execute(() -> {
                 var sp = server.getPlayerList().getPlayer(id);

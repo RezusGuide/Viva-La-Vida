@@ -67,6 +67,8 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
     private long shutdownAt = -1;
     /** Машина отключилась (отмена программы): без дропа и опыта. */
     private boolean shutDown;
+    /** Вызвана яйцом или командой, когда программа уже была отменена, — не отключается. */
+    private boolean keepAfterCancel;
     private int noPlayerTicks;
     /** Оружие (задача 7). */
     final MachineCombat combat = new MachineCombat(this);
@@ -112,12 +114,69 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
             goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, 24f));
             return;
         }
-        goalSelector.addGoal(1, new ApproachTargetGoal(this));
-        goalSelector.addGoal(2, new PatrolGoal(this));
+        addMovementGoals();
         goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 16f));
         goalSelector.addGoal(4, new RandomLookAroundGoal(this));
-        if (machine.weapon() != MachineType.Weapon.NONE) {
-            targetSelector.addGoal(1, new FactionTargetGoal(this));
+        // и безоружные дроны тоже: заметив врага, они зовут своих рядом (alertAllies)
+        targetSelector.addGoal(1, new FactionTargetGoal(this));
+    }
+
+    /** Движение: подойти к цели и патруль. У вертолёта — своё. */
+    protected void addMovementGoals() {
+        goalSelector.addGoal(1, new ApproachTargetGoal(this));
+        goalSelector.addGoal(2, new PatrolGoal(this));
+    }
+
+    /** Дистанция огня (конфиг army.&lt;id&gt;.fireRange). */
+    public double fireRange() {
+        return VivaConfig.machineFireRange(machine);
+    }
+
+    /** Дальность обнаружения (конфиг army.&lt;id&gt;.detectRange). */
+    public double detectRange() {
+        return VivaConfig.machineDetectRange(machine);
+    }
+
+    /** Множитель разброса пуль. */
+    public double spreadFactor() {
+        return 1.0;
+    }
+
+    // ---------------------------------------------------------------- свои и обидчики
+
+    /** Кто недавно ударил машину: на army.combat.grudgeTicks он — цель, даже если его нет в списках сторон. */
+    @Nullable
+    private java.util.UUID grudge;
+    private long grudgeUntil;
+
+    /** Этот недавно напал на машину. */
+    boolean hasGrudge(net.minecraft.world.entity.Entity e) {
+        return grudge != null && level().getGameTime() < grudgeUntil && grudge.equals(e.getUUID());
+    }
+
+    private void remember(net.minecraft.world.entity.LivingEntity attacker) {
+        grudge = attacker.getUUID();
+        grudgeUntil = level().getGameTime() + VivaConfig.armyGrudgeTicks();
+    }
+
+    /** На какой дистанции машина держит уже выбранную цель. */
+    double keepRange() {
+        return Math.max(detectRange(), VivaConfig.armyAlertRange()) * 1.25;
+    }
+
+    /**
+     * Показать цель своим рядом (army.combat.alertRange): тем, кто её сам не видит, — раньше из группы стреляли только
+     * те, у кого враг был на прямой видимости, остальные стояли.
+     */
+    void alertAllies(net.minecraft.world.entity.LivingEntity target) {
+        double r = VivaConfig.armyAlertRange();
+        if (r <= 0) return;
+        boolean offender = hasGrudge(target);
+        for (OrionMachine ally : level().getEntitiesOfClass(OrionMachine.class, getBoundingBox().inflate(r),
+                a -> a != this && a.isAlive() && !a.isNoAi() && Factions.sameSide(this, a))) {
+            if (ally.getTarget() != null && ally.getTarget().isAlive()) continue;
+            if (offender) ally.remember(target);
+            if (Factions.isTarget(ally, target) && ally.distanceTo(target) <= ally.keepRange()) ally.setTarget(target);
         }
     }
 
@@ -145,7 +204,19 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
         if (machine.shielded() && isHitFromFront(source)) {
             amount *= (float) VivaConfig.heavyFrontMultiplier();
         }
-        return super.hurt(source, amount);
+        // свои ракеты и снаряды не ранят ни стрелка, ни союзников: раньше вертолёт подрывал себя взрывом под собой
+        if (source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION) && source.getEntity() instanceof OrionMachine m
+                && (m == this || Factions.sameSide(this, m))) {
+            return false;
+        }
+        boolean hurt = super.hurt(source, amount);
+        if (hurt && isAlive() && machine.movement != MachineType.Movement.STATIC
+                && source.getEntity() instanceof net.minecraft.world.entity.LivingEntity attacker && Factions.canBeTarget(this, attacker)) {
+            remember(attacker);
+            if (getTarget() == null || !getTarget().isAlive()) setTarget(attacker);
+            alertAllies(attacker);
+        }
+        return hurt;
     }
 
     public boolean isHitFromFront(net.minecraft.world.damagesource.DamageSource source) {
@@ -193,12 +264,37 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
     @Nullable
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType,
                                         @Nullable SpawnGroupData data) {
-        home = blockPosition();
         applyConfig(true);
+        boolean byHand = spawnType == MobSpawnType.SPAWN_EGG || spawnType == MobSpawnType.COMMAND || spawnType == MobSpawnType.DISPENSER;
+        if (byHand) {
+            // яйцо или команда при уже отменённой программе: машину вызвали нарочно, отключать её не за что
+            keepAfterCancel = Orion.isProgramCancelled(level.getLevel().getServer());
+            leaveBlocks(level);
+        }
+        home = blockPosition();
         if (machine.boss()) {
             setPersistenceRequired();
         }
         return super.finalizeSpawn(level, difficulty, spawnType, data);
+    }
+
+    /**
+     * Яйцо проверяет место по точке, а хитбокс техники — до 5 блоков: у склона или дерева машина появлялась внутри блоков
+     * и задыхалась. Ищем ближайшее свободное место: выше и в стороны.
+     */
+    private void leaveBlocks(ServerLevelAccessor level) {
+        if (level.noCollision(this)) return;
+        for (int up = 0; up <= 12; up++) {
+            for (int r = 0; r <= 4; r++) {
+                for (int a = 0; a < (r == 0 ? 1 : 8); a++) {
+                    double x = Math.round(Math.cos(a * Math.PI / 4) * r), z = Math.round(Math.sin(a * Math.PI / 4) * r);
+                    if (level.noCollision(this, getBoundingBox().move(x, up, z))) {
+                        setPos(getX() + x, getY() + up, getZ() + z);
+                        return;
+                    }
+                }
+            }
+        }
     }
 
     /** Хитбокс из конфига army.&lt;id&gt;.hitboxWidth / hitboxHeight (размер типа сущности задан до загрузки конфига). */
@@ -222,7 +318,7 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
         setBase(Attributes.MOVEMENT_SPEED, machine.movement == MachineType.Movement.FLYING ? speed / 2 : speed);
         setBase(Attributes.FLYING_SPEED, speed);
         setBase(Attributes.ARMOR, VivaConfig.machineArmor(machine));
-        setBase(Attributes.FOLLOW_RANGE, Math.max(VivaConfig.machineDetectRange(machine), 1));
+        setBase(Attributes.FOLLOW_RANGE, Math.max(detectRange(), 1));
         if (heal || getHealth() > getMaxHealth()) setHealth(getMaxHealth());
     }
 
@@ -260,7 +356,7 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
      * этого момента отменяет отключение.
      */
     protected void updateSleep() {
-        if (machine.infected || !(level() instanceof ServerLevel server) || !isAlive()) return;
+        if (machine.infected || keepAfterCancel || !(level() instanceof ServerLevel server) || !isAlive()) return;
         if (sleptByOrion) {
             sleptByOrion = false; // машина из старого сохранения, усыплённая NoAI
             setNoAi(false);
@@ -336,6 +432,7 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
         super.addAdditionalSaveData(tag);
         if (home != null) tag.put("vivacore:home", NbtUtils.writeBlockPos(home));
         tag.putBoolean("vivacore:slept_by_orion", sleptByOrion);
+        tag.putBoolean("vivacore:keep_after_cancel", keepAfterCancel);
     }
 
     @Override
@@ -343,6 +440,7 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
         super.readAdditionalSaveData(tag);
         NbtUtils.readBlockPos(tag, "vivacore:home").ifPresent(p -> home = p);
         sleptByOrion = tag.getBoolean("vivacore:slept_by_orion");
+        keepAfterCancel = tag.getBoolean("vivacore:keep_after_cancel");
     }
 
     @Nullable
@@ -394,9 +492,13 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
      * LivingDestroyBlockEvent (его фильтруют защита построек и приваты).
      */
     void breakSoftBlocksAhead() {
-        if (!(level() instanceof ServerLevel server) || !ArmyRules.griefing(server)) return;
         float yaw = getYRot() * Mth.DEG_TO_RAD;
-        net.minecraft.world.phys.AABB ahead = getBoundingBox().move(-Mth.sin(yaw), 0, Mth.cos(yaw)).deflate(0.05, 0, 0.05);
+        breakSoftBlocks(getBoundingBox().move(-Mth.sin(yaw), 0, Mth.cos(yaw)).deflate(0.05, 0, 0.05));
+    }
+
+    /** Мягкое внутри коробки — то же правило и та же защита. */
+    void breakSoftBlocks(net.minecraft.world.phys.AABB ahead) {
+        if (!(level() instanceof ServerLevel server) || !ArmyRules.griefing(server)) return;
         for (BlockPos p : BlockPos.betweenClosed(Mth.floor(ahead.minX), Mth.floor(ahead.minY), Mth.floor(ahead.minZ),
                 Mth.floor(ahead.maxX), Mth.floor(ahead.maxY), Mth.floor(ahead.maxZ))) {
             var state = server.getBlockState(p);
@@ -485,7 +587,7 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
             if (m.machine.movement == MachineType.Movement.GROUND || m.machine.movement == MachineType.Movement.FLYING) {
                 m.setYBodyRot(m.yHeadRot);
             }
-            double fire = VivaConfig.machineFireRange(m.machine);
+            double fire = m.fireRange();
             double dist = m.distanceTo(target);
             if (m.machine.weapon() == MachineType.Weapon.SWARM) {
                 // рой — облако: летит прямо на цель без поиска пути (путь до тела цели часто не строится)
@@ -536,10 +638,10 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
             if ((m.tickCount + m.getId()) % 10 != 0) return false;
             var current = m.getTarget();
             if (current != null && current.isAlive() && Factions.isTarget(m, current)
-                    && m.distanceTo(current) <= VivaConfig.machineDetectRange(m.machine) * 1.25) {
+                    && m.distanceTo(current) <= m.keepRange()) {
                 return false;
             }
-            double range = VivaConfig.machineDetectRange(m.machine);
+            double range = m.detectRange();
             net.minecraft.world.entity.LivingEntity best = null;
             double bestDist = Double.MAX_VALUE;
             for (var e : m.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
@@ -551,6 +653,7 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
                 }
             }
             m.setTarget(best);
+            if (best != null) m.alertAllies(best);
             return false;
         }
     }

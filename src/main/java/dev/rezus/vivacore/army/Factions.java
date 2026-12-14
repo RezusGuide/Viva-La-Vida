@@ -41,14 +41,20 @@ public final class Factions {
 
     /** Цель ли entity для машины shooter (по спискам конфига её стороны). */
     public static boolean isTarget(OrionMachine shooter, Entity e) {
-        if (e == shooter || !(e instanceof LivingEntity living) || !living.isAlive() || sameSide(shooter, e)) {
-            return false;
-        }
+        if (!canBeTarget(shooter, e)) return false;
+        if (shooter.hasGrudge(e)) return true;
         List<? extends String> rules = VivaConfig.armyTargets(shooter.machine().infected);
         for (String rule : rules) {
             if (matches(rule.trim(), e)) return true;
         }
         return false;
+    }
+
+    /** Живой, не свой и не игрок в творческом режиме — такого вообще можно атаковать (в том числе в ответ на удар). */
+    static boolean canBeTarget(OrionMachine shooter, Entity e) {
+        return e != shooter && e instanceof LivingEntity living && living.isAlive() && !sameSide(shooter, e)
+                && !(e instanceof Player p && (p.isCreative() || p.isSpectator()))
+                && !(isInfected(shooter) && isSporeMob(e)); // заражённых машин и мобов Spore ведёт одно заражение
     }
 
     static boolean matches(String rule, Entity e) {
