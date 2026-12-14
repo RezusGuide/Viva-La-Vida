@@ -7,6 +7,8 @@ public final class VivaClientConfig {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
     public static final ModConfigSpec.IntValue SWARM_UNITS;
+    /** Символ Живы: солнце и росток — решение Батыра (15.12.2026). */
+    public static final int DEFAULT_EMBLEM = 2;
     public static final ModConfigSpec.IntValue TABLET_EMBLEM;
     public static final ModConfigSpec.DoubleValue TRACER_SPEED;
     public static final ModConfigSpec.DoubleValue TRACER_LENGTH;
@@ -38,7 +40,7 @@ public final class VivaClientConfig {
         BUILDER.comment("Планшет знаний (задача 13)").push("tablet");
         TABLET_EMBLEM = BUILDER
                 .comment("Символ Живы на знамёнах: 1 — ветвь, 2 — солнце и росток, 3 — колосья")
-                .defineInRange("emblem", 2, 1, 3);
+                .defineInRange("emblem", DEFAULT_EMBLEM, 1, 3);
         BUILDER.pop();
     }
 
