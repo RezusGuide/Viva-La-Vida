@@ -1,0 +1,151 @@
+package dev.rezus.vivacore.knowledge;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import dev.rezus.vivacore.VivaCore;
+import dev.rezus.vivacore.stage.Stages;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+
+/**
+ * Читает data/vivacore/knowledge/*.json (старт сервера и /reload). Теги в момент чтения ещё не готовы, поэтому здесь —
+ * только JSON, а разбор id и тегов — {@link #resolve}. Ошибка в файле — WARN с именем файла, остальные работают.
+ */
+public final class KnowledgeLoader extends SimpleJsonResourceReloadListener {
+    public static final String DIR = "knowledge";
+    private Map<String, JsonElement> raw = Map.of();
+
+    public KnowledgeLoader() {
+        super(new Gson(), DIR);
+    }
+
+    @Override
+    protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
+        Map<String, JsonElement> m = new TreeMap<>();
+        // у других модов может быть своя папка knowledge — читаем только нашу
+        files.forEach((id, json) -> { if (id.getNamespace().equals(VivaCore.MOD_ID)) m.put(id.getPath(), json); });
+        raw = m;
+        KnowledgeManager.markDirty();
+    }
+
+    /** Разбор всех прочитанных файлов. Вызывать, когда теги загружены. */
+    KnowledgeIndex resolve() {
+        List<Knowledge> out = new ArrayList<>();
+        raw.forEach((id, json) -> {
+            try {
+                out.add(parse(id, json));
+            } catch (JsonParseException | IllegalArgumentException e) {
+                warn(id, "файл пропущен: " + e.getMessage());
+            }
+        });
+        KnowledgeIndex index = new KnowledgeIndex(out);
+        index.duplicates().forEach((item, list) -> VivaCore.LOGGER.warn(
+                "Viva Core, знания: предмет {} входит сразу в несколько знаний: {} — хватит любого из них",
+                BuiltInRegistries.ITEM.getKey(item), list.stream().map(Knowledge::id).toList()));
+        return index;
+    }
+
+    /** Один файл. Открыт для тестов. */
+    static Knowledge parse(String id, JsonElement element) {
+        JsonObject o = GsonHelper.convertToJsonObject(element, "knowledge");
+        String stageName = GsonHelper.getAsString(o, "stage");
+        int stage = Stages.parse(stageName);
+        if (stage == 0) throw new JsonParseException("неизвестная стадия «" + stageName + "», есть: " + Stages.NAMES);
+
+        Set<Item> items = ids(id, o, "items", BuiltInRegistries.ITEM);
+        items.remove(Items.AIR);
+        Set<Block> blocks = ids(id, o, "blocks", BuiltInRegistries.BLOCK);
+        for (Item i : items) if (i instanceof BlockItem bi) blocks.add(bi.getBlock());
+        blocks.remove(Blocks.AIR);
+        Set<EntityType<?>> entities = ids(id, o, "entities", BuiltInRegistries.ENTITY_TYPE);
+        if (items.isEmpty() && blocks.isEmpty() && entities.isEmpty()) {
+            warn(id, "знание пустое: ни одного существующего предмета, блока или сущности");
+        }
+        return new Knowledge(id, GsonHelper.getAsString(o, "name"), GsonHelper.getAsString(o, "text", ""),
+                GsonHelper.getAsString(o, "hint", ""), stage, items, blocks, entities, rules(id, o));
+    }
+
+    private static List<LearnRule> rules(String id, JsonObject o) {
+        List<LearnRule> out = new ArrayList<>();
+        if (!o.has("learn")) {
+            for (LearnRule.Type t : LearnRule.Type.values()) out.add(new LearnRule(t, null));
+            return out;
+        }
+        for (JsonElement e : GsonHelper.getAsJsonArray(o, "learn")) {
+            JsonObject r = GsonHelper.convertToJsonObject(e, "learn");
+            String name = GsonHelper.getAsString(r, "type");
+            LearnRule.Type type = LearnRule.Type.byName(name);
+            if (type == null) {
+                warn(id, "неизвестный способ изучения «" + name + "» — пропущен");
+                continue;
+            }
+            ResourceLocation target = null;
+            for (String key : List.of("recipe", "item", "block", "entity")) {
+                if (!r.has(key)) continue;
+                target = ResourceLocation.parse(GsonHelper.getAsString(r, key));
+                boolean exists = switch (key) {
+                    case "item" -> BuiltInRegistries.ITEM.containsKey(target);
+                    case "block" -> BuiltInRegistries.BLOCK.containsKey(target);
+                    case "entity" -> BuiltInRegistries.ENTITY_TYPE.containsKey(target);
+                    default -> true; // рецепт проверим при сборке списка рецептов
+                };
+                if (!exists) warn(id, "в способе «" + name + "» нет такого id: " + target);
+            }
+            out.add(new LearnRule(type, target));
+        }
+        return out;
+    }
+
+    /** Список id и #тегов. Неизвестный id или пустой тег — WARN, не ошибка. */
+    private static <T> Set<T> ids(String id, JsonObject o, String field, Registry<T> registry) {
+        Set<T> out = new LinkedHashSet<>();
+        if (!o.has(field)) return out;
+        for (JsonElement e : GsonHelper.getAsJsonArray(o, field)) {
+            String s = GsonHelper.convertToString(e, field);
+            boolean tag = s.startsWith("#");
+            ResourceLocation rl = ResourceLocation.tryParse(tag ? s.substring(1) : s);
+            if (rl == null) {
+                warn(id, field + ": неправильный id «" + s + "»");
+            } else if (tag) {
+                int before = out.size();
+                for (Holder<T> h : registry.getTagOrEmpty(TagKey.create(registry.key(), rl))) out.add(h.value());
+                if (out.size() == before) warn(id, field + ": тег " + s + " пустой или не существует");
+            } else if (!registry.containsKey(rl)) {
+                warn(id, field + ": неизвестный id " + rl);
+            } else {
+                out.add(registry.get(rl));
+            }
+        }
+        return out;
+    }
+
+    static void warn(String id, String message) {
+        VivaCore.LOGGER.warn("Viva Core, знания: {}/{}.json — {}", DIR, id, message);
+    }
+
+    Map<String, JsonElement> raw() {
+        return new LinkedHashMap<>(raw);
+    }
+}

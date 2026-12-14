@@ -68,6 +68,34 @@ public final class VivaRegistries {
                     .copyOnDeath()
                     .build());
 
+    // --- знания (заметка «07 Книга знаний», тесты 11–13) ---
+
+    /** Какие предметы игрок хоть раз держал в инвентаре: «найдено 2 из 3». */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<dev.rezus.vivacore.knowledge.KnowledgeProgress>> KNOWLEDGE_PROGRESS =
+            ATTACHMENTS.register("knowledge_progress", () -> AttachmentType.builder(() -> new dev.rezus.vivacore.knowledge.KnowledgeProgress())
+                    .serialize(dev.rezus.vivacore.knowledge.KnowledgeProgress.CODEC)
+                    .copyOnDeath()
+                    .build());
+
+    /** Знание на «Странице знания» — id файла. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> KNOWLEDGE_ID =
+            DATA_COMPONENTS.register("knowledge", () -> DataComponentType.<String>builder()
+                    .persistent(com.mojang.serialization.Codec.STRING)
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8)
+                    .build());
+
+    /** Что записано в «Кристалл памяти». */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<dev.rezus.vivacore.knowledge.item.MemoryCrystal>> MEMORY =
+            DATA_COMPONENTS.register("memory", () -> DataComponentType.<dev.rezus.vivacore.knowledge.item.MemoryCrystal>builder()
+                    .persistent(dev.rezus.vivacore.knowledge.item.MemoryCrystal.CODEC)
+                    .networkSynchronized(dev.rezus.vivacore.knowledge.item.MemoryCrystal.STREAM_CODEC)
+                    .build());
+
+    public static final DeferredItem<dev.rezus.vivacore.knowledge.item.KnowledgePageItem> KNOWLEDGE_PAGE = ITEMS.register("knowledge_page",
+            () -> new dev.rezus.vivacore.knowledge.item.KnowledgePageItem(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<dev.rezus.vivacore.knowledge.item.MemoryCrystalItem> MEMORY_CRYSTAL = ITEMS.register("memory_crystal",
+            () -> new dev.rezus.vivacore.knowledge.item.MemoryCrystalItem(new Item.Properties().stacksTo(1)));
+
     /** Владелец чипа «Жива». */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ZhivaChipItem.Owner>> CHIP_OWNER =
             DATA_COMPONENTS.register("chip_owner", () -> DataComponentType.<ZhivaChipItem.Owner>builder()
@@ -98,6 +126,8 @@ public final class VivaRegistries {
                         out.accept(IMPLANT_DEVICE_ITEM.get());
                         dev.rezus.vivacore.orion.block.OrionBlocks.items().forEach(i -> out.accept(i.get()));
                         dev.rezus.vivacore.orion.OrionItems.all().forEach(i -> out.accept(i.get()));
+                        out.accept(KNOWLEDGE_PAGE.get());
+                        out.accept(MEMORY_CRYSTAL.get());
                     })
                     .build());
 

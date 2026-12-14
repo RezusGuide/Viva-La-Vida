@@ -1,0 +1,20 @@
+{
+  "name": "vivacore.knowledge.bread",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:bread"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.bread.hint",
+  "text": "vivacore.knowledge.bread.text"
+}

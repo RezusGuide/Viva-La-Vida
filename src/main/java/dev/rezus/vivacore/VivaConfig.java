@@ -449,6 +449,83 @@ public final class VivaConfig {
         BUILDER.pop();
     }
 
+    // --- knowledge: знания и стадии сервера (заметка «07 Книга знаний», тесты 11–13) ---
+    /** Неизвестные предметы в JEI: подпись «???» или нет в списке совсем. */
+    public enum RecipeViewer { QUESTION_MARKS, HIDDEN }
+
+    public static final ModConfigSpec.BooleanValue KNOWLEDGE_ENABLED;
+    public static final ModConfigSpec.BooleanValue KNOWLEDGE_CREATIVE_BYPASS;
+    public static final ModConfigSpec.IntValue KNOWLEDGE_DEFAULT_STAGE;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> KNOWLEDGE_ITEM_STAGES;
+    public static final ModConfigSpec.EnumValue<RecipeViewer> KNOWLEDGE_RECIPE_VIEWER;
+    public static final ModConfigSpec.IntValue KNOWLEDGE_LOOK_TICKS;
+    public static final ModConfigSpec.IntValue KNOWLEDGE_LOOK_INTERVAL;
+    public static final ModConfigSpec.DoubleValue KNOWLEDGE_LOOK_BLOCK_RANGE;
+    public static final ModConfigSpec.DoubleValue KNOWLEDGE_LOOK_ENTITY_RANGE;
+    public static final ModConfigSpec.IntValue KNOWLEDGE_INVENTORY_INTERVAL;
+    public static final ModConfigSpec.BooleanValue KNOWLEDGE_CRYSTAL_CONSUMED;
+    public static final ModConfigSpec.IntValue KNOWLEDGE_COMMAND_PERMISSION;
+
+    static {
+        BUILDER.comment("Знания игроков: файлы — data/vivacore/knowledge, инструкция — docs/knowledge.md").push("knowledge");
+        KNOWLEDGE_ENABLED = BUILDER
+                .comment("Включить запреты и изучение. false — всё доступно всем, изученное не теряется")
+                .define("enabled", true);
+        KNOWLEDGE_CREATIVE_BYPASS = BUILDER
+                .comment("Творческий режим не проверяет знания")
+                .define("creativeBypass", true);
+        KNOWLEDGE_DEFAULT_STAGE = BUILDER
+                .comment("Стадия предметов, которых нет ни в одном знании и ни в одной строке itemStages (1 = открыты сразу)")
+                .defineInRange("defaultStage", 1, 1, 5);
+        KNOWLEDGE_ITEM_STAGES = BUILDER
+                .comment("Стадия предметов и блоков без знания. Строка «что=стадия»:",
+                        "  minecraft:blaze_rod=ponimanie — один предмет; create=samosoznanie — весь мод; create*=samosoznanie — все моды с таким началом id.",
+                        "Побеждает самое точное. Стадия: rozhdenie, pervye_shagi, samosoznanie, ponimanie, ozarenie или число 1–5.",
+                        "Предмет, который есть в знании, проверяется только по знанию — строки отсюда на него не действуют.")
+                .defineListAllowEmpty("itemStages", java.util.List.of(
+                        // стадия 3 — Create и его дополнения
+                        "create*=samosoznanie", "copycats=samosoznanie", "bits_n_bobs=samosoznanie", "bits_n_tracks=samosoznanie",
+                        "bellsandwhistles=samosoznanie", "dndecor=samosoznanie", "dndesires=samosoznanie", "gnkinetics=samosoznanie",
+                        "sliceanddice=samosoznanie", "escalated=samosoznanie", "mechanical_botany=samosoznanie", "rubberworks=samosoznanie",
+                        "irons_arms_n_artifice=samosoznanie",
+                        // стадия 4 — латунь и всё после
+                        "create:brass_ingot=ponimanie", "create:brass_nugget=ponimanie", "create:brass_sheet=ponimanie",
+                        "create:brass_block=ponimanie", "create:brass_casing=ponimanie", "create:brass_hand=ponimanie",
+                        "create:electron_tube=ponimanie", "create:precision_mechanism=ponimanie", "create:mechanical_arm=ponimanie",
+                        "create:mechanical_crafter=ponimanie", "create:deployer=ponimanie",
+                        "create_aeronautics*=ponimanie", "aeronautics*=ponimanie", "simulated*=ponimanie", "aero*=ponimanie",
+                        "immersive_aircraft=ponimanie", "create_new_age=ponimanie", "createdieselgenerators=ponimanie", "petrochem=ponimanie",
+                        "powergrid=ponimanie", "electroenergetics=ponimanie", "createaddition=ponimanie", "createpropulsion=ponimanie",
+                        "create_submarine=ponimanie", "create_abyss=ponimanie", "create_high_seas=ponimanie", "createornithopterglider=ponimanie",
+                        "createrailwaysnavigator=ponimanie", "create_train_parts=ponimanie", "drivebywire*=ponimanie", "cgs=ponimanie"),
+                        () -> "minecraft:stick=rozhdenie", o -> o instanceof String);
+        KNOWLEDGE_RECIPE_VIEWER = BUILDER
+                .comment("Неизвестные предметы в JEI: QUESTION_MARKS — видны с подписью «???», HIDDEN — нет в списке, пока не изучены")
+                .defineEnum("recipeViewer", RecipeViewer.QUESTION_MARKS);
+        KNOWLEDGE_LOOK_TICKS = BUILDER
+                .comment("Сколько тиков без перерыва смотреть, чтобы изучить (30 = 1,5 секунды)")
+                .defineInRange("lookTicks", 30, 1, 1200);
+        KNOWLEDGE_LOOK_INTERVAL = BUILDER
+                .comment("Как часто (в тиках) проверять, куда смотрит игрок")
+                .defineInRange("lookCheckTicks", 5, 1, 100);
+        KNOWLEDGE_LOOK_BLOCK_RANGE = BUILDER
+                .comment("С какого расстояния (в блоках) изучается блок")
+                .defineInRange("lookBlockRange", 8.0, 1.0, 64.0);
+        KNOWLEDGE_LOOK_ENTITY_RANGE = BUILDER
+                .comment("С какого расстояния (в блоках) изучается моб или предмет в руках другого игрока")
+                .defineInRange("lookEntityRange", 16.0, 1.0, 64.0);
+        KNOWLEDGE_INVENTORY_INTERVAL = BUILDER
+                .comment("Как часто (в тиках) проверять инвентарь: находки и ингредиенты, взятые не с земли (сундук, другой игрок)")
+                .defineInRange("inventoryCheckTicks", 20, 1, 1200);
+        KNOWLEDGE_CRYSTAL_CONSUMED = BUILDER
+                .comment("«Кристалл памяти» расходуется при изучении; false — остаётся пустым")
+                .define("crystalConsumed", true);
+        KNOWLEDGE_COMMAND_PERMISSION = BUILDER
+                .comment("Уровень прав для /viva knowledge status, list, grant, revoke, page")
+                .defineInRange("commandPermissionLevel", 2, 0, 4);
+        BUILDER.pop();
+    }
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private VivaConfig() {}
@@ -631,4 +708,18 @@ public final class VivaConfig {
     public static double zhivaDeviceReach() {
         return SPEC.isLoaded() ? ZHIVA_DEVICE_REACH.get() : ZHIVA_DEVICE_REACH.getDefault();
     }
+
+    // --- knowledge ---
+    public static boolean knowledgeEnabled() { return b(KNOWLEDGE_ENABLED); }
+    public static boolean knowledgeCreativeBypass() { return b(KNOWLEDGE_CREATIVE_BYPASS); }
+    public static int knowledgeDefaultStage() { return i(KNOWLEDGE_DEFAULT_STAGE); }
+    public static java.util.List<? extends String> knowledgeItemStages() { return c(KNOWLEDGE_ITEM_STAGES); }
+    public static RecipeViewer knowledgeRecipeViewer() { return c(KNOWLEDGE_RECIPE_VIEWER); }
+    public static int knowledgeLookTicks() { return i(KNOWLEDGE_LOOK_TICKS); }
+    public static int knowledgeLookInterval() { return i(KNOWLEDGE_LOOK_INTERVAL); }
+    public static double knowledgeLookBlockRange() { return d(KNOWLEDGE_LOOK_BLOCK_RANGE); }
+    public static double knowledgeLookEntityRange() { return d(KNOWLEDGE_LOOK_ENTITY_RANGE); }
+    public static int knowledgeInventoryInterval() { return i(KNOWLEDGE_INVENTORY_INTERVAL); }
+    public static boolean knowledgeCrystalConsumed() { return b(KNOWLEDGE_CRYSTAL_CONSUMED); }
+    public static int knowledgeCommandPermission() { return i(KNOWLEDGE_COMMAND_PERMISSION); }
 }

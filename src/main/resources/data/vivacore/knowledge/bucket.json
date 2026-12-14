@@ -1,0 +1,20 @@
+{
+  "name": "vivacore.knowledge.bucket",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:bucket",
+    "minecraft:water_bucket",
+    "minecraft:lava_bucket",
+    "minecraft:milk_bucket"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.bucket.hint",
+  "text": "vivacore.knowledge.bucket.text"
+}

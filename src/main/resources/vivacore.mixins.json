@@ -13,7 +13,13 @@
     "FireBlockMixin",
     "FlowingFluidMixin",
     "GeneratingKineticBlockEntityMixin",
+    "KnowledgeArmorSlotMixin",
+    "KnowledgeMenuMixin",
+    "KnowledgeSlotMixin",
     "WaterWheelBlockEntityMixin"
+  ],
+  "client": [
+    "KnowledgeGuiMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.furnace",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:furnace"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.furnace.hint",
+  "text": "vivacore.knowledge.furnace.text"
+}

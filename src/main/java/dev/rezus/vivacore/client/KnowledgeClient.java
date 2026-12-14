@@ -1,0 +1,72 @@
+package dev.rezus.vivacore.client;
+
+import com.alessandro.astages.api.event.sync.ClientSynchronizeServerStagesEvent;
+import com.alessandro.astages.api.event.sync.ClientSynchronizeStagesEvent;
+import com.mojang.datafixers.util.Either;
+import dev.rezus.vivacore.knowledge.ClientKnowledge;
+import dev.rezus.vivacore.knowledge.Knowledge;
+import dev.rezus.vivacore.knowledge.KnowledgeAccess;
+import dev.rezus.vivacore.knowledge.KnowledgeIndex;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.RenderTooltipEvent;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+
+/**
+ * Клиент: «???» вместо названия и описания неизвестного предмета. Иконка обычная (решено в заметке 07).
+ * Название над хотбаром — KnowledgeGuiMixin, Jade и JEI — client/compat.
+ */
+public final class KnowledgeClient {
+    private KnowledgeClient() {}
+
+    /** JEI подключает сюда своё обновление; без JEI — ничего. */
+    private static Runnable viewerRefresh = () -> {};
+
+    public static void init(IEventBus bus) {
+        bus.addListener(EventPriority.LOWEST, KnowledgeClient::onTooltip);
+        bus.addListener(EventPriority.LOWEST, KnowledgeClient::onGatherTooltip);
+        // AStages присылает стадии в сетевом потоке — обновление переносим в поток клиента
+        bus.addListener((ClientSynchronizeStagesEvent e) -> refreshLater());
+        bus.addListener((ClientSynchronizeServerStagesEvent e) -> refreshLater());
+        bus.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> ClientKnowledge.setIndex(KnowledgeIndex.EMPTY));
+    }
+
+    public static void onIndex(KnowledgeIndex index) {
+        ClientKnowledge.setIndex(index);
+        viewerRefresh.run();
+    }
+
+    public static void setViewerRefresh(Runnable r) {
+        viewerRefresh = r;
+    }
+
+    private static void refreshLater() {
+        Minecraft.getInstance().execute(() -> viewerRefresh.run());
+    }
+
+    public static boolean hidden(ItemStack stack) {
+        var p = Minecraft.getInstance().player;
+        return p != null && !stack.isEmpty() && !KnowledgeAccess.allowed(p, stack);
+    }
+
+    public static Component name(ItemStack stack, Component original) {
+        return hidden(stack) ? Knowledge.HIDDEN : original;
+    }
+
+    private static void onTooltip(ItemTooltipEvent e) {
+        if (e.getEntity() == null || !hidden(e.getItemStack())) return;
+        e.getToolTip().clear();
+        e.getToolTip().add(Knowledge.HIDDEN);
+    }
+
+    /** Моды добавляют в подсказку картинки и строки позже — оставляем только «???». */
+    private static void onGatherTooltip(RenderTooltipEvent.GatherComponents e) {
+        if (!hidden(e.getItemStack())) return;
+        e.getTooltipElements().clear();
+        e.getTooltipElements().add(Either.left(Knowledge.HIDDEN));
+    }
+}

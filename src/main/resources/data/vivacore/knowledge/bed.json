@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.bed",
+  "stage": "pervye_shagi",
+  "items": [
+    "#minecraft:beds"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.bed.hint",
+  "text": "vivacore.knowledge.bed.text"
+}

@@ -1,0 +1,21 @@
+{
+  "name": "vivacore.knowledge.stone_tools",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:stone_pickaxe",
+    "minecraft:stone_axe",
+    "minecraft:stone_shovel",
+    "minecraft:stone_hoe",
+    "minecraft:stone_sword"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.stone_tools.hint",
+  "text": "vivacore.knowledge.stone_tools.text"
+}

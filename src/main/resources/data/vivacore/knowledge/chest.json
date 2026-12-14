@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.chest",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:chest"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.chest.hint",
+  "text": "vivacore.knowledge.chest.text"
+}

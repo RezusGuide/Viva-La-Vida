@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.crafting_table",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:crafting_table"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.crafting_table.hint",
+  "text": "vivacore.knowledge.crafting_table.text"
+}

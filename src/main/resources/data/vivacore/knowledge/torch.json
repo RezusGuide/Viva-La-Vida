@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.torch",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:torch"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.torch.hint",
+  "text": "vivacore.knowledge.torch.text"
+}

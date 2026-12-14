@@ -33,6 +33,7 @@ public final class VivaCommands {
                 .then(dev.rezus.vivacore.army.ArmyCommands.build(dev.rezus.vivacore.army.ArmyCommands.EN))
                 .then(dev.rezus.vivacore.structures.SiteCommands.build(dev.rezus.vivacore.structures.SiteCommands.EN))
                 .then(dev.rezus.vivacore.structures.SiteCommands.buildNexus(dev.rezus.vivacore.structures.SiteCommands.EN))
+                .then(dev.rezus.vivacore.knowledge.KnowledgeCommands.build(dev.rezus.vivacore.knowledge.KnowledgeCommands.EN))
                 .then(dev.rezus.vivacore.stage.StageCommands.build(dev.rezus.vivacore.stage.StageCommands.EN)));
     }
 }

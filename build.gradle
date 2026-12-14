@@ -148,7 +148,26 @@ configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
 
+// Моды без публичного maven (AStages — All Rights Reserved) и моды для интеграции (Jade, JEI): jar берём локально —
+// сначала из корня проекта (/*.jar в .gitignore), потом из инстанса Prism (gradle.properties: viva_instance_mods).
+// Из сети их сборка не качает.
+def localJar = { String name ->
+    def dirs = [projectDir, file(viva_instance_mods.replace('~', System.getProperty('user.home')))]
+    def found = dirs.collect { new File(it, name) }.find { it.isFile() }
+    if (found == null) throw new GradleException("Не найден ${name}. Положи его в корень проекта или в папку mods инстанса: ${dirs}")
+    return files(found)
+}
+
 dependencies {
+    // AStages 2.5.3 — хранение стадий и знаний (задача 12); обязательная зависимость мода
+    compileOnly(localJar(astages_jar))
+    localRuntime(localJar(astages_jar))
+    // Jade и JEI — необязательные интеграции («???» в подсказках)
+    compileOnly(localJar(jade_jar))
+    localRuntime(localJar(jade_jar))
+    compileOnly(localJar(jei_jar))
+    localRuntime(localJar(jei_jar))
+
     // Create 6.0.10 и его зависимости (те же версии, что лежат jar-in-jar в create-1.21.1-6.0.10.jar из инстанса)
     implementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
     implementation("net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}")
@@ -197,6 +216,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_version            : mod_version,
             create_version_range   : create_version_range,
             geckolib_version_range : geckolib_version_range,
+            astages_version_range  : astages_version_range,
     ]
     inputs.properties replaceProperties
     expand replaceProperties

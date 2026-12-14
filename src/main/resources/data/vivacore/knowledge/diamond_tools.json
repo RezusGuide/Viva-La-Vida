@@ -1,0 +1,21 @@
+{
+  "name": "vivacore.knowledge.diamond_tools",
+  "stage": "samosoznanie",
+  "items": [
+    "minecraft:diamond_pickaxe",
+    "minecraft:diamond_axe",
+    "minecraft:diamond_shovel",
+    "minecraft:diamond_hoe",
+    "minecraft:diamond_sword"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.diamond_tools.hint",
+  "text": "vivacore.knowledge.diamond_tools.text"
+}

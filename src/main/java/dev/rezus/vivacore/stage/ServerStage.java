@@ -1,5 +1,9 @@
 package dev.rezus.vivacore.stage;
 
+import dev.rezus.vivacore.VivaCore;
+import dev.rezus.vivacore.compat.AStagesBridge;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
@@ -7,45 +11,62 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.saveddata.SavedData;
 
 /**
- * Стадия сервера 1–5 (1 «Рождение» … 4 «Понимание», 5 — Этап 2). Временное хранилище до AStages:
- * когда AStages появится в сборке, {@link #get} будет читать стадию оттуда, а команда /viva стадия — уйдёт.
- * Все проверки стадии в Viva Core — только через {@link #get}. Тесты 31, 32.
+ * Стадия сервера 1–5 (1 «Рождение» … 4 «Понимание», 5 — Этап 2). Хранится в AStages как серверные стадии
+ * {@link Stages#NAMES}: открыты все стадии от первой до текущей. Все проверки стадии в Viva Core — только через
+ * {@link #get}. Тесты 31, 32.
  */
-public final class ServerStage extends SavedData {
-    public static final String ID = "vivacore_stage";
+public final class ServerStage {
+    private ServerStage() {}
+
     public static final int MIN = 1;
     public static final int MAX = 5;
     /** «Понимание» (латунь): с неё — полные круги зон влияния, заражение и лаборатория. */
     public static final int UNDERSTANDING = 4;
 
-    private static final SavedData.Factory<ServerStage> FACTORY = new SavedData.Factory<>(ServerStage::new, ServerStage::load, null);
-
-    private int stage = MIN;
-
     /** Текущая стадия сервера. Единственная точка чтения стадии. */
     public static int get(MinecraftServer server) {
-        return data(server).stage;
+        for (int i = MAX; i > MIN; i--) if (AStagesBridge.hasServerStage(Stages.name(i))) return i;
+        return MIN;
     }
 
     public static void set(MinecraftServer server, int stage) {
-        ServerStage d = data(server);
-        d.stage = Mth.clamp(stage, MIN, MAX);
-        d.setDirty();
+        int to = Mth.clamp(stage, MIN, MAX);
+        Set<String> add = new LinkedHashSet<>(), remove = new LinkedHashSet<>();
+        for (int i = MIN; i <= MAX; i++) {
+            String name = Stages.name(i);
+            boolean has = AStagesBridge.hasServerStage(name);
+            if (i <= to && !has) add.add(name);
+            if (i > to && has) remove.add(name);
+        }
+        AStagesBridge.addServerStages(add);
+        AStagesBridge.removeServerStages(remove);
     }
 
-    private static ServerStage data(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, ID);
+    /** Запуск мира: первая стадия открыта всегда; стадию из старого хранилища Viva Core (до задачи 12) переносим один раз. */
+    public static void onServerStarted(MinecraftServer server) {
+        if (AStagesBridge.hasServerStage(Stages.name(MIN))) return;
+        Legacy old = server.overworld().getDataStorage().get(Legacy.FACTORY, Legacy.ID);
+        int stage = old == null ? MIN : old.stage;
+        set(server, Math.max(stage, get(server)));
+        if (old != null) VivaCore.LOGGER.info("Viva Core: стадия сервера {} перенесена в AStages", stage);
     }
 
-    @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
-        tag.putInt("stage", stage);
-        return tag;
-    }
+    /** Хранилище стадии до AStages (задача 8) — только чтение для переноса. */
+    private static final class Legacy extends SavedData {
+        static final String ID = "vivacore_stage";
+        static final SavedData.Factory<Legacy> FACTORY = new SavedData.Factory<>(Legacy::new, Legacy::load, null);
+        int stage = MIN;
 
-    private static ServerStage load(CompoundTag tag, HolderLookup.Provider registries) {
-        ServerStage d = new ServerStage();
-        d.stage = Mth.clamp(tag.getInt("stage"), MIN, MAX);
-        return d;
+        static Legacy load(CompoundTag tag, HolderLookup.Provider registries) {
+            Legacy d = new Legacy();
+            d.stage = Mth.clamp(tag.getInt("stage"), MIN, MAX);
+            return d;
+        }
+
+        @Override
+        public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+            tag.putInt("stage", stage);
+            return tag;
+        }
     }
 }

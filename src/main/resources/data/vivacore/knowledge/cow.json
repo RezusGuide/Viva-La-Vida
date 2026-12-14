@@ -1,0 +1,21 @@
+{
+  "name": "vivacore.knowledge.cow",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:beef",
+    "minecraft:cooked_beef"
+  ],
+  "entities": [
+    "minecraft:cow"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.cow.hint",
+  "text": "vivacore.knowledge.cow.text"
+}

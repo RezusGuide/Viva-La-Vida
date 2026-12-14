@@ -245,24 +245,23 @@ public final class ArmyCombatGameTests {
         });
     }
 
-    /** Без целей машина патрулирует — уходит от точки появления (пехота и танк). */
-    @GameTest(template = AREA, batch = "army_patrol", timeoutTicks = 400)
+    /**
+     * Без целей машина патрулирует — уходит от точки появления (пехота и танк). Точки и паузы случайные, поэтому ждём,
+     * пока обе отъедут, а не меряем в один момент (задача 12: раньше тест изредка падал — танку выпадали близкие точки).
+     */
+    @GameTest(template = AREA, batch = "army_patrol", timeoutTicks = 1600)
     public static void machinesPatrol(GameTestHelper h) {
         OrionMachine inf = machine(h, MachineType.INFANTRY_LIGHT, new BlockPos(9, 1, 3));
         OrionMachine tank = machine(h, MachineType.TANK, new BlockPos(4, 1, 9));
         Vec3 a = inf.position();
         Vec3 b = tank.position();
         double[] max = {0, 0};
-        h.onEachTick(() -> {
+        h.succeedWhen(() -> {
             max[0] = Math.max(max[0], inf.position().distanceTo(a));
             max[1] = Math.max(max[1], tank.position().distanceTo(b));
-        });
-        h.runAfterDelay(380, () -> {
+            h.assertTrue(max[0] > 1.5 && max[1] > 1.5, "патрулируют: пехота " + max[0] + ", танк " + max[1]);
             inf.discard();
             tank.discard();
-            dev.rezus.vivacore.VivaCore.LOGGER.info("Viva Core движение: патруль пехоты {}, танка {}", max[0], max[1]);
-            h.assertTrue(max[0] > 1.5 && max[1] > 1.5, "патрулируют: пехота " + max[0] + ", танк " + max[1]);
-            h.succeed();
         });
     }
 

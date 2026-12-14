@@ -18,6 +18,8 @@ import net.neoforged.neoforge.common.NeoForge;
  *   <li>{@code wave} — на тике 130 волна подкрепления уровня 3 и 4 у игрока (кадры 4–5 — волна);</li>
  *   <li>{@code profile} — с тика 100 по 300 профиль сервера (как /debug start|stop) в run/debug/ и средний MSPT
  *       в лог: «Viva Core: MSPT …». Для замера нагрузки армии (тест 27).</li>
+ *   <li>{@code knowledge} — сцена задачи 12 (тест 12): отказ над хотбаром, «???» в инвентаре, Jade, «Вы изучили».
+ *       Кадры: {@code -PvivaDevShots=100,130,165,215,250}.</li>
  * </ul>
  */
 public final class DevScreenshots {
@@ -53,6 +55,7 @@ public final class DevScreenshots {
         var server = mc.getSingleplayerServer();
         if (action == null || server == null) return;
         java.util.UUID id = mc.player.getUUID();
+        if ("knowledge".equals(action)) KnowledgeDevScene.tick(mc, server, ticksInWorld);
         if ("wave".equals(action) && ticksInWorld == 130) {
             server.execute(() -> {
                 var sp = server.getPlayerList().getPlayer(id);

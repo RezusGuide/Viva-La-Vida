@@ -1,0 +1,21 @@
+{
+  "name": "vivacore.knowledge.iron_tools",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:iron_pickaxe",
+    "minecraft:iron_axe",
+    "minecraft:iron_shovel",
+    "minecraft:iron_hoe",
+    "minecraft:iron_sword"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.iron_tools.hint",
+  "text": "vivacore.knowledge.iron_tools.text"
+}

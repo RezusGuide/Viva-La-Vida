@@ -35,6 +35,7 @@ public final class VivaCore {
         modBus.addListener(ZhivaNetwork::register);
         modBus.addListener(dev.rezus.vivacore.orion.net.OrionNetwork::register);
         modBus.addListener(dev.rezus.vivacore.army.ArmyNetwork::register);
+        modBus.addListener(dev.rezus.vivacore.knowledge.net.KnowledgeNetwork::register);
 
         NeoForge.EVENT_BUS.addListener(VivaCommands::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(HomeEvents::onPlayerLoggedIn);
@@ -49,6 +50,8 @@ public final class VivaCore {
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) ->
                 dev.rezus.vivacore.orion.Orion.forget(e.getEntity().getUUID()));
+        // знания и стадии сервера (задача 12; тесты 11–13)
+        dev.rezus.vivacore.knowledge.KnowledgeEvents.register(NeoForge.EVENT_BUS);
         // постройки, стадия, зоны влияния, защита (задача 8; тесты 31, 32, 34)
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) ->
                 e.enqueueWork(dev.rezus.vivacore.protection.CreateProtection::register));

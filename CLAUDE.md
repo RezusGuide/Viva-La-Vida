@@ -1,7 +1,7 @@
 # Viva Core — правила для сессий Claude Code
 
 Мод Viva Core для сборки Minecraft «Viva La Vida». Ставится каждому игроку и на сервер.
-Репозиторий: https://github.com/RezusGuide/Viva-La-Vida (локально `D:\viva-core`).
+Репозиторий: https://github.com/RezusGuide/Viva-La-Vida (локально `C:\Users\batyr\OneDrive\Документы\Minecraft Projects\Viva La Vida\Viva Core`).
 
 ## Окружение
 - Minecraft 1.21.1, NeoForge 21.1.264, Java 21, ModDevGradle (шаблон NeoForge MDK 1.21.1).
@@ -15,9 +15,9 @@
 - GeckoLib 4.9.3: `software.bernie.geckolib:geckolib-neoforge-1.21.1:4.9.3` с
   `https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/` (sha1 совпадает с jar инстанса).
 - Инстанс Prism с jar всех модов сборки:
-  `C:\Users\give_\AppData\Roaming\PrismLauncher\instances\Viva La Vida\minecraft\mods`.
+  `C:\Users\batyr\AppData\Roaming\PrismLauncher\instances\Viva La Vida\minecraft\mods`.
   Если зависимости нет на maven — бери jar оттуда (`compileOnly` / `localRuntime`), не качай с непонятных сайтов.
-- Заметки о сборке (Obsidian): `D:\Obsidian\Viva La Vida` — **только читать, ничего не менять**.
+- Заметки о сборке (Obsidian): `C:\Users\batyr\OneDrive\Документы\Obsidian\Viva La Vida` — **только читать, ничего не менять**.
   Главные: «06 Viva Core», «03 Этап 1 — Земля», «07 Книга знаний», «16 Враги-армия», «17 Три стороны конфликта», «09 Тесты».
 
 ## Команды Gradle
@@ -155,7 +155,16 @@
   (иначе спавн уезжает на крышу: `adjustSpawnLocation` берёт верх карты высот — метка стоит под дырой в крыше).
   Лаборатория и Нексус — раз в секунду `hasChunk` чанка центра; загрузился → ставим (флаг в SavedData). В GameTestServer
   авторазмещения нет. «Поставить здесь» — без поворота (предсказуемые ракурсы dev-скриншотов).
-- Стадия сервера (`stage/ServerStage`, временно до AStages): все проверки — только `ServerStage.get(server)`.
+- Стадия сервера (`stage/ServerStage`) хранится в AStages: все проверки — только `ServerStage.get(server)`.
+- Знания (`knowledge`, задача 12, тесты 11–13): файлы `data/vivacore/knowledge/*.json`, инструкция — `docs/knowledge.md`.
+  AStages — только хранение и синхронизация, весь доступ к нему через `compat/AStagesBridge` (сервер) и
+  `compat/AStagesClientBridge` (клиент); запреты и «???» — свои, почему — `docs/astages-recon.md`.
+  Можно ли пользоваться предметом — только `KnowledgeAccess.allowed(player, …)`. Новый способ использовать предмет в
+  обход ПКМ (своё меню, свой пакет) обязан спросить эту проверку сам.
+- AStages 2.5.3 — обязательная зависимость, All Rights Reserved: jar лежит в корне (`/*.jar` в .gitignore) или в
+  инстансе Prism, в репозиторий и внутрь мода не попадает. Имена jar — в `gradle.properties`.
+- GameTest знаний подменяют индекс и стадию в пределах одного тика (`KnowledgeGameTests.with`). Тестам боя и построек
+  с игроком в выживании нужен предмет без знания и без закрытой стадии — иначе сработает запрет.
 - Зоны влияния (`zones/`, тест 32): `InfluenceZones` (доли, решение на `MobSpawnEvent.PositionCheck` — только NATURAL,
   MONSTER, не машины и не Spore; две дистанции до ядер из кеша), `LabZone` (машина вместо пропущенного моба — 1:1,
   состав `zones.labComposition`; не работает, если армия неактивна: `army.enabled = false` по умолчанию или программа
@@ -233,7 +242,7 @@
 - Каждая функция связана с тестом из заметки «09 Тесты» — номер теста в комментарии или в описании коммита.
   Если подходящего теста в заметке нет — так и написать.
 - Команды — только английские (задача 11: русские псевдонимы убраны, в подсказках по Tab были оба набора):
-  `/viva home | zhiva | orion | army | stage | sites | nexus`. Сообщения — на языке клиента через lang. Тест
+  `/viva home | zhiva | orion | army | knowledge | stage | sites | nexus`. Сообщения — на языке клиента через lang. Тест
   `HomeGameTests#englishCommandsOnly`.
 - Перед миксинами в чужие моды (Create, Sable, Aeronautics, Chromeware) — прочитать их код (jar из инстанса)
   и описать в отчёте, куда и почему вмешиваешься.

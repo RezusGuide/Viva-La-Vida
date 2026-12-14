@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.campfire",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:campfire"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.campfire.hint",
+  "text": "vivacore.knowledge.campfire.text"
+}

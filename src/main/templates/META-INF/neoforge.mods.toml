@@ -42,6 +42,14 @@ config="${mod_id}.mixins.json"
     ordering="NONE"
     side="BOTH"
 
+# Хранение стадий и знаний (задача 12). Jar — All Rights Reserved: в сборку кладём сам мод, внутрь Viva Core не включаем
+[[dependencies.${mod_id}]]
+    modId="astages"
+    type="required"
+    versionRange="${astages_version_range}"
+    ordering="AFTER"
+    side="BOTH"
+
 [[dependencies.${mod_id}]]
     modId="chromeware"
     type="optional"

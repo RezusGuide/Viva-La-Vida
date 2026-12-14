@@ -15,6 +15,7 @@ public final class VivaClient {
         modBus.addListener(ArmyParticleProviders::register);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(Tracers::onClientTick);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(Tracers::onRenderLevel);
+        KnowledgeClient.init(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         DevScreenshots.initIfEnabled();
     }
 
