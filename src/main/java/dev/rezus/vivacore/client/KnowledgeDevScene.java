@@ -39,12 +39,16 @@ final class KnowledgeDevScene {
                 for (int x = -6; x <= 6; x++) {
                     for (int z = -3; z <= 12; z++) p.serverLevel().setBlockAndUpdate(base.offset(x, -1, z), Blocks.GRASS_BLOCK.defaultBlockState());
                 }
+                // печь и корова прошлого запуска: иначе печь изучается взглядом раньше нужного кадра
+                p.serverLevel().setBlockAndUpdate(base.offset(0, 0, 4), Blocks.AIR.defaultBlockState());
+                p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.Cow.class,
+                        new net.minecraft.world.phys.AABB(base).inflate(12)).forEach(net.minecraft.world.entity.Entity::discard);
                 p.setGameMode(GameType.SURVIVAL);
                 p.teleportTo(p.serverLevel(), base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0, 20);
                 command(p, "time set noon");
                 command(p, "weather clear");
                 command(p, "viva stage set 1");
-                command(p, "viva knowledge revoke @s all");
+                command(p, "viva knowledge revoke @p all");
                 p.getInventory().clearContent();
                 Item[] items = {Items.CRAFTING_TABLE, Items.IRON_SWORD, Items.DIRT, Items.TORCH, Items.APPLE};
                 for (int i = 0; i < items.length; i++) p.getInventory().setItem(i, new ItemStack(items[i]));
