@@ -1,0 +1,27 @@
+{
+  "name": "vivacore.knowledge.chrome_shards",
+  "stage": "ponimanie",
+  "items": [
+    "chromeware:alchemy_shard",
+    "chromeware:combat_shard",
+    "chromeware:enchanting_shard",
+    "chromeware:engineering_shard",
+    "chromeware:farming_shard",
+    "chromeware:fishing_shard",
+    "chromeware:foraging_shard",
+    "chromeware:mining_shard"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.chrome_shards.hint",
+  "text": "vivacore.knowledge.chrome_shards.text"
+}

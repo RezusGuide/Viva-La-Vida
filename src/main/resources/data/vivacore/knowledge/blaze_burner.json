@@ -1,0 +1,23 @@
+{
+  "name": "vivacore.knowledge.blaze_burner",
+  "stage": "ponimanie",
+  "items": [
+    "create:blaze_burner",
+    "create:empty_blaze_burner",
+    "create:blaze_cake",
+    "create:blaze_cake_base"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.blaze_burner.hint",
+  "text": "vivacore.knowledge.blaze_burner.text"
+}

@@ -53,13 +53,21 @@ public final class KnowledgeLoader extends SimpleJsonResourceReloadListener {
     /** Разбор всех прочитанных файлов. Вызывать, когда теги загружены. */
     KnowledgeIndex resolve() {
         List<Knowledge> out = new ArrayList<>();
+        SKIPPED.set(0);
+        int[] absent = {0};
         raw.forEach((id, json) -> {
             try {
                 out.add(parse(id, json));
+            } catch (AbsentMod e) {
+                absent[0]++;
             } catch (JsonParseException | IllegalArgumentException e) {
                 warn(id, "файл пропущен: " + e.getMessage());
             }
         });
+        if (absent[0] > 0 || SKIPPED.get() > 0) {
+            VivaCore.LOGGER.info("Viva Core: знаний из модов, которых нет, — {}; предметов таких модов в других знаниях — {}",
+                    absent[0], SKIPPED.get());
+        }
         KnowledgeIndex index = new KnowledgeIndex(out);
         index.duplicates().forEach((item, list) -> VivaCore.LOGGER.warn(
                 "Viva Core, знания: предмет {} входит сразу в несколько знаний: {} — хватит любого из них",
@@ -81,6 +89,7 @@ public final class KnowledgeLoader extends SimpleJsonResourceReloadListener {
         blocks.remove(Blocks.AIR);
         Set<EntityType<?>> entities = ids(id, o, "entities", BuiltInRegistries.ENTITY_TYPE);
         if (items.isEmpty() && blocks.isEmpty() && entities.isEmpty()) {
+            if (onlyAbsentMods(o)) throw new AbsentMod();
             warn(id, "знание пустое: ни одного существующего предмета, блока или сущности");
         }
         return new Knowledge(id, GsonHelper.getAsString(o, "name"), GsonHelper.getAsString(o, "text", ""),
@@ -131,14 +140,43 @@ public final class KnowledgeLoader extends SimpleJsonResourceReloadListener {
             } else if (tag) {
                 int before = out.size();
                 for (Holder<T> h : registry.getTagOrEmpty(TagKey.create(registry.key(), rl))) out.add(h.value());
-                if (out.size() == before) warn(id, field + ": тег " + s + " пустой или не существует");
+                if (out.size() == before && (rl.getNamespace().equals("c") || rl.getNamespace().equals("minecraft")
+                        || net.neoforged.fml.ModList.get().isLoaded(rl.getNamespace()))) {
+                    warn(id, field + ": тег " + s + " пустой или не существует");
+                }
             } else if (!registry.containsKey(rl)) {
-                warn(id, field + ": неизвестный id " + rl);
+                // предмет мода, которого нет в сборке (dev, или мод убрали), — не ошибка: знание просто без него
+                if (net.neoforged.fml.ModList.get().isLoaded(rl.getNamespace())) warn(id, field + ": неизвестный id " + rl);
+                else SKIPPED.incrementAndGet();
             } else {
                 out.add(registry.get(rl));
             }
         }
         return out;
+    }
+
+    /** Знание целиком из модов, которых нет в сборке: не загружаем и не ругаемся. */
+    static final class AbsentMod extends RuntimeException {
+        AbsentMod() {
+            super(null, null, false, false);
+        }
+    }
+
+    private static final java.util.concurrent.atomic.AtomicInteger SKIPPED = new java.util.concurrent.atomic.AtomicInteger();
+
+    private static boolean onlyAbsentMods(JsonObject o) {
+        boolean any = false;
+        for (String field : List.of("items", "blocks", "entities")) {
+            if (!o.has(field)) continue;
+            for (JsonElement e : GsonHelper.getAsJsonArray(o, field)) {
+                String s = e.getAsString();
+                ResourceLocation rl = ResourceLocation.tryParse(s.startsWith("#") ? s.substring(1) : s);
+                if (rl == null) return false;
+                any = true;
+                if (net.neoforged.fml.ModList.get().isLoaded(rl.getNamespace())) return false;
+            }
+        }
+        return any;
     }
 
     static void warn(String id, String message) {

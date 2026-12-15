@@ -1,0 +1,37 @@
+{
+  "name": "vivacore.knowledge.sup_containers",
+  "stage": "pervye_shagi",
+  "items": [
+    "supplementaries:sack",
+    "supplementaries:safe",
+    "supplementaries:jar",
+    "supplementaries:lunch_basket",
+    "supplementaries:item_shelf",
+    "suppsquared:sack_black",
+    "suppsquared:sack_blue",
+    "suppsquared:sack_brown",
+    "suppsquared:sack_cyan",
+    "suppsquared:sack_gray",
+    "suppsquared:sack_green",
+    "suppsquared:sack_light_blue",
+    "suppsquared:sack_light_gray",
+    "suppsquared:sack_lime",
+    "suppsquared:sack_magenta",
+    "suppsquared:sack_orange",
+    "suppsquared:sack_pink",
+    "suppsquared:sack_purple",
+    "suppsquared:sack_red",
+    "suppsquared:sack_white",
+    "suppsquared:sack_yellow"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.sup_containers.hint",
+  "text": "vivacore.knowledge.sup_containers.text"
+}

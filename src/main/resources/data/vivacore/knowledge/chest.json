@@ -2,7 +2,8 @@
   "name": "vivacore.knowledge.chest",
   "stage": "rozhdenie",
   "items": [
-    "minecraft:chest"
+    "minecraft:chest",
+    "minecraft:barrel"
   ],
   "learn": [
     {

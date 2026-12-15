@@ -1,0 +1,59 @@
+{
+  "name": "vivacore.knowledge.sup_lights",
+  "stage": "pervye_shagi",
+  "items": [
+    "supplementaries:sconce",
+    "supplementaries:sconce_green",
+    "supplementaries:sconce_soul",
+    "supplementaries:candle_holder",
+    "supplementaries:candle_holder_black",
+    "supplementaries:candle_holder_blue",
+    "supplementaries:candle_holder_brown",
+    "supplementaries:candle_holder_cyan",
+    "supplementaries:candle_holder_gray",
+    "supplementaries:candle_holder_green",
+    "supplementaries:candle_holder_light_blue",
+    "supplementaries:candle_holder_light_gray",
+    "supplementaries:candle_holder_lime",
+    "supplementaries:candle_holder_magenta",
+    "supplementaries:candle_holder_orange",
+    "supplementaries:candle_holder_pink",
+    "supplementaries:candle_holder_purple",
+    "supplementaries:candle_holder_red",
+    "supplementaries:candle_holder_white",
+    "supplementaries:candle_holder_yellow",
+    "supplementaries:redstone_lantern",
+    "supplementaries:blackstone_lamp",
+    "supplementaries:deepslate_lamp",
+    "supplementaries:stone_lamp",
+    "suppsquared:copper_lantern",
+    "suppsquared:crimson_lantern",
+    "suppsquared:gold_candle_holder",
+    "suppsquared:gold_candle_holder_black",
+    "suppsquared:gold_candle_holder_blue",
+    "suppsquared:gold_candle_holder_brown",
+    "suppsquared:gold_candle_holder_cyan",
+    "suppsquared:gold_candle_holder_gray",
+    "suppsquared:gold_candle_holder_green",
+    "suppsquared:gold_candle_holder_light_blue",
+    "suppsquared:gold_candle_holder_light_gray",
+    "suppsquared:gold_candle_holder_lime",
+    "suppsquared:gold_candle_holder_magenta",
+    "suppsquared:gold_candle_holder_orange",
+    "suppsquared:gold_candle_holder_pink",
+    "suppsquared:gold_candle_holder_purple",
+    "suppsquared:gold_candle_holder_red",
+    "suppsquared:gold_candle_holder_white",
+    "suppsquared:gold_candle_holder_yellow"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.sup_lights.hint",
+  "text": "vivacore.knowledge.sup_lights.text"
+}

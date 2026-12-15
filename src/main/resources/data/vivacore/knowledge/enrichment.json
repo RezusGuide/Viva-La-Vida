@@ -1,0 +1,20 @@
+{
+  "name": "vivacore.knowledge.enrichment",
+  "stage": "ozarenie",
+  "items": [
+    "createnuclear:enriching_campfire",
+    "createnuclear:enriched_soul_soil",
+    "createnuclear:yellowcake",
+    "createnuclear:enriched_yellowcake"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.enrichment.hint",
+  "text": "vivacore.knowledge.enrichment.text"
+}

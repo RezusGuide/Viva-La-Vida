@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.crossbow",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:crossbow"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.crossbow.hint",
+  "text": "vivacore.knowledge.crossbow.text"
+}

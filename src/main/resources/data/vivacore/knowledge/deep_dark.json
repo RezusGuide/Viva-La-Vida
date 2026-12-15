@@ -1,0 +1,28 @@
+{
+  "name": "vivacore.knowledge.deep_dark",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:sculk_sensor",
+    "minecraft:calibrated_sculk_sensor",
+    "minecraft:sculk_catalyst",
+    "minecraft:sculk_shrieker",
+    "minecraft:echo_shard",
+    "minecraft:recovery_compass"
+  ],
+  "entities": [
+    "minecraft:warden"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.deep_dark.hint",
+  "text": "vivacore.knowledge.deep_dark.text"
+}

@@ -1,0 +1,21 @@
+{
+  "name": "vivacore.knowledge.magma_cube",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:magma_cream",
+    "minecraft:magma_block"
+  ],
+  "entities": [
+    "minecraft:magma_cube"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.magma_cube.hint",
+  "text": "vivacore.knowledge.magma_cube.text"
+}

@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.fishing",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:fishing_rod"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.fishing.hint",
+  "text": "vivacore.knowledge.fishing.text"
+}

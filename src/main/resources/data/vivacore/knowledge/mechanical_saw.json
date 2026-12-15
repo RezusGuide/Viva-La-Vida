@@ -1,0 +1,18 @@
+{
+  "name": "vivacore.knowledge.mechanical_saw",
+  "stage": "samosoznanie",
+  "items": [
+    "create:mechanical_saw",
+    "dndesires:handheld_saw"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.mechanical_saw.hint",
+  "text": "vivacore.knowledge.mechanical_saw.text"
+}

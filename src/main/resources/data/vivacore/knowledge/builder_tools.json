@@ -1,0 +1,23 @@
+{
+  "name": "vivacore.knowledge.builder_tools",
+  "stage": "pervye_shagi",
+  "items": [
+    "constructionwand:stone_wand",
+    "constructionwand:iron_wand",
+    "constructionwand:diamond_wand",
+    "constructionwand:core_angel",
+    "constructionwand:core_destruction",
+    "simple_trowel:trowel",
+    "measurements:tape_measure"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.builder_tools.hint",
+  "text": "vivacore.knowledge.builder_tools.text"
+}

@@ -1,0 +1,57 @@
+{
+  "name": "vivacore.knowledge.propulsion",
+  "stage": "ponimanie",
+  "items": [
+    "createpropulsion:advanced_tilt_adapter",
+    "createpropulsion:assembler_stick",
+    "createpropulsion:auto_glue",
+    "createpropulsion:cable",
+    "createpropulsion:cable_hub",
+    "createpropulsion:cable_relay",
+    "createpropulsion:contraption_remover",
+    "createpropulsion:copycat_wing",
+    "createpropulsion:copycat_wing_12",
+    "createpropulsion:copycat_wing_8",
+    "createpropulsion:coral_bucket",
+    "createpropulsion:coral_generator",
+    "createpropulsion:glued_contraption_cloner",
+    "createpropulsion:glued_contraption_mover",
+    "createpropulsion:hush_kit",
+    "createpropulsion:hydrazine_bucket",
+    "createpropulsion:hydropump",
+    "createpropulsion:lidar",
+    "createpropulsion:liquid_burner",
+    "createpropulsion:liquid_vector_thruster",
+    "createpropulsion:oxidizer_bucket",
+    "createpropulsion:pine_resin",
+    "createpropulsion:rcs_thruster",
+    "createpropulsion:redstone_converter",
+    "createpropulsion:redstone_transmission",
+    "createpropulsion:single_rcs_thruster",
+    "createpropulsion:solid_burner",
+    "createpropulsion:solid_fuel_thruster",
+    "createpropulsion:stirling_engine",
+    "createpropulsion:super_bucket",
+    "createpropulsion:symmetric_copycat_wing",
+    "createpropulsion:symmetric_copycat_wing_12",
+    "createpropulsion:symmetric_copycat_wing_8",
+    "createpropulsion:symmetric_wing",
+    "createpropulsion:thruster",
+    "createpropulsion:tilt_adapter",
+    "createpropulsion:toolgun",
+    "createpropulsion:turpentine_bucket",
+    "createpropulsion:unfinished_vector_core",
+    "createpropulsion:vector_core",
+    "createpropulsion:wing"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.propulsion.hint",
+  "text": "vivacore.knowledge.propulsion.text"
+}

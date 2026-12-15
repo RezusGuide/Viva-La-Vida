@@ -1,0 +1,23 @@
+{
+  "name": "vivacore.knowledge.flax",
+  "stage": "pervye_shagi",
+  "items": [
+    "supplementaries:flax",
+    "supplementaries:flax_seeds",
+    "supplementaries:flax_block",
+    "supplementaries:rope"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.flax.hint",
+  "text": "vivacore.knowledge.flax.text"
+}

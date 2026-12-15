@@ -1,0 +1,23 @@
+{
+  "name": "vivacore.knowledge.cotton",
+  "stage": "pervye_shagi",
+  "items": [
+    "rusticdelight:cotton_boll",
+    "rusticdelight:cotton_boll_crate",
+    "rusticdelight:cotton_seeds",
+    "rusticdelight:cotton_seeds_bag"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.cotton.hint",
+  "text": "vivacore.knowledge.cotton.text"
+}

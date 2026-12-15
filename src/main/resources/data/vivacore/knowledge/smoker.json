@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.smoker",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:smoker"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.smoker.hint",
+  "text": "vivacore.knowledge.smoker.text"
+}

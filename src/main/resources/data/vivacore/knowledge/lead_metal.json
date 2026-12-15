@@ -1,0 +1,27 @@
+{
+  "name": "vivacore.knowledge.lead_metal",
+  "stage": "ozarenie",
+  "items": [
+    "createnuclear:lead_block",
+    "createnuclear:lead_ingot",
+    "createnuclear:lead_nugget",
+    "createnuclear:lead_ore",
+    "create:crushed_raw_lead",
+    "createnuclear:deepslate_lead_ore",
+    "createnuclear:raw_lead",
+    "createnuclear:raw_lead_block"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.lead_metal.hint",
+  "text": "vivacore.knowledge.lead_metal.text"
+}

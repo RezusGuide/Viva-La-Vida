@@ -4,6 +4,7 @@ import dev.rezus.vivacore.VivaConfig;
 
 import dev.rezus.vivacore.VivaCore;
 import dev.rezus.vivacore.army.OrionMachine;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -28,6 +29,22 @@ public final class SiteGameTests {
     private SiteGameTests() {}
 
     private static final SitePlanner.Params P = new SitePlanner.Params(10000, 20, 2, 1000, 100, 16, 8, 2.0);
+
+    /** Тест 31 (задача 17): спавн у берега — отсек сдвигается на ближайшую сушу, на суше остаётся на месте. */
+    @GameTest(template = "empty", batch = "sites_plan")
+    public static void crashMovesOffWater(GameTestHelper h) {
+        SitePlanner.LandTest land = (x, z) -> x < 40; // восточнее x = 40 — океан
+        BlockPos shore = new BlockPos(30, 0, 0);
+        BlockPos moved = SitePlanner.nearestFit(shore, 15, P, 192, land);
+        h.assertTrue(moved != null && SitePlanner.fits(moved, 15, P, land), "у берега нашлась суша для отсека");
+        h.assertTrue(moved.getX() + 15 + P.landMargin() < 40, "отсек с отступом целиком на суше: " + moved.toShortString());
+        h.assertTrue(Math.abs(moved.getZ()) <= P.gridStep() && shore.getX() - moved.getX() <= 2 * P.landMargin() + 2 * P.gridStep(),
+                "сдвиг — к ближайшей суше, а не куда попало: " + moved.toShortString());
+        BlockPos inland = new BlockPos(-300, 0, 0);
+        h.assertTrue(inland.equals(SitePlanner.nearestFit(inland, 15, P, 192, land)), "на суше отсек стоит на спавне");
+        h.assertTrue(SitePlanner.nearestFit(shore, 15, P, 192, (x, z) -> false) == null, "суши нет — null, отсек встанет на спавн");
+        h.succeed();
+    }
 
     @GameTest(template = "empty", batch = "sites_plan")
     public static void planOppositeOnLand(GameTestHelper h) {
@@ -311,6 +328,39 @@ public final class SiteGameTests {
             h.assertTrue(inside == 0, "через 3 с воды в коробке нет, есть блоков с водой: " + inside);
             h.succeed();
         });
+    }
+
+    /** Тест 31 (задача 17): дерево на месте отсека и у его края убирается до установки, блоки шаблона целы. */
+    @GameTest(template = "empty", batch = "sites_trees")
+    public static void treesCleared(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        ServerLevel level = server.overworld();
+        Structures.resetForTests(server);
+        BlockPos c = new BlockPos(36000, 0, 30000);
+        for (int cx = (c.getX() - 32) >> 4; cx <= (c.getX() + 32) >> 4; cx++) {
+            for (int cz = (c.getZ() - 32) >> 4; cz <= (c.getZ() + 32) >> 4; cz++) level.getChunk(cx, cz);
+        }
+        int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, c.getX(), c.getZ());
+        // «деревья»: в центре и у края (на 2 блока за коробкой отсека, полуширина 15), ствол 20 и листва сверху
+        for (BlockPos t : List.of(c.atY(top), c.offset(17, 0, 0).atY(top))) {
+            for (int y = 0; y < 20; y++) level.setBlock(t.above(y), Blocks.SPRUCE_LOG.defaultBlockState(), 2);
+            level.setBlock(t.above(20), Blocks.SPRUCE_LEAVES.defaultBlockState(), 2);
+        }
+        BoundingBox box = Structures.placeAt(level, SiteType.CRASH, c, Rotation.NONE);
+        h.assertTrue(box != null, "отсек поставлен");
+        int logs = 0;
+        for (BlockPos p : BlockPos.betweenClosed(box.minX() - 3, box.minY(), box.minZ() - 3, box.maxX() + 3, box.maxY() + 24, box.maxZ() + 3)) {
+            var s = level.getBlockState(p);
+            if (s.is(Blocks.SPRUCE_LOG) || s.is(Blocks.SPRUCE_LEAVES)) logs++;
+        }
+        int hull = 0;
+        for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            if (!level.getBlockState(p).isAir()) hull++;
+        }
+        Structures.resetForTests(server);
+        h.assertTrue(logs == 0, "в коробке и у края остались стволы и листва: " + logs);
+        h.assertTrue(hull > 500, "корпус отсека на месте, блоков: " + hull);
+        h.succeed();
     }
 
     @GameTest(template = "empty", batch = "sites_autoplace", timeoutTicks = 200)

@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.ender_chest",
+  "stage": "samosoznanie",
+  "items": [
+    "minecraft:ender_chest"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.ender_chest.hint",
+  "text": "vivacore.knowledge.ender_chest.text"
+}

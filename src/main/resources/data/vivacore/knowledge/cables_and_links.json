@@ -1,0 +1,38 @@
+{
+  "name": "vivacore.knowledge.cables_and_links",
+  "stage": "ponimanie",
+  "items": [
+    "drivebysable:advanced_cable_hub",
+    "drivebysable:backup_drive",
+    "drivebysable:cable",
+    "drivebysable:cable_cutter",
+    "drivebysable:cable_hub",
+    "drivebysable:cable_io_bus",
+    "drivebysable:cable_typewriter_hub",
+    "drivebysable:handheld_typewriter_controller",
+    "drivebysable:honeyed_clipboard",
+    "drivebysable:incomplete_cable_io_bus",
+    "drivebysable:integrated_sensor_bus",
+    "drivebysable:linked_gearbox",
+    "drivebysable:multi_channel_cable_bus",
+    "drivebysable:network_anchor",
+    "vsfluidlink:chain_connector",
+    "vsfluidlink:electric_magnet_wire_connector",
+    "vsfluidlink:electric_wire_connector",
+    "vsfluidlink:hose_connector",
+    "vsfluidlink:item_hose_connector",
+    "vsfluidlink:item_magnet_hose_connector",
+    "vsfluidlink:magnet_chain_connector",
+    "vsfluidlink:magnet_hose_connector"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.cables_and_links.hint",
+  "text": "vivacore.knowledge.cables_and_links.text"
+}

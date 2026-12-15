@@ -1,0 +1,19 @@
+{
+  "name": "vivacore.knowledge.library",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:bookshelf",
+    "minecraft:chiseled_bookshelf",
+    "minecraft:lectern"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.library.hint",
+  "text": "vivacore.knowledge.library.text"
+}

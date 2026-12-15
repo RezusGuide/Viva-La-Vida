@@ -77,39 +77,47 @@ public final class OrionGameTests {
     /** Дверь: без ключа не открывается, с ключом открывается, закрывается без ключа, редстоун не открывает. */
     @GameTest(template = AREA)
     public static void orionDoorNeedsKey(GameTestHelper h) {
-        BlockPos rel = new BlockPos(3, 1, 3);
-        BlockState lower = OrionBlocks.ORION_DOOR.get().defaultBlockState();
-        h.setBlock(rel, lower);
-        h.setBlock(rel.above(), lower.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
-        BlockPos abs = h.absolutePos(rel);
-        ServerPlayer p = TestPlayers.player(h, rel.south());
+        // латунный ключ — со стадии латуни (задача 18: стадия по рецепту)
+        var server = h.getLevel().getServer();
+        int stageBefore = dev.rezus.vivacore.stage.ServerStage.get(server);
+        dev.rezus.vivacore.stage.ServerStage.set(server, dev.rezus.vivacore.stage.Stages.NAMES.size());
+        try {
+            BlockPos rel = new BlockPos(3, 1, 3);
+            BlockState lower = OrionBlocks.ORION_DOOR.get().defaultBlockState();
+            h.setBlock(rel, lower);
+            h.setBlock(rel.above(), lower.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+            BlockPos abs = h.absolutePos(rel);
+            ServerPlayer p = TestPlayers.player(h, rel.south());
 
-        h.getLevel().getBlockState(abs).useWithoutItem(h.getLevel(), p, hit(abs));
-        h.assertTrue(!h.getLevel().getBlockState(abs).getValue(DoorBlock.OPEN), "без ключа — закрыта");
+            h.getLevel().getBlockState(abs).useWithoutItem(h.getLevel(), p, hit(abs));
+            h.assertTrue(!h.getLevel().getBlockState(abs).getValue(DoorBlock.OPEN), "без ключа — закрыта");
 
-        ItemStack key = new ItemStack(OrionItems.BRASS_KEY.get());
-        p.setItemInHand(InteractionHand.MAIN_HAND, key);
-        h.getLevel().getBlockState(abs).useItemOn(key, h.getLevel(), p, InteractionHand.MAIN_HAND, hit(abs));
-        h.assertTrue(h.getLevel().getBlockState(abs).getValue(DoorBlock.OPEN), "с ключом — открыта");
-        h.assertTrue(p.getMainHandItem().is(OrionItems.BRASS_KEY.get()) && p.getMainHandItem().getCount() == 1, "ключ не тратится");
-        // сдвижная створка: открытая дверь проходима целиком, полоска для клика — у кромки, куда уехала створка
-        var ctx = net.minecraft.world.phys.shapes.CollisionContext.empty();
-        h.assertTrue(h.getLevel().getBlockState(abs).getCollisionShape(h.getLevel(), abs, ctx).isEmpty()
-                && h.getLevel().getBlockState(abs.above()).getCollisionShape(h.getLevel(), abs.above(), ctx).isEmpty(),
-                "открытая дверь проходима");
-        boolean down = VivaConfig.orionDoorSlidesDown();
-        BlockPos strip = down ? abs : abs.above();
-        h.assertTrue(!h.getLevel().getBlockState(strip).getShape(h.getLevel(), strip, ctx).isEmpty(), "полоска створки осталась для клика");
+            ItemStack key = new ItemStack(OrionItems.BRASS_KEY.get());
+            p.setItemInHand(InteractionHand.MAIN_HAND, key);
+            h.getLevel().getBlockState(abs).useItemOn(key, h.getLevel(), p, InteractionHand.MAIN_HAND, hit(abs));
+            h.assertTrue(h.getLevel().getBlockState(abs).getValue(DoorBlock.OPEN), "с ключом — открыта");
+            h.assertTrue(p.getMainHandItem().is(OrionItems.BRASS_KEY.get()) && p.getMainHandItem().getCount() == 1, "ключ не тратится");
+            // сдвижная створка: открытая дверь проходима целиком, полоска для клика — у кромки, куда уехала створка
+            var ctx = net.minecraft.world.phys.shapes.CollisionContext.empty();
+            h.assertTrue(h.getLevel().getBlockState(abs).getCollisionShape(h.getLevel(), abs, ctx).isEmpty()
+                    && h.getLevel().getBlockState(abs.above()).getCollisionShape(h.getLevel(), abs.above(), ctx).isEmpty(),
+                    "открытая дверь проходима");
+            boolean down = VivaConfig.orionDoorSlidesDown();
+            BlockPos strip = down ? abs : abs.above();
+            h.assertTrue(!h.getLevel().getBlockState(strip).getShape(h.getLevel(), strip, ctx).isEmpty(), "полоска створки осталась для клика");
 
-        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        h.getLevel().getBlockState(abs).useWithoutItem(h.getLevel(), p, hit(abs));
-        h.assertTrue(!h.getLevel().getBlockState(abs).getValue(DoorBlock.OPEN), "закрыть можно и без ключа");
+            p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            h.getLevel().getBlockState(abs).useWithoutItem(h.getLevel(), p, hit(abs));
+            h.assertTrue(!h.getLevel().getBlockState(abs).getValue(DoorBlock.OPEN), "закрыть можно и без ключа");
 
-        h.setBlock(rel.east(), Blocks.REDSTONE_BLOCK);
-        h.setBlock(rel.above().east(), Blocks.REDSTONE_BLOCK);
-        h.assertTrue(!h.getLevel().getBlockState(abs).getValue(DoorBlock.OPEN), "редстоун не открывает");
-        h.assertTrue(OrionBlocks.ORION_DOOR.get().type() == dev.rezus.vivacore.orion.block.OrionDoorBlock.ORION
-                && !OrionBlocks.ORION_DOOR.get().type().canOpenByHand(), "тип двери не открывается рукой (мобы не открывают)");
+            h.setBlock(rel.east(), Blocks.REDSTONE_BLOCK);
+            h.setBlock(rel.above().east(), Blocks.REDSTONE_BLOCK);
+            h.assertTrue(!h.getLevel().getBlockState(abs).getValue(DoorBlock.OPEN), "редстоун не открывает");
+            h.assertTrue(OrionBlocks.ORION_DOOR.get().type() == dev.rezus.vivacore.orion.block.OrionDoorBlock.ORION
+                    && !OrionBlocks.ORION_DOOR.get().type().canOpenByHand(), "тип двери не открывается рукой (мобы не открывают)");
+        } finally {
+            dev.rezus.vivacore.stage.ServerStage.set(server, stageBefore);
+        }
         h.succeed();
     }
 

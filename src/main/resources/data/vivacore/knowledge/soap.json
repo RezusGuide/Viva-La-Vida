@@ -1,0 +1,20 @@
+{
+  "name": "vivacore.knowledge.soap",
+  "stage": "pervye_shagi",
+  "items": [
+    "supplementaries:soap",
+    "supplementaries:soap_block",
+    "supplementaries:bubble_blower",
+    "supplementaries:bubble_block"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.soap.hint",
+  "text": "vivacore.knowledge.soap.text"
+}

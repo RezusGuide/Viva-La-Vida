@@ -1,0 +1,20 @@
+{
+  "name": "vivacore.knowledge.ion_thrusters",
+  "stage": "ozarenie",
+  "items": [
+    "createpropulsion:ion_thruster",
+    "createpropulsion:vector_thruster",
+    "create_flight_control:smart_vector_ion_thruster",
+    "create_flight_control:smart_vector_ion_thruster_small"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.ion_thrusters.hint",
+  "text": "vivacore.knowledge.ion_thrusters.text"
+}

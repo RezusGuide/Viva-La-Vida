@@ -1,0 +1,54 @@
+{
+  "name": "vivacore.knowledge.synaxis",
+  "stage": "ponimanie",
+  "items": [
+    "synaxis:anchor",
+    "synaxis:awe_in_wand",
+    "synaxis:camera",
+    "synaxis:cimulink_bool_constant",
+    "synaxis:cimulink_bus",
+    "synaxis:cimulink_compose_vec3",
+    "synaxis:cimulink_constant",
+    "synaxis:cimulink_flexible_boolean",
+    "synaxis:cimulink_flip_flop",
+    "synaxis:cimulink_function_dispatch",
+    "synaxis:cimulink_imu",
+    "synaxis:cimulink_input_port",
+    "synaxis:cimulink_logic_gate",
+    "synaxis:cimulink_low_pass",
+    "synaxis:cimulink_luacuit",
+    "synaxis:cimulink_mux2",
+    "synaxis:cimulink_output_port",
+    "synaxis:cimulink_pid_controller",
+    "synaxis:cimulink_plant_proxy",
+    "synaxis:cimulink_real_comparator",
+    "synaxis:cimulink_real_constant",
+    "synaxis:cimulink_shifter",
+    "synaxis:cimulink_split_vec3",
+    "synaxis:cimulink_vector_adapter",
+    "synaxis:cimulink_weighted_sum",
+    "synaxis:circuit",
+    "synaxis:circuit_diagram",
+    "synaxis:compact_flap",
+    "synaxis:constraint_anchor",
+    "synaxis:control_chair",
+    "synaxis:controller_wire_cable",
+    "synaxis:dynamic_joint_motor",
+    "synaxis:dynamic_revolute_motor",
+    "synaxis:hydraulic_linear_actuator",
+    "synaxis:jet",
+    "synaxis:jet_rudder",
+    "synaxis:kinetic_resistor",
+    "synaxis:tweakerminal"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.synaxis.hint",
+  "text": "vivacore.knowledge.synaxis.text"
+}

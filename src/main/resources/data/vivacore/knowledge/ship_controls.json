@@ -1,0 +1,41 @@
+{
+  "name": "vivacore.knowledge.ship_controls",
+  "stage": "ponimanie",
+  "items": [
+    "simulated:steering_wheel",
+    "simulated:throttle_lever",
+    "simulated:black_handle",
+    "simulated:blue_handle",
+    "simulated:brown_handle",
+    "simulated:copper_handle",
+    "simulated:cyan_handle",
+    "simulated:gray_handle",
+    "simulated:green_handle",
+    "simulated:iron_handle",
+    "simulated:light_blue_handle",
+    "simulated:light_gray_handle",
+    "simulated:lime_handle",
+    "simulated:magenta_handle",
+    "simulated:orange_handle",
+    "simulated:pink_handle",
+    "simulated:purple_handle",
+    "simulated:red_handle",
+    "simulated:white_handle",
+    "simulated:yellow_handle",
+    "simulated:linked_typewriter",
+    "simulated:directional_linked_receiver",
+    "simulated:modulating_linked_receiver",
+    "simulated:redstone_accumulator",
+    "simulated:redstone_inductor"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.ship_controls.hint",
+  "text": "vivacore.knowledge.ship_controls.text"
+}

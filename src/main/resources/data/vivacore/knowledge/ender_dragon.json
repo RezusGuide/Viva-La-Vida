@@ -1,0 +1,27 @@
+{
+  "name": "vivacore.knowledge.ender_dragon",
+  "stage": "samosoznanie",
+  "items": [
+    "minecraft:dragon_breath",
+    "minecraft:dragon_head",
+    "minecraft:dragon_egg",
+    "minecraft:end_crystal",
+    "create_dragons_plus:dragon_breath_bucket"
+  ],
+  "entities": [
+    "minecraft:ender_dragon"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.ender_dragon.hint",
+  "text": "vivacore.knowledge.ender_dragon.text"
+}

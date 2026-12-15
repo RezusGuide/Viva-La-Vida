@@ -406,6 +406,9 @@ public final class VivaConfig {
     public static final ModConfigSpec.IntValue STRUCTURES_LAND_RADIUS;
     public static final ModConfigSpec.IntValue STRUCTURES_LAND_GRID;
     public static final ModConfigSpec.DoubleValue STRUCTURES_ISLAND_FACTOR;
+    public static final ModConfigSpec.IntValue STRUCTURES_CRASH_SEARCH;
+    public static final ModConfigSpec.IntValue STRUCTURES_TREE_MARGIN;
+    public static final ModConfigSpec.IntValue STRUCTURES_TREE_HEIGHT;
     public static final ModConfigSpec.IntValue STRUCTURES_EDGE_BLEND;
     public static final ModConfigSpec.IntValue STRUCTURES_EDGE_SLOPE;
     public static final ModConfigSpec.IntValue STRUCTURES_EDGE_INNER;
@@ -448,6 +451,14 @@ public final class VivaConfig {
                 .defineInRange("landGridStep", 8, 1, 64);
         STRUCTURES_ISLAND_FACTOR = BUILDER.comment("Поиск суши: остров (связная суша вокруг точки) должен быть не меньше площади постройки × это")
                 .defineInRange("islandFactor", 2.0, 0.0, 100.0);
+        STRUCTURES_CRASH_SEARCH = BUILDER.comment("Аварийный отсек (задача 17, тест 31): спавн мира над водой или у берега — ищем ближайшее место на суше",
+                "в квадрате ± столько блоков от спавна (та же проверка, что у лаборатории). 0 — ставить прямо на спавн, как раньше")
+                .defineInRange("crashSearchRadius", 192, 0, 2048);
+        STRUCTURES_TREE_MARGIN = BUILDER.comment("Деревья (задача 17, тест 31): перед установкой постройки стволы, листва и большие грибы убираются в коробке",
+                "и на столько блоков вокруг (иначе дерево растёт сквозь корпус). Листва снаружи, оставшаяся без ствола, опадёт сама. 0 — не убирать")
+                .defineInRange("treeClearMargin", 4, 0, 32);
+        STRUCTURES_TREE_HEIGHT = BUILDER.comment("Деревья: до какой высоты над верхом коробки убирать, блоки")
+                .defineInRange("treeClearHeight", 24, 0, 128);
         STRUCTURES_FOUNDATION_DEPTH = BUILDER.comment("Насколько глубоко ставить столбы фундамента под постройкой до земли (обрыв, склон), блоки")
                 .defineInRange("foundationMaxDepth", 64, 0, 256);
         STRUCTURES_EDGE_BLEND = BUILDER.comment("Края (задача 9): ширина полосы вокруг постройки, где земля плавно сводится к местности, блоки")
@@ -564,6 +575,12 @@ public final class VivaConfig {
     public static final ModConfigSpec.IntValue KNOWLEDGE_COMMAND_PERMISSION;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> KNOWLEDGE_RESULT_SLOTS;
     public static final ModConfigSpec.IntValue KNOWLEDGE_NOTE_LENGTH;
+    public static final ModConfigSpec.BooleanValue KNOWLEDGE_RECIPE_STAGES;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> KNOWLEDGE_NATURAL_ITEMS;
+    public static final ModConfigSpec.IntValue KNOWLEDGE_RECIPE_STAGE_ITERATIONS;
+    public static final ModConfigSpec.BooleanValue KNOWLEDGE_INGREDIENT_CHECK;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> KNOWLEDGE_ORE_MASKS;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> KNOWLEDGE_DIMENSION_STAGES;
 
     static {
         BUILDER.comment("Знания игроков: файлы — data/vivacore/knowledge, инструкция — docs/knowledge.md").push("knowledge");
@@ -582,22 +599,95 @@ public final class VivaConfig {
                         "Побеждает самое точное. Стадия: rozhdenie, pervye_shagi, samosoznanie, ponimanie, ozarenie или число 1–5.",
                         "Предмет, который есть в знании, проверяется только по знанию — строки отсюда на него не действуют.")
                 .defineListAllowEmpty("itemStages", java.util.List.of(
+                        // стадия 1: открыто сразу, хоть префикс и общий (aero* — стадия 4); природные блоки, которым камнерез модов дал рецепт
+                        "aeroclaims=rozhdenie", "minecraft:calcite=rozhdenie", "minecraft:basalt=rozhdenie",
+                        "minecraft:smooth_basalt=rozhdenie",
+                        // стадия 2 — железо, алмазы и простые моды (решение 15.12)
+                        "minecraft:iron_ingot=pervye_shagi", "minecraft:raw_iron=pervye_shagi", "minecraft:iron_nugget=pervye_shagi",
+                        "minecraft:iron_block=pervye_shagi", "minecraft:raw_iron_block=pervye_shagi", "minecraft:iron_ore=pervye_shagi",
+                        "minecraft:deepslate_iron_ore=pervye_shagi", "minecraft:diamond=pervye_shagi",
+                        "minecraft:diamond_block=pervye_shagi", "minecraft:diamond_ore=pervye_shagi",
+                        "minecraft:deepslate_diamond_ore=pervye_shagi", "minecraft:mace=pervye_shagi", "minecraft:heavy_core=pervye_shagi",
+                        "farmersdelight=pervye_shagi", "rusticdelight=pervye_shagi", "supplementaries=pervye_shagi",
+                        "suppsquared=pervye_shagi", "amendments=pervye_shagi", "handcrafted=pervye_shagi", "comforts=pervye_shagi",
+                        "chipped=pervye_shagi", "chisel_chipped_integration=pervye_shagi", "connectedglass=pervye_shagi",
+                        "simplylight=pervye_shagi", "sophisticatedbackpacks=pervye_shagi", "sophisticatedstorage=pervye_shagi",
+                        "sophisticatedcore=pervye_shagi", "constructionwand=pervye_shagi", "explorerscompass=pervye_shagi",
+                        "naturescompass=pervye_shagi", "torchmaster=pervye_shagi", "tinyredstone=pervye_shagi",
+                        "simplest_paxels=pervye_shagi", "trashcans=pervye_shagi", "immersive_paintings=pervye_shagi",
+                        "dummmmmmy=pervye_shagi", "simple_trowel=pervye_shagi", "measurements=pervye_shagi",
                         // стадия 3 — Create и его дополнения
                         "create*=samosoznanie", "copycats=samosoznanie", "bits_n_bobs=samosoznanie", "bits_n_tracks=samosoznanie",
                         "bellsandwhistles=samosoznanie", "dndecor=samosoznanie", "dndesires=samosoznanie", "gnkinetics=samosoznanie",
-                        "sliceanddice=samosoznanie", "escalated=samosoznanie", "mechanical_botany=samosoznanie", "rubberworks=samosoznanie",
-                        "irons_arms_n_artifice=samosoznanie",
+                        "sliceanddice=samosoznanie", "escalated=samosoznanie", "mechanical_botany=samosoznanie",
+                        "rubberworks=samosoznanie", "irons_arms_n_artifice=samosoznanie", "creatorsword=samosoznanie",
+                        "extra_gauges=samosoznanie", "azimuth=samosoznanie", "deployer=samosoznanie", "copycatplusadditions=samosoznanie",
                         // стадия 4 — латунь и всё после
                         "create:brass_ingot=ponimanie", "create:brass_nugget=ponimanie", "create:brass_sheet=ponimanie",
                         "create:brass_block=ponimanie", "create:brass_casing=ponimanie", "create:brass_hand=ponimanie",
                         "create:electron_tube=ponimanie", "create:precision_mechanism=ponimanie", "create:mechanical_arm=ponimanie",
-                        "create:mechanical_crafter=ponimanie", "create:deployer=ponimanie",
-                        "create_aeronautics*=ponimanie", "aeronautics*=ponimanie", "simulated*=ponimanie", "aero*=ponimanie",
-                        "immersive_aircraft=ponimanie", "create_new_age=ponimanie", "createdieselgenerators=ponimanie", "petrochem=ponimanie",
-                        "powergrid=ponimanie", "electroenergetics=ponimanie", "createaddition=ponimanie", "createpropulsion=ponimanie",
-                        "create_submarine=ponimanie", "create_abyss=ponimanie", "create_high_seas=ponimanie", "createornithopterglider=ponimanie",
-                        "createrailwaysnavigator=ponimanie", "create_train_parts=ponimanie", "drivebywire*=ponimanie", "cgs=ponimanie"),
+                        "create:mechanical_crafter=ponimanie", "create:deployer=ponimanie", "create:blaze_burner=ponimanie",
+                        "create:empty_blaze_burner=ponimanie", "create:blaze_cake=ponimanie", "create:blaze_cake_base=ponimanie",
+                        "create:steam_engine=ponimanie", "create_aeronautics*=ponimanie", "aeronautics*=ponimanie", "simulated*=ponimanie",
+                        "aero*=ponimanie", "immersive_aircraft=ponimanie", "create_new_age=ponimanie", "createdieselgenerators=ponimanie",
+                        "petrochem=ponimanie", "powergrid=ponimanie", "electroenergetics=ponimanie", "createaddition=ponimanie",
+                        "createpropulsion=ponimanie", "create_submarine=ponimanie", "create_abyss=ponimanie", "create_high_seas=ponimanie",
+                        "createornithopterglider=ponimanie", "createrailwaysnavigator=ponimanie", "create_train_parts=ponimanie",
+                        "drivebywire*=ponimanie", "cgs=ponimanie", "railways=ponimanie", "numismatics=ponimanie",
+                        "computercraft=ponimanie", "ccsconnector=ponimanie", "simpleradio=ponimanie", "createbigcannons=ponimanie",
+                        "cbc_at=ponimanie", "cbcatfix=ponimanie", "cbc_cryo_cannon=ponimanie", "chromeware=ponimanie", "spore=ponimanie",
+                        "sporeinquisition=ponimanie", "sophisticatedairtank=ponimanie", "coastersengineered=ponimanie", "tracks=ponimanie",
+                        "offroad=ponimanie", "offroadstepup=ponimanie", "create_lnl=ponimanie", "hotstuff=ponimanie",
+                        "compactflap=ponimanie", "dashpanels=ponimanie", "drivebysable=ponimanie", "vsfluidlink=ponimanie",
+                        "sable_schematic_api=ponimanie", "synaxis=ponimanie", "let_it_walk=ponimanie", "sinfyukesmod=ponimanie",
+                        "cmpackagepipebomb=ponimanie", "cmparallelpipes=ponimanie", "hostile_skies=ponimanie",
+                        "sable_player_ragdoll=ponimanie", "linearbearing=ponimanie", "kineticgrip=ponimanie", "buildinggadgets2=ponimanie",
+                        "create_mob_spawners=ponimanie", "create_sa=ponimanie", "create_radar=ponimanie",
+                        "create_flight_control=ponimanie", "createthrusters=ponimanie", "create_hypertube=ponimanie",
+                        "create_mobile_packages=ponimanie", "create_tweaked_controllers=ponimanie", "createtransmission=ponimanie",
+                        "create_pattern_schematics=ponimanie", "createshufflefilter=ponimanie", "sim_copycats=ponimanie",
+                        // стадия 5 — атом
+                        "createnuclear=ozarenie"),
                         () -> "minecraft:stick=rozhdenie", o -> o instanceof String);
+        KNOWLEDGE_NATURAL_ITEMS = BUILDER
+                .comment("Природные предметы, которых нет в таблицах добычи (задача 18): их даёт код моба, рамка в постройке,",
+                        "модификатор добычи или ведро. Стадия по рецепту их не поднимает, аудит считает их добываемыми с их стадии")
+                .defineListAllowEmpty("naturalItems", java.util.List.of("minecraft:nether_star", "minecraft:dragon_egg",
+                        "minecraft:dragon_head", "minecraft:dragon_breath", "minecraft:elytra", "minecraft:powder_snow_bucket",
+                        "farmersdelight:straw", "rusticdelight:calamari"),
+                        () -> "minecraft:nether_star", o -> o instanceof String);
+        KNOWLEDGE_RECIPE_STAGES = BUILDER
+                .comment("Стадия по рецепту (задача 18): предмет без знания и без строки «id=стадия» не раньше самой поздней стадии",
+                        "ингредиентов своего самого раннего рецепта (рекурсивно). Строка мода — нижняя граница. Проверка: /viva knowledge dump")
+                .define("recipeStages", true);
+        KNOWLEDGE_RECIPE_STAGE_ITERATIONS = BUILDER
+                .comment("Стадия по рецепту: сколько проходов по рецептам самое большее (длина самой длинной цепочки крафта)")
+                .defineInRange("recipeStageIterations", 64, 1, 1000);
+        KNOWLEDGE_INGREDIENT_CHECK = BUILDER
+                .comment("Крафт в сетке (верстак, 2×2, кузнечный стол, камнерез, наковальня, сетки модов на ResultContainer) не отдаёт",
+                        "результат, если в сетке лежит предмет, которым игрок не может пользоваться (задача 18)")
+                .define("ingredientCheck", true);
+        KNOWLEDGE_ORE_MASKS = BUILDER
+                .comment("Руда под маскировкой (задача 18): «руда=маска=стадия». До стадии руда выглядит как маска и игроку даёт то же,",
+                        "что маска (AStages, тест 13). Бур и взрыв достают настоящую руду. Строки руд модов, которых нет, пропускаются")
+                .defineListAllowEmpty("oreMasks", java.util.List.of(
+                        "minecraft:iron_ore=minecraft:stone=pervye_shagi", "minecraft:deepslate_iron_ore=minecraft:deepslate=pervye_shagi",
+                        "minecraft:raw_iron_block=minecraft:stone=pervye_shagi",
+                        "minecraft:diamond_ore=minecraft:stone=pervye_shagi", "minecraft:deepslate_diamond_ore=minecraft:deepslate=pervye_shagi",
+                        "create:zinc_ore=minecraft:stone=samosoznanie", "create:deepslate_zinc_ore=minecraft:deepslate=samosoznanie",
+                        // Create Nuclear — стадия 5 (знания uranium, lead_metal, thorium, nitrate)
+                        "createnuclear:uranium_ore=minecraft:stone=ozarenie", "createnuclear:deepslate_uranium_ore=minecraft:deepslate=ozarenie",
+                        "createnuclear:lead_ore=minecraft:stone=ozarenie", "createnuclear:deepslate_lead_ore=minecraft:deepslate=ozarenie",
+                        "createnuclear:thorium_ore=minecraft:stone=ozarenie", "createnuclear:deepslate_thorium_ore=minecraft:deepslate=ozarenie",
+                        "createnuclear:nitrate_ore=minecraft:stone=ozarenie", "createnuclear:deepslate_nitrate_ore=minecraft:deepslate=ozarenie",
+                        "createpropulsion:platinum_ore=minecraft:stone=ponimanie",
+                        "createpropulsion:deepslate_platinum_ore=minecraft:deepslate=ponimanie"),
+                        () -> "minecraft:iron_ore=minecraft:stone=pervye_shagi", o -> o instanceof String);
+        KNOWLEDGE_DIMENSION_STAGES = BUILDER
+                .comment("Измерения по стадии сервера (задача 18): «измерение=стадия». Игрок не пройдёт в измерение раньше стадии —",
+                        "иначе в Незер можно попасть на стадии 1 огненным зарядом из сундука руин портала")
+                .defineListAllowEmpty("dimensionStages", java.util.List.of("minecraft:the_nether=pervye_shagi", "minecraft:the_end=samosoznanie"),
+                        () -> "minecraft:the_nether=pervye_shagi", o -> o instanceof String);
         KNOWLEDGE_RECIPE_VIEWER = BUILDER
                 .comment("Неизвестные предметы в JEI: QUESTION_MARKS — видны с подписью «???», HIDDEN — нет в списке, пока не изучены")
                 .defineEnum("recipeViewer", RecipeViewer.QUESTION_MARKS);
@@ -863,6 +953,9 @@ public final class VivaConfig {
     public static int structuresFoundationDepth() { return i(STRUCTURES_FOUNDATION_DEPTH); }
     public static int structuresLandGrid() { return i(STRUCTURES_LAND_GRID); }
     public static double structuresIslandFactor() { return d(STRUCTURES_ISLAND_FACTOR); }
+    public static int structuresCrashSearch() { return i(STRUCTURES_CRASH_SEARCH); }
+    public static int structuresTreeMargin() { return i(STRUCTURES_TREE_MARGIN); }
+    public static int structuresTreeHeight() { return i(STRUCTURES_TREE_HEIGHT); }
     public static int structuresEdgeBlend() { return i(STRUCTURES_EDGE_BLEND); }
     public static int structuresEdgeSlope() { return i(STRUCTURES_EDGE_SLOPE); }
     public static int structuresEdgeInner() { return i(STRUCTURES_EDGE_INNER); }
@@ -905,6 +998,12 @@ public final class VivaConfig {
     public static java.util.List<? extends String> catInfectionEffects() { return c(CAT_INFECTION_EFFECTS); }
     public static java.util.List<? extends String> knowledgeResultSlots() { return c(KNOWLEDGE_RESULT_SLOTS); }
     public static int knowledgeNoteLength() { return i(KNOWLEDGE_NOTE_LENGTH); }
+    public static boolean knowledgeRecipeStages() { return b(KNOWLEDGE_RECIPE_STAGES); }
+    public static java.util.List<? extends String> knowledgeNaturalItems() { return c(KNOWLEDGE_NATURAL_ITEMS); }
+    public static int knowledgeRecipeStageIterations() { return i(KNOWLEDGE_RECIPE_STAGE_ITERATIONS); }
+    public static boolean knowledgeIngredientCheck() { return b(KNOWLEDGE_INGREDIENT_CHECK); }
+    public static java.util.List<? extends String> knowledgeOreMasks() { return c(KNOWLEDGE_ORE_MASKS); }
+    public static java.util.List<? extends String> knowledgeDimensionStages() { return c(KNOWLEDGE_DIMENSION_STAGES); }
     public static boolean knowledgeEnabled() { return b(KNOWLEDGE_ENABLED); }
     public static boolean knowledgeCreativeBypass() { return b(KNOWLEDGE_CREATIVE_BYPASS); }
     public static int knowledgeDefaultStage() { return i(KNOWLEDGE_DEFAULT_STAGE); }

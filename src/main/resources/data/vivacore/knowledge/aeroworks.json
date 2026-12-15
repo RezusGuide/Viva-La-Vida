@@ -1,0 +1,58 @@
+{
+  "name": "vivacore.knowledge.aeroworks",
+  "stage": "ponimanie",
+  "items": [
+    "aeroworks:black_wheel_module",
+    "aeroworks:blue_wheel_module",
+    "aeroworks:brown_wheel_module",
+    "aeroworks:button_keypad_module",
+    "aeroworks:button_module",
+    "aeroworks:button_panel_module",
+    "aeroworks:control_desk",
+    "aeroworks:control_stand",
+    "aeroworks:copper_button_keypad_module",
+    "aeroworks:copper_button_module",
+    "aeroworks:copper_button_panel_module",
+    "aeroworks:copper_joystick_module",
+    "aeroworks:copper_lever_module",
+    "aeroworks:copper_pedal_module",
+    "aeroworks:copper_throttle_quadrant_module",
+    "aeroworks:copper_wheel_module",
+    "aeroworks:copper_yoke_module",
+    "aeroworks:copycat_control_desk",
+    "aeroworks:copycat_control_stand",
+    "aeroworks:cyan_wheel_module",
+    "aeroworks:gray_wheel_module",
+    "aeroworks:green_wheel_module",
+    "aeroworks:gyroscope",
+    "aeroworks:joystick",
+    "aeroworks:joystick_module",
+    "aeroworks:lever_module",
+    "aeroworks:light_blue_wheel_module",
+    "aeroworks:light_gray_wheel_module",
+    "aeroworks:lime_wheel_module",
+    "aeroworks:magenta_wheel_module",
+    "aeroworks:mechanical_servo",
+    "aeroworks:orange_wheel_module",
+    "aeroworks:pedal_module",
+    "aeroworks:pink_wheel_module",
+    "aeroworks:purple_wheel_module",
+    "aeroworks:red_wheel_module",
+    "aeroworks:stepper_servo",
+    "aeroworks:throttle_quadrant_module",
+    "aeroworks:wheel_module",
+    "aeroworks:white_wheel_module",
+    "aeroworks:yellow_wheel_module",
+    "aeroworks:yoke_module"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.aeroworks.hint",
+  "text": "vivacore.knowledge.aeroworks.text"
+}

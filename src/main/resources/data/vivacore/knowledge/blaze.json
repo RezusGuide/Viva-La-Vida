@@ -1,0 +1,22 @@
+{
+  "name": "vivacore.knowledge.blaze",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:blaze_rod",
+    "minecraft:blaze_powder",
+    "minecraft:fire_charge"
+  ],
+  "entities": [
+    "minecraft:blaze"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.blaze.hint",
+  "text": "vivacore.knowledge.blaze.text"
+}

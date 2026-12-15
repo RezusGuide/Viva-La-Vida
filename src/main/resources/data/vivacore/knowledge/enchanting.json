@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.enchanting",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:enchanting_table"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.enchanting.hint",
+  "text": "vivacore.knowledge.enchanting.text"
+}

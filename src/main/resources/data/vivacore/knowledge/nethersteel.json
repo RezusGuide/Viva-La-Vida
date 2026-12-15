@@ -1,0 +1,49 @@
+{
+  "name": "vivacore.knowledge.nethersteel",
+  "stage": "ozarenie",
+  "items": [
+    "createbigcannons:built_up_nethersteel_cannon_barrel",
+    "createbigcannons:built_up_nethersteel_cannon_chamber",
+    "createbigcannons:incomplete_nethersteel_screw_breech",
+    "createbigcannons:large_nethersteel_cannon_layer",
+    "createbigcannons:medium_nethersteel_cannon_layer",
+    "createbigcannons:molten_nethersteel_bucket",
+    "createbigcannons:nethersteel_block",
+    "createbigcannons:nethersteel_cannon_barrel",
+    "createbigcannons:nethersteel_cannon_chamber",
+    "createbigcannons:nethersteel_ingot",
+    "createbigcannons:nethersteel_nugget",
+    "createbigcannons:nethersteel_screw_breech",
+    "createbigcannons:nethersteel_screw_lock",
+    "createbigcannons:small_nethersteel_cannon_layer",
+    "createbigcannons:thick_nethersteel_cannon_chamber",
+    "createbigcannons:unbored_large_nethersteel_cannon_layer",
+    "createbigcannons:unbored_medium_nethersteel_cannon_layer",
+    "createbigcannons:unbored_nethersteel_screw_breech",
+    "createbigcannons:unbored_small_nethersteel_cannon_layer",
+    "createbigcannons:unbored_very_large_nethersteel_cannon_layer",
+    "createbigcannons:unbored_very_small_nethersteel_cannon_layer",
+    "createbigcannons:very_large_nethersteel_cannon_layer",
+    "createbigcannons:very_small_nethersteel_cannon_layer",
+    "cbc_at:built_up_nethersteel_rifled_barrel",
+    "cbc_at:built_up_nethersteel_silencer",
+    "cbc_at:nethersteel_fume_extractor",
+    "cbc_at:nethersteel_muzzle_brake",
+    "cbc_at:nethersteel_rifled_barrel",
+    "cbc_at:nethersteel_silencer",
+    "cbc_at:unbored_nethersteel_fume_extractor",
+    "cbc_at:unbored_nethersteel_muzzle_brake",
+    "cbc_at:unbored_nethersteel_rifled_barrel",
+    "cbc_at:unbored_nethersteel_silencer"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.nethersteel.hint",
+  "text": "vivacore.knowledge.nethersteel.text"
+}

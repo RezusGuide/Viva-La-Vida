@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.target_dummy",
+  "stage": "pervye_shagi",
+  "items": [
+    "dummmmmmy:target_dummy"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.target_dummy.hint",
+  "text": "vivacore.knowledge.target_dummy.text"
+}

@@ -1,0 +1,29 @@
+{
+  "name": "vivacore.knowledge.structure_tools",
+  "stage": "ponimanie",
+  "items": [
+    "create_aeronautics_toolgun:disposable_vehicle_container",
+    "create_aeronautics_toolgun:magnetic_gun",
+    "create_aeronautics_toolgun:portable_structure_container",
+    "create_aeronautics_toolgun:structure_tool",
+    "create_aeronautics_toolgun:survival_structure_tool",
+    "buildinggadgets2:gadget_building",
+    "buildinggadgets2:gadget_copy_paste",
+    "buildinggadgets2:gadget_cut_paste",
+    "buildinggadgets2:gadget_destruction",
+    "buildinggadgets2:gadget_exchanging",
+    "buildinggadgets2:redprint",
+    "buildinggadgets2:template",
+    "buildinggadgets2:template_manager"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.structure_tools.hint",
+  "text": "vivacore.knowledge.structure_tools.text"
+}

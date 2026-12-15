@@ -1,0 +1,42 @@
+{
+  "name": "vivacore.knowledge.backpack_upgrades",
+  "stage": "pervye_shagi",
+  "items": [
+    "sophisticatedbackpacks:upgrade_base",
+    "sophisticatedbackpacks:pickup_upgrade",
+    "sophisticatedbackpacks:filter_upgrade",
+    "sophisticatedbackpacks:magnet_upgrade",
+    "sophisticatedbackpacks:feeding_upgrade",
+    "sophisticatedbackpacks:compacting_upgrade",
+    "sophisticatedbackpacks:void_upgrade",
+    "sophisticatedbackpacks:restock_upgrade",
+    "sophisticatedbackpacks:deposit_upgrade",
+    "sophisticatedbackpacks:refill_upgrade",
+    "sophisticatedbackpacks:crafting_upgrade",
+    "sophisticatedbackpacks:stonecutter_upgrade",
+    "sophisticatedbackpacks:smelting_upgrade",
+    "sophisticatedbackpacks:smoking_upgrade",
+    "sophisticatedbackpacks:blasting_upgrade",
+    "sophisticatedbackpacks:jukebox_upgrade",
+    "sophisticatedbackpacks:tool_swapper_upgrade",
+    "sophisticatedbackpacks:tank_upgrade",
+    "sophisticatedbackpacks:alchemy_upgrade",
+    "sophisticatedbackpacks:anvil_upgrade",
+    "sophisticatedbackpacks:smithing_upgrade",
+    "sophisticatedbackpacks:stack_upgrade_starter_tier",
+    "sophisticatedbackpacks:stack_upgrade_tier_1",
+    "sophisticatedbackpacks:stack_downgrade_tier_1",
+    "sophisticatedbackpacks:stack_downgrade_tier_2",
+    "sophisticatedbackpacks:stack_downgrade_tier_3"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.backpack_upgrades.hint",
+  "text": "vivacore.knowledge.backpack_upgrades.text"
+}

@@ -1,0 +1,20 @@
+{
+  "name": "vivacore.knowledge.immersive_paintings",
+  "stage": "pervye_shagi",
+  "items": [
+    "immersive_paintings:glow_graffiti",
+    "immersive_paintings:glow_painting",
+    "immersive_paintings:graffiti",
+    "immersive_paintings:painting"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.immersive_paintings.hint",
+  "text": "vivacore.knowledge.immersive_paintings.text"
+}

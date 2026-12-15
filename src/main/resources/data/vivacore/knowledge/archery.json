@@ -1,0 +1,18 @@
+{
+  "name": "vivacore.knowledge.archery",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:bow",
+    "minecraft:arrow"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.archery.hint",
+  "text": "vivacore.knowledge.archery.text"
+}

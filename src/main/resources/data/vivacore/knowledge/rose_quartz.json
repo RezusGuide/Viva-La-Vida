@@ -1,0 +1,22 @@
+{
+  "name": "vivacore.knowledge.rose_quartz",
+  "stage": "samosoznanie",
+  "items": [
+    "create:rose_quartz",
+    "create:polished_rose_quartz",
+    "create:rose_quartz_block",
+    "create:rose_quartz_lamp",
+    "create:rose_quartz_tiles",
+    "extra_gauges:rose_quartz_port"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.rose_quartz.hint",
+  "text": "vivacore.knowledge.rose_quartz.text"
+}

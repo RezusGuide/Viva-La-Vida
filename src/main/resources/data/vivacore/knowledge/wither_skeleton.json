@@ -1,0 +1,21 @@
+{
+  "name": "vivacore.knowledge.wither_skeleton",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:wither_skeleton_skull",
+    "minecraft:wither_rose"
+  ],
+  "entities": [
+    "minecraft:wither_skeleton"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.wither_skeleton.hint",
+  "text": "vivacore.knowledge.wither_skeleton.text"
+}

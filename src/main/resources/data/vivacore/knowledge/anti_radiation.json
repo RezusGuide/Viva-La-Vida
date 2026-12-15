@@ -1,0 +1,36 @@
+{
+  "name": "vivacore.knowledge.anti_radiation",
+  "stage": "ozarenie",
+  "items": [
+    "createnuclear:black_cloth",
+    "createnuclear:blue_cloth",
+    "createnuclear:brown_cloth",
+    "createnuclear:cyan_cloth",
+    "createnuclear:gray_cloth",
+    "createnuclear:green_cloth",
+    "createnuclear:light_blue_cloth",
+    "createnuclear:light_gray_cloth",
+    "createnuclear:lime_cloth",
+    "createnuclear:magenta_cloth",
+    "createnuclear:orange_cloth",
+    "createnuclear:pink_cloth",
+    "createnuclear:purple_cloth",
+    "createnuclear:red_cloth",
+    "createnuclear:white_cloth",
+    "createnuclear:yellow_cloth",
+    "createnuclear:default_anti_radiation_boots",
+    "createnuclear:default_anti_radiation_chestplate",
+    "createnuclear:default_anti_radiation_helmet",
+    "createnuclear:default_anti_radiation_leggings"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.anti_radiation.hint",
+  "text": "vivacore.knowledge.anti_radiation.text"
+}

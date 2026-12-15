@@ -1,0 +1,22 @@
+{
+  "name": "vivacore.knowledge.fluid_tanks",
+  "stage": "samosoznanie",
+  "items": [
+    "create:fluid_tank",
+    "create:item_drain",
+    "create:spout",
+    "create:hose_pulley",
+    "create:nozzle",
+    "create_dragons_plus:fragile_fluid_tank"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.fluid_tanks.hint",
+  "text": "vivacore.knowledge.fluid_tanks.text"
+}

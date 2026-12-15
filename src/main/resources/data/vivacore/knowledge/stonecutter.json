@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.stonecutter",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:stonecutter"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.stonecutter.hint",
+  "text": "vivacore.knowledge.stonecutter.text"
+}

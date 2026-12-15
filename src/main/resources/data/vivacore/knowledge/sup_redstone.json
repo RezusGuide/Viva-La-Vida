@@ -1,0 +1,32 @@
+{
+  "name": "vivacore.knowledge.sup_redstone",
+  "stage": "pervye_shagi",
+  "items": [
+    "supplementaries:bellows",
+    "supplementaries:pulley_block",
+    "supplementaries:spring_launcher",
+    "supplementaries:crank",
+    "supplementaries:cog_block",
+    "supplementaries:relayer",
+    "supplementaries:turn_table",
+    "supplementaries:faucet",
+    "supplementaries:redstone_illuminator",
+    "supplementaries:speaker_block",
+    "supplementaries:crystal_display",
+    "supplementaries:hourglass",
+    "supplementaries:clock_block",
+    "supplementaries:sconce_lever",
+    "supplementaries:slidy_block",
+    "supplementaries:wind_vane"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.sup_redstone.hint",
+  "text": "vivacore.knowledge.sup_redstone.text"
+}

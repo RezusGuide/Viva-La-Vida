@@ -1,0 +1,19 @@
+{
+  "name": "vivacore.knowledge.writing",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:paper",
+    "minecraft:book",
+    "minecraft:writable_book"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.writing.hint",
+  "text": "vivacore.knowledge.writing.text"
+}

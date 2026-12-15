@@ -1,0 +1,25 @@
+{
+  "name": "vivacore.knowledge.propellers",
+  "stage": "ponimanie",
+  "items": [
+    "aeronautics:propeller_bearing",
+    "aeronautics:gyroscopic_propeller_bearing",
+    "aeronautics:smart_propeller",
+    "aeronautics:wooden_propeller",
+    "aeronautics:andesite_propeller",
+    "aeronautics:aviators_goggles",
+    "aeronautics:mounted_potato_cannon",
+    "synaxis:propeller",
+    "synaxis:propeller_blade"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.propellers.hint",
+  "text": "vivacore.knowledge.propellers.text"
+}

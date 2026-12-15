@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.deployer",
+  "stage": "ponimanie",
+  "items": [
+    "create:deployer"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.deployer.hint",
+  "text": "vivacore.knowledge.deployer.text"
+}

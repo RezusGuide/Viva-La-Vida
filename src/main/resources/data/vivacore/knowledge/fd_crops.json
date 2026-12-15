@@ -1,0 +1,34 @@
+{
+  "name": "vivacore.knowledge.fd_crops",
+  "stage": "pervye_shagi",
+  "items": [
+    "farmersdelight:cabbage",
+    "farmersdelight:cabbage_seeds",
+    "farmersdelight:cabbage_leaf",
+    "farmersdelight:tomato",
+    "farmersdelight:tomato_seeds",
+    "farmersdelight:onion",
+    "farmersdelight:rice",
+    "farmersdelight:rice_panicle",
+    "farmersdelight:wild_beetroots",
+    "farmersdelight:wild_cabbages",
+    "farmersdelight:wild_carrots",
+    "farmersdelight:wild_onions",
+    "farmersdelight:wild_potatoes",
+    "farmersdelight:wild_rice",
+    "farmersdelight:wild_tomatoes",
+    "farmersdelight:brown_mushroom_colony",
+    "farmersdelight:red_mushroom_colony",
+    "farmersdelight:sandy_shrub"
+  ],
+  "learn": [
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.fd_crops.hint",
+  "text": "vivacore.knowledge.fd_crops.text"
+}

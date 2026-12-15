@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.stove",
+  "stage": "pervye_shagi",
+  "items": [
+    "farmersdelight:stove"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.stove.hint",
+  "text": "vivacore.knowledge.stove.text"
+}

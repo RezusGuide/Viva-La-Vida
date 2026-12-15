@@ -1,0 +1,18 @@
+{
+  "name": "vivacore.knowledge.mechanical_crafter",
+  "stage": "ponimanie",
+  "items": [
+    "create:mechanical_crafter",
+    "create:crafter_slot_cover"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.mechanical_crafter.hint",
+  "text": "vivacore.knowledge.mechanical_crafter.text"
+}

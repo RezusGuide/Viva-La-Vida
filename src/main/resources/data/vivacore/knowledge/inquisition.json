@@ -1,0 +1,43 @@
+{
+  "name": "vivacore.knowledge.inquisition",
+  "stage": "ponimanie",
+  "items": [
+    "sporeinquisition:cryogenic_grenade",
+    "sporeinquisition:diamond_compound_plate",
+    "sporeinquisition:ego_battleaxe",
+    "sporeinquisition:ego_boots",
+    "sporeinquisition:ego_bow",
+    "sporeinquisition:ego_chest",
+    "sporeinquisition:ego_cleaver",
+    "sporeinquisition:ego_crossbow",
+    "sporeinquisition:ego_greatsword",
+    "sporeinquisition:ego_helmet",
+    "sporeinquisition:ego_mace",
+    "sporeinquisition:ego_mimicryknife",
+    "sporeinquisition:ego_mistmaker",
+    "sporeinquisition:ego_pants",
+    "sporeinquisition:ego_pickaxe",
+    "sporeinquisition:ego_rapier",
+    "sporeinquisition:ego_saber",
+    "sporeinquisition:ego_scythe",
+    "sporeinquisition:ego_shield",
+    "sporeinquisition:ego_shovel",
+    "sporeinquisition:ego_spear",
+    "sporeinquisition:frostwerfer",
+    "sporeinquisition:primal_flesh",
+    "sporeinquisition:reinforced_compound_plate"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.inquisition.hint",
+  "text": "vivacore.knowledge.inquisition.text"
+}

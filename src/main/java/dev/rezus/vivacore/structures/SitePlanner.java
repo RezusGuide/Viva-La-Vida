@@ -76,6 +76,30 @@ public final class SitePlanner {
                 (int) Math.round(spawn.getZ() + Math.sin(angle) * distance));
     }
 
+    /**
+     * Ближайшее к from место, где постройка помещается на суше ({@link #fits}): квадратные кольца с шагом сетки до maxRadius.
+     * Задача 17, тест 31: на сиде 2 с Tectonic спавн мира был у берега, и четверть отсека повисла над замёрзшим океаном.
+     * Не нашлось — null.
+     */
+    public static BlockPos nearestFit(BlockPos from, int half, Params p, int maxRadius, LandTest land) {
+        int step = Math.max(1, p.gridStep());
+        for (int r = 0; r <= maxRadius; r += step) {
+            java.util.List<int[]> ring = new java.util.ArrayList<>();
+            for (int dx = -r; dx <= r; dx += step) {
+                for (int dz = -r; dz <= r; dz += step) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) == r) ring.add(new int[] {dx, dz});
+                }
+            }
+            // внутри кольца — сначала ближние к спавну (середины сторон), потом углы
+            ring.sort(java.util.Comparator.comparingInt(q -> q[0] * q[0] + q[1] * q[1]));
+            for (int[] q : ring) {
+                BlockPos at = new BlockPos(from.getX() + q[0], 0, from.getZ() + q[1]);
+                if (fits(at, half, p, land)) return at;
+            }
+        }
+        return null;
+    }
+
     /** Место подходит: суша по площади с отступом и не островок. */
     public static boolean fits(BlockPos c, int half, Params p, LandTest land) {
         return landArea(c, half + p.landMargin(), Math.max(1, p.gridStep()), land) && notIsland(c, half, p, land);

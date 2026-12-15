@@ -1,0 +1,20 @@
+{
+  "name": "vivacore.knowledge.backpack_tiers",
+  "stage": "pervye_shagi",
+  "items": [
+    "sophisticatedbackpacks:copper_backpack",
+    "sophisticatedbackpacks:iron_backpack",
+    "sophisticatedbackpacks:gold_backpack",
+    "sophisticatedbackpacks:diamond_backpack"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.backpack_tiers.hint",
+  "text": "vivacore.knowledge.backpack_tiers.text"
+}

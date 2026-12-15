@@ -1,0 +1,42 @@
+{
+  "name": "vivacore.knowledge.spore_weapons",
+  "stage": "ponimanie",
+  "items": [
+    "spore:cleaver",
+    "spore:greatsword",
+    "spore:saber",
+    "spore:rapier",
+    "spore:scythe",
+    "spore:sickle",
+    "spore:halberd",
+    "spore:maul",
+    "spore:mace",
+    "spore:knife",
+    "spore:spike",
+    "spore:boomerang",
+    "spore:reaver",
+    "spore:terroriser",
+    "spore:armads",
+    "spore:mistmaker",
+    "spore:bile_blaster",
+    "spore:infected_bow",
+    "spore:infected_crossbow",
+    "spore:infected_human_spawnegg",
+    "spore:infected_spear",
+    "spore:combat_pickaxe",
+    "spore:combat_shovel",
+    "spore:shield",
+    "spore:r_elytron",
+    "spore:r_wing"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.spore_weapons.hint",
+  "text": "vivacore.knowledge.spore_weapons.text"
+}

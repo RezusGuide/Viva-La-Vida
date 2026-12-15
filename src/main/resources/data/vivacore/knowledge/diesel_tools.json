@@ -1,0 +1,38 @@
+{
+  "name": "vivacore.knowledge.diesel_tools",
+  "stage": "ponimanie",
+  "items": [
+    "createdieselgenerators:andesite_girder",
+    "createdieselgenerators:andesite_girder_strut",
+    "createdieselgenerators:asphalt_block",
+    "createdieselgenerators:asphalt_slab",
+    "createdieselgenerators:asphalt_stairs",
+    "createdieselgenerators:basin_lid",
+    "createdieselgenerators:chemical_sprayer",
+    "createdieselgenerators:chemical_sprayer_lighter",
+    "createdieselgenerators:chemical_turret",
+    "createdieselgenerators:chip_wood_beam",
+    "createdieselgenerators:chip_wood_block",
+    "createdieselgenerators:chip_wood_slab",
+    "createdieselgenerators:chip_wood_stairs",
+    "createdieselgenerators:entity_filter",
+    "createdieselgenerators:hammer",
+    "createdieselgenerators:kelp_handle",
+    "createdieselgenerators:lighter",
+    "createdieselgenerators:mold",
+    "createdieselgenerators:sheet_metal_panel",
+    "createdieselgenerators:track_layers_bag",
+    "createdieselgenerators:wire_cutters",
+    "createdieselgenerators:wood_chip"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.diesel_tools.hint",
+  "text": "vivacore.knowledge.diesel_tools.text"
+}

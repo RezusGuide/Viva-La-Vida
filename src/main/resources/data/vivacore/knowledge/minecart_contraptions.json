@@ -1,0 +1,18 @@
+{
+  "name": "vivacore.knowledge.minecart_contraptions",
+  "stage": "samosoznanie",
+  "items": [
+    "create:cart_assembler",
+    "create:minecart_coupling"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.minecart_contraptions.hint",
+  "text": "vivacore.knowledge.minecart_contraptions.text"
+}

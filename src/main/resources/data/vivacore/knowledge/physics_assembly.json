@@ -1,0 +1,37 @@
+{
+  "name": "vivacore.knowledge.physics_assembly",
+  "stage": "ponimanie",
+  "items": [
+    "simulated:physics_assembler",
+    "simulated:contraption_diagram",
+    "simulated:honey_glue",
+    "simulated:docking_connector",
+    "simulated:black_nameplate",
+    "simulated:blue_nameplate",
+    "simulated:brown_nameplate",
+    "simulated:cyan_nameplate",
+    "simulated:gray_nameplate",
+    "simulated:green_nameplate",
+    "simulated:light_blue_nameplate",
+    "simulated:light_gray_nameplate",
+    "simulated:lime_nameplate",
+    "simulated:magenta_nameplate",
+    "simulated:orange_nameplate",
+    "simulated:pink_nameplate",
+    "simulated:purple_nameplate",
+    "simulated:red_nameplate",
+    "simulated:white_nameplate",
+    "simulated:yellow_nameplate",
+    "simulated:engine_assembly"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.physics_assembly.hint",
+  "text": "vivacore.knowledge.physics_assembly.text"
+}

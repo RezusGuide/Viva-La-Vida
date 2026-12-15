@@ -1,0 +1,34 @@
+{
+  "name": "vivacore.knowledge.enderman_kin",
+  "stage": "pervye_shagi",
+  "items": [
+    "endermanoverhaul:ancient_pearl",
+    "endermanoverhaul:bubble_pearl",
+    "endermanoverhaul:corrupted_pearl",
+    "endermanoverhaul:crimson_pearl",
+    "endermanoverhaul:icy_pearl",
+    "endermanoverhaul:soul_pearl",
+    "endermanoverhaul:summoner_pearl",
+    "endermanoverhaul:warped_pearl",
+    "endermanoverhaul:badlands_hood",
+    "endermanoverhaul:savanna_hood",
+    "endermanoverhaul:snowy_hood",
+    "endermanoverhaul:enderman_tooth",
+    "endermanoverhaul:corrupted_blade",
+    "endermanoverhaul:corrupted_shield",
+    "endermanoverhaul:tiny_skull"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.enderman_kin.hint",
+  "text": "vivacore.knowledge.enderman_kin.text"
+}

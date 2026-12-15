@@ -1,0 +1,22 @@
+{
+  "name": "vivacore.knowledge.chassis_and_glue",
+  "stage": "samosoznanie",
+  "items": [
+    "create:linear_chassis",
+    "create:secondary_linear_chassis",
+    "create:radial_chassis",
+    "create:super_glue",
+    "create:sticker",
+    "creatorsword:supreme_glue"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.chassis_and_glue.hint",
+  "text": "vivacore.knowledge.chassis_and_glue.text"
+}

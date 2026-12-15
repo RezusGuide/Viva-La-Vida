@@ -1,0 +1,18 @@
+{
+  "name": "vivacore.knowledge.andesite_alloy",
+  "stage": "samosoznanie",
+  "items": [
+    "create:andesite_alloy",
+    "create:andesite_alloy_block"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.andesite_alloy.hint",
+  "text": "vivacore.knowledge.andesite_alloy.text"
+}

@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.beacon",
+  "stage": "samosoznanie",
+  "items": [
+    "minecraft:beacon"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.beacon.hint",
+  "text": "vivacore.knowledge.beacon.text"
+}

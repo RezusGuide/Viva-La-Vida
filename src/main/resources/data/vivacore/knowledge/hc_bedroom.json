@@ -1,0 +1,45 @@
+{
+  "name": "vivacore.knowledge.hc_bedroom",
+  "stage": "pervye_shagi",
+  "items": [
+    "handcrafted:acacia_fancy_bed",
+    "handcrafted:bamboo_fancy_bed",
+    "handcrafted:birch_fancy_bed",
+    "handcrafted:cherry_fancy_bed",
+    "handcrafted:crimson_fancy_bed",
+    "handcrafted:dark_oak_fancy_bed",
+    "handcrafted:jungle_fancy_bed",
+    "handcrafted:mangrove_fancy_bed",
+    "handcrafted:oak_fancy_bed",
+    "handcrafted:spruce_fancy_bed",
+    "handcrafted:warped_fancy_bed",
+    "handcrafted:black_sheet",
+    "handcrafted:blue_sheet",
+    "handcrafted:brown_sheet",
+    "handcrafted:cyan_sheet",
+    "handcrafted:gray_sheet",
+    "handcrafted:green_sheet",
+    "handcrafted:light_blue_sheet",
+    "handcrafted:light_gray_sheet",
+    "handcrafted:lime_sheet",
+    "handcrafted:magenta_sheet",
+    "handcrafted:orange_sheet",
+    "handcrafted:pink_sheet",
+    "handcrafted:purple_sheet",
+    "handcrafted:red_sheet",
+    "handcrafted:white_sheet",
+    "handcrafted:yellow_sheet",
+    "handcrafted:fancy_painting",
+    "handcrafted:stackable_book"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.hc_bedroom.hint",
+  "text": "vivacore.knowledge.hc_bedroom.text"
+}

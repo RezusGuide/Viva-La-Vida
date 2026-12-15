@@ -1,0 +1,21 @@
+{
+  "name": "vivacore.knowledge.piglins",
+  "stage": "pervye_shagi",
+  "entities": [
+    "minecraft:piglin",
+    "minecraft:piglin_brute",
+    "minecraft:zombified_piglin",
+    "minecraft:hoglin",
+    "minecraft:zoglin"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.piglins.hint",
+  "text": "vivacore.knowledge.piglins.text"
+}

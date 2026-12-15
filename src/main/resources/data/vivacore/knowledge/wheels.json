@@ -1,0 +1,30 @@
+{
+  "name": "vivacore.knowledge.wheels",
+  "stage": "ponimanie",
+  "items": [
+    "offroad:borehead_bearing",
+    "offroad:large_tire",
+    "offroad:monstrous_tire",
+    "offroad:rockcutting_wheel",
+    "offroad:small_tire",
+    "offroad:tire",
+    "offroad:wheel_mount",
+    "create_lnl:contraption_lift",
+    "create_lnl:large_slime_tire",
+    "create_lnl:monstrous_slime_tire",
+    "create_lnl:physic_welder",
+    "create_lnl:slime_tire",
+    "create_lnl:small_slime_tire",
+    "create_lnl:thruster"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.wheels.hint",
+  "text": "vivacore.knowledge.wheels.text"
+}

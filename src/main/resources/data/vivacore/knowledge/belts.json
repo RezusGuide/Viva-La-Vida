@@ -1,0 +1,23 @@
+{
+  "name": "vivacore.knowledge.belts",
+  "stage": "samosoznanie",
+  "items": [
+    "create:belt_connector",
+    "create:andesite_funnel",
+    "create:andesite_tunnel",
+    "create:chute",
+    "create:depot",
+    "create:weighted_ejector",
+    "create:chain_conveyor"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.belts.hint",
+  "text": "vivacore.knowledge.belts.text"
+}

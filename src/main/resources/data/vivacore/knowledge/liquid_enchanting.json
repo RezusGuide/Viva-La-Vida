@@ -1,0 +1,22 @@
+{
+  "name": "vivacore.knowledge.liquid_enchanting",
+  "stage": "ponimanie",
+  "items": [
+    "create_enchantment_industry:blaze_enchanter",
+    "create_enchantment_industry:blaze_forger",
+    "create_enchantment_industry:blazes_enchanting_handbook",
+    "create_enchantment_industry:classic_blaze_enchanter",
+    "create_enchantment_industry:grindstone_drain",
+    "create_enchantment_industry:printer"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.liquid_enchanting.hint",
+  "text": "vivacore.knowledge.liquid_enchanting.text"
+}

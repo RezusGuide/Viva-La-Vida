@@ -1,0 +1,22 @@
+{
+  "name": "vivacore.knowledge.missiles",
+  "stage": "ponimanie",
+  "items": [
+    "aeroengineering:air_to_air_missile",
+    "aeroengineering:missile_assembly_station",
+    "aeroengineering:missile_thruster",
+    "aeroengineering:airborne_radar",
+    "aeroengineering:hud_display",
+    "aeroengineering:coordinate_form"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.missiles.hint",
+  "text": "vivacore.knowledge.missiles.text"
+}

@@ -1,0 +1,26 @@
+{
+  "name": "vivacore.knowledge.conduit",
+  "stage": "samosoznanie",
+  "items": [
+    "minecraft:conduit",
+    "minecraft:heart_of_the_sea",
+    "minecraft:nautilus_shell"
+  ],
+  "entities": [
+    "minecraft:elder_guardian",
+    "minecraft:guardian"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.conduit.hint",
+  "text": "vivacore.knowledge.conduit.text"
+}

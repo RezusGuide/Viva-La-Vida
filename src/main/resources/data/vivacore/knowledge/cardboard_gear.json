@@ -1,0 +1,21 @@
+{
+  "name": "vivacore.knowledge.cardboard_gear",
+  "stage": "samosoznanie",
+  "items": [
+    "create:cardboard_helmet",
+    "create:cardboard_chestplate",
+    "create:cardboard_leggings",
+    "create:cardboard_boots",
+    "create:cardboard_sword"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.cardboard_gear.hint",
+  "text": "vivacore.knowledge.cardboard_gear.text"
+}

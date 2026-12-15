@@ -1,0 +1,21 @@
+{
+  "name": "vivacore.knowledge.glowstone",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:glowstone_dust",
+    "minecraft:glowstone"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.glowstone.hint",
+  "text": "vivacore.knowledge.glowstone.text"
+}

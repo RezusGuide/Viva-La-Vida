@@ -1,0 +1,21 @@
+{
+  "name": "vivacore.knowledge.wooden_tools",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:wooden_pickaxe",
+    "minecraft:wooden_axe",
+    "minecraft:wooden_shovel",
+    "minecraft:wooden_hoe",
+    "minecraft:wooden_sword"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.wooden_tools.hint",
+  "text": "vivacore.knowledge.wooden_tools.text"
+}

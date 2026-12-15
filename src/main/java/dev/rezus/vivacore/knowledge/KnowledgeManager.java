@@ -20,6 +20,16 @@ public final class KnowledgeManager {
 
     static void markDirty() {
         dirty = true;
+        natural = null;
+    }
+
+    /** Предметы из таблиц добычи — один раз на загрузку данных (задача 18). */
+    private static volatile java.util.Set<net.minecraft.world.item.Item> natural;
+
+    public static java.util.Set<net.minecraft.world.item.Item> natural(MinecraftServer server) {
+        var n = natural;
+        if (n == null) natural = n = LootItems.collect(server);
+        return n;
     }
 
     public static void onAddReloadListener(AddReloadListenerEvent event) {
@@ -57,10 +67,11 @@ public final class KnowledgeManager {
     static void install(KnowledgeIndex newIndex, MinecraftServer server) {
         index = newIndex;
         recipes = KnowledgeRecipes.build(newIndex, server.getRecipeManager(), server.registryAccess());
+        RecipeStages.rebuild(newIndex, server.getRecipeManager(), server.registryAccess(), natural(server));
     }
 
     static void resetForTests() {
-        markDirty();
+        dirty = true; // таблицы добычи тесты не меняют — их не пересчитываем
     }
 
     /** Знает ли игрок (в том числе офлайн). */

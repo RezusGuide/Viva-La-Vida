@@ -1,0 +1,23 @@
+{
+  "name": "vivacore.knowledge.end_portal",
+  "stage": "samosoznanie",
+  "items": [
+    "minecraft:ender_eye"
+  ],
+  "blocks": [
+    "minecraft:end_portal"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.end_portal.hint",
+  "text": "vivacore.knowledge.end_portal.text"
+}

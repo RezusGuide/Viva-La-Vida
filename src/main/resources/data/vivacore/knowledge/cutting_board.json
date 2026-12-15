@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.cutting_board",
+  "stage": "pervye_shagi",
+  "items": [
+    "farmersdelight:cutting_board"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.cutting_board.hint",
+  "text": "vivacore.knowledge.cutting_board.text"
+}

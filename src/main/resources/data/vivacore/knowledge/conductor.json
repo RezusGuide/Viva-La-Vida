@@ -1,0 +1,54 @@
+{
+  "name": "vivacore.knowledge.conductor",
+  "stage": "ponimanie",
+  "items": [
+    "railways:black_conductor_cap",
+    "railways:black_incomplete_conductor_cap",
+    "railways:blue_conductor_cap",
+    "railways:blue_incomplete_conductor_cap",
+    "railways:brown_conductor_cap",
+    "railways:brown_incomplete_conductor_cap",
+    "railways:cyan_conductor_cap",
+    "railways:cyan_incomplete_conductor_cap",
+    "railways:gray_conductor_cap",
+    "railways:gray_incomplete_conductor_cap",
+    "railways:green_conductor_cap",
+    "railways:green_incomplete_conductor_cap",
+    "railways:light_blue_conductor_cap",
+    "railways:light_blue_incomplete_conductor_cap",
+    "railways:light_gray_conductor_cap",
+    "railways:light_gray_incomplete_conductor_cap",
+    "railways:lime_conductor_cap",
+    "railways:lime_incomplete_conductor_cap",
+    "railways:magenta_conductor_cap",
+    "railways:magenta_incomplete_conductor_cap",
+    "railways:orange_conductor_cap",
+    "railways:orange_incomplete_conductor_cap",
+    "railways:pink_conductor_cap",
+    "railways:pink_incomplete_conductor_cap",
+    "railways:purple_conductor_cap",
+    "railways:purple_incomplete_conductor_cap",
+    "railways:red_conductor_cap",
+    "railways:red_incomplete_conductor_cap",
+    "railways:white_conductor_cap",
+    "railways:white_incomplete_conductor_cap",
+    "railways:yellow_conductor_cap",
+    "railways:yellow_incomplete_conductor_cap"
+  ],
+  "entities": [
+    "railways:conductor"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.conductor.hint",
+  "text": "vivacore.knowledge.conductor.text"
+}

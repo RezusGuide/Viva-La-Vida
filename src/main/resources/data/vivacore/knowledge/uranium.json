@@ -1,0 +1,26 @@
+{
+  "name": "vivacore.knowledge.uranium",
+  "stage": "ozarenie",
+  "items": [
+    "createnuclear:uranium_ore",
+    "createnuclear:deepslate_uranium_ore",
+    "createnuclear:raw_uranium",
+    "createnuclear:raw_uranium_block",
+    "createnuclear:uranium_powder",
+    "create:crushed_raw_uranium",
+    "createnuclear:uranium_bucket"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.uranium.hint",
+  "text": "vivacore.knowledge.uranium.text"
+}

@@ -1,0 +1,20 @@
+{
+  "name": "vivacore.knowledge.torchmaster",
+  "stage": "pervye_shagi",
+  "items": [
+    "torchmaster:dreadlamp",
+    "torchmaster:feral_flare_lantern",
+    "torchmaster:frozen_pearl",
+    "torchmaster:megatorch"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.torchmaster.hint",
+  "text": "vivacore.knowledge.torchmaster.text"
+}

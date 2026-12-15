@@ -1,0 +1,25 @@
+{
+  "name": "vivacore.knowledge.rails",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:minecart",
+    "minecraft:rail",
+    "minecraft:powered_rail",
+    "minecraft:detector_rail",
+    "minecraft:activator_rail",
+    "minecraft:chest_minecart",
+    "minecraft:hopper_minecart",
+    "minecraft:furnace_minecart",
+    "supplementaries:dispenser_minecart"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.rails.hint",
+  "text": "vivacore.knowledge.rails.text"
+}

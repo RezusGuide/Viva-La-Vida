@@ -1,0 +1,50 @@
+{
+  "name": "vivacore.knowledge.sequenced_kinetics",
+  "stage": "ponimanie",
+  "items": [
+    "create:sequenced_gearshift",
+    "create:rotation_speed_controller",
+    "create:adjustable_chain_gearshift",
+    "create:clockwork_bearing",
+    "create:elevator_pulley",
+    "create:elevator_contact",
+    "create:pulse_repeater",
+    "create:pulse_extender",
+    "create:pulse_timer",
+    "create_connected:sequenced_pulse_generator",
+    "create_connected:overstress_clutch",
+    "create_connected:kinetic_bridge",
+    "create_connected:redstone_link_wildcard",
+    "extra_gauges:comparator_gauge",
+    "extra_gauges:counter_gauge",
+    "extra_gauges:display_collector",
+    "extra_gauges:expression_gauge",
+    "extra_gauges:filter_gauge",
+    "extra_gauges:integer_gauge",
+    "extra_gauges:logic_gauge",
+    "extra_gauges:passive_gauge",
+    "extra_gauges:string_gauge",
+    "dndesires:omni_gearbox",
+    "dndesires:omni_speed_controller",
+    "createcasing:andesite_automatic_clutch",
+    "createcasing:copper_automatic_clutch",
+    "createcasing:creative_automatic_clutch",
+    "createcasing:industrial_iron_automatic_clutch",
+    "createcasing:railway_automatic_clutch",
+    "createcasing:refined_radiance_automatic_clutch",
+    "createcasing:shadow_steel_automatic_clutch",
+    "createcasing:weathered_iron_automatic_clutch",
+    "createcasing:zinc_automatic_clutch",
+    "dndecor:stepped_lever"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.sequenced_kinetics.hint",
+  "text": "vivacore.knowledge.sequenced_kinetics.text"
+}

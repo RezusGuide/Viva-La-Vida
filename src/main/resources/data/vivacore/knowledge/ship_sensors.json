@@ -1,0 +1,23 @@
+{
+  "name": "vivacore.knowledge.ship_sensors",
+  "stage": "ponimanie",
+  "items": [
+    "simulated:altitude_sensor",
+    "simulated:gimbal_sensor",
+    "simulated:optical_sensor",
+    "simulated:laser_sensor",
+    "simulated:laser_pointer",
+    "simulated:velocity_sensor",
+    "simulated:navigation_table"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.ship_sensors.hint",
+  "text": "vivacore.knowledge.ship_sensors.text"
+}

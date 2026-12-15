@@ -84,7 +84,17 @@ public final class KnowledgeCommands {
                 .then(op("revoke").then(Commands.argument("player", GameProfileArgument.gameProfile())
                         .then(idArg(true).executes(ctx -> change(ctx, false)))))
                 .then(op("page").then(Commands.argument("target", EntityArgument.player())
-                        .then(idArg(false).executes(KnowledgeCommands::page))));
+                        .then(idArg(false).executes(KnowledgeCommands::page))))
+                .then(op("dump").executes(KnowledgeCommands::dump))
+                .then(op("audit").executes(ctx -> audit(ctx, ServerStage.get(ctx.getSource().getServer())))
+                        .then(Commands.argument("stage", StringArgumentType.word())
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(Stages.NAMES, b))
+                                .executes(ctx -> {
+                                    String s = StringArgumentType.getString(ctx, "stage");
+                                    int stage = Stages.parse(s);
+                                    if (stage == 0) throw NO_STAGE.create(s);
+                                    return audit(ctx, stage);
+                                })));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> op(String word) {
@@ -186,6 +196,56 @@ public final class KnowledgeCommands {
         if (grant) AStagesBridge.addPlayerStages(player, stages);
         else AStagesBridge.removePlayerStages(player, stages);
         return stages.size();
+    }
+
+    /**
+     * Задача 18, п. 5: CSV «предмет;стадия;откуда;знания;название» всех предметов — проверить стадию по рецепту.
+     * Файл в папке сервера: vivacore-knowledge-dump.csv.
+     */
+    private static int dump(CommandContext<CommandSourceStack> ctx) {
+        var server = ctx.getSource().getServer();
+        KnowledgeIndex index = index(ctx);
+        StringBuilder sb = new StringBuilder("item;stage;source;knowledge;name\n");
+        int n = 0;
+        for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+            List<Knowledge> ks = index.of(item);
+            int stage = ks.isEmpty() ? ItemStages.stageOf(item) : ks.stream().mapToInt(Knowledge::stage).min().orElse(1);
+            String source = ks.isEmpty() ? ItemStages.sourceOf(item) : "knowledge";
+            sb.append(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item)).append(';').append(stage).append(';')
+                    .append(source).append(';').append(ks.stream().map(Knowledge::id).collect(Collectors.joining(" "))).append(';')
+                    .append(new ItemStack(item).getHoverName().getString().replace(';', ',')).append('\n');
+            n++;
+        }
+        java.nio.file.Path file = server.getServerDirectory().resolve("vivacore-knowledge-dump.csv");
+        try {
+            java.nio.file.Files.writeString(file, sb.toString());
+        } catch (java.io.IOException e) {
+            ctx.getSource().sendFailure(Component.literal(e.toString()));
+            return 0;
+        }
+        int count = n;
+        ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.knowledge.command.dump", count, file.toAbsolutePath().toString()), false);
+        return n;
+    }
+
+    /** Задача 18, п. 6: тупики стадии — знания, которые на ней не изучить. Отчёт: vivacore-knowledge-audit-<стадия>.txt. */
+    private static int audit(CommandContext<CommandSourceStack> ctx, int stage) {
+        var server = ctx.getSource().getServer();
+        KnowledgeAudit.Result r = KnowledgeAudit.run(index(ctx), server.getRecipeManager(), server.registryAccess(), KnowledgeManager.natural(server), stage);
+        java.nio.file.Path file = server.getServerDirectory().resolve("vivacore-knowledge-audit-" + stage + ".txt");
+        try {
+            java.nio.file.Files.writeString(file, KnowledgeAudit.report(r));
+        } catch (java.io.IOException e) {
+            ctx.getSource().sendFailure(Component.literal(e.toString()));
+            return 0;
+        }
+        ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.knowledge.command.audit", Stages.title(stage),
+                r.checked().size(), r.deadEnds().size(), r.orphans().size(), file.toAbsolutePath().toString()), false);
+        if (!r.deadEnds().isEmpty()) {
+            ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.knowledge.command.audit_dead",
+                    links(r.deadEnds().stream().map(KnowledgeAudit.DeadEnd::knowledge).toList())), false);
+        }
+        return r.deadEnds().size();
     }
 
     private static int page(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {

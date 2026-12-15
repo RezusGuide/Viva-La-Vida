@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.mechanical_drill",
+  "stage": "samosoznanie",
+  "items": [
+    "create:mechanical_drill"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.mechanical_drill.hint",
+  "text": "vivacore.knowledge.mechanical_drill.text"
+}

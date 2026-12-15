@@ -1,0 +1,38 @@
+{
+  "name": "vivacore.knowledge.infection",
+  "stage": "ponimanie",
+  "items": [
+    "spore:remains",
+    "spore:wall_remains",
+    "spore:rotten_scraps",
+    "spore:mutated_fiber",
+    "spore:decayed_limbs",
+    "spore:decayed_torso",
+    "spore:cooked_torso"
+  ],
+  "entities": [
+    "spore:inf_human",
+    "spore:inf_villager",
+    "spore:inf_pillager",
+    "spore:inf_vindicator",
+    "spore:inf_evoker",
+    "spore:inf_witch",
+    "spore:inf_wanderer",
+    "spore:inf_drowned",
+    "spore:inf_husk",
+    "spore:inf_player",
+    "spore:inf_hazmat",
+    "spore:inf_diseased_villager",
+    "spore:inf_contruct"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.infection.hint",
+  "text": "vivacore.knowledge.infection.text"
+}

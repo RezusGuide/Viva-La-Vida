@@ -173,6 +173,9 @@ public final class ProtectionGameTests {
         protect(h);
         MinecraftServer server = h.getLevel().getServer();
         Orion.reset(server);
+        // латунный ключ — со стадии латуни (задача 18: стадия по рецепту), игрок в выживании
+        int stageBefore = dev.rezus.vivacore.stage.ServerStage.get(server);
+        dev.rezus.vivacore.stage.ServerStage.set(server, dev.rezus.vivacore.stage.Stages.NAMES.size());
         try {
             BlockPos rel = new BlockPos(3, 1, 3);
             BlockState lower = OrionBlocks.ORION_DOOR.get().defaultBlockState();
@@ -204,6 +207,7 @@ public final class ProtectionGameTests {
         } finally {
             Orion.reset(server);
             Structures.resetForTests(server);
+            dev.rezus.vivacore.stage.ServerStage.set(server, stageBefore);
         }
         h.succeed();
     }

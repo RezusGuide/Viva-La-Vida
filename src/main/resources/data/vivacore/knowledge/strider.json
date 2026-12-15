@@ -1,0 +1,20 @@
+{
+  "name": "vivacore.knowledge.strider",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:warped_fungus_on_a_stick"
+  ],
+  "entities": [
+    "minecraft:strider"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.strider.hint",
+  "text": "vivacore.knowledge.strider.text"
+}

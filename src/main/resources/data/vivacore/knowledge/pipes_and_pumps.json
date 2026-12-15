@@ -1,0 +1,23 @@
+{
+  "name": "vivacore.knowledge.pipes_and_pumps",
+  "stage": "samosoznanie",
+  "items": [
+    "create:fluid_pipe",
+    "create:mechanical_pump",
+    "create:fluid_valve",
+    "copycats:copycat_fluid_pipe",
+    "dndesires:fluid_gauge",
+    "dndesires:fluid_hatch",
+    "create_dragons_plus:fluid_hatch"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.pipes_and_pumps.hint",
+  "text": "vivacore.knowledge.pipes_and_pumps.text"
+}

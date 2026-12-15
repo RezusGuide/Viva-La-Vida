@@ -1,0 +1,14 @@
+{
+  "name": "vivacore.knowledge.nether_portal",
+  "stage": "pervye_shagi",
+  "blocks": [
+    "minecraft:nether_portal"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.nether_portal.hint",
+  "text": "vivacore.knowledge.nether_portal.text"
+}

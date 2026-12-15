@@ -1,0 +1,20 @@
+{
+  "name": "vivacore.knowledge.chocolate",
+  "stage": "ponimanie",
+  "items": [
+    "create:bar_of_chocolate",
+    "create:chocolate_glazed_berries",
+    "create:chocolate_bucket",
+    "create:builders_tea"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.chocolate.hint",
+  "text": "vivacore.knowledge.chocolate.text"
+}

@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.cooking_pot",
+  "stage": "pervye_shagi",
+  "items": [
+    "farmersdelight:cooking_pot"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.cooking_pot.hint",
+  "text": "vivacore.knowledge.cooking_pot.text"
+}

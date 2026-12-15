@@ -1,0 +1,18 @@
+{
+  "name": "vivacore.knowledge.fireworks",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:firework_rocket",
+    "minecraft:firework_star"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.fireworks.hint",
+  "text": "vivacore.knowledge.fireworks.text"
+}

@@ -1,0 +1,21 @@
+{
+  "name": "vivacore.knowledge.farm_machines",
+  "stage": "samosoznanie",
+  "items": [
+    "create:mechanical_harvester",
+    "create:mechanical_plough",
+    "sliceanddice:slicer",
+    "sliceanddice:sprinkler",
+    "create:tree_fertilizer"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.farm_machines.hint",
+  "text": "vivacore.knowledge.farm_machines.text"
+}

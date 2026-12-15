@@ -1,0 +1,19 @@
+{
+  "name": "vivacore.knowledge.steel",
+  "stage": "ozarenie",
+  "items": [
+    "createnuclear:steel_ingot",
+    "createnuclear:steel_nugget",
+    "createnuclear:steel_block"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.steel.hint",
+  "text": "vivacore.knowledge.steel.text"
+}

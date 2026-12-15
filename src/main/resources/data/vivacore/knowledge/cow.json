@@ -6,7 +6,8 @@
     "minecraft:cooked_beef"
   ],
   "entities": [
-    "minecraft:cow"
+    "minecraft:cow",
+    "minecraft:mooshroom"
   ],
   "learn": [
     {

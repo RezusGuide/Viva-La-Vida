@@ -1,0 +1,25 @@
+{
+  "name": "vivacore.knowledge.mechanisms",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:piston",
+    "minecraft:sticky_piston",
+    "minecraft:observer",
+    "minecraft:dispenser",
+    "minecraft:dropper",
+    "minecraft:hopper",
+    "minecraft:tripwire_hook",
+    "minecraft:trapped_chest",
+    "minecraft:crafter"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.mechanisms.hint",
+  "text": "vivacore.knowledge.mechanisms.text"
+}

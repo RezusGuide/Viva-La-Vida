@@ -1,0 +1,19 @@
+{
+  "name": "vivacore.knowledge.navigation",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:compass",
+    "minecraft:map",
+    "minecraft:filled_map"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.navigation.hint",
+  "text": "vivacore.knowledge.navigation.text"
+}

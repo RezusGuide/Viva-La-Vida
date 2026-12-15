@@ -1,0 +1,21 @@
+{
+  "name": "vivacore.knowledge.slime",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:slime_ball",
+    "minecraft:slime_block"
+  ],
+  "entities": [
+    "minecraft:slime"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.slime.hint",
+  "text": "vivacore.knowledge.slime.text"
+}

@@ -1,0 +1,27 @@
+{
+  "name": "vivacore.knowledge.sniffer",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:sniffer_egg",
+    "minecraft:torchflower_seeds",
+    "minecraft:torchflower",
+    "minecraft:pitcher_pod",
+    "minecraft:pitcher_plant"
+  ],
+  "entities": [
+    "minecraft:sniffer"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.sniffer.hint",
+  "text": "vivacore.knowledge.sniffer.text"
+}

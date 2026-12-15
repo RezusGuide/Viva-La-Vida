@@ -1,0 +1,41 @@
+{
+  "name": "vivacore.knowledge.radar",
+  "stage": "ponimanie",
+  "items": [
+    "create_radar:advanced_proxy_fuze",
+    "create_radar:auto_pitch_controller",
+    "create_radar:auto_yaw_controller",
+    "create_radar:binoculars",
+    "create_radar:data_link",
+    "create_radar:directional_jammer",
+    "create_radar:fire_controller",
+    "create_radar:guided_fuze",
+    "create_radar:ident_filter_item",
+    "create_radar:identification_transponder",
+    "create_radar:monitor",
+    "create_radar:network_filterer",
+    "create_radar:plane_radar",
+    "create_radar:radar_bearing",
+    "create_radar:radar_dish_block",
+    "create_radar:radar_filter_item",
+    "create_radar:radar_plate_block",
+    "create_radar:radar_receiver_block",
+    "create_radar:radar_safe_zone_designator",
+    "create_radar:radar_warning_receiver",
+    "create_radar:sky_radar",
+    "create_radar:sonar_bearing",
+    "create_radar:sonar_sensor",
+    "create_radar:t_pitch",
+    "create_radar:target_filter_item"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.radar.hint",
+  "text": "vivacore.knowledge.radar.text"
+}

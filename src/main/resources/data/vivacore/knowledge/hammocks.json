@@ -1,0 +1,33 @@
+{
+  "name": "vivacore.knowledge.hammocks",
+  "stage": "pervye_shagi",
+  "items": [
+    "comforts:hammock_black",
+    "comforts:hammock_blue",
+    "comforts:hammock_brown",
+    "comforts:hammock_cyan",
+    "comforts:hammock_gray",
+    "comforts:hammock_green",
+    "comforts:hammock_light_blue",
+    "comforts:hammock_light_gray",
+    "comforts:hammock_lime",
+    "comforts:hammock_magenta",
+    "comforts:hammock_orange",
+    "comforts:hammock_pink",
+    "comforts:hammock_purple",
+    "comforts:hammock_red",
+    "comforts:hammock_white",
+    "comforts:hammock_yellow",
+    "comforts:rope_and_nail"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.hammocks.hint",
+  "text": "vivacore.knowledge.hammocks.text"
+}

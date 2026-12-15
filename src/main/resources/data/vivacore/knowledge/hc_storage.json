@@ -1,0 +1,49 @@
+{
+  "name": "vivacore.knowledge.hc_storage",
+  "stage": "pervye_shagi",
+  "items": [
+    "handcrafted:acacia_cupboard",
+    "handcrafted:bamboo_cupboard",
+    "handcrafted:birch_cupboard",
+    "handcrafted:cherry_cupboard",
+    "handcrafted:crimson_cupboard",
+    "handcrafted:dark_oak_cupboard",
+    "handcrafted:jungle_cupboard",
+    "handcrafted:mangrove_cupboard",
+    "handcrafted:oak_cupboard",
+    "handcrafted:spruce_cupboard",
+    "handcrafted:warped_cupboard",
+    "handcrafted:acacia_drawer",
+    "handcrafted:bamboo_drawer",
+    "handcrafted:birch_drawer",
+    "handcrafted:cherry_drawer",
+    "handcrafted:crimson_drawer",
+    "handcrafted:dark_oak_drawer",
+    "handcrafted:jungle_drawer",
+    "handcrafted:mangrove_drawer",
+    "handcrafted:oak_drawer",
+    "handcrafted:spruce_drawer",
+    "handcrafted:warped_drawer",
+    "handcrafted:acacia_shelf",
+    "handcrafted:bamboo_shelf",
+    "handcrafted:birch_shelf",
+    "handcrafted:cherry_shelf",
+    "handcrafted:crimson_shelf",
+    "handcrafted:dark_oak_shelf",
+    "handcrafted:jungle_shelf",
+    "handcrafted:mangrove_shelf",
+    "handcrafted:oak_shelf",
+    "handcrafted:spruce_shelf",
+    "handcrafted:warped_shelf"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.hc_storage.hint",
+  "text": "vivacore.knowledge.hc_storage.text"
+}

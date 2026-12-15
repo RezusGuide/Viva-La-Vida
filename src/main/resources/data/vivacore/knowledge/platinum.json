@@ -1,0 +1,37 @@
+{
+  "name": "vivacore.knowledge.platinum",
+  "stage": "ponimanie",
+  "items": [
+    "createpropulsion:platinum_block",
+    "createpropulsion:platinum_casing",
+    "createpropulsion:platinum_fluid_tank",
+    "createpropulsion:platinum_fluid_vessel",
+    "createpropulsion:platinum_ingot",
+    "createpropulsion:platinum_nugget",
+    "createpropulsion:platinum_ore",
+    "createpropulsion:platinum_pipe",
+    "createpropulsion:platinum_sheet",
+    "createpropulsion:raw_platinum",
+    "createpropulsion:raw_platinum_block",
+    "createpropulsion:deepslate_platinum_ore",
+    "createpropulsion:crushed_raw_platinum",
+    "create:crushed_raw_platinum",
+    "createpropulsion:barred_platinum_casing",
+    "createpropulsion:reinforced_platinum_casing",
+    "createpropulsion:striped_platinum_casing",
+    "createpropulsion:tempered_wing"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.platinum.hint",
+  "text": "vivacore.knowledge.platinum.text"
+}

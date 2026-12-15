@@ -1,0 +1,20 @@
+{
+  "name": "vivacore.knowledge.ghast",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:ghast_tear"
+  ],
+  "entities": [
+    "minecraft:ghast"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.ghast.hint",
+  "text": "vivacore.knowledge.ghast.text"
+}

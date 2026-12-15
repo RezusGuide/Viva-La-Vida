@@ -3,8 +3,6 @@ package dev.rezus.vivacore.knowledge;
 import dev.rezus.vivacore.VivaConfig;
 import dev.rezus.vivacore.stage.ServerStage;
 import java.util.List;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -41,13 +39,13 @@ public final class KnowledgeAccess {
     public static boolean allowed(Player player, ItemStack stack) {
         if (stack.isEmpty() || exempt(player)) return true;
         List<Knowledge> list = index(player).of(stack.getItem());
-        return list.isEmpty() ? stageOpen(player, BuiltInRegistries.ITEM.getKey(stack.getItem())) : knowsAny(player, list);
+        return list.isEmpty() ? stageOpen(player, ItemStages.stageOf(stack.getItem())) : knowsAny(player, list);
     }
 
     public static boolean allowed(Player player, Block block) {
         if (exempt(player)) return true;
         List<Knowledge> list = index(player).of(block);
-        return list.isEmpty() ? stageOpen(player, BuiltInRegistries.BLOCK.getKey(block)) : knowsAny(player, list);
+        return list.isEmpty() ? stageOpen(player, ItemStages.stageOf(block)) : knowsAny(player, list);
     }
 
     /** Сущности закрывает только знание; что мод сущности принадлежит будущей стадии — не наше дело (мобов закроет AStages). */
@@ -62,8 +60,7 @@ public final class KnowledgeAccess {
         return false;
     }
 
-    private static boolean stageOpen(Player player, ResourceLocation id) {
-        int stage = ItemStages.stageOf(id);
+    private static boolean stageOpen(Player player, int stage) {
         return stage <= ServerStage.MIN || stage <= serverStage(player);
     }
 }

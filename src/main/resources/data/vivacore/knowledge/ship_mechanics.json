@@ -1,0 +1,54 @@
+{
+  "name": "vivacore.knowledge.ship_mechanics",
+  "stage": "ponimanie",
+  "items": [
+    "simulated:swivel_bearing",
+    "simulated:torsion_spring",
+    "simulated:spring",
+    "simulated:rope_winch",
+    "simulated:rope_connector",
+    "simulated:rope_coupling",
+    "simulated:auger_shaft",
+    "simulated:auger_cog",
+    "simulated:analog_transmission",
+    "simulated:directional_gearshift",
+    "simulated:black_portable_engine",
+    "simulated:blue_portable_engine",
+    "simulated:brown_portable_engine",
+    "simulated:cyan_portable_engine",
+    "simulated:gray_portable_engine",
+    "simulated:green_portable_engine",
+    "simulated:light_blue_portable_engine",
+    "simulated:light_gray_portable_engine",
+    "simulated:lime_portable_engine",
+    "simulated:magenta_portable_engine",
+    "simulated:orange_portable_engine",
+    "simulated:pink_portable_engine",
+    "simulated:purple_portable_engine",
+    "simulated:red_portable_engine",
+    "simulated:white_portable_engine",
+    "simulated:yellow_portable_engine",
+    "simulated:plunger_launcher",
+    "simulated:redstone_magnet",
+    "simulated:gyroscopic_mechanism",
+    "simulated:white_symmetric_sail",
+    "hotstuff:analog_torsion_spring",
+    "hotstuff:copycat_sail",
+    "hotstuff:copycat_symmetric_sail",
+    "hotstuff:link_relay",
+    "compactflap:analog_compact_flap_bearing",
+    "compactflap:analog_swivel_bearing",
+    "compactflap:compact_flap_bearing",
+    "compactflap:compact_swivel_flap"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.ship_mechanics.hint",
+  "text": "vivacore.knowledge.ship_mechanics.text"
+}

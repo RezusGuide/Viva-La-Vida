@@ -7,6 +7,7 @@ import dev.rezus.vivacore.knowledge.ClientKnowledge;
 import dev.rezus.vivacore.knowledge.Knowledge;
 import dev.rezus.vivacore.knowledge.KnowledgeAccess;
 import dev.rezus.vivacore.knowledge.KnowledgeIndex;
+import dev.rezus.vivacore.knowledge.RecipeStages;
 import java.util.List;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
@@ -38,11 +39,16 @@ public final class KnowledgeClient {
         // AStages присылает стадии в сетевом потоке — обновление переносим в поток клиента
         bus.addListener((ClientSynchronizeStagesEvent e) -> refreshLater());
         bus.addListener((ClientSynchronizeServerStagesEvent e) -> refreshLater());
-        bus.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> ClientKnowledge.setIndex(KnowledgeIndex.EMPTY));
+        bus.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
+            ClientKnowledge.setIndex(KnowledgeIndex.EMPTY);
+            if (!Minecraft.getInstance().hasSingleplayerServer()) RecipeStages.clear();
+        });
     }
 
-    public static void onIndex(KnowledgeIndex index) {
+    public static void onIndex(KnowledgeIndex index, java.util.Map<net.minecraft.world.item.Item, Integer> recipeStages) {
         ClientKnowledge.setIndex(index);
+        // задача 18: стадии по рецепту присылает сервер; в одиночной игре они уже общие со встроенным сервером
+        if (!Minecraft.getInstance().hasSingleplayerServer()) RecipeStages.setFromServer(recipeStages);
         viewerRefresh.run();
     }
 

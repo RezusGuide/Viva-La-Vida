@@ -1,0 +1,24 @@
+{
+  "name": "vivacore.knowledge.potato_weapons",
+  "stage": "samosoznanie",
+  "items": [
+    "creatorsword:cogwheel_shield",
+    "creatorsword:sword_pedestal",
+    "creatorsword:capture_box",
+    "creatorsword:frogport_grapple",
+    "creatorsword:incomplete_ominous_trial_key_die",
+    "creatorsword:incomplete_trial_key_die",
+    "creatorsword:ominous_trial_key_die",
+    "creatorsword:trial_key_die"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.potato_weapons.hint",
+  "text": "vivacore.knowledge.potato_weapons.text"
+}

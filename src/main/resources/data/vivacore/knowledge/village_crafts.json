@@ -1,0 +1,19 @@
+{
+  "name": "vivacore.knowledge.village_crafts",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:loom",
+    "minecraft:fletching_table",
+    "minecraft:cartography_table"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.village_crafts.hint",
+  "text": "vivacore.knowledge.village_crafts.text"
+}

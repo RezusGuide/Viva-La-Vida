@@ -1,0 +1,20 @@
+{
+  "name": "vivacore.knowledge.elytra",
+  "stage": "samosoznanie",
+  "items": [
+    "minecraft:elytra"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.elytra.hint",
+  "text": "vivacore.knowledge.elytra.text"
+}

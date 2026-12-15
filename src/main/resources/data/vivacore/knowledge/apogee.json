@@ -1,0 +1,36 @@
+{
+  "name": "vivacore.knowledge.apogee",
+  "stage": "ozarenie",
+  "items": [
+    "chromeware:sandevistan_apogee",
+    "chromeware:quickhack_bait_t5",
+    "chromeware:quickhack_component_t5",
+    "chromeware:quickhack_contagion_t5",
+    "chromeware:quickhack_cripple_movement_t5",
+    "chromeware:quickhack_cyberpsychosis_t5",
+    "chromeware:quickhack_cyberware_malfunction_t5",
+    "chromeware:quickhack_detonate_grenade_t5",
+    "chromeware:quickhack_memory_wipe_t5",
+    "chromeware:quickhack_overheat_t5",
+    "chromeware:quickhack_reboot_optics_t5",
+    "chromeware:quickhack_request_backup_t5",
+    "chromeware:quickhack_short_circuit_t5",
+    "chromeware:quickhack_suicide_t5",
+    "chromeware:quickhack_synapse_burnout_t5",
+    "chromeware:quickhack_weapon_glitch_t5",
+    "chromeware:quickhack_blackwall_gateway",
+    "chromeware:quickhack_system_collapse",
+    "chromeware:quickhack_suicide",
+    "chromeware:quickhack_cyberpsychosis"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.apogee.hint",
+  "text": "vivacore.knowledge.apogee.text"
+}

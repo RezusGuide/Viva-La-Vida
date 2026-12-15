@@ -1,0 +1,41 @@
+{
+  "name": "vivacore.knowledge.orion_machines",
+  "stage": "ponimanie",
+  "items": [
+    "vivacore:armor_plate",
+    "vivacore:armor_plate_infected",
+    "vivacore:combat_chip",
+    "vivacore:servo",
+    "vivacore:servo_infected",
+    "vivacore:power_actuator",
+    "vivacore:turbine_module",
+    "vivacore:optical_sensor",
+    "vivacore:nanite_suspension"
+  ],
+  "blocks": [
+    "vivacore:orion_wall",
+    "vivacore:orion_wall_hazard",
+    "vivacore:orion_floor"
+  ],
+  "entities": [
+    "vivacore:scout_drone",
+    "vivacore:infantry_light",
+    "vivacore:infantry_heavy",
+    "vivacore:sniper",
+    "vivacore:tank",
+    "vivacore:helicopter",
+    "vivacore:mech_walker",
+    "vivacore:swarm_unit",
+    "vivacore:core_guardian"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.orion_machines.hint",
+  "text": "vivacore.knowledge.orion_machines.text"
+}

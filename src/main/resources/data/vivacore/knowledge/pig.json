@@ -1,0 +1,21 @@
+{
+  "name": "vivacore.knowledge.pig",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:porkchop",
+    "minecraft:cooked_porkchop"
+  ],
+  "entities": [
+    "minecraft:pig"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.pig.hint",
+  "text": "vivacore.knowledge.pig.text"
+}

@@ -1,0 +1,52 @@
+{
+  "name": "vivacore.knowledge.walkers",
+  "stage": "ponimanie",
+  "items": [
+    "let_it_walk:allay_vessel",
+    "let_it_walk:amethyst_kammerton",
+    "let_it_walk:amethyst_link",
+    "let_it_walk:articulation_unit",
+    "let_it_walk:claw_foot",
+    "let_it_walk:climbing_foot",
+    "let_it_walk:connector_block",
+    "let_it_walk:control_board",
+    "let_it_walk:control_desk",
+    "let_it_walk:cord",
+    "let_it_walk:cord_anchor",
+    "let_it_walk:incomplete_articulation_unit",
+    "let_it_walk:incomplete_jet_nozzle",
+    "let_it_walk:incomplete_stabilization_module",
+    "let_it_walk:jet_foot",
+    "let_it_walk:jet_mount",
+    "let_it_walk:jet_nozzle",
+    "let_it_walk:klaxium_casing",
+    "let_it_walk:klaxium_ingot",
+    "let_it_walk:klaxium_nugget",
+    "let_it_walk:klaxium_sheet",
+    "let_it_walk:klaxium_spike",
+    "let_it_walk:leg_foot",
+    "let_it_walk:leg_hinge",
+    "let_it_walk:leg_joint",
+    "let_it_walk:leg_positioner",
+    "let_it_walk:leg_swivel",
+    "let_it_walk:limb_positioner",
+    "let_it_walk:pilot_controls",
+    "let_it_walk:redstone_plunger",
+    "let_it_walk:reinforced_spruce_log",
+    "let_it_walk:remote_pilot_controller",
+    "let_it_walk:signal_lever",
+    "let_it_walk:stabilization_module",
+    "let_it_walk:tab_section",
+    "let_it_walk:walker_core"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.walkers.hint",
+  "text": "vivacore.knowledge.walkers.text"
+}

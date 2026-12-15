@@ -1,0 +1,25 @@
+{
+  "name": "vivacore.knowledge.cyber_optics",
+  "stage": "ponimanie",
+  "items": [
+    "chromeware:kiroshi_optics",
+    "chromeware:kiroshi_zoom",
+    "chromeware:clairvoyant",
+    "chromeware:deep_field_visual_interface",
+    "chromeware:visual_cortex_support",
+    "chromeware:trajectory_analysis",
+    "chromeware:threat_evac",
+    "chromeware:atomic_sensors",
+    "chromeware:biomonitor"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.cyber_optics.hint",
+  "text": "vivacore.knowledge.cyber_optics.text"
+}

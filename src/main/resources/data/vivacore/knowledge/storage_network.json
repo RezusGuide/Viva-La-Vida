@@ -1,0 +1,32 @@
+{
+  "name": "vivacore.knowledge.storage_network",
+  "stage": "pervye_shagi",
+  "items": [
+    "sophisticatedstorage:controller",
+    "sophisticatedstorage:acacia_storage_connector",
+    "sophisticatedstorage:bamboo_storage_connector",
+    "sophisticatedstorage:birch_storage_connector",
+    "sophisticatedstorage:cherry_storage_connector",
+    "sophisticatedstorage:crimson_storage_connector",
+    "sophisticatedstorage:dark_oak_storage_connector",
+    "sophisticatedstorage:jungle_storage_connector",
+    "sophisticatedstorage:mangrove_storage_connector",
+    "sophisticatedstorage:oak_storage_connector",
+    "sophisticatedstorage:spruce_storage_connector",
+    "sophisticatedstorage:warped_storage_connector",
+    "sophisticatedstorage:storage_link",
+    "sophisticatedstorage:storage_input",
+    "sophisticatedstorage:storage_output",
+    "sophisticatedstorage:storage_io"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.storage_network.hint",
+  "text": "vivacore.knowledge.storage_network.text"
+}

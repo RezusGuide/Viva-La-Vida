@@ -1,0 +1,19 @@
+{
+  "name": "vivacore.knowledge.mixer",
+  "stage": "samosoznanie",
+  "items": [
+    "create:mechanical_mixer",
+    "create:whisk",
+    "dndesires:gold_whisk"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.mixer.hint",
+  "text": "vivacore.knowledge.mixer.text"
+}

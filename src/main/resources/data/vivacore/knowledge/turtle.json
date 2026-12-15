@@ -1,0 +1,22 @@
+{
+  "name": "vivacore.knowledge.turtle",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:turtle_scute",
+    "minecraft:turtle_helmet",
+    "minecraft:turtle_egg"
+  ],
+  "entities": [
+    "minecraft:turtle"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.turtle.hint",
+  "text": "vivacore.knowledge.turtle.text"
+}

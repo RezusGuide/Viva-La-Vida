@@ -1,0 +1,23 @@
+{
+  "name": "vivacore.knowledge.zombie",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:rotten_flesh"
+  ],
+  "entities": [
+    "minecraft:zombie",
+    "minecraft:zombie_villager",
+    "minecraft:husk",
+    "minecraft:drowned"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.zombie.hint",
+  "text": "vivacore.knowledge.zombie.text"
+}

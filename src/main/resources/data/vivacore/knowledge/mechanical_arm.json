@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.mechanical_arm",
+  "stage": "ponimanie",
+  "items": [
+    "create:mechanical_arm"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.mechanical_arm.hint",
+  "text": "vivacore.knowledge.mechanical_arm.text"
+}

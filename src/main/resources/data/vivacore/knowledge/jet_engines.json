@@ -1,0 +1,52 @@
+{
+  "name": "vivacore.knowledge.jet_engines",
+  "stage": "ponimanie",
+  "items": [
+    "aeroengineering:engine_afterburner",
+    "aeroengineering:engine_casing",
+    "aeroengineering:engine_combustor",
+    "aeroengineering:engine_compressor",
+    "aeroengineering:engine_encased_shaft",
+    "aeroengineering:engine_exhaust_cone",
+    "aeroengineering:engine_exhaust_nozzle",
+    "aeroengineering:engine_fan",
+    "aeroengineering:engine_gearbox",
+    "aeroengineering:engine_monitor_helmet",
+    "aeroengineering:engine_propeller",
+    "aeroengineering:engine_turbine",
+    "aeroengineering:large_engine_fan",
+    "aeroengineering:airflow_engine_afterburner",
+    "aeroengineering:airflow_nozzle",
+    "aeroengineering:aviation_alloy_ingot",
+    "aeroengineering:aviation_alloy_sheet",
+    "aeroengineering:aviation_blade",
+    "aeroengineering:aviation_kerosene_bucket",
+    "aeroengineering:compressor_component",
+    "aeroengineering:gas_turbine_gearbox",
+    "aeroengineering:copycat_engine_casing",
+    "aeroengineering:copycat_engine_casing_slab",
+    "aeroengineering:copycat_engine_casing_stairs",
+    "aeroengineering:copycat_engine_nozzle",
+    "aeroengineering:copycat_engine_nozzle_slab",
+    "aeroengineering:copycat_engine_nozzle_stairs",
+    "aeroengineering:folding_landing_gear_bearing",
+    "aeroengineering:adjustable_copycat_sail",
+    "aeroengineering:adjustable_copycat_sail_bottom",
+    "aeroengineering:adjustable_copycat_sail_top",
+    "aeroengineering:adjustable_copycat_symmetric_sail",
+    "aeroengineering:adjustable_copycat_symmetric_sail_bottom",
+    "aeroengineering:adjustable_copycat_symmetric_sail_top",
+    "aeroengineering:netherite_powder",
+    "aeroengineering:propeller_pitch_controller"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.jet_engines.hint",
+  "text": "vivacore.knowledge.jet_engines.text"
+}

@@ -1,0 +1,31 @@
+{
+  "name": "vivacore.knowledge.horses",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:leather_horse_armor",
+    "minecraft:iron_horse_armor",
+    "minecraft:golden_horse_armor",
+    "minecraft:diamond_horse_armor",
+    "minecraft:saddle"
+  ],
+  "entities": [
+    "minecraft:horse",
+    "minecraft:donkey",
+    "minecraft:mule",
+    "minecraft:camel",
+    "minecraft:llama"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.horses.hint",
+  "text": "vivacore.knowledge.horses.text"
+}

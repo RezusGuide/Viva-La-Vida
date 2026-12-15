@@ -1,0 +1,25 @@
+{
+  "name": "vivacore.knowledge.nitrate",
+  "stage": "ozarenie",
+  "items": [
+    "createnuclear:nitrate",
+    "createnuclear:nitrate_ore",
+    "createnuclear:deepslate_nitrate_ore",
+    "createnuclear:nitrogen_concentrate",
+    "createnuclear:cooled_nitrogen_concentrate",
+    "createnuclear:nitrogen_bucket"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.nitrate.hint",
+  "text": "vivacore.knowledge.nitrate.text"
+}

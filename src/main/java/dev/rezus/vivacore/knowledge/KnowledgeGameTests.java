@@ -143,7 +143,11 @@ public final class KnowledgeGameTests {
         KnowledgeManager.resetForTests();
         KnowledgeIndex index = KnowledgeManager.index(h.getLevel().getServer());
         h.assertTrue(index.all().size() >= 10, "знаний в моде: " + index.all().size());
-        for (Knowledge k : index.all()) h.assertTrue(!k.items().isEmpty() && !k.learn().isEmpty(), "пустое знание " + k.id());
+        // знание без предметов бывает (портал, пиглины) — но что-то одно должно быть
+        for (Knowledge k : index.all()) {
+            h.assertTrue(!(k.items().isEmpty() && k.blocks().isEmpty() && k.entities().isEmpty()) && !k.learn().isEmpty(),
+                    "пустое знание " + k.id());
+        }
         h.assertTrue(index.get("bed").items().contains(Items.RED_BED), "тег #minecraft:beds не раскрыт");
         h.assertTrue(index.get("furnace").blocks().contains(Blocks.FURNACE), "блок предмета не попал в знание");
 
@@ -165,8 +169,11 @@ public final class KnowledgeGameTests {
     public static void knowledgeSync(GameTestHelper h) {
         KnowledgeIndex index = KnowledgeManager.index(h.getLevel().getServer());
         RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
-        KnowledgeNetwork.SyncIndex.CODEC.encode(buf, new KnowledgeNetwork.SyncIndex(index.all()));
-        KnowledgeIndex got = new KnowledgeIndex(KnowledgeNetwork.SyncIndex.CODEC.decode(buf).all());
+        KnowledgeNetwork.SyncIndex.CODEC.encode(buf, new KnowledgeNetwork.SyncIndex(index.all(), java.util.Map.of(net.minecraft.world.item.Items.IRON_BARS, 3)));
+        KnowledgeNetwork.SyncIndex decoded = KnowledgeNetwork.SyncIndex.CODEC.decode(buf);
+        KnowledgeIndex got = new KnowledgeIndex(decoded.all());
+        h.assertTrue(decoded.recipeStages().equals(java.util.Map.of(net.minecraft.world.item.Items.IRON_BARS, 3)),
+                "стадии по рецепту потеряны: " + decoded.recipeStages());
         for (Knowledge k : index.all()) {
             Knowledge g = got.get(k.id());
             h.assertTrue(g != null && g.items().equals(k.items()) && g.blocks().equals(k.blocks()) && g.entities().equals(k.entities())
@@ -191,7 +198,7 @@ public final class KnowledgeGameTests {
             for (Knowledge k : list) all.add(k.stageKey());
             for (int i = 1; i < 5; i++) AStagesBridge.addPlayerStages(players.get(i).getUUID(), all);
             RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
-            KnowledgeNetwork.SyncIndex.CODEC.encode(buf, new KnowledgeNetwork.SyncIndex(list));
+            KnowledgeNetwork.SyncIndex.CODEC.encode(buf, new KnowledgeNetwork.SyncIndex(list, java.util.Map.of()));
 
             ServerPlayer rookie = players.get(0);
             ItemStack closed = new ItemStack(items.get(899));

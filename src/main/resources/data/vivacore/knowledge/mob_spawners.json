@@ -1,0 +1,19 @@
+{
+  "name": "vivacore.knowledge.mob_spawners",
+  "stage": "ponimanie",
+  "items": [
+    "create_mob_spawners:empty_soul_catcher",
+    "create_mob_spawners:mechanical_spawner",
+    "create_mob_spawners:soul_catcher"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.mob_spawners.hint",
+  "text": "vivacore.knowledge.mob_spawners.text"
+}

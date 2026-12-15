@@ -1,0 +1,29 @@
+{
+  "name": "vivacore.knowledge.trials",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:trial_key",
+    "minecraft:ominous_trial_key",
+    "minecraft:breeze_rod",
+    "minecraft:wind_charge",
+    "minecraft:heavy_core",
+    "minecraft:mace",
+    "minecraft:ominous_bottle"
+  ],
+  "entities": [
+    "minecraft:breeze"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.trials.hint",
+  "text": "vivacore.knowledge.trials.text"
+}

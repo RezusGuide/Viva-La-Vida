@@ -1,0 +1,29 @@
+{
+  "name": "vivacore.knowledge.brass_gadgets",
+  "stage": "ponimanie",
+  "items": [
+    "create:extendo_grip",
+    "create:wand_of_symmetry",
+    "create:linked_controller",
+    "create:potato_cannon",
+    "dndesires:handheld_drill",
+    "dndesires:gatling_breaker",
+    "dndesires:spud_sentry",
+    "dndesires:stirling_engine",
+    "creatorsword:creator_sword",
+    "creatorsword:flywheel_mace",
+    "creatorsword:brass_sword_pedestal",
+    "creatorsword:precision_ominous_trial_key",
+    "creatorsword:precision_trial_key"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.brass_gadgets.hint",
+  "text": "vivacore.knowledge.brass_gadgets.text"
+}

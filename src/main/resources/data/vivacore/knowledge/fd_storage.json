@@ -1,0 +1,37 @@
+{
+  "name": "vivacore.knowledge.fd_storage",
+  "stage": "pervye_shagi",
+  "items": [
+    "farmersdelight:beetroot_crate",
+    "farmersdelight:cabbage_crate",
+    "farmersdelight:carrot_crate",
+    "farmersdelight:onion_crate",
+    "farmersdelight:potato_crate",
+    "farmersdelight:tomato_crate",
+    "farmersdelight:rice_bag",
+    "farmersdelight:rice_bale",
+    "farmersdelight:acacia_cabinet",
+    "farmersdelight:bamboo_cabinet",
+    "farmersdelight:birch_cabinet",
+    "farmersdelight:cherry_cabinet",
+    "farmersdelight:crimson_cabinet",
+    "farmersdelight:dark_oak_cabinet",
+    "farmersdelight:jungle_cabinet",
+    "farmersdelight:mangrove_cabinet",
+    "farmersdelight:oak_cabinet",
+    "farmersdelight:spruce_cabinet",
+    "farmersdelight:warped_cabinet",
+    "farmersdelight:wooden_basket",
+    "farmersdelight:bamboo_basket"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.fd_storage.hint",
+  "text": "vivacore.knowledge.fd_storage.text"
+}

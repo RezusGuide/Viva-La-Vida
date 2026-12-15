@@ -1,0 +1,26 @@
+{
+  "name": "vivacore.knowledge.zinc",
+  "stage": "samosoznanie",
+  "items": [
+    "create:zinc_ingot",
+    "create:zinc_nugget",
+    "create:zinc_block",
+    "create:raw_zinc",
+    "create:raw_zinc_block",
+    "create:zinc_ore",
+    "create:deepslate_zinc_ore"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.zinc.hint",
+  "text": "vivacore.knowledge.zinc.text"
+}

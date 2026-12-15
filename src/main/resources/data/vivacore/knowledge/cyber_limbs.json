@@ -1,0 +1,52 @@
+{
+  "name": "vivacore.knowledge.cyber_limbs",
+  "stage": "ponimanie",
+  "items": [
+    "chromeware:cyber_arm",
+    "chromeware:cyber_head",
+    "chromeware:cyber_leg",
+    "chromeware:cyber_torso",
+    "chromeware:mantis_blades",
+    "chromeware:mantis_long_long_man",
+    "chromeware:mantis_spin_to_win",
+    "chromeware:mantis_wallclimber",
+    "chromeware:gorilla_arms",
+    "chromeware:gorilla_feedbacker",
+    "chromeware:gorilla_jackhammer",
+    "chromeware:gorilla_manhandler",
+    "chromeware:lynx_climbing_soles",
+    "chromeware:lynx_paws",
+    "chromeware:lynx_stabilizer",
+    "chromeware:monowire",
+    "chromeware:monowire_grapple",
+    "chromeware:projectile_launch_system",
+    "chromeware:pls_shotgun",
+    "chromeware:chest_machine_gun",
+    "chromeware:fortified_ankles",
+    "chromeware:ankles_long_jump",
+    "chromeware:spring_joints",
+    "chromeware:jenkins_reverse",
+    "chromeware:jenkins_tendons",
+    "chromeware:reinforced_tendons",
+    "chromeware:titanium_bones",
+    "chromeware:dense_marrow",
+    "chromeware:bionic_joints",
+    "chromeware:subdermal_armor",
+    "chromeware:carapace",
+    "chromeware:carapace_front_plate",
+    "chromeware:epimorphic_skeleton",
+    "chromeware:kinetic_frame",
+    "chromeware:handle_wrap",
+    "chromeware:built_in_cooker"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.cyber_limbs.hint",
+  "text": "vivacore.knowledge.cyber_limbs.text"
+}

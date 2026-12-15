@@ -1,0 +1,19 @@
+{
+  "name": "vivacore.knowledge.soul_fire",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:soul_torch",
+    "minecraft:soul_lantern",
+    "minecraft:soul_campfire"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.soul_fire.hint",
+  "text": "vivacore.knowledge.soul_fire.text"
+}

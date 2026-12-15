@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.skillet",
+  "stage": "pervye_shagi",
+  "items": [
+    "farmersdelight:skillet"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.skillet.hint",
+  "text": "vivacore.knowledge.skillet.text"
+}

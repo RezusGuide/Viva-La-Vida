@@ -1,0 +1,24 @@
+{
+  "name": "vivacore.knowledge.liquid_xp",
+  "stage": "samosoznanie",
+  "items": [
+    "create_enchantment_industry:mechanical_grindstone",
+    "create_enchantment_industry:experience_bucket",
+    "create_enchantment_industry:experience_cake",
+    "create_enchantment_industry:experience_cake_base",
+    "create_enchantment_industry:experience_cake_slice",
+    "create_enchantment_industry:experience_hatch",
+    "create_enchantment_industry:experience_lantern",
+    "create_enchantment_industry:enchanting_template"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.liquid_xp.hint",
+  "text": "vivacore.knowledge.liquid_xp.text"
+}

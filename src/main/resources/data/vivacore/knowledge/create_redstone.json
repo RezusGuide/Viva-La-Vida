@@ -1,0 +1,25 @@
+{
+  "name": "vivacore.knowledge.create_redstone",
+  "stage": "samosoznanie",
+  "items": [
+    "create:redstone_link",
+    "create:analog_lever",
+    "create:powered_latch",
+    "create:powered_toggle_latch",
+    "create:redstone_contact",
+    "extra_gauges:integer_selector",
+    "extra_gauges:linked_button",
+    "extra_gauges:linked_lever",
+    "extra_gauges:redstone_port"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.create_redstone.hint",
+  "text": "vivacore.knowledge.create_redstone.text"
+}

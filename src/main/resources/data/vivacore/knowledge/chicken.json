@@ -1,0 +1,21 @@
+{
+  "name": "vivacore.knowledge.chicken",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:chicken",
+    "minecraft:cooked_chicken"
+  ],
+  "entities": [
+    "minecraft:chicken"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.chicken.hint",
+  "text": "vivacore.knowledge.chicken.text"
+}

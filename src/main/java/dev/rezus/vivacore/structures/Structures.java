@@ -146,11 +146,25 @@ public final class Structures {
         SitePlanner.Plan plan = SitePlanner.plan(level.getSeed(), spawn, params(), templateHalf(level, SiteType.LAB),
                 templateHalf(level, SiteType.NEXUS), SitePlanner.biomeLand(level));
         VivaCore.LOGGER.info("Viva Core: поиск места построек — {} мс", (System.nanoTime() - t0) / 1_000_000);
-        if (d.entry(SiteType.CRASH).planned() == null) d.setPlanned(SiteType.CRASH, new BlockPos(spawn.getX(), 0, spawn.getZ()));
+        if (d.entry(SiteType.CRASH).planned() == null) d.setPlanned(SiteType.CRASH, crashCenter(level, spawn));
         d.setPlan(plan.angle(), plan.lab(), plan.nexus());
         VivaCore.LOGGER.info("Viva Core: постройки — угол {}°, лаборатория {} (суша {}), Нексус {} (суша {})",
                 String.format("%.1f", Math.toDegrees(plan.angle())), plan.lab().toShortString(), plan.labOnLand(),
                 plan.nexus().toShortString(), plan.nexusOnLand());
+    }
+
+    /** Центр отсека: спавн мира, а если там вода или берег — ближайшая суша (crashSearchRadius). Тест 31. */
+    static BlockPos crashCenter(ServerLevel level, BlockPos spawn) {
+        BlockPos at = new BlockPos(spawn.getX(), 0, spawn.getZ());
+        int radius = VivaConfig.structuresCrashSearch();
+        if (radius <= 0) return at;
+        BlockPos land = SitePlanner.nearestFit(at, templateHalf(level, SiteType.CRASH), params(), radius, SitePlanner.biomeLand(level));
+        if (land == null) {
+            VivaCore.LOGGER.warn("Viva Core: у спавна {} нет суши в ±{} блоков — отсек ставится прямо на спавн", at.toShortString(), radius);
+            return at;
+        }
+        if (!land.equals(at)) VivaCore.LOGGER.info("Viva Core: спавн {} у воды — отсек сдвинут на сушу {}", at.toShortString(), land.toShortString());
+        return land;
     }
 
     public static SitePlanner.Params params() {
@@ -287,6 +301,7 @@ public final class Structures {
         BoundingBox box = template.getBoundingBox(settings, origin);
 
         java.util.List<BlockPos> terrainFluids = fluidsIn(level, box);
+        clearTrees(level, box);
         building = true; // огонь шаблона (огонь душ Нексуса) не убирается защитой
         try {
             template.placeInWorld(level, origin, origin, settings, level.random, Block.UPDATE_CLIENTS);
@@ -588,6 +603,24 @@ public final class Structures {
                     p.set(x, y, z);
                     if (!level.getBlockState(p).isAir()) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                 }
+            }
+        }
+    }
+
+    /**
+     * Деревья местности в коробке и вокруг (treeClearMargin) убираются до установки шаблона — тогда блоки шаблона не
+     * трогаются. Тест 31: на сидах 1–3 с Tectonic ели и большие грибы росли сквозь корпус отсека и над крышей.
+     */
+    static void clearTrees(ServerLevel level, BoundingBox box) {
+        int m = VivaConfig.structuresTreeMargin();
+        if (m <= 0) return;
+        int top = box.maxY() + VivaConfig.structuresTreeHeight();
+        for (BlockPos p : BlockPos.betweenClosed(box.minX() - m, box.minY(), box.minZ() - m, box.maxX() + m, top, box.maxZ() + m)) {
+            BlockState s = level.getBlockState(p);
+            if (s.isAir()) continue;
+            if (s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES) || s.is(Blocks.MUSHROOM_STEM) || s.is(Blocks.RED_MUSHROOM_BLOCK)
+                    || s.is(Blocks.BROWN_MUSHROOM_BLOCK) || s.is(Blocks.VINE) || s.is(Blocks.BEE_NEST) || s.is(Blocks.COCOA)) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
         }
     }

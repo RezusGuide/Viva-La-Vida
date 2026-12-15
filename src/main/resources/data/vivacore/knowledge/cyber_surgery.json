@@ -1,0 +1,34 @@
+{
+  "name": "vivacore.knowledge.cyber_surgery",
+  "stage": "ponimanie",
+  "items": [
+    "chromeware:surgery_chair",
+    "chromeware:augment_table",
+    "chromeware:body_pod",
+    "chromeware:empty_syringe",
+    "chromeware:blood_syringe",
+    "chromeware:military_grade_immunosuppressant",
+    "chromeware:military_immunosuppressant_bucket",
+    "chromeware:standard_grade_immunosuppressant",
+    "chromeware:standard_immunosuppressant_bucket",
+    "chromeware:neofiber",
+    "chromeware:chitin",
+    "chromeware:mechatronic_core",
+    "chromeware:bioconductor",
+    "chromeware:severed_limb",
+    "chromeware:body"
+  ],
+  "entities": [
+    "chromeware:surgery_seat"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.cyber_surgery.hint",
+  "text": "vivacore.knowledge.cyber_surgery.text"
+}

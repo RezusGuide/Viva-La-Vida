@@ -1,0 +1,20 @@
+{
+  "name": "vivacore.knowledge.creeper",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:gunpowder"
+  ],
+  "entities": [
+    "minecraft:creeper"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.creeper.hint",
+  "text": "vivacore.knowledge.creeper.text"
+}

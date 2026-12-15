@@ -1,0 +1,27 @@
+{
+  "name": "vivacore.knowledge.timber_frames",
+  "stage": "pervye_shagi",
+  "items": [
+    "supplementaries:timber_brace",
+    "supplementaries:timber_cross_brace",
+    "supplementaries:timber_frame",
+    "supplementaries:daub",
+    "supplementaries:daub_brace",
+    "supplementaries:daub_cross_brace",
+    "supplementaries:daub_frame",
+    "suppsquared:daub_frame_slab",
+    "suppsquared:daub_frame_stairs",
+    "suppsquared:daub_slab",
+    "suppsquared:daub_stairs"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.timber_frames.hint",
+  "text": "vivacore.knowledge.timber_frames.text"
+}

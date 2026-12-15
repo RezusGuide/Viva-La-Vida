@@ -1,0 +1,31 @@
+{
+  "name": "vivacore.knowledge.coffee",
+  "stage": "pervye_shagi",
+  "items": [
+    "rusticdelight:coffee",
+    "rusticdelight:coffee_beans",
+    "rusticdelight:coffee_beans_bag",
+    "rusticdelight:cherry_blossom_coffee",
+    "rusticdelight:chocolate_coffee",
+    "rusticdelight:dark_coffee",
+    "rusticdelight:honey_coffee",
+    "rusticdelight:milk_coffee",
+    "rusticdelight:pumpkin_coffee",
+    "rusticdelight:syrup_coffee",
+    "rusticdelight:wild_coffee",
+    "rusticdelight:golden_coffee_beans"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.coffee.hint",
+  "text": "vivacore.knowledge.coffee.text"
+}

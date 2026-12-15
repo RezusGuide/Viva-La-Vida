@@ -2,7 +2,9 @@
   "name": "vivacore.knowledge.bread",
   "stage": "rozhdenie",
   "items": [
-    "minecraft:bread"
+    "minecraft:bread",
+    "minecraft:cookie",
+    "minecraft:pumpkin_pie"
   ],
   "learn": [
     {

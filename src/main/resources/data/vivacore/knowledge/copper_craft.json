@@ -1,0 +1,25 @@
+{
+  "name": "vivacore.knowledge.copper_craft",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:copper_block",
+    "minecraft:cut_copper",
+    "minecraft:cut_copper_stairs",
+    "minecraft:cut_copper_slab",
+    "minecraft:chiseled_copper",
+    "minecraft:copper_door",
+    "minecraft:copper_trapdoor",
+    "minecraft:copper_grate",
+    "minecraft:lightning_rod"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.copper_craft.hint",
+  "text": "vivacore.knowledge.copper_craft.text"
+}

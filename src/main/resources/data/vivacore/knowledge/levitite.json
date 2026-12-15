@@ -1,0 +1,25 @@
+{
+  "name": "vivacore.knowledge.levitite",
+  "stage": "ponimanie",
+  "items": [
+    "aeronautics:levitite",
+    "aeronautics:pearlescent_levitite",
+    "aeronautics:levitite_blend_bucket",
+    "aeronautics:end_stone_powder",
+    "hotstuff:redstone_levitite",
+    "create_dragons_plus:levitite_fragile_fluid_tank"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.levitite.hint",
+  "text": "vivacore.knowledge.levitite.text"
+}

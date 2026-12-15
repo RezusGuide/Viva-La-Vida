@@ -1,0 +1,20 @@
+{
+  "name": "vivacore.knowledge.leather_armor",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:leather_helmet",
+    "minecraft:leather_chestplate",
+    "minecraft:leather_leggings",
+    "minecraft:leather_boots"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.leather_armor.hint",
+  "text": "vivacore.knowledge.leather_armor.text"
+}

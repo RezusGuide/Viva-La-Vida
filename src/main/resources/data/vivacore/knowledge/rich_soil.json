@@ -1,0 +1,19 @@
+{
+  "name": "vivacore.knowledge.rich_soil",
+  "stage": "pervye_shagi",
+  "items": [
+    "farmersdelight:organic_compost",
+    "farmersdelight:rich_soil",
+    "farmersdelight:rich_soil_farmland"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.rich_soil.hint",
+  "text": "vivacore.knowledge.rich_soil.text"
+}

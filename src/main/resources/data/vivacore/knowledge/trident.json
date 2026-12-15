@@ -1,0 +1,20 @@
+{
+  "name": "vivacore.knowledge.trident",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:trident"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.trident.hint",
+  "text": "vivacore.knowledge.trident.text"
+}

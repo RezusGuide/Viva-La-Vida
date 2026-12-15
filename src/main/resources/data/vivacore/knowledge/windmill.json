@@ -1,0 +1,19 @@
+{
+  "name": "vivacore.knowledge.windmill",
+  "stage": "samosoznanie",
+  "items": [
+    "create:windmill_bearing",
+    "create:sail_frame",
+    "create:white_sail"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.windmill.hint",
+  "text": "vivacore.knowledge.windmill.text"
+}

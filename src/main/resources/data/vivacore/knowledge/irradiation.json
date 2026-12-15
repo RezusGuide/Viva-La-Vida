@@ -1,0 +1,29 @@
+{
+  "name": "vivacore.knowledge.irradiation",
+  "stage": "ozarenie",
+  "items": [
+    "createnuclear:biome_irradiation_extractor"
+  ],
+  "entities": [
+    "createnuclear:irradiated_cow",
+    "createnuclear:irradiated_chicken",
+    "createnuclear:irradiated_wolf",
+    "createnuclear:irradiated_cat"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.irradiation.hint",
+  "text": "vivacore.knowledge.irradiation.text"
+}

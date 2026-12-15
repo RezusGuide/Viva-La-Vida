@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.millstone",
+  "stage": "samosoznanie",
+  "items": [
+    "create:millstone"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.millstone.hint",
+  "text": "vivacore.knowledge.millstone.text"
+}

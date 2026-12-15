@@ -1,0 +1,21 @@
+{
+  "name": "vivacore.knowledge.anvil",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:anvil",
+    "minecraft:chipped_anvil",
+    "minecraft:damaged_anvil",
+    "minecraft:smithing_table",
+    "minecraft:grindstone"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.anvil.hint",
+  "text": "vivacore.knowledge.anvil.text"
+}

@@ -23,19 +23,29 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class KnowledgeNetwork {
     private KnowledgeNetwork() {}
 
-    public record SyncIndex(Collection<Knowledge> all) implements CustomPacketPayload {
+    /** all — знания; recipeStages — стадии по рецепту (задача 18): их считает сервер, у клиента нет таблиц добычи. */
+    public record SyncIndex(Collection<Knowledge> all, java.util.Map<net.minecraft.world.item.Item, Integer> recipeStages)
+            implements CustomPacketPayload {
         public static final Type<SyncIndex> TYPE =
                 new Type<>(ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "knowledge_index"));
         public static final StreamCodec<RegistryFriendlyByteBuf, SyncIndex> CODEC = StreamCodec.of(
                 (buf, p) -> {
                     buf.writeVarInt(p.all.size());
                     for (Knowledge k : p.all) write(buf, k);
+                    buf.writeVarInt(p.recipeStages.size());
+                    p.recipeStages.forEach((item, s) -> {
+                        buf.writeVarInt(BuiltInRegistries.ITEM.getId(item));
+                        buf.writeVarInt(s);
+                    });
                 },
                 buf -> {
                     int n = buf.readVarInt();
                     List<Knowledge> l = new ArrayList<>();
                     for (int i = 0; i < n; i++) l.add(read(buf));
-                    return new SyncIndex(l);
+                    int m = buf.readVarInt();
+                    java.util.Map<net.minecraft.world.item.Item, Integer> stages = new java.util.IdentityHashMap<>();
+                    for (int i = 0; i < m; i++) stages.put(BuiltInRegistries.ITEM.byId(buf.readVarInt()), buf.readVarInt());
+                    return new SyncIndex(l, stages);
                 });
 
         @Override
@@ -77,12 +87,12 @@ public final class KnowledgeNetwork {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToClient(SyncIndex.TYPE, SyncIndex.CODEC,
-                (payload, ctx) -> ctx.enqueueWork(() -> KnowledgeClient.onIndex(new KnowledgeIndex(payload.all()))));
+        event.registrar("2").playToClient(SyncIndex.TYPE, SyncIndex.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> KnowledgeClient.onIndex(new KnowledgeIndex(payload.all()), payload.recipeStages())));
     }
 
     public static void sendIndex(ServerPlayer player, KnowledgeIndex index) {
         if (player.connection == null || !player.connection.hasChannel(SyncIndex.TYPE)) return;
-        PacketDistributor.sendToPlayer(player, new SyncIndex(List.copyOf(index.all())));
+        PacketDistributor.sendToPlayer(player, new SyncIndex(List.copyOf(index.all()), dev.rezus.vivacore.knowledge.RecipeStages.forSync()));
     }
 }

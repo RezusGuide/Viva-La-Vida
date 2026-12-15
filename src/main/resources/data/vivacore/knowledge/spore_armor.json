@@ -1,0 +1,48 @@
+{
+  "name": "vivacore.knowledge.spore_armor",
+  "stage": "ponimanie",
+  "items": [
+    "spore:inf_boots",
+    "spore:inf_chest",
+    "spore:inf_diseased_villager_spawnegg",
+    "spore:inf_drowned_spawnegg",
+    "spore:inf_evo_spawnegg",
+    "spore:inf_hazmat_spawnegg",
+    "spore:inf_helmet",
+    "spore:inf_husk_spawnegg",
+    "spore:inf_pants",
+    "spore:inf_pillager_spawnegg",
+    "spore:inf_player_spawnegg",
+    "spore:inf_up_boots",
+    "spore:inf_up_chest",
+    "spore:inf_up_helmet",
+    "spore:inf_up_pants",
+    "spore:inf_villager_spawnegg",
+    "spore:inf_vind_spawnegg",
+    "spore:inf_wanderer_spawnegg",
+    "spore:inf_witch_spawnegg",
+    "spore:plated_boots",
+    "spore:plated_chest",
+    "spore:plated_helmet",
+    "spore:plated_horse_armor",
+    "spore:plated_pants",
+    "spore:living_boots",
+    "spore:living_chest",
+    "spore:living_helmet",
+    "spore:living_horse_armor",
+    "spore:living_pants",
+    "spore:flesh_horse_armor",
+    "spore:armor_plate",
+    "spore:compound_plate"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.spore_armor.hint",
+  "text": "vivacore.knowledge.spore_armor.text"
+}

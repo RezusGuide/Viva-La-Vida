@@ -1,0 +1,31 @@
+{
+  "name": "vivacore.knowledge.reactor",
+  "stage": "ozarenie",
+  "items": [
+    "createnuclear:reactor_alarm",
+    "createnuclear:reactor_blueprint_item",
+    "createnuclear:reactor_casing",
+    "createnuclear:reactor_controller",
+    "createnuclear:reactor_cooler",
+    "createnuclear:reactor_core",
+    "createnuclear:reactor_fluid_input",
+    "createnuclear:reactor_frame",
+    "createnuclear:reactor_output",
+    "createnuclear:reactor_rod_input",
+    "createnuclear:uranium_rod",
+    "createnuclear:thorium_rod"
+  ],
+  "entities": [
+    "createnuclear:nuclear_explosion"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.reactor.hint",
+  "text": "vivacore.knowledge.reactor.text"
+}

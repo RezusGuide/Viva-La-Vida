@@ -1,0 +1,40 @@
+{
+  "name": "vivacore.knowledge.cyberdecks",
+  "stage": "ponimanie",
+  "items": [
+    "chromeware:cyberdeck",
+    "chromeware:cyberdeck_arasaka",
+    "chromeware:cyberdeck_biotech",
+    "chromeware:cyberdeck_canto",
+    "chromeware:cyberdeck_microcyber",
+    "chromeware:cyberdeck_netdriver",
+    "chromeware:cyberdeck_paraline",
+    "chromeware:cyberdeck_rippler",
+    "chromeware:ram_manual_override",
+    "chromeware:ram_reallocator",
+    "chromeware:ram_recoup",
+    "chromeware:ram_upgrade",
+    "chromeware:camillo_ram_manager",
+    "chromeware:os_automatic_activation",
+    "chromeware:os_chargeback",
+    "chromeware:netrunning_shard",
+    "chromeware:data_shard",
+    "chromeware:ex_disk",
+    "chromeware:ice_black",
+    "chromeware:ice_blue",
+    "chromeware:ice_green",
+    "chromeware:ice_purple",
+    "chromeware:ice_traceback",
+    "chromeware:ice_yellow"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.cyberdecks.hint",
+  "text": "vivacore.knowledge.cyberdecks.text"
+}

@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.backpack",
+  "stage": "pervye_shagi",
+  "items": [
+    "sophisticatedbackpacks:backpack"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.backpack.hint",
+  "text": "vivacore.knowledge.backpack.text"
+}

@@ -1,0 +1,24 @@
+{
+  "name": "vivacore.knowledge.bearings_and_pistons",
+  "stage": "samosoznanie",
+  "items": [
+    "create:mechanical_bearing",
+    "create:mechanical_piston",
+    "create:sticky_mechanical_piston",
+    "create:piston_extension_pole",
+    "bits_n_bobs:andesite_encased_piston_extension_pole",
+    "bits_n_bobs:brass_encased_piston_extension_pole",
+    "bits_n_bobs:industrial_iron_encased_piston_extension_pole",
+    "bits_n_bobs:weathered_iron_encased_piston_extension_pole"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.bearings_and_pistons.hint",
+  "text": "vivacore.knowledge.bearings_and_pistons.text"
+}

@@ -1,0 +1,44 @@
+{
+  "name": "vivacore.knowledge.hiveminds",
+  "stage": "ponimanie",
+  "items": [
+    "spore:living_core",
+    "spore:corrupted_record",
+    "spore:forgotten_record",
+    "spore:forsaken_record"
+  ],
+  "entities": [
+    "spore:proto",
+    "spore:hindenburg",
+    "spore:howitzer",
+    "spore:sieger",
+    "spore:gazenbreacher",
+    "spore:hohlfresser",
+    "spore:leviathan",
+    "spore:kraken",
+    "spore:usurper",
+    "spore:verfall",
+    "spore:mound",
+    "spore:reconstructor",
+    "spore:hivetumor",
+    "spore:vigil",
+    "spore:nuclea",
+    "spore:grober",
+    "spore:gastgaber",
+    "spore:braurei",
+    "spore:brot",
+    "spore:inquisitor",
+    "spore:hevoker",
+    "spore:claw"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.hiveminds.hint",
+  "text": "vivacore.knowledge.hiveminds.text"
+}

@@ -1,0 +1,22 @@
+{
+  "name": "vivacore.knowledge.press_and_basin",
+  "stage": "samosoznanie",
+  "items": [
+    "create:mechanical_press",
+    "create:basin",
+    "create:iron_sheet",
+    "create:copper_sheet",
+    "create:golden_sheet",
+    "dndesires:hydraulic_press"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.press_and_basin.hint",
+  "text": "vivacore.knowledge.press_and_basin.text"
+}

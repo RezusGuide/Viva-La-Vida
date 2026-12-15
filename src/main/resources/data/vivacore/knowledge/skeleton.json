@@ -1,0 +1,23 @@
+{
+  "name": "vivacore.knowledge.skeleton",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:bone",
+    "minecraft:bone_block"
+  ],
+  "entities": [
+    "minecraft:skeleton",
+    "minecraft:stray",
+    "minecraft:bogged"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.skeleton.hint",
+  "text": "vivacore.knowledge.skeleton.text"
+}

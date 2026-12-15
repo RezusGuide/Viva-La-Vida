@@ -1,0 +1,41 @@
+{
+  "name": "vivacore.knowledge.computers",
+  "stage": "ponimanie",
+  "items": [
+    "computercraft:cable",
+    "computercraft:computer_advanced",
+    "computercraft:computer_normal",
+    "computercraft:disk",
+    "computercraft:disk_drive",
+    "computercraft:monitor_advanced",
+    "computercraft:monitor_normal",
+    "computercraft:pocket_computer_advanced",
+    "computercraft:pocket_computer_normal",
+    "computercraft:printed_book",
+    "computercraft:printed_page",
+    "computercraft:printed_pages",
+    "computercraft:printer",
+    "computercraft:redstone_relay",
+    "computercraft:speaker",
+    "computercraft:treasure_disk",
+    "computercraft:turtle_advanced",
+    "computercraft:turtle_normal",
+    "computercraft:wired_modem",
+    "computercraft:wired_modem_full",
+    "computercraft:wireless_modem_advanced",
+    "computercraft:wireless_modem_normal",
+    "ccsconnector:cc_synaxis_bridge",
+    "ccsconnector:cc_synaxis_super_hub",
+    "ccsconnector:log_output_assistant"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.computers.hint",
+  "text": "vivacore.knowledge.computers.text"
+}

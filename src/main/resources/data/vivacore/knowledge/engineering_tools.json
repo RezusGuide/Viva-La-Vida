@@ -1,0 +1,21 @@
+{
+  "name": "vivacore.knowledge.engineering_tools",
+  "stage": "samosoznanie",
+  "items": [
+    "create:goggles",
+    "create:wrench",
+    "create:speedometer",
+    "create:stressometer",
+    "dndesires:multimeter"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.engineering_tools.hint",
+  "text": "vivacore.knowledge.engineering_tools.text"
+}

@@ -1,0 +1,44 @@
+{
+  "name": "vivacore.knowledge.beekeeping",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:beehive",
+    "minecraft:honey_bottle",
+    "minecraft:honeycomb",
+    "minecraft:honey_block",
+    "minecraft:honeycomb_block",
+    "minecraft:candle",
+    "minecraft:black_candle",
+    "minecraft:blue_candle",
+    "minecraft:brown_candle",
+    "minecraft:cyan_candle",
+    "minecraft:gray_candle",
+    "minecraft:green_candle",
+    "minecraft:light_blue_candle",
+    "minecraft:light_gray_candle",
+    "minecraft:lime_candle",
+    "minecraft:magenta_candle",
+    "minecraft:orange_candle",
+    "minecraft:pink_candle",
+    "minecraft:purple_candle",
+    "minecraft:red_candle",
+    "minecraft:white_candle",
+    "minecraft:yellow_candle"
+  ],
+  "entities": [
+    "minecraft:bee"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.beekeeping.hint",
+  "text": "vivacore.knowledge.beekeeping.text"
+}

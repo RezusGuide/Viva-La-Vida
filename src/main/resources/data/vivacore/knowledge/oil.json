@@ -1,0 +1,47 @@
+{
+  "name": "vivacore.knowledge.oil",
+  "stage": "ponimanie",
+  "items": [
+    "createdieselgenerators:pumpjack_bearing",
+    "createdieselgenerators:pumpjack_crank",
+    "createdieselgenerators:pumpjack_head",
+    "createdieselgenerators:pumpjack_hole",
+    "createdieselgenerators:oil_scanner",
+    "createdieselgenerators:crude_oil_bucket",
+    "createdieselgenerators:distillation_controller",
+    "createdieselgenerators:bulk_fermenter",
+    "createdieselgenerators:canister",
+    "createdieselgenerators:oil_barrel",
+    "createdieselgenerators:biodiesel_bucket",
+    "createdieselgenerators:black_cement_bucket",
+    "createdieselgenerators:blue_cement_bucket",
+    "createdieselgenerators:brown_cement_bucket",
+    "createdieselgenerators:cyan_cement_bucket",
+    "createdieselgenerators:diesel_bucket",
+    "createdieselgenerators:ethanol_bucket",
+    "createdieselgenerators:gasoline_bucket",
+    "createdieselgenerators:gray_cement_bucket",
+    "createdieselgenerators:green_cement_bucket",
+    "createdieselgenerators:light_blue_cement_bucket",
+    "createdieselgenerators:light_gray_cement_bucket",
+    "createdieselgenerators:lime_cement_bucket",
+    "createdieselgenerators:magenta_cement_bucket",
+    "createdieselgenerators:orange_cement_bucket",
+    "createdieselgenerators:pink_cement_bucket",
+    "createdieselgenerators:plant_oil_bucket",
+    "createdieselgenerators:purple_cement_bucket",
+    "createdieselgenerators:red_cement_bucket",
+    "createdieselgenerators:white_cement_bucket",
+    "createdieselgenerators:yellow_cement_bucket"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.oil.hint",
+  "text": "vivacore.knowledge.oil.text"
+}

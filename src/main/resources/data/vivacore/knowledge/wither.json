@@ -1,0 +1,23 @@
+{
+  "name": "vivacore.knowledge.wither",
+  "stage": "samosoznanie",
+  "items": [
+    "minecraft:nether_star"
+  ],
+  "entities": [
+    "minecraft:wither"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.wither.hint",
+  "text": "vivacore.knowledge.wither.text"
+}

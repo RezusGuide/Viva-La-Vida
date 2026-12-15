@@ -1,0 +1,22 @@
+{
+  "name": "vivacore.knowledge.crash_site",
+  "stage": "rozhdenie",
+  "items": [
+    "vivacore:cryo_capsule",
+    "vivacore:dead_console",
+    "vivacore:hull_panel",
+    "vivacore:cable_bundle",
+    "vivacore:emergency_light",
+    "vivacore:emergency_light_red"
+  ],
+  "learn": [
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.crash_site.hint",
+  "text": "vivacore.knowledge.crash_site.text"
+}

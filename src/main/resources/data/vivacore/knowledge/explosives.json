@@ -1,0 +1,18 @@
+{
+  "name": "vivacore.knowledge.explosives",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:tnt",
+    "minecraft:tnt_minecart"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.explosives.hint",
+  "text": "vivacore.knowledge.explosives.text"
+}

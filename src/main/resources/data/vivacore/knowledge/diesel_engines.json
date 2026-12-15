@@ -1,0 +1,24 @@
+{
+  "name": "vivacore.knowledge.diesel_engines",
+  "stage": "ponimanie",
+  "items": [
+    "createdieselgenerators:diesel_engine",
+    "createdieselgenerators:huge_diesel_engine",
+    "createdieselgenerators:large_diesel_engine",
+    "createdieselgenerators:engine_piston",
+    "createdieselgenerators:engine_silencer",
+    "createdieselgenerators:engine_turbocharger",
+    "createdieselgenerators:burner",
+    "create_smart_diesel_generator:smart_diesel_engine"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.diesel_engines.hint",
+  "text": "vivacore.knowledge.diesel_engines.text"
+}

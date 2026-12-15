@@ -1,0 +1,34 @@
+{
+  "name": "vivacore.knowledge.hydraulics",
+  "stage": "ponimanie",
+  "items": [
+    "aeronautics_utility_objects:brass_hydraulic_hinge_head",
+    "aeronautics_utility_objects:brass_universal_joint",
+    "aeronautics_utility_objects:damping_stress_bearing",
+    "aeronautics_utility_objects:giant_hydraulic_rod",
+    "aeronautics_utility_objects:hydraulic_connection_head",
+    "aeronautics_utility_objects:hydraulic_hinge_head",
+    "aeronautics_utility_objects:hydraulic_regulator",
+    "aeronautics_utility_objects:hydraulic_rod",
+    "aeronautics_utility_objects:universal_joint",
+    "aeronautics_utility_objects:universal_joint_rod",
+    "aeronautics_utility_objects:universal_joint_rod2",
+    "linearbearing:andesite_lamp",
+    "linearbearing:linear_bearing",
+    "linearbearing:linear_casing",
+    "linearbearing:magnetic_port",
+    "linearbearing:redstone_converter",
+    "linearbearing:torsional_anchor",
+    "kineticgrip:grip_handle"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.hydraulics.hint",
+  "text": "vivacore.knowledge.hydraulics.text"
+}

@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.shears",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:shears"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.shears.hint",
+  "text": "vivacore.knowledge.shears.text"
+}

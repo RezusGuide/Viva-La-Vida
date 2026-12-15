@@ -1,0 +1,20 @@
+{
+  "name": "vivacore.knowledge.enderman",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:ender_pearl"
+  ],
+  "entities": [
+    "minecraft:enderman"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.enderman.hint",
+  "text": "vivacore.knowledge.enderman.text"
+}

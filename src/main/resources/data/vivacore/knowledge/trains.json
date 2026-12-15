@@ -1,0 +1,26 @@
+{
+  "name": "vivacore.knowledge.trains",
+  "stage": "ponimanie",
+  "items": [
+    "create:track",
+    "create:track_station",
+    "create:track_signal",
+    "create:track_observer",
+    "create:controls",
+    "create:schedule",
+    "create:train_door",
+    "create:train_trapdoor",
+    "create:railway_casing",
+    "create:contraption_controls"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.trains.hint",
+  "text": "vivacore.knowledge.trains.text"
+}

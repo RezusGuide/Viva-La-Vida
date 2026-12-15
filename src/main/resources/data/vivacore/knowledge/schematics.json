@@ -1,0 +1,23 @@
+{
+  "name": "vivacore.knowledge.schematics",
+  "stage": "samosoznanie",
+  "items": [
+    "create:schematic_table",
+    "create:schematicannon",
+    "create:empty_schematic",
+    "create:schematic_and_quill",
+    "create:schematic",
+    "create:clipboard",
+    "create:crafting_blueprint"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.schematics.hint",
+  "text": "vivacore.knowledge.schematics.text"
+}

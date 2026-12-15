@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.respawn_anchor",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:respawn_anchor"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.respawn_anchor.hint",
+  "text": "vivacore.knowledge.respawn_anchor.text"
+}

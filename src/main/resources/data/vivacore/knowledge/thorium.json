@@ -1,0 +1,28 @@
+{
+  "name": "vivacore.knowledge.thorium",
+  "stage": "ozarenie",
+  "items": [
+    "createnuclear:thorium_block",
+    "createnuclear:thorium_bucket",
+    "createnuclear:thorium_dust",
+    "createnuclear:thorium_ingot",
+    "createnuclear:thorium_nugget",
+    "createnuclear:thorium_ore",
+    "createnuclear:deepslate_thorium_ore",
+    "createnuclear:raw_thorium",
+    "createnuclear:raw_thorium_block"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.thorium.hint",
+  "text": "vivacore.knowledge.thorium.text"
+}

@@ -13,7 +13,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Крафт без знания: щелчок по слоту результата ничего не делает. События «отменить крафт» в NeoForge нет. Тест 12. */
+/**
+ * Крафт без знания: щелчок по слоту результата ничего не делает. События «отменить крафт» в NeoForge нет. Тест 12.
+ * Задача 18: и если в сетке лежит неизвестный ингредиент.
+ */
 @Mixin(AbstractContainerMenu.class)
 public abstract class KnowledgeMenuMixin {
     @Shadow
@@ -22,7 +25,8 @@ public abstract class KnowledgeMenuMixin {
 
     @Inject(method = "clicked", at = @At("HEAD"), cancellable = true)
     private void vivacore$unknownResult(int slotId, int button, ClickType type, Player player, CallbackInfo ci) {
-        if (slotId < 0 || slotId >= slots.size() || !KnowledgeEvents.blocksResult(slots.get(slotId), player)) return;
+        if (slotId < 0 || slotId >= slots.size()
+                || !KnowledgeEvents.blocksResult((AbstractContainerMenu) (Object) this, slots.get(slotId), player)) return;
         KnowledgeEvents.deny(player);
         ci.cancel();
     }

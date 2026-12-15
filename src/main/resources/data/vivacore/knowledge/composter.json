@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.composter",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:composter"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.composter.hint",
+  "text": "vivacore.knowledge.composter.text"
+}

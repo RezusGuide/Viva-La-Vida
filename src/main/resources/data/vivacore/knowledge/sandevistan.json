@@ -1,0 +1,30 @@
+{
+  "name": "vivacore.knowledge.sandevistan",
+  "stage": "ponimanie",
+  "items": [
+    "chromeware:sandevistan",
+    "chromeware:sandevistan_blink",
+    "chromeware:sandevistan_falcon",
+    "chromeware:sandevistan_fast_forward",
+    "chromeware:sandevistan_limitbreaker",
+    "chromeware:sandevistan_warp_dancer",
+    "chromeware:sandevistan_zetatech",
+    "chromeware:berserk_adrenaline",
+    "chromeware:berserk_biodyne",
+    "chromeware:berserk_militech",
+    "chromeware:berserk_open_arms",
+    "chromeware:berserk_zetatech",
+    "chromeware:zetatech_berserk",
+    "chromeware:overclock"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.sandevistan.hint",
+  "text": "vivacore.knowledge.sandevistan.text"
+}

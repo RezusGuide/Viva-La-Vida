@@ -1,0 +1,21 @@
+{
+  "name": "vivacore.knowledge.pulleys_and_gantries",
+  "stage": "samosoznanie",
+  "items": [
+    "create:rope_pulley",
+    "create:gantry_carriage",
+    "create:gantry_shaft",
+    "bits_n_bobs:chain_pulley",
+    "bits_n_bobs:cogwheel_chain_carriage"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.pulleys_and_gantries.hint",
+  "text": "vivacore.knowledge.pulleys_and_gantries.text"
+}

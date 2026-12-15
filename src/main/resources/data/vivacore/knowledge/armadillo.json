@@ -1,0 +1,21 @@
+{
+  "name": "vivacore.knowledge.armadillo",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:armadillo_scute",
+    "minecraft:wolf_armor"
+  ],
+  "entities": [
+    "minecraft:armadillo"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.armadillo.hint",
+  "text": "vivacore.knowledge.armadillo.text"
+}

@@ -1,0 +1,18 @@
+{
+  "name": "vivacore.knowledge.optics",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:spyglass",
+    "minecraft:brush"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.optics.hint",
+  "text": "vivacore.knowledge.optics.text"
+}

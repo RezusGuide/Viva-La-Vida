@@ -1,0 +1,23 @@
+{
+  "name": "vivacore.knowledge.chipped_workbenches",
+  "stage": "pervye_shagi",
+  "items": [
+    "chipped:alchemy_bench",
+    "chipped:botanist_workbench",
+    "chipped:carpenters_table",
+    "chipped:glassblower",
+    "chipped:loom_table",
+    "chipped:mason_table",
+    "chipped:tinkering_table"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.chipped_workbenches.hint",
+  "text": "vivacore.knowledge.chipped_workbenches.text"
+}

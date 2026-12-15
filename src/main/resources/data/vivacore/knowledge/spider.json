@@ -1,0 +1,23 @@
+{
+  "name": "vivacore.knowledge.spider",
+  "stage": "rozhdenie",
+  "items": [
+    "minecraft:string",
+    "minecraft:spider_eye",
+    "minecraft:fermented_spider_eye"
+  ],
+  "entities": [
+    "minecraft:spider",
+    "minecraft:cave_spider"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.spider.hint",
+  "text": "vivacore.knowledge.spider.text"
+}

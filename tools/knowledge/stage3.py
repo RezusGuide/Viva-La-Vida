@@ -1,0 +1,314 @@
+# Стадия 3 «Самосознание»: Create до латуни (андезит, медь, цинк), его простые дополнения и позднее ванильное —
+# незерит, Энд, маяк (решение открыто: Батыр может перенести их на стадию 2). Латунь, горелка ифрита, паровой
+# двигатель — стадия 4: испытание этой стадии — 20 стержней ифрита (заметка «03 Этап 1 — Земля»).
+import sys
+
+g = sys.modules["__main__"]
+CRAFT, BLOCK, FIND, ANY, MOB = g.CRAFT, g.BLOCK, g.FIND, g.ANY, g.MOB
+LOOK = [{"type": "look"}]
+COLORS = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple",
+          "blue", "brown", "green", "red", "black"]
+
+
+def build(b, S):
+    k = b.k
+    # ===== Create: основа =====
+    k("andesite_alloy", S, ["create:andesite_alloy", "create:andesite_alloy_block"], CRAFT,
+      ("Андезитовый сплав", "Андезит, скреплённый железом или цинком, — материал всех первых механизмов.",
+       "Серый андезит и немного металла. Что, если смешать?"),
+      ("Andesite Alloy", "Andesite bound with iron or zinc — the material of every first machine.",
+       "Grey andesite and a little metal. What if you mix them?"))
+    k("shafts_and_cogs", S, ["create:shaft", "create:cogwheel", "create:large_cogwheel", "createcasing:*_shaft", "createcasing:*_cogwheel",
+                             "createcasing:*_large_cogwheel", "copycats:copycat_shaft", "copycats:copycat_cogwheel",
+                             "copycats:copycat_large_cogwheel"], CRAFT,
+      ("Валы и шестерни", "Вал передаёт вращение по прямой, шестерня — в сторону, большая и малая меняют скорость.",
+       "Колесо крутится. Как донести это вращение до другой стены?"),
+      ("Shafts and Cogs", "A shaft carries rotation straight, a cog passes it sideways, large and small change the speed.",
+       "The wheel turns. How do you bring that turning to the other wall?"),
+      exclude=("createcasing:*encased*",))
+    k("water_wheel", S, ["create:water_wheel", "create:large_water_wheel"], BLOCK,
+      ("Водяное колесо", "Течение крутит колесо — первая сила, которая работает без тебя.", "Река течёт сама. Нельзя ли заставить её работать?"),
+      ("Water Wheel", "The current turns the wheel — the first power that works without you.", "The river flows by itself. Can it be made to work?"))
+    k("windmill", S, ["create:windmill_bearing", "create:sail_frame", "create:white_sail", "create:*_sail"], BLOCK,
+      ("Ветряк", "Паруса на подшипнике ловят ветер: чем больше парусов, тем больше силы.", "Ветер гнёт деревья. Можно ли взять его силу?"),
+      ("Windmill", "Sails on a bearing catch the wind: the more sails, the more power.", "The wind bends the trees. Can you take its strength?"))
+    k("hand_crank", S, ["create:hand_crank", "create:*_valve_handle", "create:copper_valve_handle"], CRAFT,
+      ("Ворот", "Крути сам: немного силы, пока нет ни реки, ни ветра.", "Механизм стоит. Не толкнуть ли его рукой?"),
+      ("Hand Crank", "Turn it yourself: a little power while you have no river or wind.", "The machine stands still. Why not push it by hand?"))
+    k("gearbox", S, ["create:gearbox", "create:vertical_gearbox", "create:clutch", "create:gearshift", "create:encased_chain_drive",
+                     "createcasing:*_gearbox", "createcasing:*configurable_gearbox", "create_connected:brake",
+                     "create_connected:centrifugal_clutch", "create_connected:cross_connector", "create_connected:encased_chain_cogwheel",
+                     "create_connected:crank_wheel", "dndesires:inverse_gearshift", "dndesires:cog_crank", "dndesires:large_cog_crank"], CRAFT,
+      ("Коробка передач", "Повернуть вращение за угол, разомкнуть, обратить: муфты, переключатели, цепи.",
+       "Вращение нужно в трёх местах сразу и в разные стороны."),
+      ("Gearbox", "Turn rotation round a corner, disconnect it, reverse it: clutches, gearshifts, chains.",
+       "You need rotation in three places at once and in different directions."),
+      exclude=("createcasing:*brass*",))
+    k("casings", S, ["create:andesite_casing", "create:copper_casing", "create:andesite_encased_*", "createcasing:*encased*",
+                     "createcasing:*_casing", "dndesires:industrial_casing", "dndesires:overburden_casing"], CRAFT,
+      ("Корпуса", "Механизм в корпусе тише, крепче и аккуратнее. Андезит, медь — и десятки отделок.",
+       "Шестерни торчат во все стороны. Как их спрятать?"),
+      ("Casings", "A machine in a casing is quieter, sturdier and neater. Andesite, copper — and dozens of finishes.",
+       "Cogs stick out everywhere. How do you hide them?"),
+      exclude=("createcasing:brass_*", "create:brass_*", "createcasing:*brass*"))
+    k("engineering_tools", S, ["create:goggles", "create:wrench", "create:speedometer", "create:stressometer", "dndesires:multimeter"], CRAFT,
+      ("Очки и ключ инженера", "Очки показывают нагрузку и скорость, ключ крутит и разбирает механизмы.",
+       "Почему механизм встал? Увидеть бы, что у него внутри."),
+      ("Engineer's Goggles and Wrench", "Goggles show stress and speed, the wrench turns and takes machines apart.",
+       "Why did the machine stop? If only you could see inside it."))
+    k("zinc", S, ["create:zinc_ingot", "create:zinc_nugget", "create:zinc_block", "create:raw_zinc", "create:raw_zinc_block",
+                  "create:zinc_ore", "create:deepslate_zinc_ore"], ANY,
+      ("Цинк", "Голубоватый металл из глубины. Без него нет латуни.", "Под камнем блеснула голубоватая руда."),
+      ("Zinc", "A bluish metal from the depths. No brass without it.", "A bluish ore glinted under the stone."))
+    # ===== Create: переработка =====
+    k("millstone", S, ["create:millstone"], BLOCK,
+      ("Жернов", "Мелет зерно в муку, гравий — в кремень, цветы — в краску.", "Растереть бы зерно не руками."),
+      ("Millstone", "It grinds grain into flour, gravel into flint, flowers into dye.", "If only you could grind grain without your hands."))
+    k("crushing_wheels", S, ["create:crushing_wheel", "dndecor:*_crushing_wheel"], BLOCK,
+      ("Дробильные колёса", "Пара колёс дробит руду вдвое выгоднее печи и отдаёт крошку металлов.",
+       "Руду можно не только плавить. А если раздавить?"),
+      ("Crushing Wheels", "A pair of wheels crushes ore twice as profitably as a furnace and gives metal grit.",
+       "Ore need not only be smelted. What if you crush it?"),
+      exclude=("dndecor:basalt_crushing_wheel",))
+    k("ore_processing", S, ["create:crushed_raw_iron", "create:crushed_raw_gold", "create:crushed_raw_copper", "create:crushed_raw_zinc",
+                            "create:crushed_raw_tin", "create:crushed_raw_silver", "create:crushed_raw_nickel",
+                            "create:crushed_raw_aluminum", "create:cinder_flour", "create:powdered_obsidian", "create:experience_nugget",
+                            "create:experience_block"], ANY,
+      ("Дроблёная руда", "Крошка руды: промыть, переплавить — металла выходит больше.", "Из-под колёс сыплется блестящая крошка."),
+      ("Crushed Ore", "Ore grit: wash it, smelt it — more metal comes out.", "Shiny grit pours from under the wheels."))
+    k("press_and_basin", S, ["create:mechanical_press", "create:basin", "create:iron_sheet", "create:copper_sheet", "create:golden_sheet",
+                             "dndesires:hydraulic_press"], BLOCK,
+      ("Пресс и чаша", "Пресс раскатывает слитки в листы, а над чашей сжимает и спекает.", "Нужна тонкая пластина, а молота нет."),
+      ("Press and Basin", "The press rolls ingots into sheets, and over a basin it compacts and bakes.", "You need a thin plate and have no hammer."))
+    k("mixer", S, ["create:mechanical_mixer", "create:whisk", "dndesires:gold_whisk"], BLOCK,
+      ("Смеситель", "Мешает в чаше: тесто, сплавы, краски, бетон.", "В чаше лежит всё нужное. Кто будет мешать?"),
+      ("Mixer", "It stirs the basin: dough, alloys, paints, concrete.", "Everything needed is in the basin. Who will stir?"))
+    k("encased_fan", S, ["create:encased_fan", "create:propeller", "dndesires:industrial_fan", "dndesires:*_sail", "dndecor:*large_fan"], BLOCK,
+      ("Вентилятор", "Поток воздуха через воду промывает, через огонь коптит и плавит, через лаву — сжигает.",
+       "Ветер несёт дым костра. А если направить его?"),
+      ("Encased Fan", "Air through water washes, through fire smokes and smelts, through lava — burns.",
+       "The wind carries the campfire's smoke. What if you aim it?"),
+      exclude=("dndesires:seething_sail",))
+    k("mechanical_saw", S, ["create:mechanical_saw", "dndesires:handheld_saw"], BLOCK,
+      ("Механическая пила", "Пилит брёвна на доски, валит деревья перед собой.", "Рубить лес топором долго."),
+      ("Mechanical Saw", "It cuts logs into planks and fells trees ahead of it.", "Chopping a forest with an axe takes long."))
+    k("mechanical_drill", S, ["create:mechanical_drill"], BLOCK,
+      ("Механический бур", "Вращается — и камень перед ним крошится сам.", "Кирка устаёт раньше руки."),
+      ("Mechanical Drill", "It spins, and the stone before it crumbles by itself.", "The pickaxe tires before the hand does."))
+    k("farm_machines", S, ["create:mechanical_harvester", "create:mechanical_plough", "sliceanddice:slicer", "sliceanddice:sprinkler",
+                           "create:tree_fertilizer"], BLOCK,
+      ("Машины для поля", "Жатка собирает урожай, плуг вспахивает, разбрызгиватель поливает, нарезчик режет на кухне.",
+       "Поле огромное, а рук две."),
+      ("Field Machines", "The harvester reaps, the plough tills, the sprinkler waters, the slicer cuts in the kitchen.",
+       "The field is huge and you have two hands."))
+    # ===== Create: движение =====
+    k("belts", S, ["create:belt_connector", "create:andesite_funnel", "create:andesite_tunnel", "create:chute", "create:depot",
+                   "create:weighted_ejector", "create:chain_conveyor"], CRAFT,
+      ("Ленты и воронки", "Лента везёт, воронка снимает и кладёт, жёлоб опускает, катапульта бросает.",
+       "Таскать камень из шахты в печь надоело."),
+      ("Belts and Funnels", "A belt carries, a funnel takes and puts, a chute lowers, an ejector throws.",
+       "You are tired of hauling stone from the mine to the furnace."))
+    k("bearings_and_pistons", S, ["create:mechanical_bearing", "create:mechanical_piston", "create:sticky_mechanical_piston",
+                                  "create:piston_extension_pole", "bits_n_bobs:*piston_extension_pole"], CRAFT,
+      ("Подшипник и механический поршень", "Поворачивают и двигают целые постройки: двери, мосты, мельницы.",
+       "Стену можно сдвинуть, если очень захотеть."),
+      ("Bearing and Mechanical Piston", "They turn and move whole structures: doors, bridges, mills.", "A wall can be moved if you want it badly enough."))
+    k("chassis_and_glue", S, ["create:linear_chassis", "create:secondary_linear_chassis", "create:radial_chassis", "create:super_glue",
+                              "create:sticker", "creatorsword:supreme_glue"], CRAFT,
+      ("Рама и клей", "Рама и суперклей собирают блоки в одно целое, которое двигается вместе.",
+       "Поршень тянет только один блок. Как сдвинуть всё сразу?"),
+      ("Chassis and Glue", "Chassis and super glue gather blocks into one piece that moves together.",
+       "The piston pulls one block. How do you move everything at once?"))
+    k("pulleys_and_gantries", S, ["create:rope_pulley", "create:gantry_carriage", "create:gantry_shaft", "bits_n_bobs:chain_pulley",
+                                  "bits_n_bobs:cogwheel_chain_carriage"], CRAFT,
+      ("Ворот на канате и портал", "Канат опускает постройку в шахту, портальный кран носит её вдоль вала.",
+       "Шахта глубокая. Как опустить в неё целую площадку?"),
+      ("Rope Pulley and Gantry", "A rope lowers a structure down a shaft, a gantry carries it along a rail.",
+       "The shaft is deep. How do you lower a whole platform into it?"))
+    k("minecart_contraptions", S, ["create:cart_assembler", "create:minecart_coupling", "create:controller_rail"], CRAFT,
+      ("Вагонетки Create", "Сборщик ставит постройку на вагонетку, сцепка связывает вагоны.", "Механизм бы на колёса."),
+      ("Create Minecarts", "The assembler puts a structure on a minecart, the coupling links the cars.", "If only the machine had wheels."),
+      exclude=("create:controller_rail",))
+    k("contraption_storage", S, ["create:portable_storage_interface", "create:portable_fluid_interface"], CRAFT,
+      ("Переносной интерфейс", "Передаёт вещи и жидкости движущейся постройке на ходу.", "Бур уехал, а сундук на нём полон."),
+      ("Portable Interface", "It passes items and fluids to a moving structure on the go.", "The drill drove off and its chest is full."))
+    # ===== Create: жидкости =====
+    k("pipes_and_pumps", S, ["create:fluid_pipe", "create:mechanical_pump", "create:fluid_valve", "copycats:copycat_fluid_pipe",
+                             "dndesires:fluid_gauge", "dndesires:fluid_hatch", "create_dragons_plus:fluid_hatch"], CRAFT,
+      ("Трубы и насос", "Насос гонит воду, лаву и мёд по трубам куда надо.", "Вёдрами всю лаву не перетаскать."),
+      ("Pipes and Pump", "A pump drives water, lava and honey through pipes wherever needed.", "You cannot carry all the lava in buckets."))
+    k("fluid_tanks", S, ["create:fluid_tank", "create:item_drain", "create:spout", "create:hose_pulley", "create:nozzle",
+                         "create_dragons_plus:fragile_fluid_tank"], BLOCK,
+      ("Цистерна, слив и дозатор", "Бак хранит жидкость, слив выливает её из вёдер, дозатор наливает в бутылки и на детали.",
+       "Жидкость есть, а налить её некуда."),
+      ("Tank, Drain and Spout", "A tank stores fluid, a drain empties buckets, a spout fills bottles and parts.",
+       "You have fluid and nowhere to pour it."))
+    # ===== Create: красный камень и упаковка =====
+    k("rose_quartz", S, ["create:rose_quartz", "create:polished_rose_quartz", "create:rose_quartz_block", "create:rose_quartz_lamp",
+                         "create:rose_quartz_tiles", "extra_gauges:rose_quartz_port"], CRAFT,
+      ("Розовый кварц", "Кварц, пропитанный красным камнем: проводит сигнал без пыли.",
+       "Кварц и много красной пыли. Что, если соединить?"),
+      ("Rose Quartz", "Quartz soaked in redstone: it carries a signal without dust.", "Quartz and a lot of red dust. What if you combine them?"))
+    k("create_redstone", S, ["create:redstone_link", "create:analog_lever", "create:powered_latch", "create:powered_toggle_latch",
+                             "create:redstone_contact", "extra_gauges:integer_selector", "extra_gauges:linked_button",
+                             "extra_gauges:linked_lever", "extra_gauges:redstone_port"], CRAFT,
+      ("Сигналы Create", "Радиосвязь для сигнала, рычаг с силой 0–15, защёлки.", "Провести красную пыль через всю базу?"),
+      ("Create Signals", "Wireless redstone, a lever with strength 0–15, latches.", "Run redstone dust across the whole base?"))
+    k("packaging", S, ["create:packager", "create:package_frogport", "create:stock_link", "create:stock_ticker", "create:redstone_requester",
+                       "create:repackager", "create:cardboard", "create:cardboard_block", "create:bound_cardboard_block",
+                       "create:package_filter", "create:shopping_list", "create_vibrant_vaults:*_packager",
+                       "create_vibrant_vaults:*_package_frogport", "create_vibrant_vaults:*_stock_link",
+                       "create_vibrant_vaults:*_redstone_requester", "deployer:*_package"], BLOCK,
+      ("Посылки", "Упаковщик собирает коробку, лягушка-почтальон носит её по цепи, табло заказывает.",
+       "Вещи нужны на другом конце базы. Упаковать бы и отправить."),
+      ("Packages", "The packager boxes things up, the frogport carries them along a chain, the ticker orders.",
+       "Things are needed at the other end of the base. Pack and send them."))
+    k("item_vault", S, ["create:item_vault", "create:item_hatch", "create_vibrant_vaults:*item_vault"], BLOCK,
+      ("Хранилище", "Огромный металлический склад: растёт, если поставить блоки рядом.", "Сундуков уже не хватает на всё."),
+      ("Item Vault", "A huge metal store that grows when you place blocks next to it.", "Chests are no longer enough for everything."))
+    k("cardboard_gear", S, ["create:cardboard_helmet", "create:cardboard_chestplate", "create:cardboard_leggings", "create:cardboard_boots",
+                            "create:cardboard_sword"], CRAFT,
+      ("Картонные доспехи", "Броня из коробок: смешно, легко и почти бесполезно.", "Картона много. Может, надеть?"),
+      ("Cardboard Armor", "Armor made of boxes: funny, light and nearly useless.", "Lots of cardboard. Maybe wear it?"))
+    k("schematics", S, ["create:schematic_table", "create:schematicannon", "create:empty_schematic", "create:schematic_and_quill",
+                        "create:schematic", "create:clipboard", "create:crafting_blueprint"], BLOCK,
+      ("Чертежи", "Запиши постройку пером, загрузи в пушку — она построит её из твоих блоков.",
+       "Построил один дом. А если нужен второй такой же?"),
+      ("Schematics", "Record a build with a quill, load it into the cannon, and it builds it from your blocks.",
+       "You built one house. What if you need another just like it?"))
+    # ===== Create: снаряжение и быт =====
+    k("diving_gear", S, ["create:copper_backtank", "create:copper_diving_helmet", "create:copper_diving_boots"], CRAFT,
+      ("Водолазный костюм", "Медный баллон с воздухом, шлем и тяжёлые ботинки: долго под водой.",
+       "Под водой воздух кончается слишком быстро."),
+      ("Diving Gear", "A copper air tank, a helmet and heavy boots: a long time underwater.", "Underwater the air runs out too fast."))
+    k("toolbox", S, ["create:*_toolbox", "create:*_seat", "create:*_postbox", "create:*_table_cloth", "create:desk_bell",
+                     "create:cuckoo_clock", "create:mysterious_cuckoo_clock"], CRAFT,
+      ("Ящик с инструментами и мелочи", "Ящик носит инструменты для всей мастерской, сиденья, скатерти, звонок, часы с кукушкой.",
+       "Инструменты разбросаны по мастерской."),
+      ("Toolbox and Odds", "A toolbox holds tools for the whole workshop; seats, tablecloths, a desk bell, a cuckoo clock.",
+       "Tools are scattered all over the workshop."),
+      exclude=("create:brass_table_cloth",))
+    k("create_sweets", S, ["create:honeyed_apple", "create:sweet_roll", "create:wheat_flour", "create:dough", "create:honey_bucket"], CRAFT,
+      ("Мука и мёд", "Жернов мелет муку, смеситель месит тесто, насос качает мёд из ульев — булочки и яблоки в мёду.",
+       "В машинах можно растирать не только камень."),
+      ("Flour and Honey", "The millstone grinds flour, the mixer kneads dough, the pump draws honey from hives — rolls and honeyed apples.",
+       "Machines can grind more than stone."))
+    # шоколад, чай строителя и кондитерская — смешивание с нагревом (горелка ифрита): стадия 4
+    k("dessert_drinks", S, ["dndesires:*milkshake*", "dndesires:burner", "dndesires:coal_piece", "dndesires:diamond_shard",
+                            "dndesires:lapis_lazuli_shard"], CRAFT,
+      ("Мечты и желания", "Молочные коктейли, горелка на угле, осколки алмаза и лазурита из дробилки.",
+       "Дробилка оставила странные осколки."),
+      ("Dreams and Desires", "Milkshakes, a coal burner, diamond and lapis shards from the crusher.", "The crusher left strange shards."))
+    k("liquid_xp", S, ["create_enchantment_industry:mechanical_grindstone", "create_enchantment_industry:experience_*",
+                       "create_enchantment_industry:enchanting_template", "create:experience_block"], BLOCK,
+      ("Жидкий опыт", "Точильный камень снимает чары с вещей и даёт опыт, который можно налить в бак.",
+       "Старые чары пропадают зря. Нельзя ли их собрать?"),
+      ("Liquid Experience", "A grindstone strips enchantments and gives experience you can pour into a tank.",
+       "Old enchantments go to waste. Can they be collected?"),
+      exclude=("create:experience_block",))
+    k("potato_weapons", S, ["creatorsword:cogwheel_shield", "creatorsword:sword_pedestal", "creatorsword:capture_box",
+                            "creatorsword:frogport_grapple", "creatorsword:*trial_key_die"], CRAFT,
+      ("Оружие инженера", "Щит из шестерни, крюк-кошка из лягушки-почтальона, коробка-ловушка.",
+       "Детали машин лежат повсюду. Нельзя ли ими драться?"),
+      ("Engineer's Weapons", "A cogwheel shield, a frogport grapple, a capture box.", "Machine parts lie everywhere. Can you fight with them?"))
+    # ===== декор Create =====
+    k("create_metal_decor", S, ["create:andesite_bars", "create:copper_bars", "create:andesite_ladder", "create:copper_ladder",
+                                "create:andesite_scaffolding", "create:copper_scaffolding", "create:andesite_door", "create:copper_door",
+                                "create:metal_bracket", "create:metal_girder", "create:wooden_bracket", "create:industrial_iron_block",
+                                "create:weathered_iron_block", "create:*_window", "create:*_window_pane", "create:framed_glass*",
+                                "create:*framed_glass*", "create:tiled_glass*", "create:copper_shingle*", "create:copper_tile*",
+                                "create:placard"], CRAFT,
+      ("Металл в стройке Create", "Решётки, лестницы, леса, балки, окна в раме, медная черепица.", "Металлические листы ещё остались. Для стен?"),
+      ("Create Metal Building", "Bars, ladders, scaffolding, girders, framed windows, copper shingles.", "Metal sheets left over. For walls?"),
+      exclude=("create:placard",))
+    k("create_deco", S, ["createdeco:*"], CRAFT,
+      ("Отделка Create Deco", "Мостки, обшивка, сетка, двери и лампы из андезита, меди и железа; цветной кирпич.",
+       "Голые механизмы смотрятся грубо. Как сделать мастерскую красивой?"),
+      ("Create Deco Finishing", "Catwalks, hull plating, mesh, doors and lamps of andesite, copper and iron; colored bricks.",
+       "Bare machines look crude. How do you make the workshop look good?"),
+      exclude=("createdeco:*brass*", "createdeco:*_placard"))
+    k("design_decor", S, ["dndecor:*"], CRAFT,
+      ("Отделка Design n' Decor", "Котлы, болты, плитка, балки, контейнеры и цветные шестерни.", "Мастерская работает. А выглядит?"),
+      ("Design n' Decor Finishing", "Boilers, bolts, tiles, girders, containers and colored cogs.", "The workshop works. But how does it look?"),
+      exclude=("dndecor:*_display_board", "dndecor:*_flywheel", "dndecor:*_velvet_block", "dndecor:basalt_*", "dndecor:*crushing_wheel",
+               "dndecor:*large_fan", "dndecor:*brass*", "dndecor:stepped_lever"))
+    k("girders_and_trusses", S, ["createmoregirder:*", "bits_n_bobs:*girder_strut", "bits_n_bobs:industrial_*", "bits_n_bobs:*_tile*",
+                                 "bits_n_bobs:*_tiles"], CRAFT,
+      ("Фермы и плитка", "Балки, фермы и распорки держат длинные пролёты; каменная плитка любых пород.",
+       "Пролёт длинный — провиснет."),
+      ("Trusses and Tiles", "Beams, trusses and struts hold long spans; stone tiles of every rock.", "The span is long; it will sag."),
+      exclude=("createmoregirder:brass_*", "bits_n_bobs:industrial_iron_encased_*"))
+    k("copycats", S, ["copycats:*", "create:copycat_panel", "create:copycat_step", "create_connected:copycat_*"], CRAFT,
+      ("Блоки-хамелеоны", "Ставишь и вкладываешь в них любой блок — они принимают его вид и форму.",
+       "Нужна плита из меди, а такой не бывает."),
+      ("Copycat Blocks", "Place one, put any block into it, and it takes on that block's look.", "You need a copper slab, and there is no such thing."),
+      exclude=("copycats:copycat_shaft", "copycats:copycat_cogwheel", "copycats:copycat_large_cogwheel", "copycats:copycat_fluid_pipe"))
+    k("connected_extras", S, ["create_connected:*"], CRAFT,
+      ("Create: Connected", "Батарея вращения, тормоз, перекрёстный вал и мелкие механизмы, которых не хватало.",
+       "Механизму не хватает одной детали."),
+      ("Create: Connected", "A kinetic battery, a brake, a cross connector and small machines that were missing.", "The machine lacks one part."),
+      exclude=("create_connected:*fan*catalyst", "create_connected:fan_*_catalyst*", "create_connected:brass_*", "create_connected:control_chip", "create_connected:dashboard",
+               "create_connected:creative_*", "create_connected:inventory_access_port", "create_connected:kinetic_bridge",
+               "create_connected:overstress_clutch", "create_connected:vertical_brass_gearbox", "create_connected:inventory_bridge", "create_connected:redstone_link_wildcard", "create_connected:sequenced_pulse_generator"))
+    k("metro_decor", S, ["bellsandwhistles:*"], CRAFT,
+      ("Перроны и вагоны", "Ступени, поручни, обшивка метро и платформы — для будущей дороги.", "Если будет дорога, нужен и перрон."),
+      ("Platforms and Cars", "Steps, grab rails, metro panels and platforms — for a road to come.", "If there is to be a road, it needs a platform."),
+      exclude=("bellsandwhistles:brass_*",))
+    # ===== поздняя ваниль =====
+    k("netherite", S, ["ancient_debris", "netherite_scrap", "netherite_ingot", "netherite_block", "netherite_upgrade_smithing_template",
+                       "netherite_pickaxe", "netherite_axe", "netherite_shovel", "netherite_hoe", "netherite_sword", "netherite_helmet",
+                       "netherite_chestplate", "netherite_leggings", "netherite_boots", "lodestone"], ANY,
+      ("Незерит", "Древние обломки из Незера: прочнее алмаза и не горят в лаве. Из слитка — магнетит для компаса.",
+       "Что-то в глубине Незера не плавится даже в лаве."),
+      ("Netherite", "Ancient debris from the Nether: tougher than diamond and does not burn in lava. An ingot makes a lodestone for your compass.",
+       "Something deep in the Nether does not melt even in lava."))
+    k("netherite_gear", S, ["farmersdelight:netherite_knife", "simplest_paxels:netherite_paxel", "sophisticatedbackpacks:netherite_backpack",
+                            "constructionwand:netherite_wand", "sophisticatedstorage:netherite_*", "sophisticatedstorage:limited_netherite_*",
+                            "sophisticatedstorage:*_to_netherite_tier_upgrade", "supplementaries:netherite_door",
+                            "supplementaries:netherite_trapdoor", "create:netherite_backtank", "create:netherite_diving_helmet",
+                            "create:netherite_diving_boots"], CRAFT,
+      ("Незерит в деле", "Незеритовый нож, паксель, рюкзак, палочка, хранилища, дверь и водолазный костюм для лавы.",
+       "Незерит не горит. Что ещё сделать из него?"),
+      ("Netherite at Work", "A netherite knife, paxel, backpack, wand, storage, door and a diving suit for lava.",
+       "Netherite does not burn. What else can be made of it?"))
+    k("end_portal", S, ["ender_eye"], ANY,
+      ("Око Края", "Жемчужина и огненный порошок: глаз летит к крепости, где спит портал.", "Жемчужина тянется куда-то. Куда?"),
+      ("Eye of Ender", "A pearl and blaze powder: the eye flies to the stronghold where the portal sleeps.", "The pearl pulls somewhere. Where?"),
+      blocks=["end_portal"])
+    k("ender_chest", S, ["ender_chest"], BLOCK,
+      ("Сундук Края", "Один сундук во всех местах сразу — но у каждого свой.", "Вещи нужны и дома, и в шахте."),
+      ("Ender Chest", "One chest in every place at once — but each person has their own.", "You need your things both at home and in the mine."),
+      exclude=())
+    k("shulker", S, ["shulker_shell", "shulker_box", "*_shulker_box", "sophisticatedstorage:shulker_box", "sophisticatedstorage:*_shulker_box"], MOB,
+      ("Шалкер", "Прячется в панцире и бьёт снарядом, от которого взлетаешь. Из панциря — ящик, который хранит вещи и после разлома.",
+       "В городе Края коробка открылась и выстрелила."),
+      ("Shulker", "It hides in its shell and shoots a bolt that lifts you up. The shell makes a box that keeps things even when broken.",
+       "In the End city a box opened and fired."),
+      entities=["shulker"], exclude=("sophisticatedstorage:netherite_shulker_box",))
+    k("elytra", S, ["elytra"], ANY,
+      ("Элитры", "Крылья из корабля Края: прыгнуть с высоты и лететь. С фейерверком — дальше.", "В городе Края висит корабль. Что в нём?"),
+      ("Elytra", "Wings from an End ship: jump from a height and glide. With fireworks — farther.", "A ship hangs by the End city. What is in it?"))
+    k("end_city", S, ["purpur_block", "purpur_pillar", "purpur_slab", "purpur_stairs", "end_rod", "end_stone_bricks", "end_stone_brick_*",
+                      "chorus_fruit", "popped_chorus_fruit", "chorus_flower", "supplementaries:end_stone_lamp"], ANY,
+      ("Город Края", "Пурпур, стержни Края и плод хоруса, который телепортирует того, кто его съел.", "На острове Края растёт фиолетовое дерево."),
+      ("The End City", "Purpur, end rods and chorus fruit that teleports whoever eats it.", "A purple tree grows on an End island."))
+    k("ender_dragon", S, ["dragon_breath", "dragon_head", "dragon_egg", "end_crystal", "create_dragons_plus:dragon_breath_bucket"], ANY,
+      ("Дракон Края", "Хозяйка Края, которую питают кристаллы на башнях. Её дыхание закупоривают в бутылки.",
+       "Над островом кружит огромная тень."),
+      ("The Ender Dragon", "The mistress of the End, fed by crystals on the towers. Her breath is bottled.", "A huge shadow circles over the island."),
+      entities=["ender_dragon"])
+    k("wither", S, ["nether_star"], ANY,
+      ("Иссушитель", "Три черепа на песке душ будят чудовище, которое ломает всё вокруг. Его звезда горит вечно.",
+       "Три чёрных черепа. Что будет, если их сложить?"),
+      ("The Wither", "Three skulls on soul sand wake a monster that breaks everything around. Its star burns forever.",
+       "Three black skulls. What happens if you put them together?"),
+      entities=["wither"])
+    k("beacon", S, ["beacon"], BLOCK,
+      ("Маяк", "Звезда Незера над пирамидой из металла: сила для всех рядом.", "Звезда иссушителя ещё светится. Что она может?"),
+      ("Beacon", "A Nether star above a metal pyramid: power for everyone nearby.", "The wither's star still glows. What can it do?"))
+    k("conduit", S, ["conduit", "heart_of_the_sea", "nautilus_shell"], ANY,
+      ("Морской проводник", "Сердце моря в раковинах: под водой дышится и видится, а стражи слабеют.",
+       "В сундуке на дне — сердце, которое бьётся."),
+      ("Conduit", "A heart of the sea in shells: underwater you breathe and see, and guardians weaken.",
+       "In a chest on the seabed — a heart that beats."),
+      entities=["elder_guardian", "guardian"])

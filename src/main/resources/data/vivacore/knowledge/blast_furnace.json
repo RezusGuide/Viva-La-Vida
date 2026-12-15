@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.blast_furnace",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:blast_furnace"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.blast_furnace.hint",
+  "text": "vivacore.knowledge.blast_furnace.text"
+}

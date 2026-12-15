@@ -1,0 +1,21 @@
+{
+  "name": "vivacore.knowledge.graphene",
+  "stage": "ozarenie",
+  "items": [
+    "createnuclear:coal_dust",
+    "createnuclear:graphene",
+    "createnuclear:graphite_rod",
+    "createnuclear:reinforced_glass",
+    "createnuclear:reinforced_glass_bottle"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.graphene.hint",
+  "text": "vivacore.knowledge.graphene.text"
+}

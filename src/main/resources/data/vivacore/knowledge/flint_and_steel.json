@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.flint_and_steel",
+  "stage": "pervye_shagi",
+  "items": [
+    "minecraft:flint_and_steel"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.flint_and_steel.hint",
+  "text": "vivacore.knowledge.flint_and_steel.text"
+}

@@ -1,0 +1,18 @@
+{
+  "name": "vivacore.knowledge.locks",
+  "stage": "pervye_shagi",
+  "items": [
+    "supplementaries:key",
+    "supplementaries:lock_block"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.locks.hint",
+  "text": "vivacore.knowledge.locks.text"
+}

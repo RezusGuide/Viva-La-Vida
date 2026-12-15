@@ -10,6 +10,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.FurnaceResultSlot;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.Slot;
@@ -61,6 +62,7 @@ public final class KnowledgeEvents {
         bus.addListener(EventPriority.LOW, KnowledgeEvents::onBreakSpeed);
         bus.addListener(EventPriority.LOW, KnowledgeEvents::onHarvestCheck);
 
+        bus.addListener(KnowledgeEvents::onTravel);
         bus.addListener(KnowledgeEvents::onPickup);
         bus.addListener(EventPriority.LOWEST, KnowledgeEvents::onMined);
         CuriosCompat.init();
@@ -156,6 +158,30 @@ public final class KnowledgeEvents {
         return isResultSlot(slot) && slot.hasItem() && !KnowledgeAccess.allowed(p, slot.getItem());
     }
 
+    /**
+     * То же плюс ингредиенты (задача 18, п. 3): у сетки на ResultContainer результат не отдаётся, если во входных слотах меню
+     * лежит предмет, которым игрок пользоваться не может. Иначе железо на стадии 1 уходит в рецепты предметов без знания.
+     * Печи сюда не входят: их вход к моменту выхода уже сгорел, а топливо не ингредиент.
+     */
+    public static boolean blocksResult(AbstractContainerMenu menu, Slot slot, Player p) {
+        if (blocksResult(slot, p)) return true;
+        if (!VivaConfig.knowledgeIngredientCheck() || !(slot.container instanceof ResultContainer) || !slot.hasItem()
+                || KnowledgeAccess.exempt(p)) {
+            return false;
+        }
+        return unknownIngredient(menu, slot, p) != null;
+    }
+
+    /** Первый входной предмет сетки, которым игрок пользоваться не может, или null. */
+    @javax.annotation.Nullable
+    public static ItemStack unknownIngredient(AbstractContainerMenu menu, Slot result, Player p) {
+        for (Slot s : menu.slots) {
+            if (s == result || s.container == result.container || s.container instanceof net.minecraft.world.entity.player.Inventory) continue;
+            if (s.hasItem() && !KnowledgeAccess.allowed(p, s.getItem())) return s.getItem();
+        }
+        return null;
+    }
+
     private static boolean isResultSlot(Slot slot) {
         if (slot.container instanceof ResultContainer || slot instanceof FurnaceResultSlot) return true;
         // свои слоты модов (knowledge.resultSlots); ванильный Slot — почти всегда, на нём не задерживаемся
@@ -173,6 +199,27 @@ public final class KnowledgeEvents {
             p.getInventory().placeItemBackInInventory(s);
             deny(p);
         }
+    }
+
+    /** Измерение раньше своей стадии (knowledge.dimensionStages): игрок через портал не проходит. Задача 18. */
+    private static void onTravel(net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent e) {
+        if (!(e.getEntity() instanceof ServerPlayer p) || p.isCreative() || p.isSpectator()) return;
+        int need = dimensionStage(e.getDimension().location());
+        if (need <= ServerStage.get(p.server)) return;
+        e.setCanceled(true);
+        p.displayClientMessage(Component.translatable("vivacore.knowledge.dimension_closed", dev.rezus.vivacore.stage.Stages.title(need)), true);
+    }
+
+    /** Стадия измерения из конфига; нет строки — 1. */
+    public static int dimensionStage(net.minecraft.resources.ResourceLocation dim) {
+        for (String line : VivaConfig.knowledgeDimensionStages()) {
+            int eq = line.lastIndexOf('=');
+            if (eq > 0 && line.substring(0, eq).trim().equals(dim.toString())) {
+                int s = dev.rezus.vivacore.stage.Stages.parse(line.substring(eq + 1).trim());
+                return s == 0 ? 1 : s;
+            }
+        }
+        return 1;
     }
 
     // --- изучение и служебное ---
@@ -195,10 +242,12 @@ public final class KnowledgeEvents {
         Learning.reset();
         ServerStage.onServerStarted(e.getServer());
         KnowledgeManager.index(e.getServer());
+        OreMasks.apply();
     }
 
     private static void onServerStopped(ServerStoppedEvent e) {
         Learning.reset();
+        RecipeStages.clear();
         AStagesBridge.forgetAll();
     }
 
