@@ -29,6 +29,11 @@ public abstract class EventLogic {
 
     public abstract Component title(ActiveEvent e);
 
+    /** Чем рисовать иконку плашки: у босса — id сущности (её яйцо), у остальных клиент знает сам. */
+    String icon(ActiveEvent e) {
+        return "";
+    }
+
     /** Вторая часть полосы и строки списка: сколько осталось. */
     public Component remainingText(ActiveEvent e) {
         return EventText.remaining(e.remaining());

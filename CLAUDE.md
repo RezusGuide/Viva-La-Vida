@@ -173,7 +173,9 @@
   конфига `knowledge.resultSlots` (задача 13: выход печей раньше не проверялся). Воронка и другие машины знания не
   спрашивают — закрыт сам предмет: им всё равно не воспользоваться.
 - «Летопись» (en Chronicle; планшет знаний, задача 13, номера в «09 Тесты» нет). Для игроков — только это название, в коде и
-  id осталось `tablet`: предмет `vivacore:tablet` и attachment уже есть у игроков. Сервер — `knowledge/Tablet` (выдача, данные экрана, заметки) и
+  id осталось `tablet`: предмет `vivacore:tablet` и attachment уже есть у игроков. Открывается клавишей (O); предмет
+  больше не выдаётся (Батыр 15.12: «слишком футуристично»), но остался в творческой вкладке и `/give`, без рецепта —
+  ПКМ им тоже открывает. Сервер — `knowledge/Tablet` (данные экрана, заметки) и
   `knowledge/net/TabletNetwork`; клиент — `client/TabletScreen`, вид — `TabletTheme` (warm / tech, одинаковые имена
   спрайтов). Экран открывает только сервер пакетом `State`; заметки лежат в attachment `vivacore:tablet`, другим
   игрокам не уходят. Картинки рисует `python art/tablet/make_tablet.py` (чистый Python, без PIL; техническому виду нужен
@@ -182,8 +184,10 @@
   Символ Живы на знамёнах — `VivaClientConfig.DEFAULT_EMBLEM` = 2 (солнце и росток, выбор Батыра).
   Сюжетные страницы Живы — только в Летописи; терминал устройства открывает их пакетом `Open("@zhiva")`.
 - Ивенты (`events/`, задача 14, номера в «09 Тесты» нет): `EventKind` (список видов) → `EventLogic` (поведение вида,
-  состояние только в `ActiveEvent.data()`), `EventManager` (запуск, конфликты, таймер, полосы `ServerBossEvent`,
-  сообщения), `EventData` (SavedData `vivacore_events`), команды `EventCommands`. Спавн — `EventSpawns` на
+  состояние только в `ActiveEvent.data()`), `EventManager` (запуск, конфликты, таймер, плашки,
+  сообщения), `EventData` (SavedData `vivacore_events`), команды `EventCommands`. На экране — плашки внизу справа
+  (`client/EventHud`: иконка, «3д»/«14ч», полоска времени, без названий — Батыр 15.12 вместо полос босса), данные шлёт
+  `EventNetwork.Hud` при изменении и раз в `events.barInterval`. Иконка луны — `python art/events/make_icons.py`. Спавн — `EventSpawns` на
   `FinalizeSpawnEvent` (после зон влияния; отменённый там моб ваниль засчитывает в стаю — мобов не больше обычного).
   Зомби ивента — метка `vivacore:event_zombie` в persistent data + `ZombieMixin` (`isSunSensitive`). Рейд — настоящий
   ванильный `Raid` (заводится через `RaidsAccessor`, волны — `RaidAccessor`); ваниль снимает рейд вне деревни —

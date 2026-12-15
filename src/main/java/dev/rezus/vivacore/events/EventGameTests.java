@@ -67,7 +67,7 @@ public final class EventGameTests {
     public static void timerStopAndConflicts(GameTestHelper h) {
         MinecraftServer server = clean(h);
         ActiveEvent z = start(h, EventKind.ZOMBIE, 3);
-        h.assertTrue(EventManager.bar(z) != null, "полоса есть");
+        h.assertTrue(EventManager.hud(server).entries().size() == 1 && EventManager.hud(server).entries().get(0).kind().equals("zombie"), "плашка есть");
         EventManager.advance(server, 2 * EventText.DAY);
         h.assertTrue(z.remaining() == EventText.DAY && EventText.days(z.remaining()) == 1, "остался день: " + z.remaining());
         h.assertTrue(EventManager.start(server, EventKind.ZOMBIE, 100, new CompoundTag()).error() != null, "второй такой же — отказ");
@@ -76,7 +76,7 @@ public final class EventGameTests {
         EventManager.advance(server, EventText.DAY - 1);
         h.assertTrue(EventManager.isActive(server, EventKind.ZOMBIE), "за тик до конца ещё идёт");
         EventManager.advance(server, 1);
-        h.assertTrue(!EventManager.isActive(server, EventKind.ZOMBIE) && EventManager.bar(z) == null, "время вышло — ивента и полосы нет");
+        h.assertTrue(!EventManager.isActive(server, EventKind.ZOMBIE) && EventManager.hud(server).entries().stream().noneMatch(x -> x.kind().equals("zombie")), "время вышло — ивента и плашки нет");
         h.assertTrue(EventManager.isActive(server, EventKind.BLOODMOON), "второй ивент не задет");
         h.assertTrue(EventManager.stop(server, null) == 1 && EventData.get(server).isEmpty(), "stop all");
         h.assertTrue(EventText.form(1).equals("one") && EventText.form(21).equals("many_one") && EventText.form(3).equals("few")
@@ -104,6 +104,7 @@ public final class EventGameTests {
         ActiveEvent z2 = loaded.byId(z.id()), b2 = loaded.byId(b.id());
         h.assertTrue(z2 != null && z2.kind() == EventKind.ZOMBIE && z2.remaining() == 5 * EventText.DAY - 30000 && z2.total() == z.total(), "таймер сохранён");
         h.assertTrue(b2 != null && b2.data().equals(b.data()), "место босса сохранено");
+        h.assertTrue(EventManager.hud(server).entries().stream().anyMatch(x -> x.kind().equals("boss") && x.icon().equals("minecraft:ravager")), "у босса на плашке — его яйцо");
         h.assertTrue(loaded.add(EventKind.ZOMBIE, 1, new CompoundTag()).id() > b.id(), "номера не повторяются");
         tag.getList("events", 10).getCompound(0).putString("kind", "из_будущего");
         h.assertTrue(EventData.load(tag, server.registryAccess()).events().size() == 2, "неизвестный вид пропущен, остальные целы");

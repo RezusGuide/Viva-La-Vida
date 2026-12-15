@@ -1,23 +1,20 @@
 package dev.rezus.vivacore.events;
 
 import javax.annotation.Nullable;
-import net.minecraft.world.BossEvent;
 
 /** Виды ивентов. Новый вид — строка здесь, класс {@link EventLogic}, ветка в {@link EventCommands} и тексты в lang. */
 public enum EventKind {
-    ZOMBIE("zombie", BossEvent.BossBarColor.GREEN, new ZombieEvent()),
-    RAID("raid", BossEvent.BossBarColor.RED, new RaidEvent()),
-    BOSS("boss", BossEvent.BossBarColor.PURPLE, new BossHuntEvent()),
-    BLOODMOON("bloodmoon", BossEvent.BossBarColor.RED, new BloodMoonEvent()),
-    SPRING("spring", BossEvent.BossBarColor.YELLOW, new SpringEvent());
+    ZOMBIE("zombie", new ZombieEvent()),
+    RAID("raid", new RaidEvent()),
+    BOSS("boss", new BossHuntEvent()),
+    BLOODMOON("bloodmoon", new BloodMoonEvent()),
+    SPRING("spring", new SpringEvent());
 
     public final String id;
-    public final BossEvent.BossBarColor color;
     public final EventLogic logic;
 
-    EventKind(String id, BossEvent.BossBarColor color, EventLogic logic) {
+    EventKind(String id, EventLogic logic) {
         this.id = id;
-        this.color = color;
         this.logic = logic;
     }
 

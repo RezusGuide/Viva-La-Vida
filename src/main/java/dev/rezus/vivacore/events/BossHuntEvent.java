@@ -193,6 +193,12 @@ public final class BossHuntEvent extends EventLogic {
         return other.data().getString(TYPE).equals(data.getString(TYPE)) ? super.sameKindConflict(other, data) : null;
     }
 
+    @Override
+    String icon(ActiveEvent e) {
+        BossType type = BossType.byId(e.data().getString(TYPE));
+        return type == null ? "" : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type.entity()).toString();
+    }
+
     private static Component name(ActiveEvent e) {
         BossType type = BossType.byId(e.data().getString(TYPE));
         return type != null ? type.entity().getDescription() : Component.literal(e.data().getString(TYPE));

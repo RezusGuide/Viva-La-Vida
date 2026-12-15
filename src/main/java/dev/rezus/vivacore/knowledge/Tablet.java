@@ -12,9 +12,6 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StringUtil;
-import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 /**
  * Планшет знаний, серверная часть (задача 13; заметка «07 Книга знаний», в «09 Тесты» своего номера нет). Экран ничего
@@ -25,15 +22,6 @@ public final class Tablet {
 
     /** Страницы, кроме id знания. «@» в id знания быть не может. */
     public static final String PAGE_MAIN = "", PAGE_TRIAL = "@trial", PAGE_ZHIVA = "@zhiva";
-
-    /** Предмет — один раз за игру. Потерянный планшет не страшен: клавиша открывает экран и без него. */
-    public static boolean giveIfNeeded(ServerPlayer p) {
-        TabletData data = p.getData(VivaRegistries.TABLET_DATA);
-        if (data.given() || p instanceof FakePlayer) return false;
-        p.setData(VivaRegistries.TABLET_DATA, data.withGiven());
-        ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(VivaRegistries.TABLET.get()));
-        return true;
-    }
 
     /** Открыть экран у игрока. false — у клиента нет нашего канала. */
     public static boolean open(ServerPlayer p, String page) {

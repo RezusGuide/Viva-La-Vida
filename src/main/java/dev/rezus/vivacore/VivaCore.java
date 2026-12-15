@@ -37,6 +37,7 @@ public final class VivaCore {
         modBus.addListener(dev.rezus.vivacore.army.ArmyNetwork::register);
         modBus.addListener(dev.rezus.vivacore.knowledge.net.KnowledgeNetwork::register);
         modBus.addListener(dev.rezus.vivacore.knowledge.net.TabletNetwork::register);
+        modBus.addListener(dev.rezus.vivacore.events.EventNetwork::register);
 
         NeoForge.EVENT_BUS.addListener(VivaCommands::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(HomeEvents::onPlayerLoggedIn);
@@ -48,7 +49,6 @@ public final class VivaCore {
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.army.Army::onLogout);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) -> {
             if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) {
-                dev.rezus.vivacore.knowledge.Tablet.giveIfNeeded(p);
                 dev.rezus.vivacore.orion.Orion.giveNoteIfNeeded(p);
             }
         });
@@ -60,6 +60,7 @@ public final class VivaCore {
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.EventManager::onServerTick);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.EventManager::onSleepFinished);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.EventManager::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.EventManager::onLogin);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.EventSpawns::onFinalizeSpawn);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.EventSpawns::onJoin);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.BossHuntEvent::onDeath);

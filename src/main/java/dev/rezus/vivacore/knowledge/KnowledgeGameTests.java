@@ -668,16 +668,6 @@ public final class KnowledgeGameTests {
 
     // --- планшет (задача 13; своего номера в «09 Тесты» нет) ---
 
-    /** Предмет выдаётся один раз. */
-    @GameTest(template = EMPTY, batch = BATCH)
-    public static void tabletGivenOnce(GameTestHelper h) {
-        ServerPlayer p = player(h);
-        h.assertTrue(Tablet.giveIfNeeded(p), "планшет не выдан");
-        h.assertTrue(!Tablet.giveIfNeeded(p), "планшет выдан второй раз");
-        h.assertTrue(p.getInventory().countItem(VivaRegistries.TABLET.get()) == 1, "планшетов в инвентаре не один");
-        h.succeed();
-    }
-
     /** Заметка: до 30 символов, без §, только к изученному; другому игроку не приходит. */
     @GameTest(template = EMPTY, batch = BATCH)
     public static void tabletNote(GameTestHelper h) {

@@ -2,25 +2,21 @@ package dev.rezus.vivacore.events;
 
 import dev.rezus.vivacore.VivaConfig;
 import dev.rezus.vivacore.VivaCore;
-import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
-import net.minecraft.world.BossEvent;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.level.SleepFinishedTimeEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
-/** Запуск, таймер, полосы босса и сообщения ивентов. Числа — конфиг events.*. */
+/** Запуск, таймер, плашки на экране игроков ({@link EventNetwork}) и сообщения ивентов. Числа — конфиг events.*. */
 public final class EventManager {
     private EventManager() {}
 
@@ -31,8 +27,8 @@ public final class EventManager {
         }
     }
 
-    /** Полосы по id ивента. Не сохраняются: после перезапуска строятся заново. */
-    private static final Map<Integer, ServerBossEvent> BARS = new HashMap<>();
+    /** Последнее, что ушло игрокам: пустой список шлётся один раз, когда ивентов не стало. */
+    private static boolean hudShown;
 
     public static boolean isActive(MinecraftServer server, EventKind kind) {
         return EventData.get(server).first(kind) != null;
@@ -55,7 +51,7 @@ public final class EventManager {
         if (error != null) return Started.fail(error);
         ActiveEvent e = EventData.get(server).add(kind, ticks, data);
         broadcast(server, kind.logic.startMessage(e).copy().withStyle(ChatFormatting.GOLD));
-        syncBar(server, e);
+        syncHud(server);
         VivaCore.LOGGER.info("Viva Core: ивент {} №{} начат, тиков: {}", kind.id, e.id(), ticks);
         return new Started(e, null);
     }
@@ -63,8 +59,7 @@ public final class EventManager {
     /** Закончить ивент. Повторный вызов для уже снятого ничего не делает. */
     static void end(MinecraftServer server, ActiveEvent e, EventLogic.End reason) {
         if (!EventData.get(server).remove(e)) return;
-        ServerBossEvent bar = BARS.remove(e.id());
-        if (bar != null) bar.removeAllPlayers();
+        syncHud(server);
         e.kind().logic.onEnd(server, e, reason);
         broadcast(server, e.kind().logic.endMessage(e, reason).copy()
                 .withStyle(reason == EventLogic.End.WON ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
@@ -97,27 +92,27 @@ public final class EventManager {
         server.getPlayerList().broadcastSystemMessage(message, false);
     }
 
-    // ---------------------------------------------------------------- полосы
+    // ---------------------------------------------------------------- плашки
 
-    static Component barName(ActiveEvent e) {
-        return Component.translatable("vivacore.event.bar", e.kind().logic.title(e), e.kind().logic.remainingText(e));
+    /** Что показать игрокам: вид, иконка (сущность босса), осталось и всего. */
+    static EventNetwork.Hud hud(MinecraftServer server) {
+        List<EventNetwork.Entry> list = new ArrayList<>();
+        for (ActiveEvent e : EventData.get(server).events()) {
+            list.add(new EventNetwork.Entry(e.kind().id, e.kind().logic.icon(e), e.remaining(), e.total()));
+        }
+        return new EventNetwork.Hud(list);
     }
 
-    /** Полоса ивента у всех, кто на сервере. После смерти игрок — новый объект, поэтому состав сверяется по объектам. */
-    private static void syncBar(MinecraftServer server, ActiveEvent e) {
-        ServerBossEvent bar = BARS.computeIfAbsent(e.id(), id ->
-                new ServerBossEvent(barName(e), e.kind().color, BossEvent.BossBarOverlay.PROGRESS));
-        bar.setName(barName(e));
-        bar.setProgress(Mth.clamp((float) e.remaining() / e.total(), 0f, 1f));
-        List<ServerPlayer> online = server.getPlayerList().getPlayers();
-        for (ServerPlayer p : List.copyOf(bar.getPlayers())) if (!online.contains(p)) bar.removePlayer(p);
-        for (ServerPlayer p : online) if (!bar.getPlayers().contains(p)) bar.addPlayer(p);
+    private static void syncHud(MinecraftServer server) {
+        EventNetwork.Hud hud = hud(server);
+        if (hud.entries().isEmpty() && !hudShown) return;
+        hudShown = !hud.entries().isEmpty();
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) EventNetwork.send(p, hud);
     }
 
-    /** Для тестов. */
-    @Nullable
-    static ServerBossEvent bar(ActiveEvent e) {
-        return BARS.get(e.id());
+    /** Вошедшему — сразу текущие плашки. */
+    public static void onLogin(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p && !EventData.get(p.server).isEmpty()) EventNetwork.send(p, hud(p.server));
     }
 
     // ---------------------------------------------------------------- события
@@ -128,9 +123,7 @@ public final class EventManager {
         if (data.isEmpty()) return;
         for (ActiveEvent e : data.events()) e.kind().logic.tick(server, e);
         if (!VivaConfig.eventsPauseWhenEmpty() || server.getPlayerCount() > 0) advance(server, 1);
-        if (server.getTickCount() % VivaConfig.eventsBarInterval() == 0) {
-            for (ActiveEvent e : data.events()) syncBar(server, e);
-        }
+        if (server.getTickCount() % VivaConfig.eventsBarInterval() == 0) syncHud(server);
     }
 
     /** Ночь проспали — таймеры идут вместе с солнцем: «5 дней» — это 5 рассветов. */
@@ -141,6 +134,6 @@ public final class EventManager {
     }
 
     public static void onServerStopped(ServerStoppedEvent event) {
-        BARS.clear();
+        hudShown = false;
     }
 }

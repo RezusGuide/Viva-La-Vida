@@ -622,7 +622,7 @@ public final class VivaConfig {
         EVENTS_COMMAND_PERMISSION = BUILDER.comment("Уровень прав для команд").defineInRange("commandPermission", 2, 0, 4);
         EVENTS_PAUSE_WHEN_EMPTY = BUILDER.comment("Таймеры стоят, пока на сервере нет ни одного игрока").define("pauseWhenEmpty", true);
         EVENTS_SLEEP_COUNTS = BUILDER.comment("Проспали ночь — таймеры идут вместе с солнцем. false — день всегда 20 минут игры").define("sleepCounts", true);
-        EVENTS_BAR_INTERVAL = BUILDER.comment("Как часто обновлять полосы, тики").defineInRange("barInterval", 20, 1, 1200);
+        EVENTS_BAR_INTERVAL = BUILDER.comment("Как часто обновлять плашки ивентов на экране игроков, тики").defineInRange("barInterval", 20, 1, 1200);
 
         BUILDER.comment("Зомби-апокалипсис").push("zombie");
         ZOMBIE_DAYS = BUILDER.comment("Длительность по умолчанию, игровые дни").defineInRange("days", 5, 1, 365);
