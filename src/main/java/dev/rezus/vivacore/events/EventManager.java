@@ -51,6 +51,7 @@ public final class EventManager {
         if (error != null) return Started.fail(error);
         ActiveEvent e = EventData.get(server).add(kind, ticks, data);
         broadcast(server, kind.logic.startMessage(e).copy().withStyle(ChatFormatting.GOLD));
+        dev.rezus.vivacore.companion.CatReactions.eventStarted(server, kind);
         syncHud(server);
         VivaCore.LOGGER.info("Viva Core: ивент {} №{} начат, тиков: {}", kind.id, e.id(), ticks);
         return new Started(e, null);
@@ -63,6 +64,7 @@ public final class EventManager {
         e.kind().logic.onEnd(server, e, reason);
         broadcast(server, e.kind().logic.endMessage(e, reason).copy()
                 .withStyle(reason == EventLogic.End.WON ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
+        dev.rezus.vivacore.companion.CatReactions.eventEnded(server, reason);
         VivaCore.LOGGER.info("Viva Core: ивент {} №{} закончен: {}", e.kind().id, e.id(), reason);
     }
 

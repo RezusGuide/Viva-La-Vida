@@ -1,7 +1,11 @@
 # Личный кот: мод «Кот-компаньон» (borya_local)
 
-Мод `cat-companion-0.21.16+1.21.1-no-ai-chat.jar` (Fabric) стоит в клиенте и на сервере **без изменений** и запускается
-через Sinytra Connector 2.0.0-beta.17 + Forgified Fabric API 0.116.15 — оба уже есть в сборке.
+**С задачи 15 (15.12.2026) — форк на NeoForge** `cat-companion-neoforge-0.21.16-vlv.1.jar`, проект в соседней папке
+`..\Borya Fork` (только локальный git, в этот репозиторий не входит; как устроен — `Borya Fork/docs/porting.md`).
+Mod id и пакет те же (`borya_local`, `local.borya`): коты и их память в мирах сохраняются. Connector коту больше не
+нужен. Прежний вариант — исходный jar для Fabric через Sinytra Connector 2.0.0-beta.17 + Forgified Fabric API
+0.116.15 — тоже работает с Viva Core, но без реплик кота из задачи 15 (у него нет `BoryaApi`).
+**В сборке заменить** исходный jar кота на jar форка (оба сразу ставить нельзя: один mod id).
 
 ## Лицензия и разрешение автора
 Лицензия в jar (`LICENSE_mcfriend`) — All Rights Reserved (DoNila): играть можно, но выкладывать мод или его части и
@@ -20,10 +24,20 @@
 
 ## Что добавляет Viva Core
 - `compat/BoryaBridge` — рефлексия к `local.borya.Friend` (`memory`, `down()`), `local.borya.Memory` (`owner`, `name`),
-  `local.borya.Borya.stats`.
-- `completeAttributes` — исправление вылета клиента: Connector запускает мод раньше, чем готовы атрибуты NeoForge, и у
-  кота нет `neoforge:nametag_distance`. Без исправления клиент падал («Rendering entity in world»), как только на кота
-  смотрели. Поэтому кот без Viva Core в этой сборке работать не будет.
+  `local.borya.Borya.stats`; с задачи 15 — к `local.borya.BoryaApi` форка (`hasCat`, `say`).
+- `completeAttributes` — исправление вылета клиента для jar через Connector: тот запускает мод раньше, чем готовы
+  атрибуты NeoForge, и у кота нет `neoforge:nametag_distance` (клиент падал «Rendering entity in world»). Форк строит
+  атрибуты после регистрации — метод находит, что добавлять нечего, и молчит.
+- `companion/CatReactions` (задача 15) — свой кот реагирует на сюжет: открытие стадии 2–5, изученное знание (с
+  вероятностью `companion.learnChance`), кушетка / имплант вынут / правда о Живе, машины ОРИОНа, заражённые машины и
+  мобы Spore в радиусе `companion.reactionRadius`, эффекты заражения игрока (`companion.infectionEffects`, по умолчанию
+  `spore:*`), начало ивентов задачи 14 (зомби, рейд, босс, кровавая луна, весна) и их конец. Стадия, Жива, машины и
+  заражение — сравнением раз в `companion.reactionCheckTicks`; знание — из `Learning.learn`, ивенты — из
+  `EventManager.start/end`. Тексты `vivacore.companion.react.*` (число вариантов — `CatReactions.LINES`). Обычные
+  реакции не чаще `companion.reactionCooldownSeconds`, стадия, Жива и ивенты — без паузы. GameTest —
+  `companion/CatReactionsGameTests` (логика, тексты, игрок без кота; с jar форка в `run/mods` — через настоящий BoryaApi).
+- В форке (не здесь): вызов кота (`/borya summon`, Alt+R), кот не летит в космос, реплики на здоровье, смерть, броню,
+  долгое отсутствие и транспорт.
 - `companion/CatChatter` — реплики о котах других игроков: 12 фраз при встрече и 8 ответов
   (`vivacore.companion.meet.N`, `.reply.N`; меняешь их число — поправь `MEET_LINES` / `REPLY_LINES`). Тексты свои.
   Числа — `companion.*` в серверном конфиге.
@@ -32,7 +46,8 @@
 запускается). С модом проверять в настоящем клиенте: два игрока, у каждого кот, встретиться ближе 10 блоков.
 
 ## Позже
-Реплики про Create; посадка пассажиром в самолёт, вертолёт, лодку («я не умею, помоги»), выход из них и учёт в пути.
+Реплика при приближении набега ОРИОНа — когда появится система набегов (`ZhivaHelp.onRaidApproaching` пока пустая).
+Посадка в корабль Aeronautics идёт через сиденье Create — кот считает это «машиной», а не самолётом.
 
 ## Разведка задачи 15 (15.12.2026, borya_local 0.21.16)
 Классы мода не обфусцированы (`local.borya.*`, 609 классов), фразы зашиты в код по-русски (~4200 строк в

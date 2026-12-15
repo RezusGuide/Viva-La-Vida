@@ -497,6 +497,12 @@ public final class VivaConfig {
     public static final ModConfigSpec.DoubleValue CAT_CHATTER_HEAR_RANGE;
     public static final ModConfigSpec.IntValue CAT_CHATTER_COOLDOWN;
     public static final ModConfigSpec.IntValue CAT_CHATTER_REPLY_TICKS;
+    public static final ModConfigSpec.BooleanValue CAT_REACTIONS_ENABLED;
+    public static final ModConfigSpec.IntValue CAT_REACTION_CHECK_TICKS;
+    public static final ModConfigSpec.IntValue CAT_REACTION_COOLDOWN;
+    public static final ModConfigSpec.DoubleValue CAT_REACTION_RADIUS;
+    public static final ModConfigSpec.DoubleValue CAT_LEARN_CHANCE;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> CAT_INFECTION_EFFECTS;
 
     static {
         BUILDER.comment("Личные коты (мод «Кот-компаньон»): реплики о котах других игроков. Без мода раздел не работает").push("companion");
@@ -515,6 +521,24 @@ public final class VivaConfig {
         CAT_CHATTER_REPLY_TICKS = BUILDER
                 .comment("Через сколько тиков отвечает второй кот")
                 .defineInRange("replyTicks", 60, 1, 600);
+        CAT_REACTIONS_ENABLED = BUILDER
+                .comment("Свой кот реагирует на стадии, знания, Живу, ОРИОН, заражение и ивенты (нужен форк кота сборки с BoryaApi)")
+                .define("reactions", true);
+        CAT_REACTION_CHECK_TICKS = BUILDER
+                .comment("Как часто сравнивать состояние игрока для реакций кота, тики")
+                .defineInRange("reactionCheckTicks", 20, 5, 1200);
+        CAT_REACTION_COOLDOWN = BUILDER
+                .comment("Пауза между обычными реакциями кота одного игрока, секунды (стадия, Жива и ивенты — без паузы)")
+                .defineInRange("reactionCooldownSeconds", 45, 0, 86400);
+        CAT_REACTION_RADIUS = BUILDER
+                .comment("В каком радиусе кот замечает машины ОРИОНа, заражённых и мобов Spore, блоки")
+                .defineInRange("reactionRadius", 24.0, 4.0, 96.0);
+        CAT_LEARN_CHANCE = BUILDER
+                .comment("Вероятность, что кот скажет что-то об изученном знании (0..1)")
+                .defineInRange("learnChance", 0.25, 0.0, 1.0);
+        CAT_INFECTION_EFFECTS = BUILDER
+                .comment("Эффекты заражения игрока: id эффекта или «пространство:*»")
+                .defineListAllowEmpty("infectionEffects", java.util.List.of("spore:*"), () -> "spore:*", o -> o instanceof String);
         BUILDER.pop();
     }
 
@@ -863,6 +887,12 @@ public final class VivaConfig {
     public static double catChatterHearRange() { return d(CAT_CHATTER_HEAR_RANGE); }
     public static int catChatterCooldownSeconds() { return i(CAT_CHATTER_COOLDOWN); }
     public static int catChatterReplyTicks() { return i(CAT_CHATTER_REPLY_TICKS); }
+    public static boolean catReactionsEnabled() { return b(CAT_REACTIONS_ENABLED); }
+    public static int catReactionCheckTicks() { return i(CAT_REACTION_CHECK_TICKS); }
+    public static int catReactionCooldownSeconds() { return i(CAT_REACTION_COOLDOWN); }
+    public static double catReactionRadius() { return d(CAT_REACTION_RADIUS); }
+    public static double catLearnChance() { return d(CAT_LEARN_CHANCE); }
+    public static java.util.List<? extends String> catInfectionEffects() { return c(CAT_INFECTION_EFFECTS); }
     public static java.util.List<? extends String> knowledgeResultSlots() { return c(KNOWLEDGE_RESULT_SLOTS); }
     public static int knowledgeNoteLength() { return i(KNOWLEDGE_NOTE_LENGTH); }
     public static boolean knowledgeEnabled() { return b(KNOWLEDGE_ENABLED); }

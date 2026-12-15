@@ -53,6 +53,7 @@ public final class Learning {
         if (k.stage() > ServerStage.get(p.server)) return Result.STAGE_CLOSED;
         AStagesBridge.addPlayerStages(p.getUUID(), Set.of(k.stageKey()));
         p.sendSystemMessage(Component.translatable("vivacore.knowledge.learned", k.link()));
+        dev.rezus.vivacore.companion.CatReactions.learned(p, k);
         return Result.LEARNED;
     }
 

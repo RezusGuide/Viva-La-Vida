@@ -250,8 +250,10 @@
   attachment `chromeware:face` (только в тесте). Проверка новой версии: jar в `run/mods` → runGameTestServer (тесты
   `zhivaCyberOptics` и `zhivaCouchSeatMount` сверяют 7 оптик и кушетку на настоящем Chromeware), сравнение сигнатур —
   `javap -cp <jar> com.chromeware.cyberware.Implant` старой и новой версии.
-- Личный кот (`companion/`, мод borya_local, Fabric через Connector) — `docs/borya.md`. Мод ARR: jar не менять, код и фразы
-  не переносить. Связь — только `compat/BoryaBridge`. Он же добавляет коту атрибуты NeoForge — без этого клиент падает.
+- Личный кот (`companion/`, мод borya_local) — `docs/borya.md`. С задачи 15 в сборке — наш форк на NeoForge
+  (папка `..\Borya Fork`, только локальный git; автор оригинала разрешил форки). Мод ARR: его jar, код и фразы в этот
+  репозиторий не кладём. Связь — только `compat/BoryaBridge` (рефлексия; реплики своего кота — через `BoryaApi`
+  форка). `completeAttributes` нужен только старому jar через Connector. Реакции на сюжет — `companion/CatReactions`.
 - Проверка полной сборки в настоящем клиенте: из копии убирать e4mc (при открытии мира для LAN он сразу выдаёт публичный
   адрес) и EuphoriaPatcher (меняет буфер обмена); тестовый сервер — только `server-ip=127.0.0.1`.
 - Конфиги NeoForge 21.1.264 (и наш, и чужие) лежат в `config/` (в dev — `run/config/`), не в `world/serverconfig/`.

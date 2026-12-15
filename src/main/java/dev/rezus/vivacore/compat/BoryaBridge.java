@@ -14,8 +14,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.neoforged.fml.ModList;
 
 /**
- * Мод «Кот-компаньон» (borya_local 0.21.16, Fabric, у нас идёт через Sinytra Connector) — только рефлексия, мод не
- * обязателен. Хрупкие места при обновлении: класс {@code local.borya.Friend}, его поле {@code memory} и метод
+ * Мод «Кот-компаньон» (borya_local 0.21.16; в сборке — наш форк на NeoForge из папки «Borya Fork», задача 15; старый
+ * jar для Fabric через Sinytra Connector тоже работает, кроме реплик кота) — только рефлексия, мод не обязателен.
+ * Реплики своего кота — через {@code local.borya.BoryaApi} форка ({@link #say}, {@link #hasCat}). Хрупкие места при обновлении: класс {@code local.borya.Friend}, его поле {@code memory} и метод
  * {@code down()}, поля {@code owner} и {@code name} в {@code local.borya.Memory}. Не нашлось — одна строка в логе, и
  * функция молчит.
  */
@@ -55,6 +56,9 @@ public final class BoryaBridge {
     }
 
     /**
+     * Нужно только старому jar через Sinytra Connector: форк на NeoForge строит атрибуты после регистрации, тогда
+     * добавлять нечего и метод молчит.
+     * <p>
      * Sinytra Connector запускает моды Fabric раньше, чем зарегистрированы атрибуты NeoForge, и кот остаётся без
      * neoforge:nametag_distance и swim_speed: клиент падал при отрисовке его имени (найдено в двух клиентах по сети).
      * После загрузки всех модов пересобираем набор атрибутов кота, добавив недостающие. Свои значения кота не меняются.
@@ -77,6 +81,54 @@ public final class BoryaBridge {
             VivaCore.LOGGER.info("Viva Core: личному коту добавлены атрибуты NeoForge: {}", added);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
             VivaCore.LOGGER.warn("Viva Core: атрибуты личного кота не дополнены, возможен вылет клиента: {}", ex.toString());
+        }
+    }
+
+    // ---------------------------------------------------------------- BoryaApi форка
+
+    private static boolean apiTried;
+    @Nullable private static Method apiHasCat;
+    @Nullable private static Method apiSay;
+
+    /** BoryaApi форка (версия 1+) или null: мода нет или это старый jar для Fabric. */
+    private static boolean api() {
+        if (!apiTried) {
+            apiTried = true;
+            if (!ModList.get().isLoaded(MOD_ID)) return false;
+            try {
+                Class<?> c = Class.forName("local.borya.BoryaApi", true, BoryaBridge.class.getClassLoader());
+                apiHasCat = c.getMethod("hasCat", net.minecraft.server.level.ServerPlayer.class);
+                apiSay = c.getMethod("say", net.minecraft.server.level.ServerPlayer.class, net.minecraft.network.chat.Component.class);
+            } catch (ReflectiveOperationException | LinkageError ex) {
+                VivaCore.LOGGER.info("Viva Core: у кота нет BoryaApi (не форк сборки) — реакции кота выключены: {}", ex.toString());
+                apiHasCat = null;
+                apiSay = null;
+            }
+        }
+        return apiSay != null;
+    }
+
+    /** Свой кот игрока рядом с ним и может говорить. */
+    public static boolean hasCat(net.minecraft.server.level.ServerPlayer player) {
+        if (!api()) return false;
+        try {
+            return (boolean) apiHasCat.invoke(null, player);
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            apiSay = null;
+            VivaCore.LOGGER.warn("Viva Core: BoryaApi.hasCat упал, реакции кота выключены: {}", ex.toString());
+            return false;
+        }
+    }
+
+    /** Свой кот говорит хозяину строку (в формате мода). false — кота рядом нет. */
+    public static boolean say(net.minecraft.server.level.ServerPlayer player, net.minecraft.network.chat.Component line) {
+        if (!api()) return false;
+        try {
+            return (boolean) apiSay.invoke(null, player, line);
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            apiSay = null;
+            VivaCore.LOGGER.warn("Viva Core: BoryaApi.say упал, реакции кота выключены: {}", ex.toString());
+            return false;
         }
     }
 

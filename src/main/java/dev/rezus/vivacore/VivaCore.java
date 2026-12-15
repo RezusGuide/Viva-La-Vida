@@ -70,6 +70,9 @@ public final class VivaCore {
                 e.enqueueWork(dev.rezus.vivacore.compat.BoryaBridge::completeAttributes));
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.companion.CatChatter::onServerTick);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.companion.CatChatter::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.companion.CatReactions::onServerTick);
+        NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.companion.CatReactions::onLogout);
+        NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.companion.CatReactions::onServerStopped);
         // постройки, стадия, зоны влияния, защита (задача 8; тесты 31, 32, 34)
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) ->
                 e.enqueueWork(dev.rezus.vivacore.protection.CreateProtection::register));
