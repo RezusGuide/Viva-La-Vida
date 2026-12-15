@@ -77,6 +77,56 @@ final class ChromewareBridge {
         return false;
     }
 
+    // --- вместимость (задача 19, п. 13): PlayerData.CAPACITY_LIMIT / CAPACITY_CUSTOM_LIMIT / CAPACITY_BONUS,
+    //     CapacityProgress.earned(ServerPlayer) — Chromeware 1.4.3 ---
+    static final String PLAYER_DATA_CLASS = "com.chromeware.cyberware.PlayerData";
+    static final String PROGRESS_CLASS = "com.chromeware.cyberware.CapacityProgress";
+    static final String CAPACITY_CLASS = "com.chromeware.cyberware.CyberwareCapacity";
+    private static Object limitType, customType, bonusType;
+    private static Method earned, limit;
+
+    @SuppressWarnings("unchecked")
+    private static Object attachment(Class<?> owner, String field) throws ReflectiveOperationException {
+        return ((java.util.function.Supplier<Object>) owner.getField(field).get(null)).get();
+    }
+
+    private static synchronized void resolveCapacity() throws ReflectiveOperationException {
+        if (earned != null) return;
+        ClassLoader loader = ChromewareBridge.class.getClassLoader();
+        Class<?> data = Class.forName(PLAYER_DATA_CLASS, true, loader);
+        limitType = attachment(data, "CAPACITY_LIMIT");
+        customType = attachment(data, "CAPACITY_CUSTOM_LIMIT");
+        bonusType = attachment(data, "CAPACITY_BONUS");
+        limit = Class.forName(CAPACITY_CLASS, true, loader).getMethod("limit", Player.class);
+        earned = Class.forName(PROGRESS_CLASS, true, loader).getMethod("earned", net.minecraft.server.level.ServerPlayer.class);
+    }
+
+    /** Сколько задач Create из списка Chromeware игрок выполнил (Chromeware даёт за каждую +5). */
+    static int createTasks(net.minecraft.server.level.ServerPlayer p) throws ReflectiveOperationException {
+        resolveCapacity();
+        return (Integer) earned.invoke(null, p);
+    }
+
+    /** Итоговая вместимость по формуле Chromeware (база + бонус + конечности + компрессор + навык …). */
+    static int limit(Player p) throws ReflectiveOperationException {
+        resolveCapacity();
+        return (Integer) limit.invoke(null, p);
+    }
+
+    /** Поставить базу (как «своя» — конфиг starting_capacity её больше не подменяет) и бонус. Меняет, только если отличается. */
+    @SuppressWarnings("unchecked")
+    static boolean setCapacity(Player p, int base, int bonus) throws ReflectiveOperationException {
+        resolveCapacity();
+        var lt = (net.neoforged.neoforge.attachment.AttachmentType<Integer>) limitType;
+        var ct = (net.neoforged.neoforge.attachment.AttachmentType<Boolean>) customType;
+        var bt = (net.neoforged.neoforge.attachment.AttachmentType<Integer>) bonusType;
+        boolean changed = false;
+        if (!Boolean.TRUE.equals(p.getData(ct))) { p.setData(ct, true); changed = true; }
+        if (p.getData(lt) != base) { p.setData(lt, base); changed = true; }
+        if (p.getData(bt) != bonus) { p.setData(bt, bonus); changed = true; }
+        return changed;
+    }
+
     /** Сколько вариантов оптики нашлось (для тестов). */
     static int opticsCount() throws ReflectiveOperationException {
         resolve();

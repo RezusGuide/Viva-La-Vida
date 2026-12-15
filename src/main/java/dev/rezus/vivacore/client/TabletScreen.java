@@ -514,7 +514,8 @@ public final class TabletScreen extends Screen {
         int x = left + PAD, wide = w - 2 * PAD;
         t.draw(g, "panel", x, areaY, wide, areaH);
         t.draw(g, "emblem_" + VivaClientConfig.tabletEmblem(), x + 8, areaY + 6, 21, 21);
-        g.drawString(font, Component.translatable("vivacore.zhiva.terminal.story"), x + 36, areaY + 12, t.title);
+        g.drawString(font, Component.translatable("vivacore.zhiva.terminal.story"), x + 36, areaY + 7, t.title);
+        line(g, bondLine(), x + 36, areaY + 19, wide - 44, t.dim);
         t.draw(g, "line", x + 8, areaY + 31, wide - 16, 3);
         if (story.isEmpty()) return;
         int viewTop = areaY + 38, bottom = areaY + areaH - 26;
@@ -525,6 +526,19 @@ public final class TabletScreen extends Screen {
         g.disableScissor();
         scrollbar(g, t, x + wide - 10, viewTop, bottom - viewTop, bodyScroll, bodyHeight, bottom - viewTop);
         g.drawCenteredString(font, Component.translatable("vivacore.tablet.page", storyPage + 1, story.size()), width / 2, areaY + areaH - 18, t.dim);
+    }
+
+    /** Близость с Живой (задача 19, п. 11): attachment синхронизирован, пороги — из серверного конфига (он тоже у клиента). */
+    private Component bondLine() {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.player == null) return Component.empty();
+        if (mc.player.getData(dev.rezus.vivacore.VivaRegistries.ZHIVA).state() == dev.rezus.vivacore.zhiva.ZhivaState.REMOVED) {
+            return Component.translatable("vivacore.zhiva.bond.silent");
+        }
+        int points = mc.player.getData(dev.rezus.vivacore.VivaRegistries.ZHIVA_BOND).points();
+        int level = dev.rezus.vivacore.zhiva.ZhivaCloseness.level(points), next = dev.rezus.vivacore.zhiva.ZhivaCloseness.nextThreshold(points);
+        return next < 0 ? Component.translatable("vivacore.zhiva.bond.line_max", level, points)
+                : Component.translatable("vivacore.zhiva.bond.line", level, points, next);
     }
 
     /** Текст с переносом; вернёт y под последней строкой. */

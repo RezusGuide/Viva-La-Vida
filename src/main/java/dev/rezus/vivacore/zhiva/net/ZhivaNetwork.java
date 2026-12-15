@@ -65,8 +65,35 @@ public final class ZhivaNetwork {
         }
     }
 
+    /**
+     * Сервер → клиент: реплика Живы окном визуальной новеллы (задача 19, п. 12). occasion — повод, по нему клиент берёт
+     * портрет {@code textures/gui/zhiva/<before|after>/<occasion>.png}.
+     */
+    public record Dialog(String occasion, Component line) implements CustomPacketPayload {
+        public static final Type<Dialog> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "zhiva_dialog"));
+        public static final StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, Dialog> CODEC = StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8, Dialog::occasion,
+                net.minecraft.network.chat.ComponentSerialization.TRUSTED_STREAM_CODEC, Dialog::line,
+                Dialog::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** Реплика Живы: в чат (история) и окном с портретом, если у клиента есть Viva Core. */
+    public static void dialog(ServerPlayer player, String occasion, Component line) {
+        ZhivaMessages.send(player, Component.translatable("vivacore.zhiva.prefix").append(line));
+        if (player.connection != null && player.connection.hasChannel(Dialog.TYPE)) {
+            PacketDistributor.sendToPlayer(player, new Dialog(occasion, line));
+        }
+    }
+
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
+        registrar.playToClient(Dialog.TYPE, Dialog.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ZhivaClientHooks.dialog(payload)));
         // обработчик клиента вызывает класс из client/ только на клиенте
         registrar.playToClient(OpenTerminal.TYPE, OpenTerminal.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> ZhivaClientHooks.openTerminal(payload)));

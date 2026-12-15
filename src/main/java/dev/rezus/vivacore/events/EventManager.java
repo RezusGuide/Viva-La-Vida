@@ -122,10 +122,30 @@ public final class EventManager {
     public static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         EventData data = EventData.get(server);
+        runPending(server, data);
         if (data.isEmpty()) return;
         for (ActiveEvent e : data.events()) e.kind().logic.tick(server, e);
         if (!VivaConfig.eventsPauseWhenEmpty() || server.getPlayerCount() > 0) advance(server, 1);
         if (server.getTickCount() % VivaConfig.eventsBarInterval() == 0) syncHud(server);
+    }
+
+    /** Отложенный запуск пришёл: выполнить команду от имени сервера (ошибки — в лог). */
+    private static void runPending(MinecraftServer server, EventData data) {
+        if (data.pending().isEmpty()) return;
+        long now = server.overworld().getGameTime();
+        for (EventData.Pending p : data.pending()) {
+            if (p.at() > now) continue;
+            data.unschedule(p);
+            dev.rezus.vivacore.VivaCore.LOGGER.info("Viva Core: отложенный ивент — {}", p.command());
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), p.command());
+        }
+    }
+
+    /** Отложить запуск: Жива заранее предупреждает близких ей игроков. @return скольких предупредила */
+    public static int delay(MinecraftServer server, EventKind kind, String args, int minutes) {
+        String cmd = "viva event start " + kind.id + (args.isBlank() ? "" : " " + args.trim());
+        EventData.get(server).schedule(new EventData.Pending(server.overworld().getGameTime() + minutes * 1200L, kind.id, cmd));
+        return dev.rezus.vivacore.zhiva.ZhivaCloseness.warn(server, kind.id, minutes);
     }
 
     /** Ночь проспали — таймеры идут вместе с солнцем: «5 дней» — это 5 рассветов. */

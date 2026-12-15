@@ -61,6 +61,14 @@ public final class VivaRegistries {
                     .sync((holder, to) -> holder == to, ZhivaData.STREAM_CODEC)
                     .build());
 
+    /** Близость с Живой (задача 19, п. 11): переживает смерть, синхронизируется только самому игроку. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<dev.rezus.vivacore.zhiva.ZhivaBond>> ZHIVA_BOND =
+            ATTACHMENTS.register("zhiva_bond", () -> AttachmentType.builder(() -> dev.rezus.vivacore.zhiva.ZhivaBond.DEFAULT)
+                    .serialize(dev.rezus.vivacore.zhiva.ZhivaBond.CODEC)
+                    .copyOnDeath()
+                    .sync((holder, to) -> holder == to, dev.rezus.vivacore.zhiva.ZhivaBond.STREAM_CODEC)
+                    .build());
+
     /** Записка с кодом ОРИОНа уже выдана игроку (один раз за всю игру, переживает смерть). */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> ORION_NOTE_GIVEN =
             ATTACHMENTS.register("orion_note_given", () -> AttachmentType.builder(() -> false)

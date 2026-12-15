@@ -18,6 +18,7 @@ public final class VivaClient {
         TabletClient.init(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         KnowledgeClient.init(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         EventHud.init(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
+        ZhivaDialogHud.init(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         DevScreenshots.initIfEnabled();
     }
 

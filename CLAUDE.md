@@ -255,6 +255,19 @@
 - keepInventory: `world/ServerDefaults` включает правило на каждом запуске сервера (`world.keepInventory`, по умолчанию
   true; решение Батыра 15.12 — могил и ragdoll_corpse в сборке нет).
 - Испытание стадии — доля знаний (`knowledge.trialPercent`, по стадиям, 75 %), `StageTrial.required`.
+- Близость с Живой (`zhiva/ZhivaCloseness`, attachment `vivacore:zhiva_bond`, конфиг `zhivaBond.*`, задача 19): очки
+  за каждое новое знание (`Learning.learn`), уровни по порогам. Уровень даёт предупреждения об отложенных ивентах
+  (`/viva event delay <минуты> <тип> [параметры]` — запуск хранится в `EventData.pending` и выполняется командой
+  `viva event start …`), подарок раз в игровой день (таблицы `data/vivacore/loot_table/zhiva/gift_<уровень>`), монеты
+  Numismatics за знания (дневной лимит). Имплант вынут (REMOVED) — ни слова, ни подарков, ни монет; очки копятся.
+  Команды `/viva zhiva bond <игрок> [set <очки>|gift]`, `/viva zhiva look old|new` (любой игрок).
+- Окно реплик Живы (визуальная новелла): пакет `ZhivaNetwork.Dialog(повод, текст)`, клиент `client/ZhivaDialogHud`
+  (сверху экрана, печать по буквам, не ловит ввод; клиентский конфиг `zhivaDialog.*`). Портреты
+  `textures/gui/zhiva/<before|after>/<повод>.png` (сейчас заглушки `art/zhiva/make_portraits.py`), нет повода → neutral.
+  Сцена: `-PvivaDevAction=zhiva -PvivaDevShots=150,250,350`.
+- Вместимость Chromeware (`compat/CyberCapacity`, конфиг `cyberCapacity.*`): база = старт + знания × 0,3 + бонус стадии
+  через attachment Chromeware `CAPACITY_LIMIT` + `CAPACITY_CUSTOM_LIMIT`; бонус Create (5 × 68 задач) урезан до
+  `createPercent`. Без миксина; расчёт — `docs/chromeware-balance.md`, раздел «Вместимость от знаний».
 - `runGameTestServer` и `runServer` работают с одной папкой `run/world` (тот же сид; площадки тестов ставятся в
   случайном далёком месте этого мира). Тесты задачи 8 в конце сбрасывают постройки (`Structures.resetForTests`), стадию
   и флаг ОРИОНа — и это сохраняется в `run/world`: после runGameTestServer следующий runServer считает, что построек

@@ -282,3 +282,47 @@ Projectile Launch System, Gorilla Arms. И сильные импланты из 
 | Киберрука (`cyber_arm`) | 0 | +2 к урону атаки | attack_damage_bonus=2.0, capacity_bonus=10, humanity_loss_percent=5.0 | механический крафтер: c:andesite_alloy, c:brass_sheet, c:cogwheel, c:iron_sheet, c:precision_mechanism, c:shaft (`cyber_arm.json`) | латунь |
 | Кибернога (`cyber_leg`) | 0 | −25% урона от падения и +2 к безопасной высоте падения (обе ноги: −50%, +4) | capacity_bonus=10, fall_damage_reduction_fraction=0.25, humanity_loss_percent=5.0, safe_fall_distance=2.0 | механический крафтер: c:andesite_alloy, c:brass_sheet, c:iron_sheet, c:large_cogwheel, c:precision_mechanism, c:shaft (`cyber_leg.json`) | латунь |
 | Кибертуловище (`cyber_torso`) | 0 | — | capacity_bonus=10, humanity_loss_percent=5.0 | механический крафтер: c:brass_sheet, c:electron_tube, c:iron_sheet, c:precision_mechanism, c:sturdy_sheet (`cyber_torso.json`) | латунь |
+
+## Вместимость от знаний и стадий (задача 19, п. 13)
+
+Решение Батыра 15.12: старт 10–20, +0,3 за знание (или +1 за 3), бонус за стадию; проверить бонус Create за достижения.
+
+**Что в коде Chromeware 1.4.3** (javap, `com.chromeware.cyberware`):
+- `CyberwareCapacity.limit(Player) = (baseLimit + CapacityProgress.bonus + бонус конечностей (по 10) + компрессор хрома
+  (70) + навык ENGINEERING) × 2 в чужом теле (Engram) + временный буст человечности`.
+- `baseLimit` — attachment `PlayerData.CAPACITY_LIMIT`, если стоит `CAPACITY_CUSTOM_LIMIT` (или значение не 38);
+  иначе конфиг `starting_capacity` (у нас в сборке 100).
+- **Бонус Create:** `CapacityProgress.PER_ADVANCEMENT` теперь **5** (в 1.3.0 было 4). Список `CREATE_TASKS` — **68**
+  достижений Create, то есть до **+340**. Значение кладётся в `PlayerData.CAPACITY_BONUS` и переписывается при входе и
+  при каждом достижении Create (`refresh`).
+- Импланты в конфиге: 93 записи, вместимость от 0 до 50, медиана 12.
+
+**Как сделано без миксина** (`compat/CyberCapacity`, конфиг `cyberCapacity.*`):
+- Viva Core ставит игроку `CAPACITY_CUSTOM_LIMIT = true` и `CAPACITY_LIMIT = start + знания × 0,3 (вниз) + бонус
+  стадии`.
+- `CAPACITY_BONUS` = задачи Create × 5 × `createPercent` % (по умолчанию 20 %, то есть до 68 вместо 340).
+- Пересчёт идёт при новом знании, входе, достижении (после Chromeware, приоритет LOWEST) и раз в 10 с.
+- Конечности, компрессор и навык Chromeware по-прежнему прибавляет сверху сам.
+- `cyberCapacity.enabled = false` возвращает всё Chromeware.
+- Команда Chromeware, задающая вместимость игроку вручную, будет перебита нашим пересчётом: при ручной настройке
+  выключить `enabled`.
+
+**Расчёт по умолчанию** (start 15, +0,3, стадии 0/5/15/30/50, Create 20 %):
+
+Знаний на стадиях: 42 / 122 / 69 / 89 / 14 (всего 336).
+
+| Стадия | Знаний у игрока (начало → конец, испытание 75 %) | Бонус стадии | База | Задачи Create → бонус | **Итог без конечностей** | Если бонус Create не урезать (100 %) |
+|---|---|---|---|---|---|---|
+| 1 | 0 → 42 | 0 | 15 → 27 | ~3 → 3 | **18 → 30** | 42 |
+| 2 | 31 → 164 | 5 | 29 → 69 | ~20 → 20 | **49 → 89** | 169 |
+| 3 | 123 → 233 | 15 | 66 → 99 | ~40 → 40 | **106 → 139** | 299 |
+| 4 | 174 → 322 | 30 | 97 → 141 | ~58 → 58 | **155 → 199** | 431 |
+| 5 | 241 → 336 | 50 | 137 → 165 | ~68 → 68 | **205 → 233** | 505 |
+
+Число задач Create по стадиям — прикидка (латунь и поезда — стадии 2–3), не замер. С 4 конечностями и торсом (+50) и
+компрессором (+70) в конце игры выходит ~350. На стадии 1 — 18–30: хватает на 1–2 простых импланта (медиана 12), как и
+хотел Батыр («нельзя поставить всё сразу»). Если Create оставить полностью (`createPercent = 100`), он один даст больше,
+чем все знания и стадии вместе, — поэтому по умолчанию 20 %.
+
+Проверка: `compat/CyberCapacityGameTests` — формула и (с jar Chromeware 1.4.3 в `run/mods`) настоящая вместимость
+Chromeware = база + бонус; прогон 15.12 — 193/193 и с Chromeware, и без него.

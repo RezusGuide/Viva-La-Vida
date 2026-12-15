@@ -18,6 +18,24 @@ public final class EventData extends SavedData {
 
     private final List<ActiveEvent> events = new ArrayList<>();
     private int nextId = 1;
+    /** Отложенные запуски (задача 19, п. 11): игровое время запуска → команда «viva event start …». */
+    private final List<Pending> pending = new ArrayList<>();
+
+    public record Pending(long at, String kind, String command) {}
+
+    public List<Pending> pending() {
+        return List.copyOf(pending);
+    }
+
+    void schedule(Pending p) {
+        pending.add(p);
+        setDirty();
+    }
+
+    public void unschedule(Pending p) {
+        pending.remove(p);
+        setDirty();
+    }
 
     public static EventData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, ID);
@@ -62,6 +80,15 @@ public final class EventData extends SavedData {
         ListTag list = new ListTag();
         for (ActiveEvent e : events) list.add(e.save());
         tag.put("events", list);
+        ListTag later = new ListTag();
+        for (Pending p : pending) {
+            CompoundTag t = new CompoundTag();
+            t.putLong("at", p.at());
+            t.putString("kind", p.kind());
+            t.putString("command", p.command());
+            later.add(t);
+        }
+        tag.put("pending", later);
         return tag;
     }
 
@@ -72,6 +99,10 @@ public final class EventData extends SavedData {
             ActiveEvent e = ActiveEvent.load((CompoundTag) t);
             if (e != null) d.events.add(e);
             else VivaCore.LOGGER.warn("Viva Core: неизвестный ивент в сохранении пропущен: {}", t);
+        }
+        for (Tag t : tag.getList("pending", Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) t;
+            d.pending.add(new Pending(c.getLong("at"), c.getString("kind"), c.getString("command")));
         }
         return d;
     }

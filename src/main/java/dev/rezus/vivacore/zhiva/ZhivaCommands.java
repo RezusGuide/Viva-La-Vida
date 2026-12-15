@@ -1,5 +1,6 @@
 package dev.rezus.vivacore.zhiva;
 
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -27,14 +28,58 @@ public final class ZhivaCommands {
         for (ZhivaState s : ZhivaState.values()) {
             stateNode.then(Commands.literal(s.getSerializedName()).executes(ctx -> setState(ctx, w, s)));
         }
+        // права оператора — те же, что у команд домов (конфиг home.commandPermissionLevel); look — любому игроку
+        java.util.function.Predicate<CommandSourceStack> op = src -> src.hasPermission(VivaConfig.homeCommandPermission());
         return Commands.literal(w.zhiva())
-                // те же права, что у команд домов (конфиг home.commandPermissionLevel)
-                .requires(src -> src.hasPermission(VivaConfig.homeCommandPermission()))
-                .then(Commands.literal(w.status())
+                .then(Commands.literal(w.status()).requires(op)
                         .then(Commands.argument(w.player(), EntityArgument.player()).executes(ctx -> status(ctx, w))))
-                .then(Commands.literal(w.state()).then(stateNode))
-                .then(Commands.literal(w.couch())
-                        .then(Commands.argument(w.player(), EntityArgument.player()).executes(ctx -> couch(ctx, w))));
+                .then(Commands.literal(w.state()).requires(op).then(stateNode))
+                .then(Commands.literal(w.couch()).requires(op)
+                        .then(Commands.argument(w.player(), EntityArgument.player()).executes(ctx -> couch(ctx, w))))
+                .then(Commands.literal("bond").requires(op)
+                        .then(Commands.argument(w.player(), EntityArgument.player()).executes(ctx -> bond(ctx, w))
+                                .then(Commands.literal("set").then(Commands.argument("points", IntegerArgumentType.integer(0))
+                                        .executes(ctx -> bondSet(ctx, w))))
+                                .then(Commands.literal("gift").executes(ctx -> bondGift(ctx, w)))))
+                .then(Commands.literal("look")
+                        .then(Commands.literal("old").executes(ctx -> look(ctx, true)))
+                        .then(Commands.literal("new").executes(ctx -> look(ctx, false))));
+    }
+
+    /** Близость игрока (задача 19, п. 11). */
+    private static int bond(CommandContext<CommandSourceStack> ctx, Words w) throws CommandSyntaxException {
+        ServerPlayer player = EntityArgument.getPlayer(ctx, w.player());
+        ZhivaBond b = ZhivaCloseness.bond(player);
+        long day = ZhivaCloseness.day(player.server);
+        ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.zhiva.command.bond", player.getGameProfile().getName(),
+                b.points(), ZhivaCloseness.level(b.points()), b.coinDay() == day ? b.coinsToday() : 0,
+                yesNo(b.giftDay() == day), yesNo(b.oldLook())), false);
+        return ZhivaCloseness.level(b.points());
+    }
+
+    private static int bondSet(CommandContext<CommandSourceStack> ctx, Words w) throws CommandSyntaxException {
+        ServerPlayer player = EntityArgument.getPlayer(ctx, w.player());
+        int points = IntegerArgumentType.getInteger(ctx, "points");
+        player.setData(dev.rezus.vivacore.VivaRegistries.ZHIVA_BOND, ZhivaCloseness.bond(player).withPoints(points));
+        return bond(ctx, w);
+    }
+
+    /** Подарок сейчас (сбрасывает «уже дарила сегодня»): проверить таблицы добычи. */
+    private static int bondGift(CommandContext<CommandSourceStack> ctx, Words w) throws CommandSyntaxException {
+        ServerPlayer player = EntityArgument.getPlayer(ctx, w.player());
+        player.setData(dev.rezus.vivacore.VivaRegistries.ZHIVA_BOND, ZhivaCloseness.bond(player).withGiftDay(-1));
+        boolean given = ZhivaCloseness.gift(player);
+        ctx.getSource().sendSuccess(() -> Component.translatable(given ? "vivacore.zhiva.command.gift_given"
+                : "vivacore.zhiva.command.gift_none", player.getGameProfile().getName()), true);
+        return given ? 1 : 0;
+    }
+
+    /** Облик Живы в окне реплик: старый (до правды) или новый (задача 19, п. 12). */
+    private static int look(CommandContext<CommandSourceStack> ctx, boolean old) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        ZhivaCloseness.setOldLook(player, old);
+        ctx.getSource().sendSuccess(() -> Component.translatable(old ? "vivacore.zhiva.command.look_old" : "vivacore.zhiva.command.look_new"), false);
+        return 1;
     }
 
     private static int status(CommandContext<CommandSourceStack> ctx, Words w) throws CommandSyntaxException {

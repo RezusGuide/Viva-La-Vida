@@ -78,6 +78,8 @@ public final class VivaCore {
                 e.enqueueWork(dev.rezus.vivacore.protection.CreateProtection::register));
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.structures.Structures::onServerStarted);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.world.ServerDefaults::onServerStarted);
+        NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.zhiva.ZhivaCloseness::onServerTick);
+        dev.rezus.vivacore.compat.CyberCapacity.init(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.shield.Shields::onExplosion);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.shield.Shields::onLivingDestroyBlock);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.shield.Shields::onMobGriefing);

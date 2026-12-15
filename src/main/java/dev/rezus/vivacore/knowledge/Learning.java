@@ -54,6 +54,8 @@ public final class Learning {
         AStagesBridge.addPlayerStages(p.getUUID(), Set.of(k.stageKey()));
         p.sendSystemMessage(Component.translatable("vivacore.knowledge.learned", k.link()));
         dev.rezus.vivacore.companion.CatReactions.learned(p, k);
+        dev.rezus.vivacore.zhiva.ZhivaCloseness.onLearned(p);
+        dev.rezus.vivacore.compat.CyberCapacity.sync(p);
         return Result.LEARNED;
     }
 

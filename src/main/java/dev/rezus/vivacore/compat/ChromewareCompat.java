@@ -69,6 +69,39 @@ public final class ChromewareCompat {
         }
     }
 
+    /** Задачи Create, за которые Chromeware даёт вместимость (−1 — мода нет или не совместим). Задача 19, п. 13. */
+    public static int createCapacityTasks(net.minecraft.server.level.ServerPlayer p) {
+        if (broken || !isLoaded()) return -1;
+        try {
+            return ChromewareBridge.createTasks(p);
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+            markBroken(e);
+            return -1;
+        }
+    }
+
+    /** Итоговая вместимость игрока по Chromeware (−1 — мода нет). */
+    public static int capacityLimit(Player p) {
+        if (broken || !isLoaded()) return -1;
+        try {
+            return ChromewareBridge.limit(p);
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+            markBroken(e);
+            return -1;
+        }
+    }
+
+    /** Поставить базовую вместимость и бонус. @return изменилось ли (false и без мода) */
+    public static boolean setCapacity(Player p, int base, int bonus) {
+        if (broken || !isLoaded()) return false;
+        try {
+            return ChromewareBridge.setCapacity(p, base, bonus);
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+            markBroken(e);
+            return false;
+        }
+    }
+
     private static void markBroken(Throwable e) {
         broken = true;
         VivaCore.LOGGER.warn("Chromeware: версия не совместима с Viva Core ({}), проверка импланта отключена", e.toString());

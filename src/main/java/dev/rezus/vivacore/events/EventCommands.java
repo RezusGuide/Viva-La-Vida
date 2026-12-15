@@ -55,6 +55,13 @@ public final class EventCommands {
                                         .executes(ctx -> boss(ctx, VivaConfig.bossDays(), false))
                                         .then(days().executes(ctx -> boss(ctx, daysArg(ctx), false))
                                                 .then(Commands.literal("here").executes(ctx -> boss(ctx, daysArg(ctx), true)))))))
+                .then(Commands.literal("delay")
+                        .then(Commands.argument("minutes", IntegerArgumentType.integer(1, MAX_DAYS * 20))
+                                .then(Commands.argument("kind", StringArgumentType.word())
+                                        .suggests((ctx, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(EventKind.values()).map(k -> k.id), b))
+                                        .executes(ctx -> delay(ctx, ""))
+                                        .then(Commands.argument("args", StringArgumentType.greedyString())
+                                                .executes(ctx -> delay(ctx, StringArgumentType.getString(ctx, "args")))))))
                 .then(stop)
                 .then(Commands.literal("list").executes(EventCommands::list));
     }
@@ -114,6 +121,20 @@ public final class EventCommands {
             return 0;
         }
         return report(ctx, BossHuntEvent.start(src.getServer(), type, days * EventText.DAY, here ? BlockPos.containing(src.getPosition()) : null));
+    }
+
+    /** /viva event delay &lt;минуты&gt; &lt;тип&gt; [параметры start] — запуск позже, Жива предупреждает заранее. */
+    private static int delay(CommandContext<CommandSourceStack> ctx, String args) {
+        String id = StringArgumentType.getString(ctx, "kind");
+        EventKind kind = EventKind.byId(id);
+        if (kind == null) {
+            ctx.getSource().sendFailure(Component.translatable("vivacore.event.command.unknown", id));
+            return 0;
+        }
+        int minutes = IntegerArgumentType.getInteger(ctx, "minutes");
+        int warned = EventManager.delay(ctx.getSource().getServer(), kind, args, minutes);
+        ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.event.command.delayed", id, minutes, warned), true);
+        return 1;
     }
 
     private static int stop(CommandContext<CommandSourceStack> ctx, @Nullable EventKind kind) {

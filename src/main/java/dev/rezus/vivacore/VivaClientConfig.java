@@ -48,7 +48,19 @@ public final class VivaClientConfig {
         SHIELD_DOME_SEGMENTS = BUILDER.comment("Сегментов по кругу (меньше — быстрее, угловатее)")
                 .defineInRange("domeSegments", 32, 8, 128);
         BUILDER.pop();
+        BUILDER.comment("Окно реплик Живы с портретом (задача 19, п. 12)").push("zhivaDialog");
+        DIALOG_ENABLED = BUILDER.comment("Показывать окно; выкл — реплики только в чате").define("enabled", true);
+        DIALOG_SECONDS = BUILDER.comment("Сколько секунд окно висит после того, как текст допечатан")
+                .defineInRange("seconds", 6, 1, 120);
+        DIALOG_CHARS_PER_SECOND = BUILDER.comment("Скорость печати текста, букв в секунду (0 — сразу целиком)")
+                .defineInRange("charsPerSecond", 40, 0, 1000);
+        DIALOG_PORTRAIT_SIZE = BUILDER.comment("Размер портрета в единицах интерфейса").defineInRange("portraitSize", 64, 24, 256);
+        DIALOG_TOP = BUILDER.comment("Отступ окна от верха экрана (поднять ниже, если мешают полосы боссов)").defineInRange("top", 6, 0, 400);
+        BUILDER.pop();
     }
+
+    public static final ModConfigSpec.BooleanValue DIALOG_ENABLED;
+    public static final ModConfigSpec.IntValue DIALOG_SECONDS, DIALOG_CHARS_PER_SECOND, DIALOG_PORTRAIT_SIZE, DIALOG_TOP;
 
     public static final ModConfigSpec.DoubleValue SHIELD_DOME_ALPHA;
     public static final ModConfigSpec.IntValue SHIELD_DOME_SEGMENTS;
@@ -67,6 +79,12 @@ public final class VivaClientConfig {
     public static double muzzleFlashSize() { return d(FLASH_SIZE); }
     public static double hideNearCamera() { return d(NEAR_CAMERA); }
 
+    private static int i(ModConfigSpec.IntValue v) { return SPEC.isLoaded() ? v.get() : v.getDefault(); }
+    public static boolean dialogEnabled() { return SPEC.isLoaded() ? DIALOG_ENABLED.get() : DIALOG_ENABLED.getDefault(); }
+    public static int dialogSeconds() { return i(DIALOG_SECONDS); }
+    public static int dialogCharsPerSecond() { return i(DIALOG_CHARS_PER_SECOND); }
+    public static int dialogPortraitSize() { return i(DIALOG_PORTRAIT_SIZE); }
+    public static int dialogTop() { return i(DIALOG_TOP); }
     public static double shieldDomeAlpha() { return d(SHIELD_DOME_ALPHA); }
     public static int shieldDomeSegments() { return SPEC.isLoaded() ? SHIELD_DOME_SEGMENTS.get() : SHIELD_DOME_SEGMENTS.getDefault(); }
 

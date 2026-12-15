@@ -883,6 +883,57 @@ public final class VivaConfig {
         BUILDER.pop();
     }
 
+    // --- zhivaBond: близость с Живой (задача 19, п. 11) ---
+    public static final ModConfigSpec.IntValue BOND_POINTS_PER_KNOWLEDGE, BOND_WARN_LEVEL, BOND_GIFT_LEVEL, BOND_GIFT_CHECK_SECONDS,
+            BOND_COIN_LEVEL, BOND_COINS_PER_LEVEL, BOND_COIN_DAILY_CAP;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> BOND_LEVELS;
+    public static final ModConfigSpec.ConfigValue<String> BOND_COIN_ITEM;
+
+    static {
+        BUILDER.comment("Близость с Живой: растёт с каждым новым знанием. Пока имплант вынут — Жива молчит,",
+                "не дарит и не платит, но очки копятся").push("zhivaBond");
+        BOND_POINTS_PER_KNOWLEDGE = BUILDER.comment("Очков за каждое новое знание").defineInRange("pointsPerKnowledge", 1, 0, 1000);
+        BOND_LEVELS = BUILDER.comment("Сколько очков нужно для уровня 1, 2, 3… (по возрастанию)")
+                .defineList("levels", java.util.List.of(5, 15, 35, 70, 120, 200), () -> 10, o -> o instanceof Integer i && i > 0);
+        BOND_WARN_LEVEL = BUILDER.comment("С какого уровня Жива предупреждает о ивенте, запущенном с задержкой")
+                .defineInRange("warnLevel", 1, 0, 100);
+        BOND_GIFT_LEVEL = BUILDER.comment("С какого уровня Жива дарит подарок — не чаще раза в игровой день",
+                        "(таблица добычи vivacore:zhiva/gift_<уровень>, для уровней выше последней таблицы — последняя)")
+                .defineInRange("giftLevel", 2, 0, 100);
+        BOND_GIFT_CHECK_SECONDS = BUILDER.comment("Как часто проверять, не пора ли дарить, секунды")
+                .defineInRange("giftCheckSeconds", 30, 1, 3600);
+        BOND_COIN_LEVEL = BUILDER.comment("С какого уровня Жива даёт монеты за новые знания").defineInRange("coinLevel", 1, 0, 100);
+        BOND_COINS_PER_LEVEL = BUILDER.comment("Монет за новое знание на каждый уровень близости (уровень 3 → ×3)")
+                .defineInRange("coinsPerLevel", 2, 0, 1000);
+        BOND_COIN_DAILY_CAP = BUILDER.comment("Не больше стольких монет за игровой день").defineInRange("coinDailyCap", 48, 0, 100000);
+        BOND_COIN_ITEM = BUILDER.comment("Предмет-монета (Numismatics: spur = 1, bevel = 8, sprocket = 16, cog = 64).",
+                        "Нет такого предмета в игре — монет нет").define("coinItem", "numismatics:spur");
+        BUILDER.pop();
+    }
+
+    // --- cyberCapacity: вместимость Chromeware от знаний и стадий (задача 19, п. 13) ---
+    public static final ModConfigSpec.BooleanValue CYBER_ENABLED;
+    public static final ModConfigSpec.IntValue CYBER_START, CYBER_KNOWLEDGE_TENTHS, CYBER_CREATE_PERCENT, CYBER_SYNC_SECONDS;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> CYBER_STAGE_BONUS;
+
+    static {
+        BUILDER.comment("Вместимость имплантов Chromeware: Viva Core сам ставит игроку базу и бонус.",
+                "База = start + знания × knowledgeTenths / 10 (вниз до целого) + stageBonus[стадия сервера − 1].",
+                "Бонус = задачи Create × 5 (так считает Chromeware) × createPercent / 100.",
+                "Конечности, компрессор хрома, навык и прочее Chromeware прибавляет сверху сам").push("cyberCapacity");
+        CYBER_ENABLED = BUILDER.comment("Выкл — вместимостью снова управляет только Chromeware (starting_capacity)").define("enabled", true);
+        CYBER_START = BUILDER.comment("Стартовая вместимость").defineInRange("start", 15, 0, 10000);
+        CYBER_KNOWLEDGE_TENTHS = BUILDER.comment("Десятых долей за каждое знание (3 = +0,3; 336 знаний → +100)")
+                .defineInRange("knowledgeTenths", 3, 0, 1000);
+        CYBER_STAGE_BONUS = BUILDER.comment("Бонус на стадиях 1, 2, 3, 4, 5 (не накопительно: значение для текущей стадии)")
+                .defineList("stageBonus", java.util.List.of(0, 5, 15, 30, 50), () -> 0, o -> o instanceof Integer i && i >= 0);
+        CYBER_CREATE_PERCENT = BUILDER.comment("Сколько процентов бонуса Chromeware за задачи Create оставить (68 задач × 5 = до 340)")
+                .defineInRange("createPercent", 20, 0, 100);
+        CYBER_SYNC_SECONDS = BUILDER.comment("Как часто пересчитывать (кроме событий: новое знание, вход, достижение)")
+                .defineInRange("syncSeconds", 10, 1, 3600);
+        BUILDER.pop();
+    }
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private VivaConfig() {}
@@ -1105,6 +1156,23 @@ public final class VivaConfig {
     public static double shieldFlyerDamage() { return d(SHIELD_FLYER_DAMAGE); }
     public static int shieldRingInterval() { return i(SHIELD_RING_INTERVAL); }
     public static int shieldStage(int tier) { return i(SHIELD_STAGE[tier]); }
+    public static boolean cyberEnabled() { return c(CYBER_ENABLED); }
+    public static int cyberStart() { return i(CYBER_START); }
+    public static int cyberKnowledgeTenths() { return i(CYBER_KNOWLEDGE_TENTHS); }
+    @SuppressWarnings("unchecked")
+    public static java.util.List<Integer> cyberStageBonus() { return (java.util.List<Integer>) (java.util.List<?>) c(CYBER_STAGE_BONUS); }
+    public static int cyberCreatePercent() { return i(CYBER_CREATE_PERCENT); }
+    public static int cyberSyncSeconds() { return i(CYBER_SYNC_SECONDS); }
+    public static int bondPointsPerKnowledge() { return i(BOND_POINTS_PER_KNOWLEDGE); }
+    @SuppressWarnings("unchecked")
+    public static java.util.List<Integer> bondLevels() { return (java.util.List<Integer>) (java.util.List<?>) c(BOND_LEVELS); }
+    public static int bondWarnLevel() { return i(BOND_WARN_LEVEL); }
+    public static int bondGiftLevel() { return i(BOND_GIFT_LEVEL); }
+    public static int bondGiftCheckSeconds() { return i(BOND_GIFT_CHECK_SECONDS); }
+    public static int bondCoinLevel() { return i(BOND_COIN_LEVEL); }
+    public static int bondCoinsPerLevel() { return i(BOND_COINS_PER_LEVEL); }
+    public static int bondCoinDailyCap() { return i(BOND_COIN_DAILY_CAP); }
+    public static String bondCoinItem() { return c(BOND_COIN_ITEM); }
     @SuppressWarnings("unchecked")
     public static java.util.List<String> shieldHostileProjectiles() { return (java.util.List<String>) (java.util.List<?>) SHIELD_HOSTILE_PROJECTILES.get(); }
     /** Доля знаний стадии для испытания, %. */
