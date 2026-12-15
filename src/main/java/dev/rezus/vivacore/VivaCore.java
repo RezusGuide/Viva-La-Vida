@@ -56,6 +56,14 @@ public final class VivaCore {
                 dev.rezus.vivacore.orion.Orion.forget(e.getEntity().getUUID()));
         // знания и стадии сервера (задача 12; тесты 11–13)
         dev.rezus.vivacore.knowledge.KnowledgeEvents.register(NeoForge.EVENT_BUS);
+        // ивенты по командам (задача 14)
+        NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.EventManager::onServerTick);
+        NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.EventManager::onSleepFinished);
+        NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.EventManager::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.EventSpawns::onFinalizeSpawn);
+        NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.EventSpawns::onJoin);
+        NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.BossHuntEvent::onDeath);
+        NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.BloodMoonEvent::onCanSleep);
         // личные коты: реплики о котах других игроков (мод borya_local, необязательный)
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent e) ->
                 e.enqueueWork(dev.rezus.vivacore.compat.BoryaBridge::completeAttributes));

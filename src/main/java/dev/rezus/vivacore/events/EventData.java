@@ -1,0 +1,78 @@
+package dev.rezus.vivacore.events;
+
+import dev.rezus.vivacore.VivaCore;
+import java.util.ArrayList;
+import java.util.List;
+import javax.annotation.Nullable;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.saveddata.SavedData;
+
+/** Идущие ивенты. Хранится в overworld: ивент и его таймер переживают перезапуск сервера. */
+public final class EventData extends SavedData {
+    public static final String ID = "vivacore_events";
+    private static final SavedData.Factory<EventData> FACTORY = new SavedData.Factory<>(EventData::new, EventData::load, null);
+
+    private final List<ActiveEvent> events = new ArrayList<>();
+    private int nextId = 1;
+
+    public static EventData get(MinecraftServer server) {
+        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, ID);
+    }
+
+    /** Копия списка: во время обхода ивенты могут заканчиваться. */
+    public List<ActiveEvent> events() {
+        return List.copyOf(events);
+    }
+
+    public boolean isEmpty() {
+        return events.isEmpty();
+    }
+
+    @Nullable
+    public ActiveEvent byId(int id) {
+        for (ActiveEvent e : events) if (e.id() == id) return e;
+        return null;
+    }
+
+    @Nullable
+    public ActiveEvent first(EventKind kind) {
+        for (ActiveEvent e : events) if (e.kind() == kind) return e;
+        return null;
+    }
+
+    ActiveEvent add(EventKind kind, int ticks, CompoundTag data) {
+        ActiveEvent e = new ActiveEvent(nextId++, kind, ticks, ticks, data);
+        events.add(e);
+        setDirty();
+        return e;
+    }
+
+    boolean remove(ActiveEvent e) {
+        setDirty();
+        return events.remove(e);
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putInt("nextId", nextId);
+        ListTag list = new ListTag();
+        for (ActiveEvent e : events) list.add(e.save());
+        tag.put("events", list);
+        return tag;
+    }
+
+    static EventData load(CompoundTag tag, HolderLookup.Provider registries) {
+        EventData d = new EventData();
+        d.nextId = Math.max(1, tag.getInt("nextId"));
+        for (Tag t : tag.getList("events", Tag.TAG_COMPOUND)) {
+            ActiveEvent e = ActiveEvent.load((CompoundTag) t);
+            if (e != null) d.events.add(e);
+            else VivaCore.LOGGER.warn("Viva Core: неизвестный ивент в сохранении пропущен: {}", t);
+        }
+        return d;
+    }
+}

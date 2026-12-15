@@ -16,7 +16,11 @@
     "KnowledgeArmorSlotMixin",
     "KnowledgeMenuMixin",
     "KnowledgeSlotMixin",
-    "WaterWheelBlockEntityMixin"
+    "RaidAccessor",
+    "RaidMixin",
+    "RaidsAccessor",
+    "WaterWheelBlockEntityMixin",
+    "ZombieMixin"
   ],
   "client": [
     "KnowledgeGuiMixin"

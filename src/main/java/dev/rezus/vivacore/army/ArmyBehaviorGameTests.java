@@ -116,8 +116,15 @@ public final class ArmyBehaviorGameTests {
 
     // ---------------------------------------------------------------- вертолёт
 
+    /**
+     * Высота над землёй. Барьеры стен площадки GameTest (~10 блоков) — не земля: карта высот их считает, и над стеной
+     * вертолёт «опускался» на 10 блоков (задача 14: так тест падал при высоте 21 блок над настоящей землёй).
+     */
     private static double aboveGround(GameTestHelper h, LivingEntity e) {
-        return e.getY() - h.getLevel().getHeight(Heightmap.Types.MOTION_BLOCKING, e.getBlockX(), e.getBlockZ());
+        var level = h.getLevel();
+        var pos = new BlockPos.MutableBlockPos(e.getBlockX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING, e.getBlockX(), e.getBlockZ()) - 1, e.getBlockZ());
+        while (pos.getY() > level.getMinBuildHeight() && level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.BARRIER)) pos.move(0, -1, 0);
+        return e.getY() - (pos.getY() + 1);
     }
 
     /** Вертолёт летает шире площадки: без игроков чанки вокруг не тикают, и он замер бы на границе. */

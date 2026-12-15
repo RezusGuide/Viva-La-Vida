@@ -1,0 +1,135 @@
+package dev.rezus.vivacore.events;
+
+import com.mojang.authlib.GameProfile;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import dev.rezus.vivacore.VivaConfig;
+import java.util.Collection;
+import javax.annotation.Nullable;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+
+/** /viva event start &lt;тип&gt; [параметры] | stop &lt;тип|all&gt; | list. */
+public final class EventCommands {
+    private EventCommands() {}
+
+    public static final String EN = "event";
+    private static final int MAX_DAYS = 365;
+
+    public static LiteralArgumentBuilder<CommandSourceStack> build(String word) {
+        LiteralArgumentBuilder<CommandSourceStack> stop = Commands.literal("stop");
+        for (EventKind k : EventKind.values()) stop.then(Commands.literal(k.id).executes(ctx -> stop(ctx, k)));
+        stop.then(Commands.literal("all").executes(ctx -> stop(ctx, null)));
+        return Commands.literal(word)
+                .requires(src -> src.hasPermission(VivaConfig.eventsCommandPermission()))
+                .then(Commands.literal("start")
+                        .then(Commands.literal(EventKind.ZOMBIE.id)
+                                .executes(ctx -> timed(ctx, EventKind.ZOMBIE, VivaConfig.zombieDays()))
+                                .then(days().executes(ctx -> timed(ctx, EventKind.ZOMBIE, daysArg(ctx)))))
+                        .then(Commands.literal(EventKind.SPRING.id)
+                                .executes(ctx -> timed(ctx, EventKind.SPRING, VivaConfig.springDays()))
+                                .then(days().executes(ctx -> timed(ctx, EventKind.SPRING, daysArg(ctx)))))
+                        .then(Commands.literal(EventKind.BLOODMOON.id)
+                                .executes(ctx -> bloodMoon(ctx, 1))
+                                .then(Commands.argument("nights", IntegerArgumentType.integer(1, MAX_DAYS))
+                                        .executes(ctx -> bloodMoon(ctx, IntegerArgumentType.getInteger(ctx, "nights")))))
+                        .then(Commands.literal(EventKind.RAID.id)
+                                .then(Commands.argument("player", GameProfileArgument.gameProfile())
+                                        .executes(ctx -> raid(ctx, VivaConfig.raidLevel()))
+                                        .then(Commands.argument("level", IntegerArgumentType.integer(1, 5))
+                                                .executes(ctx -> raid(ctx, IntegerArgumentType.getInteger(ctx, "level"))))))
+                        .then(Commands.literal(EventKind.BOSS.id)
+                                .then(Commands.argument("type", StringArgumentType.word())
+                                        .suggests((ctx, b) -> SharedSuggestionProvider.suggest(BossType.all().keySet(), b))
+                                        .executes(ctx -> boss(ctx, VivaConfig.bossDays(), false))
+                                        .then(days().executes(ctx -> boss(ctx, daysArg(ctx), false))
+                                                .then(Commands.literal("here").executes(ctx -> boss(ctx, daysArg(ctx), true)))))))
+                .then(stop)
+                .then(Commands.literal("list").executes(EventCommands::list));
+    }
+
+    private static RequiredArgumentBuilder<CommandSourceStack, Integer> days() {
+        return Commands.argument("days", IntegerArgumentType.integer(1, MAX_DAYS));
+    }
+
+    private static int daysArg(CommandContext<CommandSourceStack> ctx) {
+        return IntegerArgumentType.getInteger(ctx, "days");
+    }
+
+    /** Итог запуска оператору; всем ивент уже объявил {@link EventManager}. */
+    private static int report(CommandContext<CommandSourceStack> ctx, EventManager.Started started) {
+        if (started.error() != null) {
+            ctx.getSource().sendFailure(started.error());
+            return 0;
+        }
+        ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.event.command.started", started.event().kind().logic.title(started.event())), true);
+        return 1;
+    }
+
+    private static int timed(CommandContext<CommandSourceStack> ctx, EventKind kind, int days) {
+        return report(ctx, EventManager.start(ctx.getSource().getServer(), kind, days * EventText.DAY, new CompoundTag()));
+    }
+
+    private static int bloodMoon(CommandContext<CommandSourceStack> ctx, int nights) {
+        return report(ctx, BloodMoonEvent.start(ctx.getSource().getServer(), nights));
+    }
+
+    private static int raid(CommandContext<CommandSourceStack> ctx, int level) throws CommandSyntaxException {
+        MinecraftServer server = ctx.getSource().getServer();
+        Collection<GameProfile> found = GameProfileArgument.getGameProfiles(ctx, "player");
+        if (found.size() != 1) {
+            ctx.getSource().sendFailure(Component.translatable("vivacore.home.error.not_single", found.size()));
+            return 0;
+        }
+        GameProfile profile = found.iterator().next();
+        GlobalPos target = RaidEvent.target(server, profile);
+        if (target == null) {
+            ctx.getSource().sendFailure(Component.translatable("vivacore.event.raid.error.no_place", profile.getName()));
+            return 0;
+        }
+        return report(ctx, RaidEvent.start(server, profile.getName(), target, level, VivaConfig.raidDays() * EventText.DAY));
+    }
+
+    private static int boss(CommandContext<CommandSourceStack> ctx, int days, boolean here) {
+        CommandSourceStack src = ctx.getSource();
+        String id = StringArgumentType.getString(ctx, "type");
+        BossType type = BossType.byId(id);
+        if (type == null) {
+            src.sendFailure(Component.translatable("vivacore.event.boss.error.type", id, String.join(", ", BossType.all().keySet())));
+            return 0;
+        }
+        if (here && src.getLevel() != src.getServer().overworld()) {
+            src.sendFailure(Component.translatable("vivacore.event.boss.error.dimension"));
+            return 0;
+        }
+        return report(ctx, BossHuntEvent.start(src.getServer(), type, days * EventText.DAY, here ? BlockPos.containing(src.getPosition()) : null));
+    }
+
+    private static int stop(CommandContext<CommandSourceStack> ctx, @Nullable EventKind kind) {
+        int n = EventManager.stop(ctx.getSource().getServer(), kind);
+        if (n == 0) ctx.getSource().sendFailure(Component.translatable("vivacore.event.command.none"));
+        else ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.event.command.stopped", n), true);
+        return n;
+    }
+
+    private static int list(CommandContext<CommandSourceStack> ctx) {
+        var events = EventData.get(ctx.getSource().getServer()).events();
+        if (events.isEmpty()) ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.event.command.none"), false);
+        for (ActiveEvent e : events) {
+            ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.event.command.entry", e.kind().id,
+                    e.kind().logic.title(e), e.kind().logic.remainingText(e)), false);
+        }
+        return events.size();
+    }
+}

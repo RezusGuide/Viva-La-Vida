@@ -1,0 +1,148 @@
+package dev.rezus.vivacore.events;
+
+import com.mojang.authlib.GameProfile;
+import dev.rezus.vivacore.VivaConfig;
+import dev.rezus.vivacore.home.HomeData;
+import dev.rezus.vivacore.mixin.RaidAccessor;
+import dev.rezus.vivacore.mixin.RaidsAccessor;
+import java.util.List;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.raid.Raid;
+import net.minecraft.world.entity.raid.Raider;
+import net.minecraft.world.entity.raid.Raids;
+import net.minecraft.world.level.GameRules;
+
+/**
+ * Рейд разбойников на базу игрока: настоящий ванильный {@link Raid} у дома. Ваниль считает рейд вне деревни
+ * недействительным и сразу его снимает — для рейдов ивента это отключает {@link dev.rezus.vivacore.mixin.RaidMixin}.
+ * Волны начинаются, только когда чанк дома загружен (кто-то рядом); если за время ивента никто не пришёл — рейд уходит.
+ */
+public final class RaidEvent extends EventLogic {
+    private static final String RAID = "raid", DIMENSION = "dimension", CENTER = "center", PLAYER = "player";
+    /** Радиус, в котором ваниль относит место к рейду (ServerLevel.getRaidAt). */
+    private static final double RAID_RADIUS = Math.sqrt(Raid.VALID_RAID_RADIUS_SQR);
+    /** Больше волн таблицы ванили (RaiderType) не знают. */
+    private static final int MAX_WAVES = 7;
+
+    /** Куда идёт рейд: дом (модуль home) → точка возрождения → где игрок сейчас. null — игрок не в сети и дома нет. */
+    @Nullable
+    static GlobalPos target(MinecraftServer server, GameProfile profile) {
+        ServerPlayer online = server.getPlayerList().getPlayer(profile.getId());
+        return target(server, profile, online);
+    }
+
+    @Nullable
+    static GlobalPos target(MinecraftServer server, GameProfile profile, @Nullable ServerPlayer online) {
+        GlobalPos home = HomeData.get(server).homeOf(profile.getId()).map(HomeData.Home::pos).orElse(null);
+        if (home != null) return home;
+        if (online == null) return null;
+        if (online.getRespawnPosition() != null) return GlobalPos.of(online.getRespawnDimension(), online.getRespawnPosition());
+        return GlobalPos.of(online.level().dimension(), online.blockPosition());
+    }
+
+    static EventManager.Started start(MinecraftServer server, String playerName, GlobalPos target, int level, int ticks) {
+        ServerLevel world = server.getLevel(target.dimension());
+        if (world == null || !world.dimensionType().hasRaids()) return fail("vivacore.event.raid.error.dimension");
+        if (world.getDifficulty() == Difficulty.PEACEFUL) return fail("vivacore.event.error.peaceful");
+        if (world.getGameRules().getBoolean(GameRules.RULE_DISABLE_RAIDS)) return fail("vivacore.event.raid.error.gamerule");
+        if (world.getRaidAt(target.pos()) != null) return fail("vivacore.event.raid.error.nearby");
+
+        Raids raids = world.getRaids();
+        int id = ((RaidsAccessor) raids).vivacore$uniqueId();
+        CompoundTag data = new CompoundTag();
+        data.putInt(RAID, id);
+        data.putString(DIMENSION, target.dimension().location().toString());
+        data.put(CENTER, NbtUtils.writeBlockPos(target.pos()));
+        data.putString(PLAYER, playerName);
+        Component error = EventManager.conflict(server, EventKind.RAID, data);
+        if (error != null) return EventManager.Started.fail(error);
+
+        Raid raid = new Raid(id, world, target.pos());
+        raid.setRaidOmenLevel(level);
+        ((RaidAccessor) raid).vivacore$setNumGroups(Math.min(MAX_WAVES, VivaConfig.raidBaseWaves() + level));
+        ((RaidsAccessor) raids).vivacore$raidMap().put(id, raid);
+        raids.setDirty();
+        return EventManager.start(server, EventKind.RAID, ticks, data);
+    }
+
+    private static EventManager.Started fail(String key) {
+        return EventManager.Started.fail(Component.translatable(key));
+    }
+
+    @Nullable
+    private static ServerLevel level(MinecraftServer server, ActiveEvent e) {
+        ResourceLocation id = ResourceLocation.tryParse(e.data().getString(DIMENSION));
+        return id == null ? null : server.getLevel(ResourceKey.create(Registries.DIMENSION, id));
+    }
+
+    @Nullable
+    static Raid raid(MinecraftServer server, ActiveEvent e) {
+        ServerLevel level = level(server, e);
+        return level == null ? null : level.getRaids().get(e.data().getInt(RAID));
+    }
+
+    /** Место pos — «деревня» для этого рейда, хотя жителей нет: рейд ивента и недалеко от его центра. */
+    public static boolean countsAsVillage(Raid raid, BlockPos pos) {
+        if (!(raid.getLevel() instanceof ServerLevel level) || raid.getCenter().distSqr(pos) > Raid.VALID_RAID_RADIUS_SQR) return false;
+        String dimension = level.dimension().location().toString();
+        for (ActiveEvent e : EventData.get(level.getServer()).events()) {
+            if (e.kind() == EventKind.RAID && e.data().getInt(RAID) == raid.getId() && e.data().getString(DIMENSION).equals(dimension)) return true;
+        }
+        return false;
+    }
+
+    /** Два рейда сразу — можно, если их круги не пересекаются. */
+    @Nullable
+    @Override
+    Component sameKindConflict(ActiveEvent other, CompoundTag data) {
+        if (!other.data().getString(DIMENSION).equals(data.getString(DIMENSION))) return null;
+        BlockPos a = NbtUtils.readBlockPos(other.data(), CENTER).orElse(BlockPos.ZERO);
+        BlockPos b = NbtUtils.readBlockPos(data, CENTER).orElse(BlockPos.ZERO);
+        return a.distSqr(b) < 4 * RAID_RADIUS * RAID_RADIUS ? Component.translatable("vivacore.event.raid.error.nearby") : null;
+    }
+
+    @Override
+    void tick(MinecraftServer server, ActiveEvent e) {
+        Raid raid = raid(server, e);
+        if (raid == null || raid.isStopped() || raid.isLoss()) EventManager.end(server, e, End.FAILED);
+        else if (raid.isVictory()) EventManager.end(server, e, End.WON);
+    }
+
+    @Override
+    void onEnd(MinecraftServer server, ActiveEvent e, End reason) {
+        if (reason == End.WON) return; // ваниль сама показывает победу и снимает рейд
+        Raid raid = raid(server, e);
+        ServerLevel level = level(server, e);
+        if (raid == null || level == null) return;
+        for (Raider r : List.copyOf(raid.getAllRaiders())) ZombieEvent.vanish(level, r);
+        raid.stop();
+    }
+
+    @Override
+    public Component title(ActiveEvent e) {
+        return Component.translatable("vivacore.event.raid", e.data().getString(PLAYER));
+    }
+
+    @Override
+    Component startMessage(ActiveEvent e) {
+        BlockPos c = NbtUtils.readBlockPos(e.data(), CENTER).orElse(BlockPos.ZERO);
+        return Component.translatable("vivacore.event.raid.start", e.data().getString(PLAYER), c.getX(), c.getZ());
+    }
+
+    @Override
+    Component endMessage(ActiveEvent e, End reason) {
+        return Component.translatable(reason == End.WON ? "vivacore.event.raid.end.won" : "vivacore.event.raid.end.left", e.data().getString(PLAYER));
+    }
+}

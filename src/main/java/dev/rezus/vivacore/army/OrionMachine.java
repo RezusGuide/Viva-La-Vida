@@ -383,6 +383,11 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
         kill();
     }
 
+    /** Отмена программы ОРИОНа эту машину не отключает (босс ивента). */
+    public void keepAfterCancel() {
+        keepAfterCancel = true;
+    }
+
     public boolean isShutDown() {
         return shutDown;
     }

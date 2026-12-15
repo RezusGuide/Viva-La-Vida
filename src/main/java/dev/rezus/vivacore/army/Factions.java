@@ -57,7 +57,7 @@ public final class Factions {
                 && !(isInfected(shooter) && isSporeMob(e)); // заражённых машин и мобов Spore ведёт одно заражение
     }
 
-    static boolean matches(String rule, Entity e) {
+    public static boolean matches(String rule, Entity e) {
         if (rule.isEmpty()) return false;
         switch (rule) {
             case "@player":

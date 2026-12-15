@@ -602,6 +602,67 @@ public final class VivaConfig {
         BUILDER.pop();
     }
 
+    // --- events (задача 14) ---
+    public static final ModConfigSpec.IntValue EVENTS_COMMAND_PERMISSION, EVENTS_BAR_INTERVAL;
+    public static final ModConfigSpec.BooleanValue EVENTS_PAUSE_WHEN_EMPTY, EVENTS_SLEEP_COUNTS;
+    public static final ModConfigSpec.IntValue ZOMBIE_DAYS;
+    public static final ModConfigSpec.EnumValue<dev.rezus.vivacore.events.ZombieEvent.After> ZOMBIE_AFTER;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> ZOMBIE_KEEP;
+    public static final ModConfigSpec.IntValue RAID_DAYS, RAID_LEVEL, RAID_BASE_WAVES;
+    public static final ModConfigSpec.IntValue BOSS_DAYS;
+    public static final ModConfigSpec.DoubleValue BOSS_MIN_DISTANCE, BOSS_MAX_DISTANCE, BOSS_HOME_DISTANCE;
+    public static final ModConfigSpec.EnumValue<dev.rezus.vivacore.events.BossHuntEvent.Announce> BOSS_ANNOUNCE;
+    public static final ModConfigSpec.BooleanValue BOSS_GLOWING;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> BOSS_TYPES;
+    public static final ModConfigSpec.DoubleValue BLOODMOON_HEALTH, BLOODMOON_DAMAGE, BLOODMOON_SPEED;
+    public static final ModConfigSpec.IntValue SPRING_DAYS, SPRING_RADIUS, SPRING_GROWTH_TRIES;
+
+    static {
+        BUILDER.comment("Ивенты по командам: /viva event start | stop | list").push("events");
+        EVENTS_COMMAND_PERMISSION = BUILDER.comment("Уровень прав для команд").defineInRange("commandPermission", 2, 0, 4);
+        EVENTS_PAUSE_WHEN_EMPTY = BUILDER.comment("Таймеры стоят, пока на сервере нет ни одного игрока").define("pauseWhenEmpty", true);
+        EVENTS_SLEEP_COUNTS = BUILDER.comment("Проспали ночь — таймеры идут вместе с солнцем. false — день всегда 20 минут игры").define("sleepCounts", true);
+        EVENTS_BAR_INTERVAL = BUILDER.comment("Как часто обновлять полосы, тики").defineInRange("barInterval", 20, 1, 1200);
+
+        BUILDER.comment("Зомби-апокалипсис").push("zombie");
+        ZOMBIE_DAYS = BUILDER.comment("Длительность по умолчанию, игровые дни").defineInRange("days", 5, 1, 365);
+        ZOMBIE_AFTER = BUILDER.comment("Зомби ивента после его конца: BURN — горят на солнце, VANISH — исчезают, STAY — остаются и не горят").defineEnum("after", dev.rezus.vivacore.events.ZombieEvent.After.BURN);
+        ZOMBIE_KEEP = BUILDER.comment("Кого не заменять: «мод:id», «мод:*», «#тег». Машины ОРИОНа и мобы Spore не заменяются никогда").defineListAllowEmpty("keep",
+                java.util.List.of("minecraft:drowned", "#c:bosses"), () -> "minecraft:drowned", o -> o instanceof String);
+        BUILDER.pop();
+
+        BUILDER.comment("Рейд разбойников на базу игрока").push("raid");
+        RAID_DAYS = BUILDER.comment("Сколько дней рейд ждёт и длится, потом разбойники уходят").defineInRange("days", 2, 1, 365);
+        RAID_LEVEL = BUILDER.comment("Уровень по умолчанию (1–5): волны и зачарованное оружие").defineInRange("level", 2, 1, 5);
+        RAID_BASE_WAVES = BUILDER.comment("Волн в рейде = это число + уровень (не больше 7); с уровня 2 ваниль добавляет ещё одну").defineInRange("baseWaves", 2, 0, 6);
+        BUILDER.pop();
+
+        BUILDER.comment("Охота на босса").push("boss");
+        BOSS_DAYS = BUILDER.comment("Сколько дней на охоту по умолчанию").defineInRange("days", 5, 1, 365);
+        BOSS_MIN_DISTANCE = BUILDER.comment("Не ближе к спавну, блоки").defineInRange("minDistance", 1500.0, 0.0, 1.0e6);
+        BOSS_MAX_DISTANCE = BUILDER.comment("Не дальше от спавна, блоки").defineInRange("maxDistance", 3000.0, 0.0, 1.0e6);
+        BOSS_HOME_DISTANCE = BUILDER.comment("Не ближе к одобренным домам (/viva home), блоки").defineInRange("homeDistance", 200.0, 0.0, 1.0e5);
+        BOSS_ANNOUNCE = BUILDER.comment("Что сообщить всем: COORDS — координаты, DIRECTION — сторона света и примерное расстояние от спавна").defineEnum("announce", dev.rezus.vivacore.events.BossHuntEvent.Announce.COORDS);
+        BOSS_GLOWING = BUILDER.comment("Босс светится контуром").define("glowing", true);
+        BOSS_TYPES = BUILDER.comment("Типы боссов, по строке на тип: «имя=сущность|множитель здоровья» и, если нужна своя награда, «|таблица лута».",
+                "Сущность — любая по id, из любого мода. Награда по умолчанию — vivacore:events/boss. Ваниль не даёт здоровья больше 1024").defineListAllowEmpty("types",
+                java.util.List.of("core_guardian=vivacore:core_guardian|2.5", "ravager=minecraft:ravager|6"), () -> "ravager=minecraft:ravager|6", o -> o instanceof String);
+        BUILDER.pop();
+
+        BUILDER.comment("Кровавая луна: во сколько раз сильнее враждебные мобы, появившиеся этой ночью").push("bloodmoon");
+        BLOODMOON_HEALTH = BUILDER.comment("Здоровье").defineInRange("health", 1.5, 0.1, 10.0);
+        BLOODMOON_DAMAGE = BUILDER.comment("Урон в ближнем бою").defineInRange("damage", 1.5, 0.1, 10.0);
+        BLOODMOON_SPEED = BUILDER.comment("Скорость").defineInRange("speed", 1.15, 0.1, 3.0);
+        BUILDER.pop();
+
+        BUILDER.comment("Весна Живы: без обычных враждебных мобов в верхнем мире, посевы растут быстрее").push("spring");
+        SPRING_DAYS = BUILDER.comment("Длительность по умолчанию, игровые дни").defineInRange("days", 1, 1, 365);
+        SPRING_RADIUS = BUILDER.comment("Радиус быстрого роста вокруг игрока, блоки").defineInRange("radius", 24, 1, 64);
+        SPRING_GROWTH_TRIES = BUILDER.comment("Сколько случайных блоков проверить вокруг игрока раз в секунду (1000 — рост примерно втрое быстрее)").defineInRange("growthTries", 1000, 0, 20000);
+        BUILDER.pop();
+        BUILDER.pop();
+    }
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private VivaConfig() {}
@@ -816,4 +877,29 @@ public final class VivaConfig {
     public static int knowledgeInventoryInterval() { return i(KNOWLEDGE_INVENTORY_INTERVAL); }
     public static boolean knowledgeCrystalConsumed() { return b(KNOWLEDGE_CRYSTAL_CONSUMED); }
     public static int knowledgeCommandPermission() { return i(KNOWLEDGE_COMMAND_PERMISSION); }
+
+    // --- events ---
+    public static int eventsCommandPermission() { return i(EVENTS_COMMAND_PERMISSION); }
+    public static boolean eventsPauseWhenEmpty() { return b(EVENTS_PAUSE_WHEN_EMPTY); }
+    public static boolean eventsSleepCounts() { return b(EVENTS_SLEEP_COUNTS); }
+    public static int eventsBarInterval() { return i(EVENTS_BAR_INTERVAL); }
+    public static int zombieDays() { return i(ZOMBIE_DAYS); }
+    public static dev.rezus.vivacore.events.ZombieEvent.After zombieAfter() { return c(ZOMBIE_AFTER); }
+    public static java.util.List<? extends String> zombieKeep() { return c(ZOMBIE_KEEP); }
+    public static int raidDays() { return i(RAID_DAYS); }
+    public static int raidLevel() { return i(RAID_LEVEL); }
+    public static int raidBaseWaves() { return i(RAID_BASE_WAVES); }
+    public static int bossDays() { return i(BOSS_DAYS); }
+    public static double bossMinDistance() { return d(BOSS_MIN_DISTANCE); }
+    public static double bossMaxDistance() { return d(BOSS_MAX_DISTANCE); }
+    public static double bossHomeDistance() { return d(BOSS_HOME_DISTANCE); }
+    public static dev.rezus.vivacore.events.BossHuntEvent.Announce bossAnnounce() { return c(BOSS_ANNOUNCE); }
+    public static boolean bossGlowing() { return b(BOSS_GLOWING); }
+    public static java.util.List<? extends String> bossTypes() { return c(BOSS_TYPES); }
+    public static double bloodMoonHealth() { return d(BLOODMOON_HEALTH); }
+    public static double bloodMoonDamage() { return d(BLOODMOON_DAMAGE); }
+    public static double bloodMoonSpeed() { return d(BLOODMOON_SPEED); }
+    public static int springDays() { return i(SPRING_DAYS); }
+    public static int springRadius() { return i(SPRING_RADIUS); }
+    public static int springGrowthTries() { return i(SPRING_GROWTH_TRIES); }
 }
