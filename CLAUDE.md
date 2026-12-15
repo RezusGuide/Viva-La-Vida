@@ -265,6 +265,13 @@
   (сверху экрана, печать по буквам, не ловит ввод; клиентский конфиг `zhivaDialog.*`). Портреты
   `textures/gui/zhiva/<before|after>/<повод>.png` (сейчас заглушки `art/zhiva/make_portraits.py`), нет повода → neutral.
   Сцена: `-PvivaDevAction=zhiva -PvivaDevShots=150,250,350`.
+- Магазин (`shop/`, задача 19, п. 5): `/viva shop place [<x y z> <сторона>] | remove | list` — ряд
+  `numismatics:creative_vendor` (бесконечный запас). Товары — конфиг `shop.entries` (`sell|buy|предмет|штук|шпор|сделок в
+  день`); раз в `shop.syncSeconds` Viva Core переписывает автоматам NBT (ключи Numismatics 1.1.0: `Filter`, `Mode` 0 = SELL /
+  1 = BUY, `Prices`{монета}, `Owner` = нулевой UUID — настройки не открыть). Товар со знанием выше стадии сервера — пустой
+  фильтр. Лимит сделок — свой (`ShopData`, отмена ПКМ; сделка засчитывается по изменению числа предметов у игрока на
+  следующем тике). VendorFlow в сборке нет. Numismatics в dev не грузится (падает на пути к log4j-конфигу с кириллицей) —
+  автоматы проверяются на сервере полной сборки.
 - Вместимость Chromeware (`compat/CyberCapacity`, конфиг `cyberCapacity.*`): база = старт + знания × 0,3 + бонус стадии
   через attachment Chromeware `CAPACITY_LIMIT` + `CAPACITY_CUSTOM_LIMIT`; бонус Create (5 × 68 задач) урезан до
   `createPercent`. Без миксина; расчёт — `docs/chromeware-balance.md`, раздел «Вместимость от знаний».

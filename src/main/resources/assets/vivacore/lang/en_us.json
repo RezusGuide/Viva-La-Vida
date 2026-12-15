@@ -1362,5 +1362,15 @@
   "vivacore.zhiva.command.look_old": "Zhiva will look the way she used to in conversations.",
   "vivacore.zhiva.command.look_new": "Zhiva will look the way she does now in conversations.",
   "vivacore.event.command.unknown": "No event \"%s\".",
-  "vivacore.event.command.delayed": "Event \"%s\" starts in %s min. Zhiva warned %s player(s)."
+  "vivacore.event.command.delayed": "Event \"%s\" starts in %s min. Zhiva warned %s player(s).",
+  "vivacore.shop.limit": "That is enough for today: no more than %s deals a day. Come back tomorrow.",
+  "vivacore.shop.placed": "Shop placed: %s vendors starting at x %s, y %s, z %s.",
+  "vivacore.shop.removed": "Shop vendors removed: %s.",
+  "vivacore.shop.error.dimension": "The shop can only be placed in the Overworld.",
+  "vivacore.shop.error.no_mod": "Create: Numismatics is not installed, so there are no vendors.",
+  "vivacore.shop.entry.sell": "Sells: %s × %s for %s spurs, deals per day: %s — %s",
+  "vivacore.shop.entry.buy": "Buys: %s × %s for %s spurs, deals per day: %s — %s",
+  "vivacore.shop.entry.open": "open",
+  "vivacore.shop.entry.closed": "locked by stage",
+  "vivacore.shop.error.facing": "Facing: north, south, east or west."
 }

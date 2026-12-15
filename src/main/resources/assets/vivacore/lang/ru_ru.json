@@ -1362,5 +1362,15 @@
   "vivacore.zhiva.command.look_old": "В разговорах Жива будет выглядеть, как раньше.",
   "vivacore.zhiva.command.look_new": "В разговорах Жива будет выглядеть, как сейчас.",
   "vivacore.event.command.unknown": "Нет ивента «%s».",
-  "vivacore.event.command.delayed": "Ивент «%s» начнётся через %s мин. Жива предупредила игроков: %s."
+  "vivacore.event.command.delayed": "Ивент «%s» начнётся через %s мин. Жива предупредила игроков: %s.",
+  "vivacore.shop.limit": "На сегодня хватит: не больше %s сделок в день. Приходите завтра.",
+  "vivacore.shop.placed": "Магазин поставлен: автоматов %s, начиная с x %s, y %s, z %s.",
+  "vivacore.shop.removed": "Убрано автоматов магазина: %s.",
+  "vivacore.shop.error.dimension": "Магазин ставится только в верхнем мире.",
+  "vivacore.shop.error.no_mod": "В сборке нет Create: Numismatics — автоматов нет.",
+  "vivacore.shop.entry.sell": "Продаёт: %s × %s за %s шпор, сделок в день: %s — %s",
+  "vivacore.shop.entry.buy": "Покупает: %s × %s за %s шпор, сделок в день: %s — %s",
+  "vivacore.shop.entry.open": "открыто",
+  "vivacore.shop.entry.closed": "закрыто стадией",
+  "vivacore.shop.error.facing": "Сторона: north, south, east или west."
 }

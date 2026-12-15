@@ -912,6 +912,36 @@ public final class VivaConfig {
         BUILDER.pop();
     }
 
+    // --- shop: магазин Numismatics на спавне (задача 19, п. 5) ---
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> SHOP_ENTRIES;
+    public static final ModConfigSpec.IntValue SHOP_SYNC_SECONDS;
+
+    static {
+        BUILDER.comment("Магазин: ряд творческих автоматов Numismatics (/viva shop place). Товар, закрытый знаниями выше",
+                "стадии сервера, не продаётся (автомат пустой)").push("shop");
+        SHOP_ENTRIES = BUILDER.comment("Строка: режим|предмет|штук за сделку|цена в шпорах|сделок на игрока в игровой день (0 — без лимита).",
+                        "sell — автомат продаёт игроку, buy — покупает у игрока (источник денег).",
+                        "Монеты: spur 1, bevel 8, sprocket 16, cog 64, crown 512, sun 4096 шпор. Порядок строк = порядок автоматов")
+                .defineList("entries", java.util.List.of(
+                        "sell|minecraft:andesite|64|4|8",
+                        "sell|minecraft:cobblestone|64|2|8",
+                        "sell|minecraft:oak_log|32|4|8",
+                        "sell|minecraft:coal|32|6|6",
+                        "sell|minecraft:copper_ingot|32|8|4",
+                        "sell|create:zinc_ingot|16|8|4",
+                        "sell|minecraft:iron_ingot|16|12|4",
+                        "sell|create:andesite_alloy|16|10|4",
+                        "sell|minecraft:bread|16|4|4",
+                        "buy|minecraft:rotten_flesh|32|1|8",
+                        "buy|minecraft:bone|32|2|8",
+                        "buy|minecraft:wheat|32|2|8",
+                        "buy|minecraft:kelp|64|1|8"),
+                        () -> "sell|minecraft:stone|64|2|8", o -> o instanceof String s && dev.rezus.vivacore.shop.ShopEntry.parse(s) != null);
+        SHOP_SYNC_SECONDS = BUILDER.comment("Как часто переписывать автоматам товар и цену (и проверять стадию), секунды")
+                .defineInRange("syncSeconds", 5, 1, 3600);
+        BUILDER.pop();
+    }
+
     // --- cyberCapacity: вместимость Chromeware от знаний и стадий (задача 19, п. 13) ---
     public static final ModConfigSpec.BooleanValue CYBER_ENABLED;
     public static final ModConfigSpec.IntValue CYBER_START, CYBER_KNOWLEDGE_TENTHS, CYBER_CREATE_PERCENT, CYBER_SYNC_SECONDS;
@@ -1157,6 +1187,9 @@ public final class VivaConfig {
     public static double shieldFlyerDamage() { return d(SHIELD_FLYER_DAMAGE); }
     public static int shieldRingInterval() { return i(SHIELD_RING_INTERVAL); }
     public static int shieldStage(int tier) { return i(SHIELD_STAGE[tier]); }
+    @SuppressWarnings("unchecked")
+    public static java.util.List<String> shopEntries() { return (java.util.List<String>) (java.util.List<?>) c(SHOP_ENTRIES); }
+    public static int shopSyncSeconds() { return i(SHOP_SYNC_SECONDS); }
     public static boolean cyberEnabled() { return c(CYBER_ENABLED); }
     public static int cyberStart() { return i(CYBER_START); }
     public static int cyberKnowledgeTenths() { return i(CYBER_KNOWLEDGE_TENTHS); }
