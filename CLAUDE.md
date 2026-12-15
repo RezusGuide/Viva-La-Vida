@@ -9,7 +9,8 @@
 - В сборке: Create 6.0.10, Create Aeronautics 1.3.2, Sable 2.0.6, GeckoLib 4.9.3, Jade 15.10.6, Curios 9.5.1.
 - Create в dev: `com.simibubi.create:create-1.21.1:6.0.10-280:slim` (сборка 280 = git ac0c444, тот же коммит, что jar в инстансе),
   Ponder 1.0.82+mc1.21.1, Flywheel 1.0.6, Registrate MC1.21-1.3.0+67. Версии — в `gradle.properties`.
-- Create: Chromeware 1.3.0 — **необязательная** зависимость, подключена только рефлексией (`compat/ChromewareBridge`):
+- Create: Chromeware 1.4.3 (задача 16; мост работает и с 1.3.0) — **необязательная** зависимость, подключена только
+  рефлексией (`compat/ChromewareBridge`):
   build не требует jar Chromeware. Jar для изучения и тестов совместимости можно держать в корне (в git не кладём:
   All Rights Reserved; `/*.jar` в .gitignore) и временно класть в `run/mods`.
 - GeckoLib 4.9.3: `software.bernie.geckolib:geckolib-neoforge-1.21.1:4.9.3` с
@@ -245,7 +246,10 @@
   (рефлексия: классы и метод ищутся один раз, кеш в static-полях; не нашлось → «нет» + одна строка в логе). Кушетка —
   событие NeoForge `EntityMountEvent` на сущность `chromeware:surgery_seat`, без миксинов. Хрупкие места при обновлении
   Chromeware: id `chromeware:surgery_seat`, `KiroshiOptics.ALL` (запасной путь — имена 7 оптик в enum `Implant`),
-  `Implant#installed(Player)`, attachment `chromeware:face` (только в тесте).
+  `Implant#installed(LivingEntity)` (в 1.3.0 — `installed(Player)`: мост ищет оба; без этого 1.4.3 молча давал «нет»),
+  attachment `chromeware:face` (только в тесте). Проверка новой версии: jar в `run/mods` → runGameTestServer (тесты
+  `zhivaCyberOptics` и `zhivaCouchSeatMount` сверяют 7 оптик и кушетку на настоящем Chromeware), сравнение сигнатур —
+  `javap -cp <jar> com.chromeware.cyberware.Implant` старой и новой версии.
 - Личный кот (`companion/`, мод borya_local, Fabric через Connector) — `docs/borya.md`. Мод ARR: jar не менять, код и фразы
   не переносить. Связь — только `compat/BoryaBridge`. Он же добавляет коту атрибуты NeoForge — без этого клиент падает.
 - Проверка полной сборки в настоящем клиенте: из копии убирать e4mc (при открытии мира для LAN он сразу выдаёт публичный

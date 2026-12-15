@@ -3,10 +3,11 @@ package dev.rezus.vivacore.compat;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Вызовы Create: Chromeware 1.3.0 через рефлексию — Viva Core не компилируется против Chromeware.
+ * Вызовы Create: Chromeware (1.4.3 и 1.3.0) через рефлексию — Viva Core не компилируется против Chromeware.
  * Классы и методы ищутся один раз (при первом вызове), результат кешируется в static-полях.
  * Вызывается только из {@link ChromewareCompat} и только если мод загружен.
  * <p>
@@ -14,7 +15,8 @@ import net.minecraft.world.entity.player.Player;
  * <ul>
  *   <li>{@code com.chromeware.cyberware.KiroshiOptics.ALL} — список всех 7 вариантов оптики Kiroshi;</li>
  *   <li>запасной путь, если ALL нет: enum {@code com.chromeware.cyberware.Implant} и имена вариантов в {@link #OPTICS_NAMES};</li>
- *   <li>{@code Implant#installed(Player)}.</li>
+ *   <li>{@code Implant#installed(LivingEntity)} — так в 1.4.3; в 1.3.0 был {@code installed(Player)} (задача 16: без
+ *       этой поправки мост на 1.4.3 молча отвечал «нет», и Живу через оптику было не увидеть).</li>
  * </ul>
  */
 final class ChromewareBridge {
@@ -22,7 +24,7 @@ final class ChromewareBridge {
 
     static final String IMPLANT_CLASS = "com.chromeware.cyberware.Implant";
     static final String OPTICS_CLASS = "com.chromeware.cyberware.KiroshiOptics";
-    /** Варианты оптики Kiroshi в Chromeware 1.3.0 (тот же состав, что KiroshiOptics.ALL). */
+    /** Варианты оптики Kiroshi в Chromeware 1.3.0 и 1.4.3 (тот же состав, что KiroshiOptics.ALL). */
     static final List<String> OPTICS_NAMES = List.of(
             "KIROSHI_OPTICS", "THE_ORACLE", "STALKER", "SENTRY", "DOOMSAYER", "COCKATRICE", "CLAIRVOYANT");
 
@@ -37,7 +39,12 @@ final class ChromewareBridge {
         }
         ClassLoader loader = ChromewareBridge.class.getClassLoader();
         Class<?> implant = Class.forName(IMPLANT_CLASS, true, loader);
-        Method installedMethod = implant.getMethod("installed", Player.class);
+        Method installedMethod;
+        try {
+            installedMethod = implant.getMethod("installed", LivingEntity.class); // 1.4.x
+        } catch (NoSuchMethodException e) {
+            installedMethod = implant.getMethod("installed", Player.class); // 1.3.0
+        }
 
         List<Object> found = new ArrayList<>();
         try {
