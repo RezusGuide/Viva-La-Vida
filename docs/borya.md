@@ -38,6 +38,12 @@ Mod id и пакет те же (`borya_local`, `local.borya`): коты и их 
   `companion/CatReactionsGameTests` (логика, тексты, игрок без кота; с jar форка в `run/mods` — через настоящий BoryaApi).
 - В форке (не здесь): вызов кота (`/borya summon`, Alt+R), кот не летит в космос, реплики на здоровье, смерть, броню,
   долгое отсутствие и транспорт.
+- В форке (задача 19, п. 6, коммит форка `71959d6`): кот **боится выстрелов и взрывов рядом** (`local.borya.Fear`) —
+  звук из `fear.sounds` (пушки Create Big Cannons, оружие cgs / Iron's Artifice / Alex's Caves, пушка босса, гром)
+  ближе `fear.shotRadius` (24), снаряд из `fear.entities` или взрыв ближе `fear.explosionRadius` (32): кот вздрагивает,
+  смотрит на шум, бежит к хозяину и жалуется (5 реплик ru/en в lang форка). Залп — один испуг (`fear.cooldownTicks`
+  60). Конфиг `borya_local-vlv-server.toml`, GameTest форка `VlvGameTests#loudScaresCat`. Старый jar — в
+  `убрано/borya-15.12/` инстанса.
 - `companion/CatChatter` — реплики о котах других игроков: 12 фраз при встрече и 8 ответов
   (`vivacore.companion.meet.N`, `.reply.N`; меняешь их число — поправь `MEET_LINES` / `REPLY_LINES`). Тексты свои.
   Числа — `companion.*` в серверном конфиге.

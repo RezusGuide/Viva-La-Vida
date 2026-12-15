@@ -314,6 +314,8 @@
   форка). `completeAttributes` нужен только старому jar через Connector. Реакции на сюжет — `companion/CatReactions`.
 - Проверка полной сборки в настоящем клиенте: из копии убирать e4mc (при открытии мира для LAN он сразу выдаёт публичный
   адрес) и EuphoriaPatcher (меняет буфер обмена); тестовый сервер — только `server-ip=127.0.0.1`.
+- Серверная сборка (папка `сервер` инстанса «Viva La Vida 2»), отличия клиента и сервера, скины в офлайне (Quick Skin —
+  и на сервере), aeroclaims на FTB Teams / FTB Chunks (OPAC в сборке нет), замер MSPT — `docs/server-pack.md`.
 - Конфиги NeoForge 21.1.264 (и наш, и чужие) лежат в `config/` (в dev — `run/config/`), не в `world/serverconfig/`.
 - Миксины: `src/main/resources/vivacore.mixins.json`, классы в `dev.rezus.vivacore.mixin`:
   - `CreateBlockHelperMixin` (Create `BlockHelper.destroyBlockAs`, static): HEAD cancellable → в коробке постройки
