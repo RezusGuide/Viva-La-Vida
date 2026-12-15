@@ -1,0 +1,26 @@
+{
+  "name": "vivacore.knowledge.co_tools",
+  "stage": "pervye_shagi",
+  "items": [
+    "copperoverthrow:copper_hammer",
+    "copperoverthrow:copper_chisel",
+    "copperoverthrow:copper_crowbar",
+    "copperoverthrow:copper_handsaw",
+    "copperoverthrow:copper_trowel",
+    "copperoverthrow:copper_double_pickaxes",
+    "copperoverthrow:copper_long_ruler",
+    "copperoverthrow:copper_sextant",
+    "copperoverthrow:copper_fill_bucket",
+    "copperoverthrow:copper_nugget"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.co_tools.hint",
+  "text": "vivacore.knowledge.co_tools.text"
+}

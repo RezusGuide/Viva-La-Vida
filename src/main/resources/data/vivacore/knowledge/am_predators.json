@@ -1,0 +1,40 @@
+{
+  "name": "vivacore.knowledge.am_predators",
+  "stage": "pervye_shagi",
+  "items": [
+    "alexsmobs:bear_fur",
+    "alexsmobs:bear_dust",
+    "alexsmobs:crocodile_scute",
+    "alexsmobs:crocodile_chestplate",
+    "alexsmobs:rattlesnake_rattle",
+    "alexsmobs:komodo_spit",
+    "alexsmobs:komodo_spit_bottle",
+    "alexsmobs:shed_snake_skin",
+    "alexsmobs:dropbear_claw"
+  ],
+  "entities": [
+    "alexsmobs:grizzly_bear",
+    "alexsmobs:tiger",
+    "alexsmobs:komodo_dragon",
+    "alexsmobs:rattlesnake",
+    "alexsmobs:anaconda",
+    "alexsmobs:crocodile",
+    "alexsmobs:caiman",
+    "alexsmobs:snow_leopard",
+    "alexsmobs:gorilla",
+    "alexsmobs:rhinoceros",
+    "alexsmobs:tasmanian_devil",
+    "alexsmobs:dropbear",
+    "alexsmobs:froststalker"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.am_predators.hint",
+  "text": "vivacore.knowledge.am_predators.text"
+}

@@ -1,0 +1,31 @@
+{
+  "name": "vivacore.knowledge.bf_ashlord",
+  "stage": "pervye_shagi",
+  "items": [
+    "block_factorys_bosses:dragon_bone",
+    "block_factorys_bosses:dragon_bones_boots",
+    "block_factorys_bosses:dragon_bones_chestplate",
+    "block_factorys_bosses:dragon_bones_leggings",
+    "block_factorys_bosses:dragon_skull",
+    "block_factorys_bosses:dragon_shank",
+    "block_factorys_bosses:dragon_guard_shield",
+    "block_factorys_bosses:dragon_banner",
+    "block_factorys_bosses:enhanced_shield"
+  ],
+  "entities": [
+    "block_factorys_bosses:infernal_dragon",
+    "block_factorys_bosses:dragon_guard_sword",
+    "block_factorys_bosses:flaming_skeleton_guard_sword",
+    "block_factorys_bosses:flaming_skeleton_guard_fireball"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.bf_ashlord.hint",
+  "text": "vivacore.knowledge.bf_ashlord.text"
+}

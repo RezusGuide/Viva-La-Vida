@@ -520,3 +520,49 @@ def build(b, S):
       blocks=["vivacore:orion_wall", "vivacore:orion_wall_hazard", "vivacore:orion_floor"])
     # латунный ключ — без знания: дверь ОРИОНа не должна зависеть от изученного (стадия ключа — по рецепту, 4)
     # устройство Живы — тоже без знания: сюжет не должен упираться в изученное (стадия — по рецепту из латуни, 4)
+
+    # ===== задача 19: новые моды стадии 4 =====
+    # --- Alex's Caves: токсичные пещеры и Тремордзилла ---
+    AC = "alexscaves:"
+    k("ac_toxic", S, [AC + "radrock*", AC + "*uranium*", AC + "acid*", AC + "hazmat_*", AC + "nuclear_*", AC + "fissile_core",
+                      AC + "radon_*", AC + "radgill*", AC + "cooked_radgill", AC + "toxic_paste", AC + "sulfur*", AC + "unrefined_waste",
+                      AC + "waste_drum", AC + "green_soylent", AC + "remote_detonator", AC + "raygun", AC + "cinder_*",
+                      AC + "polymer_plate", AC + "charred_remnant", AC + "spelunkie", AC + "enigmatic_engine", AC + "ominous_catalyst"], ANY,
+      ("Токсичные пещеры", "Зелёный свет, кислотные озёра и уран. Защитный костюм обязателен, а ядерная бомба — только для отчаянных.",
+       "Под землёй светится зелёным, и в горле першит."),
+      ("Toxic Caves", "Green light, acid lakes and uranium. A hazmat suit is a must, and the nuclear bomb is only for the desperate.",
+       "Underground something glows green, and your throat itches."),
+      entities=[AC + "nucleeper", AC + "radgill", AC + "brainiac", AC + "gammaroach", AC + "raycat", AC + "nuclear_bomb"])
+    k("ac_tremorzilla", S, [AC + "tremorzilla_egg"], MOB,
+      ("Тремордзилла", "Атомный ящер. Его дыхание — луч, который плавит камень. Говорят, его можно приручить.",
+       "В токсичных пещерах лежит огромное яйцо, и оно тёплое."),
+      ("Tremorzilla", "An atomic lizard. Its breath is a beam that melts stone. They say it can be tamed.",
+       "A huge egg lies in the toxic caves, and it is warm."),
+      entities=[AC + "tremorzilla"])
+    # --- Create: Gunsmithing: оружие из мастерской Create ---
+    CG = "cgs:"
+    k("cgs_metals", S, [CG + "lead_*", CG + "raw_lead*", CG + "deepslate_lead_ore", CG + "steel_*", CG + "niter", CG + "sulfur*", CG + "guano",
+                        CG + "charcoal_dust"], ANY,
+      ("Свинец, сталь и селитра", "Из свинца льют пули, из стали — стволы, из селитры и серы делают порох.", "Чем зарядить ружьё, если пороха мало?"),
+      ("Lead, Steel and Niter", "Lead makes bullets, steel makes barrels, niter and sulfur make powder.", "What to load a gun with when powder runs short?"))
+    k("cgs_ammo", S, [CG + "round_*", CG + "shell_*", CG + "paper_cartridge", CG + "paper_shot", CG + "nail",
+                      CG + "nail_steel", CG + "press_form_*"], CRAFT,
+      ("Патроны", "Гильзы, капсюли и пули под пресс Create: на револьвер, дробовик и пулемёт.", "Пуля, порох, гильза. Как собрать их вместе?"),
+      ("Ammunition", "Cases, primers and bullets for the Create press: for the revolver, shotgun and gatling.", "Bullet, powder, case. How to put them together?"))
+    k("cgs_guns", S, [CG + "revolver", CG + "shotgun*", CG + "gatling*", CG + "flintlock*", CG + "nailgun*", CG + "launcher*", CG + "blazegun",
+                      CG + "ballistazooka", CG + "scope", CG + "stock",
+                      CG + "blunderbuss_*", CG + "long_barrel", CG + "hammer*", CG + "auto_fire", CG + "bayonet", CG + "big_bayonet",
+                      CG + "steam_engine", CG + "spear", CG + "axe*"], CRAFT,
+      ("Оружейная мастерская", "Револьвер, дробовик, пулемёт Гатлинга, гвоздомёт и ракетница — собираются из деталей на верстаке Create.",
+       "Механизмы крутятся сами. А могут они стрелять?"),
+      ("Gunsmith's Workshop", "A revolver, shotgun, gatling, nailgun and launcher — built from parts on a Create bench.",
+       "Machines turn by themselves. Can they shoot?"))
+    k("cgs_explosives", S, [CG + "frag_grenade", CG + "rocket*", CG + "tank_*"], CRAFT,
+      ("Гранаты и ракеты", "Осколочная граната и ракеты для ракетницы. Не бросай под ноги.", "Если порох запереть в железо и бросить?"),
+      ("Grenades and Rockets", "A frag grenade and rockets for the launcher. Do not throw it at your feet.", "What if powder is locked in iron and thrown?"))
+    # --- Viva Core: средний и большой щит (задача 19) ---
+    k("viva_shield_heavy", S, ["vivacore:shield_medium", "vivacore:shield_large"], BLOCK,
+      ("Большие щиты", "Латунь и точный механизм раздвигают купол вдвое, а сталь и осколки эха — втрое. Но и вращения он ест больше.",
+       "Малый купол уже не накрывает весь дом."),
+      ("Heavy Shields", "Brass and a precision mechanism widen the dome twice, steel and echo shards — three times. It eats more rotation, too.",
+       "The small dome no longer covers the whole home."))

@@ -1,0 +1,51 @@
+{
+  "name": "vivacore.knowledge.am_animals",
+  "stage": "pervye_shagi",
+  "items": [
+    "alexsmobs:moose_antler",
+    "alexsmobs:moose_ribs",
+    "alexsmobs:cooked_moose_ribs",
+    "alexsmobs:bison_fur",
+    "alexsmobs:kangaroo_meat",
+    "alexsmobs:cooked_kangaroo_meat",
+    "alexsmobs:kangaroo_hide",
+    "alexsmobs:emu_egg",
+    "alexsmobs:emu_feather",
+    "alexsmobs:banana",
+    "alexsmobs:gazelle_horn",
+    "alexsmobs:roadrunner_feather",
+    "alexsmobs:lobster_tail",
+    "alexsmobs:cooked_lobster_tail",
+    "alexsmobs:raw_catfish",
+    "alexsmobs:cooked_catfish",
+    "alexsmobs:animal_dictionary"
+  ],
+  "entities": [
+    "alexsmobs:moose",
+    "alexsmobs:bison",
+    "alexsmobs:elephant",
+    "alexsmobs:kangaroo",
+    "alexsmobs:emu",
+    "alexsmobs:gazelle",
+    "alexsmobs:capuchin_monkey",
+    "alexsmobs:gelada_monkey",
+    "alexsmobs:raccoon",
+    "alexsmobs:seal",
+    "alexsmobs:lobster",
+    "alexsmobs:catfish",
+    "alexsmobs:roadrunner"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.am_animals.hint",
+  "text": "vivacore.knowledge.am_animals.text"
+}

@@ -1,0 +1,27 @@
+{
+  "name": "vivacore.knowledge.am_void_worm",
+  "stage": "samosoznanie",
+  "items": [
+    "alexsmobs:void_worm_beak",
+    "alexsmobs:void_worm_eye",
+    "alexsmobs:void_worm_mandible",
+    "alexsmobs:void_worm_effigy",
+    "alexsmobs:dimensional_carver",
+    "alexsmobs:shattered_dimensional_carver",
+    "alexsmobs:mysterious_worm"
+  ],
+  "entities": [
+    "alexsmobs:void_worm",
+    "alexsmobs:void_portal"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.am_void_worm.hint",
+  "text": "vivacore.knowledge.am_void_worm.text"
+}

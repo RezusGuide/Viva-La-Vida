@@ -33,7 +33,8 @@ public final class Hitscan {
     public static Result fire(ServerLevel level, LivingEntity shooter, Vec3 from, Vec3 dir, double range, float damage,
                               ShotTrace.Pierce pierce, byte tracerKind) {
         long t0 = STATS ? System.nanoTime() : 0;
-        Vec3 to = from.add(dir.normalize().scale(range));
+        // купол щита гасит пули снаружи (задача 19, п. 4)
+        Vec3 to = dev.rezus.vivacore.shield.Shields.clipShot(level, from, from.add(dir.normalize().scale(range)));
         // сначала сущность на всём луче, потом блоки — только до неё (луч до цели короче полной дальности)
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(level, shooter, from, to, new AABB(from, to).inflate(1.0),
                 e -> canHit(shooter, e));

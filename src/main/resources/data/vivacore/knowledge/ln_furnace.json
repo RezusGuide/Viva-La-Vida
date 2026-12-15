@@ -1,0 +1,25 @@
+{
+  "name": "vivacore.knowledge.ln_furnace",
+  "stage": "pervye_shagi",
+  "items": [
+    "luminous_nether:furnace_trophy",
+    "luminous_nether:soul_furnace_trophy",
+    "luminous_nether:molten_coal"
+  ],
+  "entities": [
+    "luminous_nether:the_furnace",
+    "luminous_nether:soul_furnace",
+    "luminous_nether:ember",
+    "luminous_nether:soul_ember"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.ln_furnace.hint",
+  "text": "vivacore.knowledge.ln_furnace.text"
+}

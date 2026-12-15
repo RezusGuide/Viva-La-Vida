@@ -1,0 +1,35 @@
+{
+  "name": "vivacore.knowledge.am_sea",
+  "stage": "pervye_shagi",
+  "items": [
+    "alexsmobs:shark_tooth",
+    "alexsmobs:serrated_shark_tooth",
+    "alexsmobs:shark_tooth_arrow",
+    "alexsmobs:ambergris",
+    "alexsmobs:cachalot_whale_tooth",
+    "alexsmobs:lost_tentacle",
+    "alexsmobs:squid_grapple",
+    "alexsmobs:skelewag_sword",
+    "alexsmobs:echolocator"
+  ],
+  "entities": [
+    "alexsmobs:hammerhead_shark",
+    "alexsmobs:frilled_shark",
+    "alexsmobs:orca",
+    "alexsmobs:giant_squid",
+    "alexsmobs:cachalot_whale",
+    "alexsmobs:mantis_shrimp",
+    "alexsmobs:alligator_snapping_turtle",
+    "alexsmobs:skelewag"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.am_sea.hint",
+  "text": "vivacore.knowledge.am_sea.text"
+}

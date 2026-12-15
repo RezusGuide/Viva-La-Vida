@@ -1,0 +1,31 @@
+{
+  "name": "vivacore.knowledge.bf_helvar",
+  "stage": "pervye_shagi",
+  "items": [
+    "block_factorys_bosses:knight_helmet",
+    "block_factorys_bosses:knight_chestplate",
+    "block_factorys_bosses:knight_leggings",
+    "block_factorys_bosses:knight_boots",
+    "block_factorys_bosses:knight_sword",
+    "block_factorys_bosses:underworld_arena_key",
+    "block_factorys_bosses:warrior_sword",
+    "block_factorys_bosses:large_sword"
+  ],
+  "entities": [
+    "block_factorys_bosses:underworld_knight",
+    "block_factorys_bosses:soul_knight_wither_skeleton",
+    "block_factorys_bosses:soul_skeleton",
+    "block_factorys_bosses:ghost_tentacle",
+    "block_factorys_bosses:rift"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.bf_helvar.hint",
+  "text": "vivacore.knowledge.bf_helvar.text"
+}

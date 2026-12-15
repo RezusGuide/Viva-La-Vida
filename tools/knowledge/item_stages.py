@@ -4,6 +4,15 @@
 
 P, S, U, O = "pervye_shagi", "samosoznanie", "ponimanie", "ozarenie"
 
+# Alex's Caves: предметы токсичных пещер (стадия 4) — по реестру полной сборки, задача 19
+TOXIC = ("radrock", "radrock_slab", "radrock_stairs", "radrock_wall", "radrock_bricks", "radrock_brick_slab", "radrock_brick_stairs",
+         "radrock_brick_wall", "radrock_chiseled", "radrock_uranium_ore", "acidic_radrock", "uranium", "uranium_shard",
+         "uranium_rod", "block_of_uranium", "acid_bucket", "hazmat_mask", "hazmat_chestplate", "hazmat_leggings", "hazmat_boots",
+         "hazmat_block", "hazmat_warning_block", "hazmat_skull_block", "nuclear_bomb", "nuclear_furnace", "nuclear_furnace_component",
+         "nuclear_siren", "fissile_core", "radon_bottle", "radgill", "radgill_bucket", "cooked_radgill", "toxic_paste",
+         "unrefined_waste", "waste_drum", "green_soylent", "remote_detonator", "raygun", "tremorzilla_egg", "sulfur",
+         "sulfur_bud_small", "sulfur_bud_medium", "sulfur_bud_large", "sulfur_cluster", "spelunkie")
+
 LINES = [
     # стадия 1: открыто сразу, хоть префикс и общий (aero* — стадия 4)
     "aeroclaims=rozhdenie",
@@ -20,10 +29,20 @@ LINES = [
                            "sophisticatedbackpacks", "sophisticatedstorage", "sophisticatedcore", "constructionwand",
                            "explorerscompass", "naturescompass", "tinyredstone", "simplest_paxels", "trashcans",
                            "immersive_paintings", "dummmmmmy", "simple_trowel", "measurements")],
+    # стадия 2 — новые моды задачи 19: боссы, Незер, звери, медь
+    *[f"{m}={P}" for m in ("block_factorys_bosses", "luminous_nether", "alexsmobs", "copperoverthrow")],
+    # Alex's Mobs: Край — стадия 3 (Край открыт с 3)
+    *[f"alexsmobs:{i}=samosoznanie" for i in ("void_worm_beak", "void_worm_eye", "void_worm_mandible", "void_worm_effigy",
+                                               "dimensional_carver", "shattered_dimensional_carver", "mysterious_worm", "spectre_sail",
+                                               "enderiophage_rocket", "ender_residue", "cosmic_cod", "cosmic_cod_bucket", "endolocator",
+                                               "chorus_on_a_stick", "end_pirate_anchor", "end_pirate_anchor_winch", "end_pirate_door",
+                                               "end_pirate_flag", "end_pirate_ship_wheel", "end_pirate_trapdoor")],
+    # стадия 3 — Alex's Caves (подземные миры), кроме токсичных пещер (ниже, стадия 4)
+    "alexscaves=samosoznanie",
     # стадия 3 — Create и его дополнения
     "create*=samosoznanie",
     *[f"{m}={S}" for m in ("copycats", "bits_n_bobs", "bits_n_tracks", "bellsandwhistles", "dndecor", "dndesires", "gnkinetics",
-                           "sliceanddice", "escalated", "mechanical_botany", "rubberworks", "irons_arms_n_artifice", "creatorsword",
+                           "sliceanddice", "escalated", "mechanical_botany", "rubberworks", "irons_artifice", "creatorsword",
                            "extra_gauges", "azimuth", "deployer", "copycatplusadditions")],
     # стадия 4 — латунь и всё после
     *[f"create:{i}={U}" for i in ("brass_ingot", "brass_nugget", "brass_sheet", "brass_block", "brass_casing", "brass_hand",
@@ -42,6 +61,8 @@ LINES = [
                            "create_flight_control", "createthrusters", "create_hypertube", "create_mobile_packages",
                            "create_tweaked_controllers", "createtransmission", "create_pattern_schematics", "createshufflefilter",
                            "sim_copycats")],
+    # стадия 4 — токсичные пещеры Alex's Caves: уран, кислота, ядерное (задача 19)
+    *[f"alexscaves:{i}={U}" for i in TOXIC],
     # стадия 5 — атом
     f"createnuclear={O}",
 ]

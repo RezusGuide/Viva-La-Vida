@@ -1,0 +1,21 @@
+{
+  "name": "vivacore.knowledge.ac_luxtructosaurus",
+  "stage": "samosoznanie",
+  "items": [
+    "alexscaves:primal_magma"
+  ],
+  "entities": [
+    "alexscaves:luxtructosaurus",
+    "alexscaves:tephra"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.ac_luxtructosaurus.hint",
+  "text": "vivacore.knowledge.ac_luxtructosaurus.text"
+}

@@ -1,0 +1,22 @@
+{
+  "name": "vivacore.knowledge.ia_gunslingers",
+  "stage": "samosoznanie",
+  "items": [
+    "irons_artifice:cowboy_hat",
+    "irons_artifice:tricorne"
+  ],
+  "entities": [
+    "irons_artifice:gunslinger",
+    "irons_artifice:illificer"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.ia_gunslingers.hint",
+  "text": "vivacore.knowledge.ia_gunslingers.text"
+}

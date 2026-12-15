@@ -1,0 +1,20 @@
+{
+  "name": "vivacore.knowledge.ac_tremorzilla",
+  "stage": "ponimanie",
+  "items": [
+    "alexscaves:tremorzilla_egg"
+  ],
+  "entities": [
+    "alexscaves:tremorzilla"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.ac_tremorzilla.hint",
+  "text": "vivacore.knowledge.ac_tremorzilla.text"
+}

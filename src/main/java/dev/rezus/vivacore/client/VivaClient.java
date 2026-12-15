@@ -31,5 +31,6 @@ public final class VivaClient {
         }
         event.registerEntityRenderer(ArmyEntities.PROJECTILE.get(), OrionProjectileRenderer::new);
         event.registerBlockEntityRenderer(VivaRegistries.ORION_DOOR_BE.get(), OrionDoorRenderer::create);
+        event.registerBlockEntityRenderer(dev.rezus.vivacore.shield.ShieldRegistry.BLOCK_ENTITY.get(), ShieldRenderer::new);
     }
 }

@@ -1,0 +1,23 @@
+{
+  "name": "vivacore.knowledge.ln_executioners",
+  "stage": "pervye_shagi",
+  "items": [
+    "luminous_nether:executioner_hood_helmet",
+    "luminous_nether:executioner_trophy",
+    "luminous_nether:basalt_exectioner_trophy"
+  ],
+  "entities": [
+    "luminous_nether:piglin_executioner",
+    "luminous_nether:basalt_executioner"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.ln_executioners.hint",
+  "text": "vivacore.knowledge.ln_executioners.text"
+}

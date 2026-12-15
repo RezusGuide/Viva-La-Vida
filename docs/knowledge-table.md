@@ -49,7 +49,7 @@
 | slime | Слизень | 2 | slime | look, pickup | Что-то зелёное прыгает в низине. |
 | crash_site | Отсек | 6 |  | pickup, look | Ты очнулся среди обломков. Осмотрись внимательнее. |
 
-## Стадия 2 «Первые шаги» — 102
+## Стадия 2 «Первые шаги» — 122
 
 | id | Название | Предметов | Мобы | Как изучить | Подсказка |
 |---|---|---|---|---|---|
@@ -155,8 +155,28 @@
 | nether_wart | Адский нарост и кирпич | 14 |  | ingredients, pickup, look_player | У стен крепости растёт что-то красное. |
 | soul_fire | Огонь душ | 3 |  | ingredients, look_player | Огонь на песке душ горит синим. Почему? |
 | respawn_anchor | Якорь возрождения | 1 |  | ingredients, look | В Незере кровать взрывается. Как здесь вернуться к жизни? |
+| bf_pirates | Пираты | 7 | pirate_captain, crossbow_pirate, pirate_rook | look, pickup | На берегу кричат и стреляют из арбалетов. Это не разбойники. |
+| bf_kraken | Неракисс, кракен | 4 | kraken, kraken_tentacle, kraken_cannon | look, pickup | Вода под лодкой вдруг потемнела. |
+| bf_sandworm | Сирок, песчаный червь | 1 | sandworm, sand_column | look, pickup | Песок в пустыне дрожит, хотя ветра нет. |
+| bf_yeti | Скор, йети | 1 | yeti, frozen_skeleton, ice_spike, glacial_shove | look, pickup | В снегу следы шире человеческих. |
+| bf_ashlord | Эшлорд, адский дракон | 9 | infernal_dragon, dragon_guard_sword, flaming_skeleton_guard_sword, flaming_skeleton_guard_fireball | look, pickup | Над лавой кружит тень с огненными крыльями. |
+| bf_helvar | Хельвар, рыцарь подземья | 8 | underworld_knight, soul_knight_wither_skeleton, soul_skeleton, ghost_tentacle, rift | look, pickup | За ржавой решёткой арены горят синие свечи. |
+| ln_cultists | Культ пиглинов | 6 | piglin_cultist, piglin_cultist_leader, cultist_rider, gilded_cultist, zombie_piglin_cultist, zombie_piglin_cultist_leader, zombie_cultist_rider | look, pickup | В Незере пиглины поют у костра. Это не похоже на торговлю. |
+| ln_executioners | Палачи | 3 | piglin_executioner, basalt_executioner | look, pickup | Где-то в дельтах базальта стучит топор. |
+| ln_furnace | Живые печи | 3 | the_furnace, soul_furnace, ember, soul_ember | look, pickup | В пустоши кто-то раздувает огромный горн. |
+| ln_mushlins | Грибной народ | 8 | mushlin_king, warped_mushlin_king, mushlin_bumper | look, pickup | Грибы в лесу Незера шевелятся сами. |
+| ln_ghosts | Призраки Незера | 6 | piglin_ghost, guzzleghast, spirit, pottergeist, revenant_skeleton, glider, crimson_walker | look, pickup | Горшок сам упал с полки. Тут кто-то есть. |
+| am_predators | Хищники дальних земель | 9 | grizzly_bear, tiger, komodo_dragon, rattlesnake, anaconda, crocodile, caiman, snow_leopard, gorilla, rhinoceros, tasmanian_devil, dropbear, froststalker | look, pickup | В высокой траве что-то крупное смотрит на тебя. |
+| am_sea | Хищники моря | 9 | hammerhead_shark, frilled_shark, orca, giant_squid, cachalot_whale, mantis_shrimp, alligator_snapping_turtle, skelewag | look, pickup | Над водой мелькнул плавник. |
+| am_caves | Твари подземелий | 9 | centipede_head, cockroach, underminer, murmur, skreecher | look, pickup | В темноте кто-то ползёт на сотне ног. |
+| am_nether | Звери Незера | 13 | crimson_mosquito, warped_mosco, soul_vulture, straddler, stradpole, laviathan, bone_serpent, warped_toad, tusklin | look, pickup | Над лавой звенит огромный комар. |
+| am_sky | Ветра и небо | 7 | guster, tarantula_hawk, bald_eagle, farseer | look, pickup | Песок вдруг закрутился столбом и пошёл на тебя. |
+| am_animals | Звери дальних земель | 17 | moose, bison, elephant, kangaroo, emu, gazelle, capuchin_monkey, gelada_monkey, raccoon, seal, lobster, catfish, roadrunner | ingredients, pickup, look_player | Это не корова. Что это за зверь? |
+| co_tools | Медные инструменты | 10 |  | ingredients, look_player | Меди много, а инструментов из неё нет. Почему? |
+| co_gear | Медное снаряжение | 6 |  | ingredients, look_player | Медь можно носить на себе? |
+| co_workshop | Медная мастерская | 82 |  | ingredients, look | Медь зеленеет под дождём. Что из неё ещё сделать? |
 
-## Стадия 3 «Самосознание» — 56
+## Стадия 3 «Самосознание» — 69
 
 | id | Название | Предметов | Мобы | Как изучить | Подсказка |
 |---|---|---|---|---|---|
@@ -216,8 +236,21 @@
 | wither | Иссушитель | 1 | wither | ingredients, pickup, look_player | Три чёрных черепа. Что будет, если их сложить? |
 | beacon | Маяк | 1 |  | ingredients, look | Звезда иссушителя ещё светится. Что она может? |
 | conduit | Морской проводник | 3 | elder_guardian, guardian | ingredients, pickup, look_player | В сундуке на дне — сердце, которое бьётся. |
+| ia_firearms | Пороховое оружие | 13 |  | ingredients, look_player | Порох взрывается сам. А если запереть его в трубе? |
+| ia_modifiers | Оружейные доработки | 30 |  | ingredients, look_player | Ружьё стреляет, но мажет. Что, если его доработать? |
+| ia_gunslingers | Стрелки | 2 | gunslinger, illificer | look, pickup | Из-за угла хлопнул выстрел. Это не скелет. |
+| am_void_worm | Червь пустоты | 7 | void_worm, void_portal | look, pickup | Под островами Края что-то длинное прорезало пустоту. |
+| am_end | Жизнь Края | 5 | spectre, enderiophage, cosmic_cod, cosmaw, endergrade, mimicube | look, pickup | Над островами Края проплыл прозрачный скат. |
+| ac_magnetic | Магнитные пещеры | 41 | teletor, magnetron, boundroid, ferrouslime, notor | ingredients, pickup, look_player | Компас здесь крутится без остановки. |
+| ac_primordial | Первобытные пещеры | 59 | subterranodon, vallumraptor, grottoceratops, trilocaris, tremorsaurus, relicheirus, atlatitan | ingredients, pickup, look_player | Под землёй светит солнце, а на стене — рисунок огромного зверя. |
+| ac_luxtructosaurus | Люкструктозавр | 1 | luxtructosaurus, tephra | look, pickup | В глубине первобытных пещер дрожит земля, и пахнет лавой. |
+| ac_abyssal | Бездна | 33 | deep_one, deep_one_knight, deep_one_mage, mine_guardian, lanternfish, sea_pig, tripodfish, gossamer_worm | ingredients, pickup, look_player | Дно океана уходит вниз, и туда не доходит свет. |
+| ac_hullbreaker | Пожиратель кораблей | 1 | hullbreaker | look, pickup | В темноте бездны загорелись два огромных глаза. |
+| ac_forlorn | Забытые пустоты | 45 | underzealot, watcher, corrodent, vesper, gloomoth, forsaken | ingredients, pickup, look_player | Факел здесь светит вполовину, а из темноты шепчут. |
+| ac_candy | Сахарная полость | 66 | caniac, gumbeeper, candicorn, gum_worm, caramel_cube, gummy_bear, licowitch, gingerbread_man | ingredients, pickup, look_player | Из трещины в скале пахнет ванилью. |
+| viva_shield | Щит | 1 |  | ingredients, look | Война идёт и к нашему дому. Можно ли его накрыть? |
 
-## Стадия 4 «Понимание» — 82
+## Стадия 4 «Понимание» — 89
 
 | id | Название | Предметов | Мобы | Как изучить | Подсказка |
 |---|---|---|---|---|---|
@@ -303,6 +336,13 @@
 | spore_food | Еда из заражённых | 20 |  | ingredients, look_player | Мясо заражённых пахнет… съедобно? |
 | inquisition | Инквизиция | 24 |  | ingredients, pickup, look_player | Люди в чёрных доспехах жгут заражённое поле. |
 | orion_machines | Машины ОРИОНа | 9 | scout_drone, infantry_light, infantry_heavy, sniper, tank, helicopter, mech_walker, swarm_unit, core_guardian | look, pickup | Над лесом жужжит дрон. На нём тот же знак, что на обломках. |
+| ac_toxic | Токсичные пещеры | 69 | nucleeper, radgill, brainiac, gammaroach, raycat, nuclear_bomb | ingredients, pickup, look_player | Под землёй светится зелёным, и в горле першит. |
+| ac_tremorzilla | Тремордзилла | 1 | tremorzilla | look, pickup | В токсичных пещерах лежит огромное яйцо, и оно тёплое. |
+| cgs_metals | Свинец, сталь и селитра | 17 |  | ingredients, pickup, look_player | Чем зарядить ружьё, если пороха мало? |
+| cgs_ammo | Патроны | 22 |  | ingredients, look_player | Пуля, порох, гильза. Как собрать их вместе? |
+| cgs_guns | Оружейная мастерская | 37 |  | ingredients, look_player | Механизмы крутятся сами. А могут они стрелять? |
+| cgs_explosives | Гранаты и ракеты | 6 |  | ingredients, look_player | Если порох запереть в железо и бросить? |
+| viva_shield_heavy | Большие щиты | 2 |  | ingredients, look | Малый купол уже не накрывает весь дом. |
 
 ## Стадия 5 «Озарение» — 14
 

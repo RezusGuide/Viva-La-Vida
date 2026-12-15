@@ -1,0 +1,28 @@
+{
+  "name": "vivacore.knowledge.bf_pirates",
+  "stage": "pervye_shagi",
+  "items": [
+    "block_factorys_bosses:pirate_saber",
+    "block_factorys_bosses:ship_lantern",
+    "block_factorys_bosses:ship_steering_wheel",
+    "block_factorys_bosses:rope_roll",
+    "block_factorys_bosses:cannonball",
+    "block_factorys_bosses:coin_pile",
+    "block_factorys_bosses:net"
+  ],
+  "entities": [
+    "block_factorys_bosses:pirate_captain",
+    "block_factorys_bosses:crossbow_pirate",
+    "block_factorys_bosses:pirate_rook"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.bf_pirates.hint",
+  "text": "vivacore.knowledge.bf_pirates.text"
+}

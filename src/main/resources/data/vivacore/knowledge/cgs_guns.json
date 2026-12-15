@@ -1,0 +1,53 @@
+{
+  "name": "vivacore.knowledge.cgs_guns",
+  "stage": "ponimanie",
+  "items": [
+    "cgs:revolver",
+    "cgs:shotgun",
+    "cgs:shotgun_drum",
+    "cgs:shotgun_long_barrel",
+    "cgs:shotgun_pump",
+    "cgs:shotgun_spread_barrel",
+    "cgs:gatling",
+    "cgs:gatling_drum",
+    "cgs:flintlock",
+    "cgs:flintlock_chambers",
+    "cgs:flintlock_long_barrel",
+    "cgs:nailgun",
+    "cgs:nailgun_splitter",
+    "cgs:launcher",
+    "cgs:launcher_auto",
+    "cgs:blazegun",
+    "cgs:ballistazooka",
+    "cgs:scope",
+    "cgs:stock",
+    "cgs:blunderbuss_barrel",
+    "cgs:blunderbuss_barrel_long",
+    "cgs:long_barrel",
+    "cgs:hammer",
+    "cgs:hammer_chamber",
+    "cgs:hammer_diamond",
+    "cgs:hammer_iron",
+    "cgs:hammer_netherite",
+    "cgs:hammer_stone",
+    "cgs:auto_fire",
+    "cgs:bayonet",
+    "cgs:big_bayonet",
+    "cgs:steam_engine",
+    "cgs:spear",
+    "cgs:axe_diamond",
+    "cgs:axe_iron",
+    "cgs:axe_netherite",
+    "cgs:axe_stone"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.cgs_guns.hint",
+  "text": "vivacore.knowledge.cgs_guns.text"
+}

@@ -621,11 +621,24 @@ public final class VivaConfig {
                         "naturescompass=pervye_shagi", "tinyredstone=pervye_shagi",
                         "simplest_paxels=pervye_shagi", "trashcans=pervye_shagi", "immersive_paintings=pervye_shagi",
                         "dummmmmmy=pervye_shagi", "simple_trowel=pervye_shagi", "measurements=pervye_shagi",
+                        // стадия 2 — новые моды задачи 19 (боссы, Незер, звери, медь); Край Alex's Mobs и Alex's Caves — 3
+                        "block_factorys_bosses=pervye_shagi", "luminous_nether=pervye_shagi", "alexsmobs=pervye_shagi",
+                        "copperoverthrow=pervye_shagi", "alexsmobs:void_worm_beak=samosoznanie",
+                        "alexsmobs:void_worm_eye=samosoznanie", "alexsmobs:void_worm_mandible=samosoznanie",
+                        "alexsmobs:void_worm_effigy=samosoznanie", "alexsmobs:dimensional_carver=samosoznanie",
+                        "alexsmobs:shattered_dimensional_carver=samosoznanie", "alexsmobs:mysterious_worm=samosoznanie",
+                        "alexsmobs:spectre_sail=samosoznanie", "alexsmobs:enderiophage_rocket=samosoznanie",
+                        "alexsmobs:ender_residue=samosoznanie", "alexsmobs:cosmic_cod=samosoznanie",
+                        "alexsmobs:cosmic_cod_bucket=samosoznanie", "alexsmobs:endolocator=samosoznanie",
+                        "alexsmobs:chorus_on_a_stick=samosoznanie", "alexsmobs:end_pirate_anchor=samosoznanie",
+                        "alexsmobs:end_pirate_anchor_winch=samosoznanie", "alexsmobs:end_pirate_door=samosoznanie",
+                        "alexsmobs:end_pirate_flag=samosoznanie", "alexsmobs:end_pirate_ship_wheel=samosoznanie",
+                        "alexsmobs:end_pirate_trapdoor=samosoznanie", "alexscaves=samosoznanie",
                         // стадия 3 — Create и его дополнения
                         "create*=samosoznanie", "copycats=samosoznanie", "bits_n_bobs=samosoznanie", "bits_n_tracks=samosoznanie",
                         "bellsandwhistles=samosoznanie", "dndecor=samosoznanie", "dndesires=samosoznanie", "gnkinetics=samosoznanie",
                         "sliceanddice=samosoznanie", "escalated=samosoznanie", "mechanical_botany=samosoznanie",
-                        "rubberworks=samosoznanie", "irons_arms_n_artifice=samosoznanie", "creatorsword=samosoznanie",
+                        "rubberworks=samosoznanie", "irons_artifice=samosoznanie", "creatorsword=samosoznanie",
                         "extra_gauges=samosoznanie", "azimuth=samosoznanie", "deployer=samosoznanie", "copycatplusadditions=samosoznanie",
                         // стадия 4 — латунь и всё после
                         "create:brass_ingot=ponimanie", "create:brass_nugget=ponimanie", "create:brass_sheet=ponimanie",
@@ -651,6 +664,30 @@ public final class VivaConfig {
                         "create_flight_control=ponimanie", "createthrusters=ponimanie", "create_hypertube=ponimanie",
                         "create_mobile_packages=ponimanie", "create_tweaked_controllers=ponimanie", "createtransmission=ponimanie",
                         "create_pattern_schematics=ponimanie", "createshufflefilter=ponimanie", "sim_copycats=ponimanie",
+                        // стадия 4 — токсичные пещеры Alex's Caves (задача 19)
+                        "alexscaves:radrock=ponimanie", "alexscaves:radrock_slab=ponimanie",
+                        "alexscaves:radrock_stairs=ponimanie", "alexscaves:radrock_wall=ponimanie",
+                        "alexscaves:radrock_bricks=ponimanie", "alexscaves:radrock_brick_slab=ponimanie",
+                        "alexscaves:radrock_brick_stairs=ponimanie", "alexscaves:radrock_brick_wall=ponimanie",
+                        "alexscaves:radrock_chiseled=ponimanie", "alexscaves:radrock_uranium_ore=ponimanie",
+                        "alexscaves:acidic_radrock=ponimanie", "alexscaves:uranium=ponimanie",
+                        "alexscaves:uranium_shard=ponimanie", "alexscaves:uranium_rod=ponimanie",
+                        "alexscaves:block_of_uranium=ponimanie", "alexscaves:acid_bucket=ponimanie",
+                        "alexscaves:hazmat_mask=ponimanie", "alexscaves:hazmat_chestplate=ponimanie",
+                        "alexscaves:hazmat_leggings=ponimanie", "alexscaves:hazmat_boots=ponimanie",
+                        "alexscaves:hazmat_block=ponimanie", "alexscaves:hazmat_warning_block=ponimanie",
+                        "alexscaves:hazmat_skull_block=ponimanie", "alexscaves:nuclear_bomb=ponimanie",
+                        "alexscaves:nuclear_furnace=ponimanie", "alexscaves:nuclear_furnace_component=ponimanie",
+                        "alexscaves:nuclear_siren=ponimanie", "alexscaves:fissile_core=ponimanie",
+                        "alexscaves:radon_bottle=ponimanie", "alexscaves:radgill=ponimanie",
+                        "alexscaves:radgill_bucket=ponimanie", "alexscaves:cooked_radgill=ponimanie",
+                        "alexscaves:toxic_paste=ponimanie", "alexscaves:unrefined_waste=ponimanie",
+                        "alexscaves:waste_drum=ponimanie", "alexscaves:green_soylent=ponimanie",
+                        "alexscaves:remote_detonator=ponimanie", "alexscaves:raygun=ponimanie",
+                        "alexscaves:tremorzilla_egg=ponimanie", "alexscaves:sulfur=ponimanie",
+                        "alexscaves:sulfur_bud_small=ponimanie", "alexscaves:sulfur_bud_medium=ponimanie",
+                        "alexscaves:sulfur_bud_large=ponimanie", "alexscaves:sulfur_cluster=ponimanie",
+                        "alexscaves:spelunkie=ponimanie",
                         // стадия 5 — атом
                         "createnuclear=ozarenie"),
                         () -> "minecraft:stick=rozhdenie", o -> o instanceof String);
@@ -803,6 +840,46 @@ public final class VivaConfig {
         WORLD_KEEP_INVENTORY = BUILDER.comment("При каждом запуске сервера включать keepInventory (Батыр 15.12: вещи после смерти остаются,",
                         "модов-могил нет). false — правило не трогаем, оператор ставит сам")
                 .define("keepInventory", true);
+        BUILDER.pop();
+    }
+
+    // --- shield: блоки-щиты (задача 19, п. 4) ---
+    public static final ModConfigSpec.IntValue[] SHIELD_RADIUS = new ModConfigSpec.IntValue[3];
+    public static final ModConfigSpec.DoubleValue[] SHIELD_STRESS = new ModConfigSpec.DoubleValue[3];
+    public static final ModConfigSpec.IntValue[] SHIELD_STAGE = new ModConfigSpec.IntValue[3];
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> SHIELD_HOSTILE_PROJECTILES;
+    public static final ModConfigSpec.IntValue SHIELD_MIN_RPM, SHIELD_SCAN_INTERVAL, SHIELD_RING_INTERVAL;
+    public static final ModConfigSpec.DoubleValue SHIELD_FLYER_DAMAGE;
+
+    static {
+        BUILDER.comment("Блоки-щиты: купол над базой. Работают от вращения Create (вал снизу) и берут нагрузку SU,",
+                "как механизмы Create. В радиусе включённого щита мобы не ломают блоки, взрывы не трогают блоки,",
+                "вражеские снаряды гаснут, летающие машины ОРИОНа получают урон").push("shield");
+        String[] names = {"small", "medium", "large"};
+        int[] radius = {16, 32, 48};
+        double[] stress = {8, 16, 32};
+        int[] stage = {3, 4, 5};
+        for (int i = 0; i < 3; i++) {
+            BUILDER.push(names[i]);
+            SHIELD_RADIUS[i] = BUILDER.comment("Радиус купола, блоки (шар вокруг блока)").defineInRange("radius", radius[i], 1, 256);
+            SHIELD_STRESS[i] = BUILDER.comment("Нагрузка, SU на 1 об/мин (как у механизмов Create: при 64 об/мин — ×64)")
+                    .defineInRange("stressPerRpm", stress[i], 0.0, 1024.0);
+            SHIELD_STAGE[i] = BUILDER.comment("С какой стадии сервера щит включается (раньше — стоит, но молчит)")
+                    .defineInRange("stage", stage[i], 1, 5);
+            BUILDER.pop();
+        }
+        SHIELD_MIN_RPM = BUILDER.comment("Щит включён, если вал крутится не медленнее, об/мин, и сеть не перегружена")
+                .defineInRange("minRpm", 32, 1, 256);
+        SHIELD_SCAN_INTERVAL = BUILDER.comment("Как часто искать вражеские снаряды и машины внутри купола, тики")
+                .defineInRange("scanInterval", 2, 1, 40);
+        SHIELD_FLYER_DAMAGE = BUILDER.comment("Урон летающей машине ОРИОНа внутри купола, в секунду")
+                .defineInRange("flyerDamagePerSecond", 4.0, 0.0, 1000.0);
+        SHIELD_HOSTILE_PROJECTILES = BUILDER.comment("Снаряды, которые щит гасит всегда, даже без хозяина-врага (id типа сущности).",
+                        "Остальные гаснут, если их выпустил враждебный моб или машина ОРИОНа")
+                .defineListAllowEmpty("hostileProjectiles", java.util.List.of("minecraft:fireball", "minecraft:small_fireball",
+                        "minecraft:wither_skull", "minecraft:dragon_fireball", "minecraft:shulker_bullet"), () -> "", o -> o instanceof String);
+        SHIELD_RING_INTERVAL = BUILDER.comment("Как часто показывать границу купола частицами, тики (0 — не показывать)")
+                .defineInRange("ringInterval", 40, 0, 1200);
         BUILDER.pop();
     }
 
@@ -1021,6 +1098,15 @@ public final class VivaConfig {
     public static java.util.List<? extends String> knowledgeResultSlots() { return c(KNOWLEDGE_RESULT_SLOTS); }
     public static int knowledgeNoteLength() { return i(KNOWLEDGE_NOTE_LENGTH); }
     public static boolean worldKeepInventory() { return c(WORLD_KEEP_INVENTORY); }
+    public static int shieldRadius(int tier) { return i(SHIELD_RADIUS[tier]); }
+    public static double shieldStress(int tier) { return d(SHIELD_STRESS[tier]); }
+    public static int shieldMinRpm() { return i(SHIELD_MIN_RPM); }
+    public static int shieldScanInterval() { return i(SHIELD_SCAN_INTERVAL); }
+    public static double shieldFlyerDamage() { return d(SHIELD_FLYER_DAMAGE); }
+    public static int shieldRingInterval() { return i(SHIELD_RING_INTERVAL); }
+    public static int shieldStage(int tier) { return i(SHIELD_STAGE[tier]); }
+    @SuppressWarnings("unchecked")
+    public static java.util.List<String> shieldHostileProjectiles() { return (java.util.List<String>) (java.util.List<?>) SHIELD_HOSTILE_PROJECTILES.get(); }
     /** Доля знаний стадии для испытания, %. */
     public static int knowledgeTrialPercent(int stage) {
         java.util.List<? extends Integer> list = c(KNOWLEDGE_TRIAL_PERCENT);

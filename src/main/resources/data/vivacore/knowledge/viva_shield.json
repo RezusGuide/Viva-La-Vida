@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.viva_shield",
+  "stage": "samosoznanie",
+  "items": [
+    "vivacore:shield_small"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.viva_shield.hint",
+  "text": "vivacore.knowledge.viva_shield.text"
+}

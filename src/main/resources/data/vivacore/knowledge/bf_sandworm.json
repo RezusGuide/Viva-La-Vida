@@ -1,0 +1,21 @@
+{
+  "name": "vivacore.knowledge.bf_sandworm",
+  "stage": "pervye_shagi",
+  "items": [
+    "block_factorys_bosses:sandworm_gauntlet"
+  ],
+  "entities": [
+    "block_factorys_bosses:sandworm",
+    "block_factorys_bosses:sand_column"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.bf_sandworm.hint",
+  "text": "vivacore.knowledge.bf_sandworm.text"
+}

@@ -1,0 +1,23 @@
+{
+  "name": "vivacore.knowledge.bf_yeti",
+  "stage": "pervye_shagi",
+  "items": [
+    "block_factorys_bosses:ice_gauntlet"
+  ],
+  "entities": [
+    "block_factorys_bosses:yeti",
+    "block_factorys_bosses:frozen_skeleton",
+    "block_factorys_bosses:ice_spike",
+    "block_factorys_bosses:glacial_shove"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.bf_yeti.hint",
+  "text": "vivacore.knowledge.bf_yeti.text"
+}

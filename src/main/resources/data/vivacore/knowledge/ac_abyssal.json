@@ -1,0 +1,62 @@
+{
+  "name": "vivacore.knowledge.ac_abyssal",
+  "stage": "samosoznanie",
+  "items": [
+    "alexscaves:abyssmarine",
+    "alexscaves:abyssmarine_brick_slab",
+    "alexscaves:abyssmarine_brick_stairs",
+    "alexscaves:abyssmarine_brick_wall",
+    "alexscaves:abyssmarine_bricks",
+    "alexscaves:abyssmarine_pillar",
+    "alexscaves:abyssmarine_slab",
+    "alexscaves:abyssmarine_stairs",
+    "alexscaves:abyssmarine_tiles",
+    "alexscaves:abyssmarine_wall",
+    "alexscaves:diving_boots",
+    "alexscaves:diving_chestplate",
+    "alexscaves:diving_helmet",
+    "alexscaves:diving_leggings",
+    "alexscaves:depth_charge",
+    "alexscaves:ink_bomb",
+    "alexscaves:glow_ink_bomb",
+    "alexscaves:mussel",
+    "alexscaves:cooked_mussel",
+    "alexscaves:pearl",
+    "alexscaves:block_of_pearl",
+    "alexscaves:lanternfish",
+    "alexscaves:cooked_lanternfish",
+    "alexscaves:tripodfish",
+    "alexscaves:cooked_tripodfish",
+    "alexscaves:submarine",
+    "alexscaves:deep_sea_sushi_roll",
+    "alexscaves:ortholance",
+    "alexscaves:magic_conch",
+    "alexscaves:sea_staff",
+    "alexscaves:marine_snow",
+    "alexscaves:copper_valve",
+    "alexscaves:drain"
+  ],
+  "entities": [
+    "alexscaves:deep_one",
+    "alexscaves:deep_one_knight",
+    "alexscaves:deep_one_mage",
+    "alexscaves:mine_guardian",
+    "alexscaves:lanternfish",
+    "alexscaves:sea_pig",
+    "alexscaves:tripodfish",
+    "alexscaves:gossamer_worm"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.ac_abyssal.hint",
+  "text": "vivacore.knowledge.ac_abyssal.text"
+}

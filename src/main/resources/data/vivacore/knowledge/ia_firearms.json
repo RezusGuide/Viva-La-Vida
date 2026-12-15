@@ -1,0 +1,29 @@
+{
+  "name": "vivacore.knowledge.ia_firearms",
+  "stage": "samosoznanie",
+  "items": [
+    "irons_artifice:flintlock",
+    "irons_artifice:musket",
+    "irons_artifice:arquebus",
+    "irons_artifice:blunderbuss",
+    "irons_artifice:blackpowder_revolver",
+    "irons_artifice:six_shooter",
+    "irons_artifice:clockwork_rifle",
+    "irons_artifice:bullet",
+    "irons_artifice:bullet_box",
+    "irons_artifice:blackpowder",
+    "irons_artifice:clockwork_components",
+    "irons_artifice:mechanical_components",
+    "irons_artifice:simple_mechanical_components"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.ia_firearms.hint",
+  "text": "vivacore.knowledge.ia_firearms.text"
+}

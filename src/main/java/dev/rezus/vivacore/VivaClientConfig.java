@@ -42,7 +42,16 @@ public final class VivaClientConfig {
                 .comment("Символ Живы на знамёнах: 1 — ветвь, 2 — солнце и росток, 3 — колосья")
                 .defineInRange("emblem", DEFAULT_EMBLEM, 1, 3);
         BUILDER.pop();
+        BUILDER.comment("Купол щита (задача 19)").push("shield");
+        SHIELD_DOME_ALPHA = BUILDER.comment("Непрозрачность купола, 0 — купол не рисуется")
+                .defineInRange("domeAlpha", 0.12, 0.0, 1.0);
+        SHIELD_DOME_SEGMENTS = BUILDER.comment("Сегментов по кругу (меньше — быстрее, угловатее)")
+                .defineInRange("domeSegments", 32, 8, 128);
+        BUILDER.pop();
     }
+
+    public static final ModConfigSpec.DoubleValue SHIELD_DOME_ALPHA;
+    public static final ModConfigSpec.IntValue SHIELD_DOME_SEGMENTS;
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 
@@ -57,6 +66,9 @@ public final class VivaClientConfig {
     public static double tracerWidth() { return d(TRACER_WIDTH); }
     public static double muzzleFlashSize() { return d(FLASH_SIZE); }
     public static double hideNearCamera() { return d(NEAR_CAMERA); }
+
+    public static double shieldDomeAlpha() { return d(SHIELD_DOME_ALPHA); }
+    public static int shieldDomeSegments() { return SPEC.isLoaded() ? SHIELD_DOME_SEGMENTS.get() : SHIELD_DOME_SEGMENTS.getDefault(); }
 
     public static int tabletEmblem() { return SPEC.isLoaded() ? TABLET_EMBLEM.get() : TABLET_EMBLEM.getDefault(); }
 

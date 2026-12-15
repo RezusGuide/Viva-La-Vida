@@ -1,0 +1,31 @@
+{
+  "name": "vivacore.knowledge.ln_cultists",
+  "stage": "pervye_shagi",
+  "items": [
+    "luminous_nether:gold_cultist_axe",
+    "luminous_nether:ritual_table",
+    "luminous_nether:ritual_tome",
+    "luminous_nether:gilded_bundle",
+    "luminous_nether:cultist_armor_trim",
+    "luminous_nether:gilded_piglin_trophy"
+  ],
+  "entities": [
+    "luminous_nether:piglin_cultist",
+    "luminous_nether:piglin_cultist_leader",
+    "luminous_nether:cultist_rider",
+    "luminous_nether:gilded_cultist",
+    "luminous_nether:zombie_piglin_cultist",
+    "luminous_nether:zombie_piglin_cultist_leader",
+    "luminous_nether:zombie_cultist_rider"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.ln_cultists.hint",
+  "text": "vivacore.knowledge.ln_cultists.text"
+}

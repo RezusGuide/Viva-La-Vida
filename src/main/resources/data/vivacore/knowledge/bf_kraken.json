@@ -1,0 +1,25 @@
+{
+  "name": "vivacore.knowledge.bf_kraken",
+  "stage": "pervye_shagi",
+  "items": [
+    "block_factorys_bosses:kraken_tooth",
+    "block_factorys_bosses:kraken_trident",
+    "block_factorys_bosses:undying_tentacle",
+    "block_factorys_bosses:kraken_cannon_item"
+  ],
+  "entities": [
+    "block_factorys_bosses:kraken",
+    "block_factorys_bosses:kraken_tentacle",
+    "block_factorys_bosses:kraken_cannon"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.bf_kraken.hint",
+  "text": "vivacore.knowledge.bf_kraken.text"
+}

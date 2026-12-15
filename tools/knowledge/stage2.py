@@ -466,3 +466,149 @@ def build(b, S):
     k("respawn_anchor", S, ["respawn_anchor"], BLOCK,
       ("Якорь возрождения", "Вернуться к жизни прямо в Незере, где кровать взрывается.", "В Незере кровать взрывается. Как здесь вернуться к жизни?"),
       ("Respawn Anchor", "Come back to life right in the Nether, where a bed explodes.", "In the Nether a bed explodes. How do you come back to life here?"))
+
+    # ===== задача 19: новые моды стадии 2 =====
+    # --- Bosses'Rise: боссы и их свита ---
+    BF = "block_factorys_bosses:"
+    k("bf_pirates", S, [BF + "pirate_saber", BF + "ship_lantern", BF + "ship_steering_wheel", BF + "rope_roll", BF + "cannonball",
+                        BF + "coin_pile", BF + "net"], MOB,
+      ("Пираты", "Капитан, арбалетчики и громила — команда разбитого корабля. Саблю капитана стоит забрать.",
+       "На берегу кричат и стреляют из арбалетов. Это не разбойники."),
+      ("Pirates", "A captain, crossbowmen and a brute — the crew of a wrecked ship. The captain's saber is worth taking.",
+       "Someone on the shore shouts and fires crossbows. These are not raiders."),
+      entities=[BF + "pirate_captain", BF + "crossbow_pirate", BF + "pirate_rook"])
+    k("bf_kraken", S, [BF + "kraken_tooth", BF + "kraken_trident", BF + "undying_tentacle", BF + "kraken_cannon_item"], MOB,
+      ("Неракисс, кракен", "Щупальца из глубины топят лодки. Его зуб и трезубец бьют сильнее любой стали.",
+       "Вода под лодкой вдруг потемнела."),
+      ("Nerakyss, the Kraken", "Tentacles from the deep sink boats. Its tooth and trident hit harder than any steel.",
+       "The water under the boat suddenly went dark."),
+      entities=[BF + "kraken", BF + "kraken_tentacle", BF + "kraken_cannon"])
+    k("bf_sandworm", S, [BF + "sandworm_gauntlet"], MOB,
+      ("Сирок, песчаный червь", "Огромный червь под барханами: слушает шаги и выныривает под ногами.",
+       "Песок в пустыне дрожит, хотя ветра нет."),
+      ("Sirok, the Sandworm", "A huge worm under the dunes: it listens for footsteps and bursts out under your feet.",
+       "The desert sand trembles, though there is no wind."),
+      entities=[BF + "sandworm", BF + "sand_column"])
+    k("bf_yeti", S, [BF + "ice_gauntlet"], MOB,
+      ("Скор, йети", "Хозяин ледяных пещер: швыряет глыбы льда, а его кулак замораживает.", "В снегу следы шире человеческих."),
+      ("Skor, the Yeti", "The master of the ice caves: it hurls blocks of ice, and its fist freezes.", "Footprints in the snow, wider than a man's."),
+      entities=[BF + "yeti", BF + "frozen_skeleton", BF + "ice_spike", BF + "glacial_shove"])
+    k("bf_ashlord", S, [BF + "dragon_bone", BF + "dragon_bones_*", BF + "dragon_skull", BF + "dragon_shank", BF + "dragon_guard_shield",
+                        BF + "dragon_banner", BF + "enhanced_shield"], MOB,
+      ("Эшлорд, адский дракон", "Дракон из пепла и его горящая стража. Из его костей выходит броня, которую не берёт огонь.",
+       "Над лавой кружит тень с огненными крыльями."),
+      ("Ashlord, the Infernal Dragon", "A dragon of ash and its burning guard. Its bones make armor that fire cannot touch.",
+       "A shadow with fiery wings circles over the lava."),
+      entities=[BF + "infernal_dragon", BF + "dragon_guard_sword", BF + "flaming_skeleton_guard_sword",
+                BF + "flaming_skeleton_guard_fireball"])
+    k("bf_helvar", S, [BF + "knight_helmet", BF + "knight_chestplate", BF + "knight_leggings", BF + "knight_boots", BF + "knight_sword",
+                       BF + "underworld_arena_key", BF + "warrior_sword", BF + "large_sword"], MOB,
+      ("Хельвар, рыцарь подземья", "Рыцарь, открывающий разломы. С ним — иссушенные рыцари и души скелетов.",
+       "За ржавой решёткой арены горят синие свечи."),
+      ("Helvar, the Underworld Knight", "A knight who opens rifts. With him — wither knights and skeleton souls.",
+       "Behind the rusty arena bars, blue candles burn."),
+      entities=[BF + "underworld_knight", BF + "soul_knight_wither_skeleton", BF + "soul_skeleton", BF + "ghost_tentacle", BF + "rift"])
+    # --- LUMINOUS: NETHER — культисты, палачи, печи, грибы, призраки ---
+    LN = "luminous_nether:"
+    k("ln_cultists", S, [LN + "gold_cultist_axe", LN + "ritual_table", LN + "ritual_tome", LN + "gilded_bundle", LN + "cultist_armor_trim",
+                         LN + "gilded_piglin_trophy"], MOB,
+      ("Культ пиглинов", "Пиглины в золоте молятся у алтарей и ездят верхом. Их вожак сильнее любого брута.",
+       "В Незере пиглины поют у костра. Это не похоже на торговлю."),
+      ("Piglin Cult", "Gilded piglins pray at altars and ride mounts. Their leader is stronger than any brute.",
+       "In the Nether, piglins chant by a fire. It does not look like trade."),
+      entities=[LN + "piglin_cultist", LN + "piglin_cultist_leader", LN + "cultist_rider", LN + "gilded_cultist", LN + "zombie_piglin_cultist",
+                LN + "zombie_piglin_cultist_leader", LN + "zombie_cultist_rider"])
+    k("ln_executioners", S, [LN + "executioner_hood_helmet", LN + "executioner_trophy", LN + "basalt_exectioner_trophy"], MOB,
+      ("Палачи", "Пиглин с топором и базальтовый великан. Бьют редко, но насмерть.", "Где-то в дельтах базальта стучит топор."),
+      ("Executioners", "A piglin with an axe and a basalt giant. They hit rarely, but to kill.", "Somewhere in the basalt deltas an axe is knocking."),
+      entities=[LN + "piglin_executioner", LN + "basalt_executioner"])
+    k("ln_furnace", S, [LN + "furnace_trophy", LN + "soul_furnace_trophy", LN + "molten_coal"], MOB,
+      ("Живые печи", "Печь из камня и огня, а за ней — синяя печь душ. Вокруг них пляшут угольки.",
+       "В пустоши кто-то раздувает огромный горн."),
+      ("Living Furnaces", "A furnace of stone and fire, and after it — a blue soul furnace. Embers dance around them.",
+       "In the wastes someone is fanning a huge forge."),
+      entities=[LN + "the_furnace", LN + "soul_furnace", LN + "ember", LN + "soul_ember"])
+    k("ln_mushlins", S, [LN + "mushlin_king_trophy", LN + "warped_mushlin_king_trophy", LN + "golden_mushroom", LN + "golden_stew",
+                         LN + "popshroom", LN + "popshroom_juice", LN + "raw_mushroom_protein", LN + "cooked_mushroom_protein"], MOB,
+      ("Грибной народ", "Грибники Незера и их короли — багряный и искажённый. Прыгуны отбрасывают далеко.",
+       "Грибы в лесу Незера шевелятся сами."),
+      ("Mushlins", "The mushroom folk of the Nether and their kings — crimson and warped. Bumpers throw you far.",
+       "The mushrooms in the Nether forest move on their own."),
+      entities=[LN + "mushlin_king", LN + "warped_mushlin_king", LN + "mushlin_bumper"])
+    k("ln_ghosts", S, [LN + "ectoplasm_ball", LN + "ghostly_essence", LN + "soul_bone", LN + "soul_bone_block", LN + "ghost_lantern",
+                       LN + "torn_rag"], MOB,
+      ("Призраки Незера", "Духи пиглинов, обжора-призрак, полтергейст в горшках, ходячие багряные туши и мёртвые всадники.",
+       "Горшок сам упал с полки. Тут кто-то есть."),
+      ("Nether Ghosts", "Piglin spirits, a greedy ghost, a poltergeist in pots, walking crimson carcasses and revenants.",
+       "A pot fell off the shelf by itself. Someone is here."),
+      entities=[LN + "piglin_ghost", LN + "guzzleghast", LN + "spirit", LN + "pottergeist", LN + "revenant_skeleton", LN + "glider",
+                LN + "crimson_walker"])
+    # --- Alex's Mobs Continued: звери и хищники ---
+    AM = "alexsmobs:"
+    k("am_predators", S, [AM + "bear_fur", AM + "bear_dust", AM + "crocodile_scute", AM + "crocodile_chestplate", AM + "rattlesnake_rattle",
+                          AM + "komodo_spit", AM + "komodo_spit_bottle", AM + "shed_snake_skin", AM + "dropbear_claw"], MOB,
+      ("Хищники дальних земель", "Медведь, тигр, комодский варан, гремучник, анаконда, крокодилы — и сумчатый дьявол.",
+       "В высокой траве что-то крупное смотрит на тебя."),
+      ("Predators of Far Lands", "Bear, tiger, Komodo dragon, rattlesnake, anaconda, crocodiles — and a Tasmanian devil.",
+       "Something big in the tall grass is watching you."),
+      entities=[AM + "grizzly_bear", AM + "tiger", AM + "komodo_dragon", AM + "rattlesnake", AM + "anaconda", AM + "crocodile", AM + "caiman",
+                AM + "snow_leopard", AM + "gorilla", AM + "rhinoceros", AM + "tasmanian_devil", AM + "dropbear", AM + "froststalker"])
+    k("am_sea", S, [AM + "shark_tooth", AM + "serrated_shark_tooth", AM + "shark_tooth_arrow", AM + "ambergris", AM + "cachalot_whale_tooth",
+                    AM + "lost_tentacle", AM + "squid_grapple", AM + "skelewag_sword", AM + "echolocator"], MOB,
+      ("Хищники моря", "Акулы, косатка, гигантский кальмар, кашалот, рак-богомол — и скелеты-пираты на рыбьих костях.",
+       "Над водой мелькнул плавник."),
+      ("Sea Hunters", "Sharks, an orca, the giant squid, a sperm whale, a mantis shrimp — and skeletal fish pirates.",
+       "A fin flashed above the water."),
+      entities=[AM + "hammerhead_shark", AM + "frilled_shark", AM + "orca", AM + "giant_squid", AM + "cachalot_whale", AM + "mantis_shrimp",
+                AM + "alligator_snapping_turtle", AM + "skelewag"])
+    k("am_caves", S, [AM + "centipede_leg", AM + "centipede_leggings", AM + "cockroach_wing", AM + "cockroach_ootheca", AM + "skreecher_soul",
+                      AM + "elastic_tendon", AM + "tendon_whip", AM + "ghostly_pickaxe", AM + "sculk_boomer"], MOB,
+      ("Твари подземелий", "Пещерная сороконожка, тараканы, призрак-шахтёр, крикун у скалка и многоглавый Мурмур.",
+       "В темноте кто-то ползёт на сотне ног."),
+      ("Cave Horrors", "The cave centipede, cockroaches, a ghostly miner, a sculk screecher and the Murmur.",
+       "Something crawls in the dark on a hundred legs."),
+      entities=[AM + "centipede_head", AM + "cockroach", AM + "underminer", AM + "murmur", AM + "skreecher"])
+    k("am_nether", S, [AM + "blood_sac", AM + "mosquito_proboscis", AM + "blood_sprayer", AM + "soul_heart", AM + "straddlite",
+                       AM + "straddlite_block", AM + "straddle_helmet", AM + "straddle_saddle", AM + "bone_serpent_tooth",
+                       AM + "warped_muscle", AM + "warped_mixture", AM + "hemolymph_sac", AM + "hemolymph_blaster"], MOB,
+      ("Звери Незера", "Кровавый комар, гриф душ, лавовый левиафан, костяной змей, ходулочник и тусклин.",
+       "Над лавой звенит огромный комар."),
+      ("Nether Beasts", "A crimson mosquito, a soul vulture, the laviathan, a bone serpent, the straddler and the tusklin.",
+       "A huge mosquito whines above the lava."),
+      entities=[AM + "crimson_mosquito", AM + "warped_mosco", AM + "soul_vulture", AM + "straddler", AM + "stradpole", AM + "laviathan",
+                AM + "bone_serpent", AM + "warped_toad", AM + "tusklin"])
+    k("am_sky", S, [AM + "guster_eye", AM + "gustmaker", AM + "pocket_sand", AM + "tarantula_hawk_wing",
+                    AM + "farseer_arm", AM + "falconry_glove", AM + "falconry_hood"], MOB,
+      ("Ветра и небо", "Песчаный вихрь, оса-охотница на тарантулов, белоголовый орлан и чужак-провидец из другого мира.",
+       "Песок вдруг закрутился столбом и пошёл на тебя."),
+      ("Winds and Sky", "A sand whirlwind, a tarantula hawk, a bald eagle and the Farseer from another world.",
+       "The sand suddenly twisted into a pillar and came at you."),
+      entities=[AM + "guster", AM + "tarantula_hawk", AM + "bald_eagle", AM + "farseer"])
+    k("am_animals", S, [AM + "moose_antler", AM + "moose_ribs", AM + "cooked_moose_ribs", AM + "bison_fur", AM + "kangaroo_meat",
+                        AM + "cooked_kangaroo_meat", AM + "kangaroo_hide", AM + "emu_egg", AM + "emu_feather", AM + "banana",
+                        AM + "gazelle_horn", AM + "roadrunner_feather", AM + "lobster_tail", AM + "cooked_lobster_tail",
+                        AM + "raw_catfish", AM + "cooked_catfish", AM + "animal_dictionary"], ANY,
+      ("Звери дальних земель", "Лось, бизон, слон, кенгуру, эму, обезьяны и сотни других. Словарь зверей расскажет о каждом.",
+       "Это не корова. Что это за зверь?"),
+      ("Animals of Far Lands", "Moose, bison, elephant, kangaroo, emu, monkeys and many more. The animal dictionary tells about each.",
+       "That is not a cow. What animal is it?"),
+      entities=[AM + "moose", AM + "bison", AM + "elephant", AM + "kangaroo", AM + "emu", AM + "gazelle", AM + "capuchin_monkey",
+                AM + "gelada_monkey", AM + "raccoon", AM + "seal", AM + "lobster", AM + "catfish", AM + "roadrunner"])
+    # --- Copper Overthrow: медная мастерская ---
+    CO = "copperoverthrow:"
+    k("co_tools", S, [CO + "copper_hammer", CO + "copper_chisel", CO + "copper_crowbar", CO + "copper_handsaw", CO + "copper_trowel",
+                      CO + "copper_double_pickaxes", CO + "copper_long_ruler", CO + "copper_sextant", CO + "copper_fill_bucket",
+                      CO + "copper_nugget"], CRAFT,
+      ("Медные инструменты", "Молоток, зубило, лом, ножовка, мастерок и двойная кирка — медь в деле.",
+       "Меди много, а инструментов из неё нет. Почему?"),
+      ("Copper Tools", "Hammer, chisel, crowbar, handsaw, trowel and a double pickaxe — copper at work.",
+       "There is plenty of copper and no tools from it. Why?"))
+    k("co_gear", S, [CO + "copper_exoskeleton", CO + "copper_stepper_boots", CO + "copper_stepper_leggings", CO + "copper_glowing_goggles",
+                     CO + "crash_helmet", CO + "bee_catcher"], CRAFT,
+      ("Медное снаряжение", "Экзоскелет, шагоходы, светящиеся очки и каска — медь, которую носят.", "Медь можно носить на себе?"),
+      ("Copper Gear", "An exoskeleton, steppers, glowing goggles and a crash helmet — copper you wear.", "Can copper be worn?"))
+    k("co_workshop", S, [CO + "*"], BLOCK,
+      ("Медная мастерская", "Медные цепи, фонари, леса, барабаны дождя, гонг, колокольчики ветра и голограммы.",
+       "Медь зеленеет под дождём. Что из неё ещё сделать?"),
+      ("Copper Workshop", "Copper chains, lanterns, scaffolding, rain drums, a gong, wind chimes and holograms.",
+       "Copper turns green in the rain. What else can be made of it?"))

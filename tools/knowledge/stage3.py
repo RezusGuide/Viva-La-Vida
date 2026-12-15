@@ -312,3 +312,103 @@ def build(b, S):
       ("Conduit", "A heart of the sea in shells: underwater you breathe and see, and guardians weaken.",
        "In a chest on the seabed — a heart that beats."),
       entities=["elder_guardian", "guardian"])
+
+    # ===== задача 19: новые моды стадии 3 =====
+    # --- Iron's Arms 'n Artifice: порох и пружины ---
+    IA = "irons_artifice:"
+    k("ia_firearms", S, [IA + "flintlock", IA + "musket", IA + "arquebus", IA + "blunderbuss", IA + "blackpowder_revolver", IA + "six_shooter",
+                         IA + "clockwork_rifle", IA + "bullet", IA + "bullet_box", IA + "blackpowder", IA + "clockwork_components",
+                         IA + "mechanical_components", IA + "simple_mechanical_components"], CRAFT,
+      ("Пороховое оружие", "Кремнёвый пистолет, мушкет, мушкетон, револьверы и заводная винтовка. Громко — враги слышат издалека.",
+       "Порох взрывается сам. А если запереть его в трубе?"),
+      ("Black Powder Firearms", "A flintlock, a musket, a blunderbuss, revolvers and a clockwork rifle. Loud — enemies hear from afar.",
+       "Gunpowder bursts by itself. What if you lock it in a tube?"))
+    k("ia_modifiers", S, [IA + "*_modifier"], CRAFT,
+      ("Оружейные доработки", "Прицел, штык, глушитель, особые пули и пружины — каждое ружьё можно переделать под себя.",
+       "Ружьё стреляет, но мажет. Что, если его доработать?"),
+      ("Gun Modifications", "A scope, bayonet, suppressor, special rounds and springs — every gun can be made your own.",
+       "The gun fires but misses. What if you improve it?"))
+    k("ia_gunslingers", S, [IA + "cowboy_hat", IA + "tricorne"], MOB,
+      ("Стрелки", "Иллагер-оружейник и стрелок в шляпе: стреляют первыми.", "Из-за угла хлопнул выстрел. Это не скелет."),
+      ("Gunslingers", "An illager gunsmith and a gunslinger in a hat: they shoot first.", "A shot cracked from around the corner. That is no skeleton."),
+      entities=[IA + "gunslinger", IA + "illificer"])
+    # --- Alex's Mobs: Край ---
+    AM = "alexsmobs:"
+    k("am_void_worm", S, [AM + "void_worm_beak", AM + "void_worm_eye", AM + "void_worm_mandible", AM + "void_worm_effigy",
+                          AM + "dimensional_carver", AM + "shattered_dimensional_carver", AM + "mysterious_worm"], MOB,
+      ("Червь пустоты", "Змей длиной в остров: ныряет в порталы и выныривает за спиной. Его клюв режет само пространство.",
+       "Под островами Края что-то длинное прорезало пустоту."),
+      ("The Void Worm", "A serpent as long as an island: it dives into portals and comes out behind you. Its beak cuts space itself.",
+       "Below the End islands something long cut through the void."),
+      entities=[AM + "void_worm", AM + "void_portal"])
+    k("am_end", S, [AM + "enderiophage_rocket", AM + "ender_residue", AM + "cosmic_cod", AM + "endolocator",
+                    AM + "chorus_on_a_stick"], MOB,
+      ("Жизнь Края", "Призрачный скат, фаг Края, космический треска, космозев и мимикуб, копирующий твоё оружие.",
+       "Над островами Края проплыл прозрачный скат."),
+      ("Life of the End", "A spectre ray, the enderiophage, cosmic cod, the cosmaw and a mimicube that copies your weapon.",
+       "A transparent ray swam over the End islands."),
+      entities=[AM + "spectre", AM + "enderiophage", AM + "cosmic_cod", AM + "cosmaw", AM + "endergrade", AM + "mimicube"])
+    # --- Alex's Caves: пять подземных миров (токсичные пещеры — стадия 4) ---
+    AC = "alexscaves:"
+    k("ac_magnetic", S, [AC + "galena*", AC + "*neodymium*", AC + "magnetic_*", AC + "ferrouslime_ball", AC + "notor_gizmo", AC + "quarry",
+                         AC + "quarry_smasher", AC + "holocoder", AC + "hologram_projector", AC + "heart_of_iron", AC + "energized_galena_*",
+                         AC + "packed_galena", AC + "metal_*", AC + "polarity_armor_trim_smithing_template"], ANY,
+      ("Магнитные пещеры", "Галенит, неодим двух полюсов и машины, что сами летают на магнитах. Телетор кидается металлом.",
+       "Компас здесь крутится без остановки."),
+      ("Magnetic Caves", "Galena, neodymium of two poles and machines that fly on magnets. The teletor throws metal.",
+       "The compass here spins without stopping."),
+      entities=[AC + "teletor", AC + "magnetron", AC + "boundroid", AC + "ferrouslime", AC + "notor"])
+    k("ac_primordial", S, [AC + "amber*", AC + "dinosaur_*", AC + "cooked_dinosaur_chop", AC + "limestone*", AC + "primitive_club",
+                           AC + "primordial_*", AC + "cycad", AC + "pewen_*", AC + "ancient_*", AC + "archaic_vine", AC + "fern_thatch",
+                           AC + "tough_*", AC + "*_egg", AC + "heavy_bone", AC + "bone_nodule", 
+                           AC + "flytrap", AC + "curly_fern", AC + "fiddlehead", AC + "tree_star"], ANY,
+      ("Первобытные пещеры", "Под землёй живут ящеры: травоядные великаны, быстрые хищники и летуны. Янтарь хранит их тайны.",
+       "Под землёй светит солнце, а на стене — рисунок огромного зверя."),
+      ("Primordial Caves", "Lizards live underground: plant-eating giants, fast predators and fliers. Amber keeps their secrets.",
+       "The sun shines underground, and on the wall there is a drawing of a huge beast."),
+      entities=[AC + "subterranodon", AC + "vallumraptor", AC + "grottoceratops", AC + "trilocaris", AC + "tremorsaurus", AC + "relicheirus",
+                AC + "atlatitan"], exclude=("alexscaves:tremorzilla_egg",))
+    k("ac_luxtructosaurus", S, [AC + "primal_magma"], MOB,
+      ("Люкструктозавр", "Ящер из магмы ростом с башню: топчет, бросает вулканические бомбы. Вокруг него горит камень.",
+       "В глубине первобытных пещер дрожит земля, и пахнет лавой."),
+      ("Luxtructosaurus", "A magma lizard as tall as a tower: it stomps and throws volcanic bombs. The stone burns around it.",
+       "Deep in the primordial caves the ground shakes, and it smells of lava."),
+      entities=[AC + "luxtructosaurus", AC + "tephra"])
+    k("ac_abyssal", S, [AC + "abyssmarine*", AC + "diving_*", AC + "depth_charge", AC + "ink_bomb", AC + "glow_ink_bomb", AC + "mussel",
+                        AC + "cooked_mussel", AC + "pearl", AC + "block_of_pearl", AC + "lanternfish", AC + "cooked_lanternfish",
+                        AC + "tripodfish", AC + "cooked_tripodfish", AC + "submarine", AC + "deep_sea_sushi_roll", AC + "ortholance",
+                        AC + "magic_conch", AC + "sea_staff", AC + "marine_snow", AC + "copper_valve", AC + "drain"], ANY,
+      ("Бездна", "Под океаном — тёмная пропасть. Там рыбы светят, а глубоководные служат кому-то в глубине.",
+       "Дно океана уходит вниз, и туда не доходит свет."),
+      ("The Abyssal Chasm", "Under the ocean is a dark chasm. Fish glow there, and the Deep Ones serve something below.",
+       "The ocean floor drops away, and no light reaches down there."),
+      entities=[AC + "deep_one", AC + "deep_one_knight", AC + "deep_one_mage", AC + "mine_guardian", AC + "lanternfish", AC + "sea_pig",
+                AC + "tripodfish", AC + "gossamer_worm"])
+    k("ac_hullbreaker", S, [AC + "immortal_embryo"], MOB,
+      ("Пожиратель кораблей", "Тварь бездны, что ломает подводные лодки. Свет её только злит.", "В темноте бездны загорелись два огромных глаза."),
+      ("The Hullbreaker", "A creature of the abyss that breaks submarines. Light only makes it angry.", "Two huge eyes lit up in the dark of the chasm."),
+      entities=[AC + "hullbreaker"])
+    k("ac_forlorn", S, [AC + "guano*", AC + "dark_tatters", AC + "dreadbow", AC + "desolate_dagger", AC + "pure_darkness", AC + "occult_gem",
+                        AC + "forsaken_idol", AC + "hood_of_darkness", AC + "cloak_of_darkness", AC + "beholder", AC + "moth_*",
+                        AC + "thornwood_*", AC + "peering_coprolith", AC + "gazing_pearl", AC + "totem_of_possession"], ANY,
+      ("Забытые пустоты", "Тьма, в которой молятся зелоты, а смотритель вселяется в чужие тела. В самом низу спит Покинутый.",
+       "Факел здесь светит вполовину, а из темноты шепчут."),
+      ("Forlorn Hollows", "A darkness where zealots pray and the watcher takes over bodies. At the very bottom sleeps the Forsaken.",
+       "A torch here shines at half strength, and someone whispers from the dark."),
+      entities=[AC + "underzealot", AC + "watcher", AC + "corrodent", AC + "vesper", AC + "gloomoth", AC + "forsaken"])
+    k("ac_candy", S, [AC + "gingerbread_*", AC + "frosted_gingerbread_*", AC + "candy_cane*", AC + "gummy_ring_*", AC + "gelatin_*",
+                      AC + "block_of_*chocolate*", AC + "*frosting*", AC + "caramel*", AC + "licoroot*", AC + "purple_soda*", AC + "jelly_bean",
+                      AC + "sugar_staff", AC + "frostmint*", AC + "hot_chocolate_bottle", AC + "*ice_cream*", AC + "gumball_pile",
+                      AC + "confection_oven"], ANY,
+      ("Сахарная полость", "Пещера из пряника и карамели. Сладко — пока не встретишь ведьму из лакрицы и мармеладного медведя.",
+       "Из трещины в скале пахнет ванилью."),
+      ("Candy Cavity", "A cave of gingerbread and caramel. Sweet — until you meet the licowitch and the gummy bear.",
+       "A crack in the rock smells of vanilla."),
+      entities=[AC + "caniac", AC + "gumbeeper", AC + "candicorn", AC + "gum_worm", AC + "caramel_cube", AC + "gummy_bear", AC + "licowitch",
+                AC + "gingerbread_man"])
+    # --- Viva Core: малый щит (задача 19) ---
+    k("viva_shield", S, ["vivacore:shield_small"], BLOCK,
+      ("Щит", "Вал от мельницы, кристалл в корпусе — и над домом встаёт купол: внутри не рвутся блоки и гаснут вражеские стрелы.",
+       "Война идёт и к нашему дому. Можно ли его накрыть?"),
+      ("Shield", "A shaft from the mill, a crystal in a casing — and a dome rises over the home: blocks inside do not blow up, enemy arrows go out.",
+       "The war is coming to our home too. Can we cover it?"))

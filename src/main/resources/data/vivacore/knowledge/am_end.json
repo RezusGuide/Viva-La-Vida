@@ -1,0 +1,29 @@
+{
+  "name": "vivacore.knowledge.am_end",
+  "stage": "samosoznanie",
+  "items": [
+    "alexsmobs:enderiophage_rocket",
+    "alexsmobs:ender_residue",
+    "alexsmobs:cosmic_cod",
+    "alexsmobs:endolocator",
+    "alexsmobs:chorus_on_a_stick"
+  ],
+  "entities": [
+    "alexsmobs:spectre",
+    "alexsmobs:enderiophage",
+    "alexsmobs:cosmic_cod",
+    "alexsmobs:cosmaw",
+    "alexsmobs:endergrade",
+    "alexsmobs:mimicube"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.am_end.hint",
+  "text": "vivacore.knowledge.am_end.text"
+}

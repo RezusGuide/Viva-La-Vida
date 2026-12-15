@@ -1,0 +1,32 @@
+{
+  "name": "vivacore.knowledge.am_caves",
+  "stage": "pervye_shagi",
+  "items": [
+    "alexsmobs:centipede_leg",
+    "alexsmobs:centipede_leggings",
+    "alexsmobs:cockroach_wing",
+    "alexsmobs:cockroach_ootheca",
+    "alexsmobs:skreecher_soul",
+    "alexsmobs:elastic_tendon",
+    "alexsmobs:tendon_whip",
+    "alexsmobs:ghostly_pickaxe",
+    "alexsmobs:sculk_boomer"
+  ],
+  "entities": [
+    "alexsmobs:centipede_head",
+    "alexsmobs:cockroach",
+    "alexsmobs:underminer",
+    "alexsmobs:murmur",
+    "alexsmobs:skreecher"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.am_caves.hint",
+  "text": "vivacore.knowledge.am_caves.text"
+}

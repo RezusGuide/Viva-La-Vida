@@ -1,0 +1,40 @@
+{
+  "name": "vivacore.knowledge.am_nether",
+  "stage": "pervye_shagi",
+  "items": [
+    "alexsmobs:blood_sac",
+    "alexsmobs:mosquito_proboscis",
+    "alexsmobs:blood_sprayer",
+    "alexsmobs:soul_heart",
+    "alexsmobs:straddlite",
+    "alexsmobs:straddlite_block",
+    "alexsmobs:straddle_helmet",
+    "alexsmobs:straddle_saddle",
+    "alexsmobs:bone_serpent_tooth",
+    "alexsmobs:warped_muscle",
+    "alexsmobs:warped_mixture",
+    "alexsmobs:hemolymph_sac",
+    "alexsmobs:hemolymph_blaster"
+  ],
+  "entities": [
+    "alexsmobs:crimson_mosquito",
+    "alexsmobs:warped_mosco",
+    "alexsmobs:soul_vulture",
+    "alexsmobs:straddler",
+    "alexsmobs:stradpole",
+    "alexsmobs:laviathan",
+    "alexsmobs:bone_serpent",
+    "alexsmobs:warped_toad",
+    "alexsmobs:tusklin"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.am_nether.hint",
+  "text": "vivacore.knowledge.am_nether.text"
+}

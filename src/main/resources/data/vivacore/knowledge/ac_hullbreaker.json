@@ -1,0 +1,20 @@
+{
+  "name": "vivacore.knowledge.ac_hullbreaker",
+  "stage": "samosoznanie",
+  "items": [
+    "alexscaves:immortal_embryo"
+  ],
+  "entities": [
+    "alexscaves:hullbreaker"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.ac_hullbreaker.hint",
+  "text": "vivacore.knowledge.ac_hullbreaker.text"
+}

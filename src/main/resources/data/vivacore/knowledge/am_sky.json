@@ -1,0 +1,29 @@
+{
+  "name": "vivacore.knowledge.am_sky",
+  "stage": "pervye_shagi",
+  "items": [
+    "alexsmobs:guster_eye",
+    "alexsmobs:gustmaker",
+    "alexsmobs:pocket_sand",
+    "alexsmobs:tarantula_hawk_wing",
+    "alexsmobs:farseer_arm",
+    "alexsmobs:falconry_glove",
+    "alexsmobs:falconry_hood"
+  ],
+  "entities": [
+    "alexsmobs:guster",
+    "alexsmobs:tarantula_hawk",
+    "alexsmobs:bald_eagle",
+    "alexsmobs:farseer"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.am_sky.hint",
+  "text": "vivacore.knowledge.am_sky.text"
+}

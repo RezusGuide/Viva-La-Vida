@@ -241,6 +241,20 @@
   `protection.hostileSkiesRaidStage` (3) миксин `HostileSkiesRaidSpawnMixin` (`@Pseudo`, `require = 0`: в dev мода нет)
   пропускает `RaidSpawnSystem.tick` — единственный путь автоматического рейда в 0.3.0. Смена замка пишется в лог
   («рейды Hostile Skies закрыты/открыты») — так проверяется, что миксин встал в полной сборке.
+- Щиты (`shield/`, задача 19, номера в «09 Тесты» нет): три блока `vivacore:shield_small|medium|large` — кинетические
+  блоки Create (`ShieldBlock extends KineticBlock`, вал снизу, ось Y), нагрузка `shield.<уровень>.stressPerRpm` (Create
+  умножает на скорость; при 64 об/мин 512 / 1024 / 2048 SU). Включён = скорость ≥ `shield.minRpm`, сеть не перегружена,
+  стадия ≥ `shield.<уровень>.stage` (3/4/5). Включённые щиты — `Shields` (измерение → центр → радиус, только сервер):
+  внутри купола взрыв не трогает блоки (`Detonate`), мобы не грифят (`EntityMobGriefingEvent`,
+  `LivingDestroyBlockEvent`), блок-сущность раз в `shield.scanInterval` гасит вражеские снаряды (хозяин — `Enemy` или
+  машина ОРИОНа, либо тип из `shield.hostileProjectiles`) и бьёт летающие машины; пули армии (`Hitscan`) обрезаются о
+  купол снаружи (`Shields.clipShot`). Купол рисует `client/ShieldRenderer` (сфера `RenderType.lightning`, клиентский
+  конфиг `shield.domeAlpha/domeSegments`) и полувал Create (`CachedBuffers.partialFacing(SHAFT_HALF)` в обычном BER — без
+  Flywheel-визуала). Граница — частицы раз в `shield.ringInterval`. Модели — элементы с текстурами корпусов Create.
+  GameTest `shield/ShieldGameTests` — настоящее вращение от творческого мотора Create.
+- keepInventory: `world/ServerDefaults` включает правило на каждом запуске сервера (`world.keepInventory`, по умолчанию
+  true; решение Батыра 15.12 — могил и ragdoll_corpse в сборке нет).
+- Испытание стадии — доля знаний (`knowledge.trialPercent`, по стадиям, 75 %), `StageTrial.required`.
 - `runGameTestServer` и `runServer` работают с одной папкой `run/world` (тот же сид; площадки тестов ставятся в
   случайном далёком месте этого мира). Тесты задачи 8 в конце сбрасывают постройки (`Structures.resetForTests`), стадию
   и флаг ОРИОНа — и это сохраняется в `run/world`: после runGameTestServer следующий runServer считает, что построек

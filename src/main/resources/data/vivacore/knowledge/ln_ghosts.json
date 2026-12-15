@@ -1,0 +1,31 @@
+{
+  "name": "vivacore.knowledge.ln_ghosts",
+  "stage": "pervye_shagi",
+  "items": [
+    "luminous_nether:ectoplasm_ball",
+    "luminous_nether:ghostly_essence",
+    "luminous_nether:soul_bone",
+    "luminous_nether:soul_bone_block",
+    "luminous_nether:ghost_lantern",
+    "luminous_nether:torn_rag"
+  ],
+  "entities": [
+    "luminous_nether:piglin_ghost",
+    "luminous_nether:guzzleghast",
+    "luminous_nether:spirit",
+    "luminous_nether:pottergeist",
+    "luminous_nether:revenant_skeleton",
+    "luminous_nether:glider",
+    "luminous_nether:crimson_walker"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.ln_ghosts.hint",
+  "text": "vivacore.knowledge.ln_ghosts.text"
+}

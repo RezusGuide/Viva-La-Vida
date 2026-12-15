@@ -1,0 +1,22 @@
+{
+  "name": "vivacore.knowledge.cgs_explosives",
+  "stage": "ponimanie",
+  "items": [
+    "cgs:frag_grenade",
+    "cgs:rocket",
+    "cgs:rocket_small",
+    "cgs:tank_empty",
+    "cgs:tank_lava",
+    "cgs:tank_water"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.cgs_explosives.hint",
+  "text": "vivacore.knowledge.cgs_explosives.text"
+}
