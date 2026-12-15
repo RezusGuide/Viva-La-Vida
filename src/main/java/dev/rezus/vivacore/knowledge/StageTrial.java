@@ -33,13 +33,14 @@ public final class StageTrial {
         return left;
     }
 
-    /** Сколько знаний стадии нужно для испытания: доля от числа, вверх (75 % от 102 — 77). */
+    /** Сколько знаний стадии нужно для испытания: доля от числа, вниз, не меньше 1 (60 % от 102 — 61). */
     public static int requiredFor(int total, int stage) {
         return required(total, VivaConfig.knowledgeTrialPercent(stage));
     }
 
     static int required(int total, int percent) {
-        return (int) Math.ceil(total * percent / 100.0 - 1e-9);
+        // вниз (Батыр 15.12, 20:37), но хотя бы одно знание
+        return total <= 0 ? 0 : Math.max(1, (int) Math.floor(total * percent / 100.0 + 1e-9));
     }
 
     /** Порог пройден. Стадия без единого знания испытания не открывает. */

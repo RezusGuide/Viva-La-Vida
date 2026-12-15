@@ -104,6 +104,24 @@ public final class ZhivaBondGameTests {
         h.succeed();
     }
 
+    /** Предупреждение перед ивентом: ниже уровня и без импланта — молчит; с уровнем — говорит, антиспам по ключу. */
+    @GameTest(template = "empty", batch = "zhiva_bond")
+    public static void bondWarnBeforeEvent(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.player(h);
+        state(p, ZhivaState.IMPLANTED);
+        int need = VivaConfig.bondWarnLevel();
+        p.setData(VivaRegistries.ZHIVA_BOND, ZhivaBond.DEFAULT.withPoints(need <= 1 ? 0 : VivaConfig.bondLevels().get(need - 2)));
+        check(h, need == 0 || !ZhivaCloseness.warn(p, "zombie", 5), "ниже уровня — без предупреждения");
+        p.setData(VivaRegistries.ZHIVA_BOND, ZhivaBond.DEFAULT.withPoints(VivaConfig.bondLevels().get(Math.max(0, need - 1))));
+        state(p, ZhivaState.REMOVED);
+        check(h, !ZhivaCloseness.warn(p, "zombie", 5), "без импланта — молчит");
+        state(p, ZhivaState.IMPLANTED);
+        check(h, ZhivaCloseness.warn(p, "zombie", 5), "с уровнем — предупредила");
+        check(h, !ZhivaCloseness.warn(p, "zombie", 5), "та же фраза сразу — антиспам");
+        ZhivaVoice.forget(p.getUUID());
+        h.succeed();
+    }
+
     /** /viva event delay: запуск откладывается и сохраняется командой. */
     @GameTest(template = "empty", batch = "zhiva_bond")
     public static void eventDelayScheduled(GameTestHelper h) {

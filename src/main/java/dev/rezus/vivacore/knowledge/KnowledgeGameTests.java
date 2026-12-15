@@ -634,10 +634,12 @@ public final class KnowledgeGameTests {
         with(h, 1, List.of(a, b), () -> {
             MinecraftServer server = h.getLevel().getServer();
             ServerPlayer p = player(h), q = player(h);
-            h.assertTrue(StageTrial.missing(server, 2).size() == 2, "никто не знает, а не хватает " + StageTrial.missing(server, 2).size());
+            h.assertTrue(StageTrial.missing(server, 2).size() == 2 && !StageTrial.isReady(server, 2), "никто не знает, а не хватает " + StageTrial.missing(server, 2).size());
             grant(p, a);
             AStagesBridge.forget(p); // как после выхода: читаем из файла
-            h.assertTrue(StageTrial.missing(server, 2).equals(List.of(b)) && !StageTrial.isReady(server, 2), "осталось одно знание");
+            // 1 из 2 при 60 % (вниз → нужно 1) — уже хватает
+            h.assertTrue(StageTrial.missing(server, 2).equals(List.of(b)), "осталось одно знание");
+            h.assertTrue(StageTrial.isReady(server, 2) == (1 >= StageTrial.requiredFor(2, 2)), "порог 60 % от 2 знаний");
             grant(q, b);
             AStagesBridge.forget(q);
             h.assertTrue(StageTrial.isReady(server, 2), "всё известно двум разным игрокам, а испытание закрыто");
@@ -645,15 +647,16 @@ public final class KnowledgeGameTests {
         });
     }
 
-    /** Испытание по доле (задача 19, п. 10): 74 % — не пройдено, 75 % — пройдено; доля округляется вверх. */
+    /** Испытание по доле (задача 19, п. 10): на одно знание меньше порога — не пройдено, ровно порог — пройдено; вниз. */
     @GameTest(template = EMPTY, batch = BATCH)
     public static void stageTrialPercent(GameTestHelper h) {
-        h.assertTrue(!StageTrial.ready(74, 100, 75), "74 из 100 при 75 % открыли испытание");
-        h.assertTrue(StageTrial.ready(75, 100, 75), "75 из 100 при 75 % не открыли испытание");
-        h.assertTrue(StageTrial.required(102, 75) == 77, "75 % от 102 — 77, а не " + StageTrial.required(102, 75));
-        h.assertTrue(StageTrial.required(4, 75) == 3 && StageTrial.required(4, 100) == 4, "округление вверх");
-        h.assertTrue(!StageTrial.ready(0, 0, 75), "стадия без знаний открыла испытание");
-        h.assertTrue(VivaConfig.knowledgeTrialPercent(1) == 75 && VivaConfig.knowledgeTrialPercent(5) == 75, "по умолчанию 75 %");
+        h.assertTrue(StageTrial.required(102, 60) == 61, "60 % от 102 — 61, а не " + StageTrial.required(102, 60));
+        h.assertTrue(!StageTrial.ready(60, 102, 60), "60 из 102 при 60 % открыли испытание");
+        h.assertTrue(StageTrial.ready(61, 102, 60), "61 из 102 при 60 % не открыли испытание");
+        h.assertTrue(StageTrial.required(4, 60) == 2 && StageTrial.required(4, 100) == 4, "округление вниз");
+        h.assertTrue(StageTrial.required(1, 60) == 1, "хотя бы одно знание");
+        h.assertTrue(!StageTrial.ready(0, 0, 60), "стадия без знаний открыла испытание");
+        h.assertTrue(VivaConfig.knowledgeTrialPercent(1) == 60 && VivaConfig.knowledgeTrialPercent(5) == 60, "по умолчанию 60 %");
         h.succeed();
     }
 

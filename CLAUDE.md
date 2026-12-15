@@ -254,7 +254,7 @@
   GameTest `shield/ShieldGameTests` — настоящее вращение от творческого мотора Create.
 - keepInventory: `world/ServerDefaults` включает правило на каждом запуске сервера (`world.keepInventory`, по умолчанию
   true; решение Батыра 15.12 — могил и ragdoll_corpse в сборке нет).
-- Испытание стадии — доля знаний (`knowledge.trialPercent`, по стадиям, 75 %), `StageTrial.required`.
+- Испытание стадии — доля знаний (`knowledge.trialPercent`, по стадиям, 60 %, число вниз — Батыр 15.12, 20:37), `StageTrial.required`.
 - Близость с Живой (`zhiva/ZhivaCloseness`, attachment `vivacore:zhiva_bond`, конфиг `zhivaBond.*`, задача 19): очки
   за каждое новое знание (`Learning.learn`), уровни по порогам. Уровень даёт предупреждения об отложенных ивентах
   (`/viva event delay <минуты> <тип> [параметры]` — запуск хранится в `EventData.pending` и выполняется командой

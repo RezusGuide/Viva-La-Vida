@@ -3,7 +3,6 @@ package dev.rezus.vivacore.zhiva;
 import dev.rezus.vivacore.VivaConfig;
 import dev.rezus.vivacore.VivaCore;
 import dev.rezus.vivacore.VivaRegistries;
-import dev.rezus.vivacore.zhiva.net.ZhivaNetwork;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -66,7 +65,7 @@ public final class ZhivaCloseness {
         p.setData(VivaRegistries.ZHIVA_BOND, b);
         if (!present(p)) return;
         int after = level(b.points());
-        if (after > before) ZhivaNetwork.dialog(p, "happy", Component.translatable("vivacore.zhiva.bond.level_up", after));
+        if (after > before) ZhivaVoice.dialog(p, after >= VivaConfig.bondLevels().size() - 1 ? "warm" : "happy", "vivacore.zhiva.bond.level_up", after);
         coins(p, after);
     }
 
@@ -114,7 +113,7 @@ public final class ZhivaCloseness {
         p.setData(VivaRegistries.ZHIVA_BOND, b.withGiftDay(day));
         if (loot.isEmpty()) return false;
         for (ItemStack s : loot) if (!p.getInventory().add(s)) p.drop(s, false);
-        ZhivaNetwork.dialog(p, "gift", Component.translatable("vivacore.zhiva.bond.gift"));
+        ZhivaVoice.dialog(p, "gift", "vivacore.zhiva.bond.gift");
         return true;
     }
 
@@ -137,12 +136,14 @@ public final class ZhivaCloseness {
     /** Ивент запущен с задержкой: Жива предупреждает тех, кто ей близок. @return скольких предупредила */
     public static int warn(MinecraftServer server, String kind, int minutes) {
         int n = 0;
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            if (!present(p) || level(p) < VivaConfig.bondWarnLevel()) continue;
-            ZhivaNetwork.dialog(p, "worried", Component.translatable("vivacore.zhiva.bond.warn." + kind, minutes));
-            n++;
-        }
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) if (warn(p, kind, minutes)) n++;
         return n;
+    }
+
+    /** Предупредить одного игрока, если уровень дорос и Жива на связи. */
+    public static boolean warn(ServerPlayer p, String kind, int minutes) {
+        if (!present(p) || level(p) < VivaConfig.bondWarnLevel()) return false;
+        return ZhivaVoice.dialog(p, "worried", "vivacore.zhiva.bond.warn." + kind, minutes);
     }
 
     /** Набор портретов окна реплик: после правды и без выбора старого облика — «after», иначе «before». */

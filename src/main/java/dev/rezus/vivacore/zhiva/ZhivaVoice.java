@@ -29,11 +29,26 @@ public final class ZhivaVoice {
         return say(player, player.serverLevel().getGameTime(), key, args);
     }
 
-    /** То же с явным временем — для тестов антиспама. */
+    /** То же с явным временем — для тестов антиспама. Повод портрета — «забота» (сейчас так говорит только помощь). */
     public static boolean say(ServerPlayer player, long gameTime, String key, Object... args) {
         if (!canSpeak(player)) {
             return false;
         }
+        return speak(player, gameTime, "care", key, args);
+    }
+
+    /**
+     * Реплика близости (задача 19, п. 11–12): Жива говорит и до правды, и после — молчит только без импланта (REMOVED).
+     * Тот же антиспам по ключу. @return true, если прозвучала
+     */
+    public static boolean dialog(ServerPlayer player, String occasion, String key, Object... args) {
+        if (Zhiva.state(player) == ZhivaState.REMOVED) {
+            return false;
+        }
+        return speak(player, player.serverLevel().getGameTime(), occasion, key, args);
+    }
+
+    private static boolean speak(ServerPlayer player, long gameTime, String occasion, String key, Object... args) {
         long cooldownTicks = VivaConfig.zhivaPhraseCooldownSeconds() * 20L;
         Map<String, Long> spoken = LAST_SPOKEN.computeIfAbsent(player.getUUID(), id -> new HashMap<>());
         Long last = spoken.get(key);
@@ -41,12 +56,8 @@ public final class ZhivaVoice {
             return false;
         }
         spoken.put(key, gameTime);
-        deliver(player, Component.translatable(key, args));
+        dev.rezus.vivacore.zhiva.net.ZhivaNetwork.dialog(player, occasion, Component.translatable(key, args));
         return true;
-    }
-
-    private static void deliver(ServerPlayer player, Component phrase) {
-        ZhivaMessages.send(player, Component.translatable("vivacore.zhiva.prefix").append(phrase));
     }
 
     public static void forget(UUID player) {
