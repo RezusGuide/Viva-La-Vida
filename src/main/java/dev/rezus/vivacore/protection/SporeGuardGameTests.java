@@ -110,4 +110,20 @@ public final class SporeGuardGameTests {
         }
         h.succeed();
     }
+
+    /** Тест 28: рейды Hostile Skies — со стадии protection.hostileSkiesRaidStage (самого мода в dev нет — проверяется замок). */
+    @GameTest(template = "empty", batch = "skies_stage")
+    public static void airRaidsLockedByStage(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        int stage = ServerStage.get(server);
+        try {
+            ServerStage.set(server, VivaConfig.hostileSkiesRaidStage() - 1);
+            h.assertTrue(AirRaidGate.locked(server), "до стадии рейдов корабли не прилетают");
+            ServerStage.set(server, VivaConfig.hostileSkiesRaidStage());
+            h.assertTrue(!AirRaidGate.locked(server), "со стадии рейдов — прилетают");
+        } finally {
+            ServerStage.set(server, stage);
+        }
+        h.succeed();
+    }
 }

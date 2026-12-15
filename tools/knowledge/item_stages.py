@@ -18,7 +18,7 @@ LINES = [
     *[f"{m}={P}" for m in ("farmersdelight", "rusticdelight", "supplementaries", "suppsquared", "amendments", "handcrafted",
                            "comforts", "chipped", "chisel_chipped_integration", "connectedglass", "simplylight",
                            "sophisticatedbackpacks", "sophisticatedstorage", "sophisticatedcore", "constructionwand",
-                           "explorerscompass", "naturescompass", "torchmaster", "tinyredstone", "simplest_paxels", "trashcans",
+                           "explorerscompass", "naturescompass", "tinyredstone", "simplest_paxels", "trashcans",
                            "immersive_paintings", "dummmmmmy", "simple_trowel", "measurements")],
     # стадия 3 — Create и его дополнения
     "create*=samosoznanie",

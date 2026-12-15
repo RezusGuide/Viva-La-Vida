@@ -435,6 +435,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> PROTECTION_NO_TELEPORT;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> PROTECTION_SPORE_NAMESPACES;
     public static final ModConfigSpec.IntValue SPORE_OPEN_STAGE;
+    public static final ModConfigSpec.IntValue SKIES_RAID_STAGE;
 
     static {
         BUILDER.comment("Три постройки: жилой отсек у спавна, лаборатория ОРИОНа, место падения капсулы (тест 31)").push("structures");
@@ -504,6 +505,9 @@ public final class VivaConfig {
         SPORE_OPEN_STAGE = BUILDER.comment("С какой стадии сервера в мир допускаются сущности Spore (те же пространства имён, что sporeGuardNamespaces).",
                         "Раньше — ни мобов, ни курганов, ни сущностей роста (тест 4: «Spore закрыта до Понимания»). 1 — без замка")
                 .defineInRange("sporeOpenStage", 4, 1, 5);
+        SKIES_RAID_STAGE = BUILDER.comment("С какой стадии сервера Hostile Skies сам присылает рейды воздушных кораблей (тест 28: «крейсер со стадией»;",
+                        "заметки 05 и 11: корабли — 3-й этап). Раньше автоматических рейдов нет; команда мода для оператора работает всегда. 1 — без замка")
+                .defineInRange("hostileSkiesRaidStage", 3, 1, 5);
         BUILDER.pop();
     }
 
@@ -613,7 +617,7 @@ public final class VivaConfig {
                         "chipped=pervye_shagi", "chisel_chipped_integration=pervye_shagi", "connectedglass=pervye_shagi",
                         "simplylight=pervye_shagi", "sophisticatedbackpacks=pervye_shagi", "sophisticatedstorage=pervye_shagi",
                         "sophisticatedcore=pervye_shagi", "constructionwand=pervye_shagi", "explorerscompass=pervye_shagi",
-                        "naturescompass=pervye_shagi", "torchmaster=pervye_shagi", "tinyredstone=pervye_shagi",
+                        "naturescompass=pervye_shagi", "tinyredstone=pervye_shagi",
                         "simplest_paxels=pervye_shagi", "trashcans=pervye_shagi", "immersive_paintings=pervye_shagi",
                         "dummmmmmy=pervye_shagi", "simple_trowel=pervye_shagi", "measurements=pervye_shagi",
                         // стадия 3 — Create и его дополнения
@@ -979,6 +983,7 @@ public final class VivaConfig {
     public static java.util.List<? extends String> protectionNoTeleportInto() { return c(PROTECTION_NO_TELEPORT); }
     public static java.util.List<? extends String> protectionSporeNamespaces() { return c(PROTECTION_SPORE_NAMESPACES); }
     public static int sporeOpenStage() { return i(SPORE_OPEN_STAGE); }
+    public static int hostileSkiesRaidStage() { return i(SKIES_RAID_STAGE); }
 
     public static double zhivaDeviceReach() {
         return SPEC.isLoaded() ? ZHIVA_DEVICE_REACH.get() : ZHIVA_DEVICE_REACH.getDefault();

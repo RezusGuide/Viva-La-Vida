@@ -237,6 +237,10 @@
   то есть прямо в аварийном отсеке. Минус: мобы из структур Spore, сгенерированных до открытия стадии, тоже
   пропадают. Таймер «N игровых дней после открытия стадии» из заметки не сделан. Inquisition `start1` (spawnRadius
   750) в сборке заменён пустой функцией через KubeJS (`kubejs/data/inqui/function/calls/start1.mcfunction`).
+- Рейды воздушных кораблей Hostile Skies закрыты стадией (тест 28, `protection/AirRaidGate`): до
+  `protection.hostileSkiesRaidStage` (3) миксин `HostileSkiesRaidSpawnMixin` (`@Pseudo`, `require = 0`: в dev мода нет)
+  пропускает `RaidSpawnSystem.tick` — единственный путь автоматического рейда в 0.3.0. Смена замка пишется в лог
+  («рейды Hostile Skies закрыты/открыты») — так проверяется, что миксин встал в полной сборке.
 - `runGameTestServer` и `runServer` работают с одной папкой `run/world` (тот же сид; площадки тестов ставятся в
   случайном далёком месте этого мира). Тесты задачи 8 в конце сбрасывают постройки (`Structures.resetForTests`), стадию
   и флаг ОРИОНа — и это сохраняется в `run/world`: после runGameTestServer следующий runServer считает, что построек
@@ -293,6 +297,8 @@
     `read` RETURN → NBT `vivacore:limited`, `vivacore:order`.
   - `GeneratingKineticBlockEntityMixin` (Create `GeneratingKineticBlockEntity`): `tick` TAIL → перепроверка
     лимита; `addToGoggleTooltip` RETURN → строка в очках инженера.
+  - `HostileSkiesRaidSpawnMixin` (Hostile Skies `RaidSpawnSystem.tick(MinecraftServer)`, static): HEAD cancellable →
+    до стадии рейдов автоматический рейд не выбирается. При обновлении Hostile Skies — сверить имя класса и метода.
   - При обновлении Create: сверить сигнатуры этих методов в исходниках новой сборки
     (`create-1.21.1-<версия>-sources.jar` на maven.createmod.net). Инжекты `defaultRequire: 1` — если метод
     исчез, игра упадёт при загрузке с понятной ошибкой миксина, а не сломается тихо.

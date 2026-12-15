@@ -77,3 +77,14 @@
 в `config/` нет ссылок на эту папку; глобальная папка Moonlight — `moonlight-global-datapacks/` — пуста). Для одиночной
 игры их добавляют при создании мира, на сервере они лежат в `world/datapacks/` (в серверном паке уже там). Если
 положить оба zip в `moonlight-global-datapacks/`, Moonlight будет включать их в каждый мир сам — решение Батыра.
+
+## Сделано 15.12 (сверка с планами)
+
+- WELCOME заменена главой `viva_welcome` (тот же id главы): «Ты очнулся», «Летопись», «Кот», «Если мало FPS» —
+  тексты в `lang/en_us.snbt` и новом `lang/ru_ru.snbt`. Батыр правит.
+- Убраны главы Minecolonies, NEW AGE, Trading Floor и их строки lang; квест «мегафакел» (Torchmaster убран из сборки).
+  Копия квестов до правок — `Viva La Vida 2/убрано/config/ftbquests-15.12/`.
+- 4 рецепта Create из таблицы выше были в формате 1.20 (`item`, `processingTime`, жидкость без `type`) и не грузились —
+  переписаны под Create 6 (`id`, `processing_time`, `neoforge:single`). Старые — `убрано/kubejs-create-recipes-1.20/`.
+- Квесты и kubejs одинаковые в клиенте и в папке `сервер`.
+

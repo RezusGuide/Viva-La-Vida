@@ -125,11 +125,7 @@ def build(b, S):
       ("Пчеловодство", "Улей рядом с цветами: мёд лечит, соты дают воск для свечей.", "Пчёлы гудят над цветами. Можно ли взять их мёд и не пострадать?"),
       ("Beekeeping", "A hive near flowers: honey heals, combs give wax for candles.", "Bees buzz over the flowers. Can you take their honey unharmed?"),
       entities=["bee"])
-    k("torchmaster", S, ["torchmaster:*"], BLOCK,
-      ("Большие светильники", "Мегафакел гасит появление чудовищ вокруг, фонарь-вспышка освещает пещеры.",
-       "Факелов не хватает на всю округу. Нужен свет сильнее."),
-      ("Great Lights", "The mega torch stops monsters spawning around it, the flare lantern lights up caves.",
-       "There are not enough torches for the whole area. You need a stronger light."))
+    # Torchmaster убран из сборки (Батыр 15.12: мегафакел глушит спавн, «у нас война»)
     k("simply_light", S, ["simplylight:*"], BLOCK,
       ("Ровный свет", "Лампы-полосы и световые блоки: светло без огня.", "Факел коптит. Нет ли света чище?"),
       ("Clean Light", "Strip lamps and light blocks: bright without fire.", "A torch smokes. Is there a cleaner light?"))
