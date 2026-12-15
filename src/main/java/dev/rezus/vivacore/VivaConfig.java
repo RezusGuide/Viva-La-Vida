@@ -579,6 +579,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.IntValue KNOWLEDGE_COMMAND_PERMISSION;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> KNOWLEDGE_RESULT_SLOTS;
     public static final ModConfigSpec.IntValue KNOWLEDGE_NOTE_LENGTH;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> KNOWLEDGE_TRIAL_PERCENT;
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_RECIPE_STAGES;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> KNOWLEDGE_NATURAL_ITEMS;
     public static final ModConfigSpec.IntValue KNOWLEDGE_RECIPE_STAGE_ITERATIONS;
@@ -725,6 +726,11 @@ public final class VivaConfig {
         KNOWLEDGE_NOTE_LENGTH = BUILDER
                 .comment("Планшет: длина личной заметки к знанию, символов")
                 .defineInRange("noteLength", 30, 1, 100);
+        KNOWLEDGE_TRIAL_PERCENT = BUILDER
+                .comment("Испытание стадии (Батыр 15.12): открыто, когда серверу (хотя бы одному игроку) известно не меньше",
+                        "этой доли знаний стадии, %. По порядку — стадии 1…5; нет числа для стадии — берётся последнее")
+                .defineList("trialPercent", java.util.List.of(75, 75, 75, 75, 75), () -> 75,
+                        o -> o instanceof Integer n && n >= 1 && n <= 100);
         BUILDER.pop();
     }
 
@@ -786,6 +792,17 @@ public final class VivaConfig {
         SPRING_RADIUS = BUILDER.comment("Радиус быстрого роста вокруг игрока, блоки").defineInRange("radius", 24, 1, 64);
         SPRING_GROWTH_TRIES = BUILDER.comment("Сколько случайных блоков проверить вокруг игрока раз в секунду (1000 — рост примерно втрое быстрее)").defineInRange("growthTries", 1000, 0, 20000);
         BUILDER.pop();
+        BUILDER.pop();
+    }
+
+    // --- world: правила сервера сборки (задача 19) ---
+    public static final ModConfigSpec.BooleanValue WORLD_KEEP_INVENTORY;
+
+    static {
+        BUILDER.comment("Правила сервера сборки").push("world");
+        WORLD_KEEP_INVENTORY = BUILDER.comment("При каждом запуске сервера включать keepInventory (Батыр 15.12: вещи после смерти остаются,",
+                        "модов-могил нет). false — правило не трогаем, оператор ставит сам")
+                .define("keepInventory", true);
         BUILDER.pop();
     }
 
@@ -1003,6 +1020,13 @@ public final class VivaConfig {
     public static java.util.List<? extends String> catInfectionEffects() { return c(CAT_INFECTION_EFFECTS); }
     public static java.util.List<? extends String> knowledgeResultSlots() { return c(KNOWLEDGE_RESULT_SLOTS); }
     public static int knowledgeNoteLength() { return i(KNOWLEDGE_NOTE_LENGTH); }
+    public static boolean worldKeepInventory() { return c(WORLD_KEEP_INVENTORY); }
+    /** Доля знаний стадии для испытания, %. */
+    public static int knowledgeTrialPercent(int stage) {
+        java.util.List<? extends Integer> list = c(KNOWLEDGE_TRIAL_PERCENT);
+        if (list.isEmpty()) return 100;
+        return list.get(Math.max(0, Math.min(stage, list.size()) - 1));
+    }
     public static boolean knowledgeRecipeStages() { return b(KNOWLEDGE_RECIPE_STAGES); }
     public static java.util.List<? extends String> knowledgeNaturalItems() { return c(KNOWLEDGE_NATURAL_ITEMS); }
     public static int knowledgeRecipeStageIterations() { return i(KNOWLEDGE_RECIPE_STAGE_ITERATIONS); }

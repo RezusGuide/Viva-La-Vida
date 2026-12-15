@@ -487,14 +487,14 @@ public final class TabletScreen extends Screen {
         int stage = data.stage(), total = ClientKnowledge.index().ofStage(stage).size(), found = Math.max(0, total - data.missing().size());
         t.draw(g, "stage_" + stage, x + 8, areaY + 6, 16, 16);
         line(g, Component.translatable("vivacore.tablet.trial.title", Stages.title(stage)), x + 29, areaY + 5, width - 38, t.title);
-        line(g, Component.translatable("vivacore.tablet.trial.count", found, total), x + 29, areaY + 15, width - 38, t.dim);
-        bar(g, t, x + 8, areaY + 27, width - 16, found, Math.max(1, total));
+        line(g, Component.translatable("vivacore.tablet.trial.count", found, total, data.required()), x + 29, areaY + 15, width - 38, t.dim);
+        bar(g, t, x + 8, areaY + 27, width - 16, found, Math.max(1, data.required()));
         int viewTop = areaY + 38, bottom = areaY + areaH - 4, inner = width - 24;
         bodyScroll = Mth.clamp(bodyScroll, 0, Math.max(0, bodyHeight - (bottom - viewTop)));
         g.enableScissor(x + 3, viewTop, x + width - 3, bottom);
         int y = viewTop - (int) bodyScroll, start = y;
-        String key = total == 0 ? "none" : data.missing().isEmpty() ? "ready" : "missing";
-        y = text(g, Component.translatable("vivacore.tablet.trial." + key), x + 8, y, inner, t.text) + 5;
+        String key = total == 0 ? "none" : found >= data.required() ? "ready" : "missing";
+        y = text(g, Component.translatable("vivacore.tablet.trial." + key, data.required()), x + 8, y, inner, t.text) + 5;
         for (String id : data.missing()) {
             Knowledge k = ClientKnowledge.index().get(id);
             if (k == null) continue;

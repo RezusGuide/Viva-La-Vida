@@ -1,5 +1,7 @@
 package dev.rezus.vivacore.knowledge;
 
+import dev.rezus.vivacore.VivaConfig;
+
 import dev.rezus.vivacore.compat.AStagesBridge;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -9,8 +11,9 @@ import java.util.UUID;
 import net.minecraft.server.MinecraftServer;
 
 /**
- * Испытание стадии (заметка 07): открывается, когда каждое знание стадии знает хотя бы один игрок сервера,
- * считая тех, кто сейчас не в игре.
+ * Испытание стадии: открывается, когда серверу (хотя бы одному игроку, считая тех, кто не в игре) известно не меньше
+ * {@code knowledge.trialPercent} % знаний стадии (Батыр 15.12, задача 19, п. 10; раньше по заметке 07 — каждое
+ * знание). Так у игроков есть выбор, что изучать. Номера теста в «09 Тесты» нет — GameTest {@code stageTrial*}.
  */
 public final class StageTrial {
     private StageTrial() {}
@@ -30,8 +33,22 @@ public final class StageTrial {
         return left;
     }
 
-    /** Все знания стадии известны серверу. Стадия без единого знания испытания не открывает. */
+    /** Сколько знаний стадии нужно для испытания: доля от числа, вверх (75 % от 102 — 77). */
+    public static int requiredFor(int total, int stage) {
+        return required(total, VivaConfig.knowledgeTrialPercent(stage));
+    }
+
+    static int required(int total, int percent) {
+        return (int) Math.ceil(total * percent / 100.0 - 1e-9);
+    }
+
+    /** Порог пройден. Стадия без единого знания испытания не открывает. */
+    static boolean ready(int known, int total, int percent) {
+        return total > 0 && known >= required(total, percent);
+    }
+
     public static boolean isReady(MinecraftServer server, int stage) {
-        return !KnowledgeManager.index(server).ofStage(stage).isEmpty() && missing(server, stage).isEmpty();
+        int total = KnowledgeManager.index(server).ofStage(stage).size();
+        return ready(total - missing(server, stage).size(), total, VivaConfig.knowledgeTrialPercent(stage));
     }
 }

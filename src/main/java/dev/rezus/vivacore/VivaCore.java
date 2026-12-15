@@ -77,6 +77,7 @@ public final class VivaCore {
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) ->
                 e.enqueueWork(dev.rezus.vivacore.protection.CreateProtection::register));
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.structures.Structures::onServerStarted);
+        NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.world.ServerDefaults::onServerStarted);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) ->
         {
             dev.rezus.vivacore.structures.Structures.onServerStopped();

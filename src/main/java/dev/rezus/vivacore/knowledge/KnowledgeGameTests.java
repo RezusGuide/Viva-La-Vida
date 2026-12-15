@@ -645,6 +645,18 @@ public final class KnowledgeGameTests {
         });
     }
 
+    /** Испытание по доле (задача 19, п. 10): 74 % — не пройдено, 75 % — пройдено; доля округляется вверх. */
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void stageTrialPercent(GameTestHelper h) {
+        h.assertTrue(!StageTrial.ready(74, 100, 75), "74 из 100 при 75 % открыли испытание");
+        h.assertTrue(StageTrial.ready(75, 100, 75), "75 из 100 при 75 % не открыли испытание");
+        h.assertTrue(StageTrial.required(102, 75) == 77, "75 % от 102 — 77, а не " + StageTrial.required(102, 75));
+        h.assertTrue(StageTrial.required(4, 75) == 3 && StageTrial.required(4, 100) == 4, "округление вверх");
+        h.assertTrue(!StageTrial.ready(0, 0, 75), "стадия без знаний открыла испытание");
+        h.assertTrue(VivaConfig.knowledgeTrialPercent(1) == 75 && VivaConfig.knowledgeTrialPercent(5) == 75, "по умолчанию 75 %");
+        h.succeed();
+    }
+
     /** Команды stage set, status, info; выдача и отзыв. Разбор имени игрока — в runServer: в GameTest нет кэша профилей. */
     @GameTest(template = EMPTY, batch = BATCH)
     public static void knowledgeCommands(GameTestHelper h) {

@@ -40,7 +40,7 @@ public final class TabletNetwork {
      * @param missing  знания текущей стадии, которых нет ни у кого
      */
     public record State(String page, boolean revealed, boolean unmask, int stage, Map<String, String> notes,
-                        List<Progress> progress, List<String> missing) implements CustomPacketPayload {
+                        List<Progress> progress, List<String> missing, int required) implements CustomPacketPayload {
         public static final Type<State> TYPE = TabletNetwork.type("tablet_state");
         private static final StreamCodec<ByteBuf, Map<String, String>> NOTES = ByteBufCodecs.map(HashMap::new, ID, ID);
         private static final StreamCodec<ByteBuf, List<Progress>> PROGRESS = Progress.CODEC.apply(ByteBufCodecs.list());
@@ -53,8 +53,9 @@ public final class TabletNetwork {
             NOTES.encode(buf, s.notes);
             PROGRESS.encode(buf, s.progress);
             IDS.encode(buf, s.missing);
+            buf.writeShort(s.required);
         }, buf -> new State(ID.decode(buf), buf.readBoolean(), buf.readBoolean(), buf.readByte(),
-                NOTES.decode(buf), PROGRESS.decode(buf), IDS.decode(buf)));
+                NOTES.decode(buf), PROGRESS.decode(buf), IDS.decode(buf), buf.readShort()));
 
         @Override
         public Type<? extends CustomPacketPayload> type() {

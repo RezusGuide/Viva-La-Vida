@@ -150,12 +150,14 @@ public final class KnowledgeCommands {
         var server = ctx.getSource().getServer();
         int total = index(ctx).ofStage(stage).size();
         List<Knowledge> missing = StageTrial.missing(server, stage);
+        int required = StageTrial.requiredFor(total, stage);
         ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.knowledge.command.status",
-                Stages.title(stage), total - missing.size(), total), false);
+                Stages.title(stage), total - missing.size(), total, required), false);
         if (total == 0) return 0;
-        if (missing.isEmpty()) {
+        if (StageTrial.isReady(server, stage)) {
             ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.knowledge.command.status_ready"), false);
-        } else {
+        }
+        if (!missing.isEmpty()) {
             ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.knowledge.command.status_missing", links(missing)), false);
         }
         return missing.size();

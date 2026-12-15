@@ -52,7 +52,8 @@ public final class Tablet {
             }
         }
         List<String> missing = StageTrial.missing(p.server, stage).stream().map(Knowledge::id).toList();
-        return new TabletNetwork.State(page, revealed, unmask, stage, notes, progress, missing);
+        int required = StageTrial.requiredFor(index.ofStage(stage).size(), stage);
+        return new TabletNetwork.State(page, revealed, unmask, stage, notes, progress, missing, required);
     }
 
     /** Личная заметка — только к изученному. Вернёт, что сохранено, или null, если нельзя. */
