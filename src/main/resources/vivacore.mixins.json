@@ -12,6 +12,7 @@
     "DispenserBlockMixin",
     "FireBlockMixin",
     "FlowingFluidMixin",
+    "LevelSetBlockMixin",
     "GeneratingKineticBlockEntityMixin",
     "KnowledgeArmorSlotMixin",
     "KnowledgeMenuMixin",

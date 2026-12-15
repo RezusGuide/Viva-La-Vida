@@ -94,6 +94,10 @@ public final class VivaCore {
             NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.army.CombatBench::onLeave);
             NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.army.CombatBench::onExplosion);
         }
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, dev.rezus.vivacore.protection.SporeGuard::onTickPre);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, dev.rezus.vivacore.protection.SporeGuard::onTickPost);
+        NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.protection.SporeGuard::onServerTick);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, dev.rezus.vivacore.protection.SporeGuard::onJoin);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.protection.SiteProtection::onBreak);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.protection.SiteProtection::onPlace);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.protection.SiteProtection::onToolModify);

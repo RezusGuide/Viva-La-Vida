@@ -430,6 +430,8 @@ public final class VivaConfig {
     public static final ModConfigSpec.IntValue PROTECTION_OP_LEVEL;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> PROTECTION_STRUCTURES;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> PROTECTION_NO_TELEPORT;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> PROTECTION_SPORE_NAMESPACES;
+    public static final ModConfigSpec.IntValue SPORE_OPEN_STAGE;
 
     static {
         BUILDER.comment("Три постройки: жилой отсек у спавна, лаборатория ОРИОНа, место падения капсулы (тест 31)").push("structures");
@@ -485,6 +487,12 @@ public final class VivaConfig {
                 java.util.List.of("crash", "lab", "nexus"), () -> "", o -> o instanceof String);
         PROTECTION_NO_TELEPORT = BUILDER.comment("Внутрь каких построек нельзя эндер-жемчугом и хорусом").defineListAllowEmpty("noTeleportInto",
                 java.util.List.of("lab"), () -> "", o -> o instanceof String);
+        PROTECTION_SPORE_NAMESPACES = BUILDER.comment("Сущности этих модов (пространства имён) не меняют блоки в коробках построек: рост Spore,",
+                        "курганы, снаряды, «гриферы». Пустой список — проверка выключена. Задача 17: курган Spore Inquisition разросся по отсеку")
+                .defineListAllowEmpty("sporeGuardNamespaces", java.util.List.of("spore", "inqui"), () -> "", o -> o instanceof String);
+        SPORE_OPEN_STAGE = BUILDER.comment("С какой стадии сервера в мир допускаются сущности Spore (те же пространства имён, что sporeGuardNamespaces).",
+                        "Раньше — ни мобов, ни курганов, ни сущностей роста (тест 4: «Spore закрыта до Понимания»). 1 — без замка")
+                .defineInRange("sporeOpenStage", 4, 1, 5);
         BUILDER.pop();
     }
 
@@ -876,6 +884,8 @@ public final class VivaConfig {
     public static int protectionOpLevel() { return i(PROTECTION_OP_LEVEL); }
     public static java.util.List<? extends String> protectionStructures() { return c(PROTECTION_STRUCTURES); }
     public static java.util.List<? extends String> protectionNoTeleportInto() { return c(PROTECTION_NO_TELEPORT); }
+    public static java.util.List<? extends String> protectionSporeNamespaces() { return c(PROTECTION_SPORE_NAMESPACES); }
+    public static int sporeOpenStage() { return i(SPORE_OPEN_STAGE); }
 
     public static double zhivaDeviceReach() {
         return SPEC.isLoaded() ? ZHIVA_DEVICE_REACH.get() : ZHIVA_DEVICE_REACH.getDefault();

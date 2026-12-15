@@ -217,6 +217,16 @@
   `FireBlockMixin` — снаружи не сжигает блоки внутри), жидкость снаружи внутрь (`FlowingFluidMixin`), огниво и огненный
   заряд игрока — `RightClickBlock`. Create: разборка контрапции в коробку (`CreateContraptionMixin`). Огонь, который
   оператор ставит в коробку `/setblock`, тоже убирается.
+  Spore (задача 17): мод Spore растит грибницу и меняет блоки прямо из тиков своих сущностей, без событий. `SporeGuard`
+  считает тики сущностей из `protection.sporeGuardNamespaces` (spore, inqui; `EntityTickEvent.Pre/Post`, счётчик
+  сбрасывается каждый серверный тик), а `LevelSetBlockMixin` (`Level.setBlock` HEAD) в это время не даёт менять
+  блоки в коробках построек. Тест 34, `protection/SporeGuardGameTests`.
+- Spore закрыта стадией (тест 4, «до Понимания мобов Spore нет»): пока `ServerStage.get < protection.sporeOpenStage`
+  (4), `SporeGuard.onJoin` отменяет появление сущностей Spore и Spore Inquisition — и новых, и из чанков. Найдено в
+  задаче 17: Inquisition при первом запуске мира ставит курган «Will of the father» и 8 апостолов у спавна мира,
+  то есть прямо в аварийном отсеке. Минус: мобы из структур Spore, сгенерированных до открытия стадии, тоже
+  пропадают. Таймер «N игровых дней после открытия стадии» из заметки не сделан. Inquisition `start1` (spawnRadius
+  750) в сборке заменён пустой функцией через KubeJS (`kubejs/data/inqui/function/calls/start1.mcfunction`).
 - `runGameTestServer` и `runServer` работают с одной папкой `run/world` (тот же сид; площадки тестов ставятся в
   случайном далёком месте этого мира). Тесты задачи 8 в конце сбрасывают постройки (`Structures.resetForTests`), стадию
   и флаг ОРИОНа — и это сохраняется в `run/world`: после runGameTestServer следующий runServer считает, что построек

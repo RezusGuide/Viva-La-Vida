@@ -1,0 +1,89 @@
+package dev.rezus.vivacore.protection;
+
+import dev.rezus.vivacore.VivaConfig;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/**
+ * Защита построек от Spore (тест 34, задача 17). Сущности Spore и Spore Inquisition (курган, опухоли, рост, снаряды,
+ * «гриферы», «Гракензенкер» и т. п. — в jar Spore ~70 классов, которые сами ставят и ломают блоки, без событий
+ * NeoForge) не меняют блоки в коробках построек. Найдено в полной сборке: стартовое событие Inquisition поставило курган
+ * в точку спавна — в жилой отсек, и грибница разрослась по капсулам и кораблю.
+ * <p>
+ * Как: пока на сервере тикает такая сущность (между {@link EntityTickEvent.Pre} и {@link EntityTickEvent.Post}),
+ * счётчик {@link #depth} больше нуля, и {@code LevelSetBlockMixin} отказывает {@code Level.setBlock} в коробке
+ * (через setBlock идут и destroyBlock, и removeBlock). Сущности ловятся по пространству имён типа —
+ * {@code protection.sporeGuardNamespaces}. Не ловится то, что Spore делает вне тика своей сущности (события смерти,
+ * случайные тики блоков Spore) — но блоков Spore в коробке тогда и не появится.
+ * <p>
+ * Цена: на каждый setBlock — одно сравнение статического int; проверка коробок — только во время тика сущности Spore.
+ */
+public final class SporeGuard {
+    private SporeGuard() {}
+
+    /** Сколько тиков сущностей Spore сейчас идёт на серверном потоке (пассажиры тикают внутри тика транспорта). */
+    static int depth;
+
+    public static boolean active() {
+        return depth > 0;
+    }
+
+    /** Отказать ли в установке блока: тикает сущность Spore, а позиция — в коробке постройки. */
+    public static boolean denies(Level level, BlockPos pos) {
+        return depth > 0 && !level.isClientSide() && SiteProtection.isProtected(level, pos);
+    }
+
+    public static boolean isSporeType(EntityType<?> type) {
+        return VivaConfig.protectionSporeNamespaces().contains(BuiltInRegistries.ENTITY_TYPE.getKey(type).getNamespace());
+    }
+
+    private static boolean counts(Entity e) {
+        return !e.level().isClientSide() && isSporeType(e.getType());
+    }
+
+    /** Самый поздний приоритет: если тик отменят раньше нас, Post не придёт — и мы не считаем. */
+    public static void onTickPre(EntityTickEvent.Pre event) {
+        if (counts(event.getEntity())) depth++;
+    }
+
+    public static void onTickPost(EntityTickEvent.Post event) {
+        if (depth > 0 && counts(event.getEntity())) depth--;
+    }
+
+    /** Страховка: если чей-то обработчик отменил тик после нас, счётчик не «залипнет» дольше одного тика сервера. */
+    public static void onServerTick(ServerTickEvent.Pre event) {
+        depth = 0;
+    }
+
+    /**
+     * Замок по стадии (тест 4: «Spore закрыта до Понимания»): пока стадия сервера ниже {@code protection.sporeOpenStage},
+     * сущности Spore в мир не попадают — ни естественный спавн, ни спавнеры, ни {@code summon} из функций (курган и
+     * апостолы стартового события Inquisition), ни сущности роста грибницы ({@code FoliageSpread}), ни уже сохранённые
+     * в чанках. Минус: мобы, которых генерация мира ставит в постройки Spore, тоже отбрасываются — после открытия
+     * стадии такие постройки будут пустыми, пока Spore не заселит их сам.
+     */
+    public static void onJoin(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide() || !(event.getLevel() instanceof net.minecraft.server.level.ServerLevel level)) return;
+        if (isSporeType(event.getEntity().getType()) && locked(level.getServer())) event.setCanceled(true);
+    }
+
+    /** Закрыто ли заражение стадией. */
+    public static boolean locked(net.minecraft.server.MinecraftServer server) {
+        return dev.rezus.vivacore.stage.ServerStage.get(server) < VivaConfig.sporeOpenStage();
+    }
+
+    /** Для тестов: выполнить действие так, будто его делает тикающая сущность Spore. */
+    public static void runAsSpore(Runnable action) {
+        depth++;
+        try {
+            action.run();
+        } finally {
+            depth--;
+        }
+    }
+}
