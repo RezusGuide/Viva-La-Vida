@@ -18,8 +18,9 @@ public enum ShieldTier {
         return id;
     }
 
-    public int radius() {
-        return VivaConfig.shieldRadius(ordinal());
+    /** Зона в чанках от чанка щита (1 → 3×3 чанка). */
+    public int chunkRadius() {
+        return VivaConfig.shieldChunkRadius(ordinal());
     }
 
     public double stressPerRpm() {

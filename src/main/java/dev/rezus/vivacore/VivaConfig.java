@@ -845,24 +845,26 @@ public final class VivaConfig {
     }
 
     // --- shield: блоки-щиты (задача 19, п. 4) ---
-    public static final ModConfigSpec.IntValue[] SHIELD_RADIUS = new ModConfigSpec.IntValue[3];
+    public static final ModConfigSpec.IntValue[] SHIELD_CHUNK_RADIUS = new ModConfigSpec.IntValue[3];
     public static final ModConfigSpec.DoubleValue[] SHIELD_STRESS = new ModConfigSpec.DoubleValue[3];
     public static final ModConfigSpec.IntValue[] SHIELD_STAGE = new ModConfigSpec.IntValue[3];
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> SHIELD_HOSTILE_PROJECTILES;
-    public static final ModConfigSpec.IntValue SHIELD_MIN_RPM, SHIELD_SCAN_INTERVAL, SHIELD_RING_INTERVAL;
+    public static final ModConfigSpec.IntValue SHIELD_MIN_RPM, SHIELD_SCAN_INTERVAL, SHIELD_RING_INTERVAL, SHIELD_NOTIFY_INTERVAL;
     public static final ModConfigSpec.DoubleValue SHIELD_FLYER_DAMAGE;
 
     static {
-        BUILDER.comment("Блоки-щиты: купол над базой. Работают от вращения Create (вал снизу) и берут нагрузку SU,",
-                "как механизмы Create. В радиусе включённого щита мобы не ломают блоки, взрывы не трогают блоки,",
-                "вражеские снаряды гаснут, летающие машины ОРИОНа получают урон").push("shield");
+        BUILDER.comment("Блоки-щиты: защита базы по чанкам. Работают от вращения Create (вал снизу) и берут нагрузку SU,",
+                "как механизмы Create. Зона — квадрат чанков вокруг чанка щита на всю высоту мира. В зоне включённого щита",
+                "мобы и Spore не ломают блоки, взрывы не трогают блоки, вражеские снаряды гаснут, пули армии обрываются",
+                "о границу, летающие машины ОРИОНа получают урон").push("shield");
         String[] names = {"small", "medium", "large"};
-        int[] radius = {16, 32, 48};
+        int[] chunkRadius = {1, 2, 3};
         double[] stress = {8, 16, 32};
         int[] stage = {3, 4, 5};
         for (int i = 0; i < 3; i++) {
             BUILDER.push(names[i]);
-            SHIELD_RADIUS[i] = BUILDER.comment("Радиус купола, блоки (шар вокруг блока)").defineInRange("radius", radius[i], 1, 256);
+            SHIELD_CHUNK_RADIUS[i] = BUILDER.comment("Зона в чанках от чанка щита: 0 — только свой чанк, 1 — 3×3, 2 — 5×5, 3 — 7×7")
+                    .defineInRange("chunkRadius", chunkRadius[i], 0, 8);
             SHIELD_STRESS[i] = BUILDER.comment("Нагрузка, SU на 1 об/мин (как у механизмов Create: при 64 об/мин — ×64)")
                     .defineInRange("stressPerRpm", stress[i], 0.0, 1024.0);
             SHIELD_STAGE[i] = BUILDER.comment("С какой стадии сервера щит включается (раньше — стоит, но молчит)")
@@ -871,16 +873,18 @@ public final class VivaConfig {
         }
         SHIELD_MIN_RPM = BUILDER.comment("Щит включён, если вал крутится не медленнее, об/мин, и сеть не перегружена")
                 .defineInRange("minRpm", 32, 1, 256);
-        SHIELD_SCAN_INTERVAL = BUILDER.comment("Как часто искать вражеские снаряды и машины внутри купола, тики")
+        SHIELD_SCAN_INTERVAL = BUILDER.comment("Как часто искать вражеские снаряды и машины в зоне, тики")
                 .defineInRange("scanInterval", 2, 1, 40);
-        SHIELD_FLYER_DAMAGE = BUILDER.comment("Урон летающей машине ОРИОНа внутри купола, в секунду")
+        SHIELD_FLYER_DAMAGE = BUILDER.comment("Урон летающей машине ОРИОНа в зоне щита, в секунду")
                 .defineInRange("flyerDamagePerSecond", 4.0, 0.0, 1000.0);
         SHIELD_HOSTILE_PROJECTILES = BUILDER.comment("Снаряды, которые щит гасит всегда, даже без хозяина-врага (id типа сущности).",
                         "Остальные гаснут, если их выпустил враждебный моб или машина ОРИОНа")
                 .defineListAllowEmpty("hostileProjectiles", java.util.List.of("minecraft:fireball", "minecraft:small_fireball",
                         "minecraft:wither_skull", "minecraft:dragon_fireball", "minecraft:shulker_bullet"), () -> "", o -> o instanceof String);
-        SHIELD_RING_INTERVAL = BUILDER.comment("Как часто показывать границу купола частицами, тики (0 — не показывать)")
+        SHIELD_RING_INTERVAL = BUILDER.comment("Как часто показывать границу зоны частицами на высоте щита, тики (0 — не показывать)")
                 .defineInRange("ringInterval", 40, 0, 1200);
+        SHIELD_NOTIFY_INTERVAL = BUILDER.comment("Как часто проверять, вошёл ли игрок под щит (строка над хотбаром), тики; 0 — не сообщать")
+                .defineInRange("notifyInterval", 10, 0, 200);
         BUILDER.pop();
     }
 
@@ -1180,7 +1184,8 @@ public final class VivaConfig {
     public static java.util.List<? extends String> knowledgeResultSlots() { return c(KNOWLEDGE_RESULT_SLOTS); }
     public static int knowledgeNoteLength() { return i(KNOWLEDGE_NOTE_LENGTH); }
     public static boolean worldKeepInventory() { return c(WORLD_KEEP_INVENTORY); }
-    public static int shieldRadius(int tier) { return i(SHIELD_RADIUS[tier]); }
+    public static int shieldChunkRadius(int tier) { return i(SHIELD_CHUNK_RADIUS[tier]); }
+    public static int shieldNotifyInterval() { return i(SHIELD_NOTIFY_INTERVAL); }
     public static double shieldStress(int tier) { return d(SHIELD_STRESS[tier]); }
     public static int shieldMinRpm() { return i(SHIELD_MIN_RPM); }
     public static int shieldScanInterval() { return i(SHIELD_SCAN_INTERVAL); }

@@ -42,11 +42,15 @@ public final class VivaClientConfig {
                 .comment("Символ Живы на знамёнах: 1 — ветвь, 2 — солнце и росток, 3 — колосья")
                 .defineInRange("emblem", DEFAULT_EMBLEM, 1, 3);
         BUILDER.pop();
-        BUILDER.comment("Купол щита (задача 19)").push("shield");
-        SHIELD_DOME_ALPHA = BUILDER.comment("Непрозрачность купола, 0 — купол не рисуется")
-                .defineInRange("domeAlpha", 0.12, 0.0, 1.0);
-        SHIELD_DOME_SEGMENTS = BUILDER.comment("Сегментов по кругу (меньше — быстрее, угловатее)")
-                .defineInRange("domeSegments", 32, 8, 128);
+        BUILDER.comment("Вид щита (задача 19): луч до неба, герб над щитом, стена по границе зоны").push("shield");
+        SHIELD_BEAM = BUILDER.comment("Рисовать луч, как у маяка").define("beam", true);
+        SHIELD_BORDER_ALPHA = BUILDER.comment("Яркость стены по границе зоны, 0 — стена не рисуется")
+                .defineInRange("borderAlpha", 0.25, 0.0, 1.0);
+        SHIELD_BORDER_HEIGHT = BUILDER.comment("Высота стены над щитом, блоки (вниз — на треть этого)")
+                .defineInRange("borderHeight", 12, 1, 128);
+        SHIELD_EMBLEM_HEIGHT = BUILDER.comment("На сколько блоков выше щита висит герб").defineInRange("emblemHeight", 8, 2, 128);
+        SHIELD_EMBLEM_SIZE = BUILDER.comment("Высота герба, блоки, 0 — герб не рисуется").defineInRange("emblemSize", 4.0, 0.0, 16.0);
+        SHIELD_ANIM_TICKS = BUILDER.comment("Длина анимации включения и выключения, тики").defineInRange("animTicks", 30, 1, 200);
         BUILDER.pop();
         BUILDER.comment("Окно реплик Живы с портретом (задача 19, п. 12)").push("zhivaDialog");
         DIALOG_ENABLED = BUILDER.comment("Показывать окно; выкл — реплики только в чате").define("enabled", true);
@@ -62,8 +66,9 @@ public final class VivaClientConfig {
     public static final ModConfigSpec.BooleanValue DIALOG_ENABLED;
     public static final ModConfigSpec.IntValue DIALOG_SECONDS, DIALOG_CHARS_PER_SECOND, DIALOG_PORTRAIT_SIZE, DIALOG_TOP;
 
-    public static final ModConfigSpec.DoubleValue SHIELD_DOME_ALPHA;
-    public static final ModConfigSpec.IntValue SHIELD_DOME_SEGMENTS;
+    public static final ModConfigSpec.BooleanValue SHIELD_BEAM;
+    public static final ModConfigSpec.DoubleValue SHIELD_BORDER_ALPHA, SHIELD_EMBLEM_SIZE;
+    public static final ModConfigSpec.IntValue SHIELD_BORDER_HEIGHT, SHIELD_EMBLEM_HEIGHT, SHIELD_ANIM_TICKS;
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 
@@ -85,8 +90,12 @@ public final class VivaClientConfig {
     public static int dialogCharsPerSecond() { return i(DIALOG_CHARS_PER_SECOND); }
     public static int dialogPortraitSize() { return i(DIALOG_PORTRAIT_SIZE); }
     public static int dialogTop() { return i(DIALOG_TOP); }
-    public static double shieldDomeAlpha() { return d(SHIELD_DOME_ALPHA); }
-    public static int shieldDomeSegments() { return SPEC.isLoaded() ? SHIELD_DOME_SEGMENTS.get() : SHIELD_DOME_SEGMENTS.getDefault(); }
+    public static boolean shieldBeam() { return SPEC.isLoaded() ? SHIELD_BEAM.get() : SHIELD_BEAM.getDefault(); }
+    public static double shieldBorderAlpha() { return d(SHIELD_BORDER_ALPHA); }
+    public static int shieldBorderHeight() { return i(SHIELD_BORDER_HEIGHT); }
+    public static int shieldEmblemHeight() { return i(SHIELD_EMBLEM_HEIGHT); }
+    public static double shieldEmblemSize() { return d(SHIELD_EMBLEM_SIZE); }
+    public static int shieldAnimTicks() { return i(SHIELD_ANIM_TICKS); }
 
     public static int tabletEmblem() { return SPEC.isLoaded() ? TABLET_EMBLEM.get() : TABLET_EMBLEM.getDefault(); }
 

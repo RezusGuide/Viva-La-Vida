@@ -244,14 +244,19 @@
 - Щиты (`shield/`, задача 19, номера в «09 Тесты» нет): три блока `vivacore:shield_small|medium|large` — кинетические
   блоки Create (`ShieldBlock extends KineticBlock`, вал снизу, ось Y), нагрузка `shield.<уровень>.stressPerRpm` (Create
   умножает на скорость; при 64 об/мин 512 / 1024 / 2048 SU). Включён = скорость ≥ `shield.minRpm`, сеть не перегружена,
-  стадия ≥ `shield.<уровень>.stage` (3/4/5). Включённые щиты — `Shields` (измерение → центр → радиус, только сервер):
-  внутри купола взрыв не трогает блоки (`Detonate`), мобы не грифят (`EntityMobGriefingEvent`,
-  `LivingDestroyBlockEvent`), блок-сущность раз в `shield.scanInterval` гасит вражеские снаряды (хозяин — `Enemy` или
-  машина ОРИОНа, либо тип из `shield.hostileProjectiles`) и бьёт летающие машины; пули армии (`Hitscan`) обрезаются о
-  купол снаружи (`Shields.clipShot`). Купол рисует `client/ShieldRenderer` (сфера `RenderType.lightning`, клиентский
-  конфиг `shield.domeAlpha/domeSegments`) и полувал Create (`CachedBuffers.partialFacing(SHAFT_HALF)` в обычном BER — без
-  Flywheel-визуала). Граница — частицы раз в `shield.ringInterval`. Модели — элементы с текстурами корпусов Create.
-  GameTest `shield/ShieldGameTests` — настоящее вращение от творческого мотора Create.
+  стадия ≥ `shield.<уровень>.stage` (3/4/5). **Зона — квадрат чанков** вокруг чанка щита на всю высоту мира
+  (`shield.<уровень>.chunkRadius` 1/2/3 → 3×3, 5×5, 7×7 чанков = 48/80/112 блоков; Батыр 16.12: «этот чанк защищён»).
+  Включённые щиты — `Shields` (измерение → блок → радиус в чанках, только сервер): в зоне взрыв не трогает блоки
+  (`Detonate`), мобы не грифят (`EntityMobGriefingEvent`, `LivingDestroyBlockEvent`), Spore не меняет блоки
+  (`SporeGuard.denies`), блок-сущность раз в `shield.scanInterval` гасит вражеские снаряды (хозяин — `Enemy` или
+  машина ОРИОНа, либо тип из `shield.hostileProjectiles`) и бьёт летающие машины; пули армии (`Hitscan`) обрываются о
+  стену зоны (`Shields.clipShot`, луч против прямоугольника XZ). Игроку при входе/выходе — строка над хотбаром
+  (`shield.notifyInterval`). Вид — `client/ShieldRenderer`: луч маяка цвета уровня (`BeaconRenderer.renderBeaconBeam`),
+  герб с солнцем Живы над щитом (лицом к камере), стена по границе зоны с бегущей полосой и столбиками на стыках чанков;
+  включение/выключение анимируется по `ShieldBlockEntity.changedAt` (время сервера в NBT — при повторной загрузке чанка
+  анимация не играет). Клиентский конфиг `shield.beam/borderAlpha/borderHeight/emblemHeight/emblemSize/animTicks`.
+  Сцена: `-PvivaDevAction=shield -PvivaDevShots=108,118,150,300,336` (в небе на высоте 150). Модели — элементы с
+  текстурами корпусов Create. GameTest `shield/ShieldGameTests` — настоящее вращение от творческого мотора Create.
 - keepInventory: `world/ServerDefaults` включает правило на каждом запуске сервера (`world.keepInventory`, по умолчанию
   true; решение Батыра 15.12 — могил и ragdoll_corpse в сборке нет).
 - Испытание стадии — доля знаний (`knowledge.trialPercent`, по стадиям, 60 %, число вниз — Батыр 15.12, 20:37), `StageTrial.required`.

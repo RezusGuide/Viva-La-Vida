@@ -17,7 +17,6 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
@@ -32,6 +31,8 @@ public class ShieldBlockEntity extends KineticBlockEntity {
 
     private Status status = Status.SLOW;
     private int intercepted;
+    /** Игровое время последнего включения/выключения — клиент по нему играет анимацию луча и границы. */
+    private long changedAt = Long.MIN_VALUE / 2;
 
     public ShieldBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -51,6 +52,10 @@ public class ShieldBlockEntity extends KineticBlockEntity {
 
     public int intercepted() {
         return intercepted;
+    }
+
+    public long changedAt() {
+        return changedAt;
     }
 
     @Override
@@ -76,29 +81,29 @@ public class ShieldBlockEntity extends KineticBlockEntity {
                 VivaConfig.shieldMinRpm());
         if (now != status) {
             status = now;
-            if (active()) Shields.set(level, worldPosition, tier().radius());
+            changedAt = server.getGameTime();
+            if (active()) Shields.set(level, worldPosition, tier().chunkRadius());
             else Shields.clear(level, worldPosition);
             server.playSound(null, worldPosition, active() ? SoundEvents.BEACON_ACTIVATE : SoundEvents.BEACON_DEACTIVATE,
                     SoundSource.BLOCKS, 1f, 1f);
             sendData();
         }
         if (!active()) return;
-        int radius = tier().radius();
+        int radius = tier().chunkRadius();
         // радиус мог смениться в конфиге
         Shields.set(level, worldPosition, radius);
         long t = server.getGameTime() + worldPosition.hashCode();
         if (t % VivaConfig.shieldScanInterval() == 0) guard(server, radius);
         int ring = VivaConfig.shieldRingInterval();
         if (ring > 0 && t % ring == 0) ring(server, radius);
+        // гул, как у маяка
+        if (t % 80 == 0) server.playSound(null, worldPosition, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 0.6f, 1.2f);
     }
 
-    /** Гасит вражеские снаряды и бьёт летающие машины внутри купола. */
-    private void guard(ServerLevel server, int radius) {
-        Vec3 c = Vec3.atCenterOf(worldPosition);
-        double r2 = (double) radius * radius;
-        AABB box = new AABB(worldPosition).inflate(radius);
-        for (Projectile p : server.getEntitiesOfClass(Projectile.class, box,
-                p -> p.position().distanceToSqr(c) <= r2 && Shields.hostileProjectile(p))) {
+    /** Гасит вражеские снаряды и бьёт летающие машины в зоне щита (квадрат чанков на всю высоту). */
+    private void guard(ServerLevel server, int chunkRadius) {
+        AABB box = Shields.zone(server, worldPosition, chunkRadius);
+        for (Projectile p : server.getEntitiesOfClass(Projectile.class, box, Shields::hostileProjectile)) {
             server.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY(), p.getZ(), 8, 0.2, 0.2, 0.2, 0.1);
             p.discard();
             intercepted++;
@@ -106,26 +111,23 @@ public class ShieldBlockEntity extends KineticBlockEntity {
         int interval = VivaConfig.shieldScanInterval();
         float damage = (float) (VivaConfig.shieldFlyerDamage() * interval / 20.0);
         if (damage <= 0) return;
-        for (FlyingMachine m : server.getEntitiesOfClass(FlyingMachine.class, box,
-                m -> m.isAlive() && m.position().distanceToSqr(c) <= r2)) {
+        for (FlyingMachine m : server.getEntitiesOfClass(FlyingMachine.class, box, FlyingMachine::isAlive)) {
             m.hurt(server.damageSources().lightningBolt(), damage);
             server.sendParticles(ParticleTypes.ELECTRIC_SPARK, m.getX(), m.getY() + m.getBbHeight() / 2, m.getZ(),
                     4, 0.4, 0.4, 0.4, 0.05);
         }
     }
 
-    /** Граница купола частицами: экватор и два меридиана. */
-    private void ring(ServerLevel server, int radius) {
-        Vec3 c = Vec3.atCenterOf(worldPosition);
-        int n = Math.max(24, radius * 4);
-        for (int i = 0; i < n; i++) {
-            double a = Math.PI * 2 * i / n;
-            double x = Math.cos(a) * radius, z = Math.sin(a) * radius;
-            server.sendParticles(ParticleTypes.END_ROD, c.x + x, c.y, c.z + z, 1, 0, 0, 0, 0);
-            if (i % 2 == 0) {
-                server.sendParticles(ParticleTypes.END_ROD, c.x + x, c.y + Math.abs(z), c.z, 1, 0, 0, 0, 0);
-                server.sendParticles(ParticleTypes.END_ROD, c.x, c.y + Math.abs(x), c.z + z, 1, 0, 0, 0, 0);
-            }
+    /** Граница зоны частицами на высоте щита: точка каждые 2 блока по периметру. */
+    private void ring(ServerLevel server, int chunkRadius) {
+        double x0 = Shields.minX(worldPosition, chunkRadius), z0 = Shields.minZ(worldPosition, chunkRadius);
+        int w = Shields.width(chunkRadius);
+        double y = worldPosition.getY() + 1.2;
+        for (int i = 0; i <= w; i += 2) {
+            server.sendParticles(ParticleTypes.END_ROD, x0 + i, y, z0, 1, 0, 0, 0, 0);
+            server.sendParticles(ParticleTypes.END_ROD, x0 + i, y, z0 + w, 1, 0, 0, 0, 0);
+            server.sendParticles(ParticleTypes.END_ROD, x0, y, z0 + i, 1, 0, 0, 0, 0);
+            server.sendParticles(ParticleTypes.END_ROD, x0 + w, y, z0 + i, 1, 0, 0, 0, 0);
         }
     }
 
@@ -140,6 +142,7 @@ public class ShieldBlockEntity extends KineticBlockEntity {
         super.write(tag, registries, clientPacket);
         tag.putString("vivacore:shield", status.name());
         tag.putInt("vivacore:intercepted", intercepted);
+        tag.putLong("vivacore:changed_at", changedAt);
     }
 
     @Override
@@ -151,6 +154,7 @@ public class ShieldBlockEntity extends KineticBlockEntity {
             status = Status.SLOW;
         }
         intercepted = tag.getInt("vivacore:intercepted");
+        changedAt = tag.contains("vivacore:changed_at") ? tag.getLong("vivacore:changed_at") : Long.MIN_VALUE / 2;
         // после загрузки чанка сервер пересчитает состояние на первом тике
         if (!clientPacket && level != null && !level.isClientSide()) status = Status.SLOW;
     }
@@ -163,7 +167,8 @@ public class ShieldBlockEntity extends KineticBlockEntity {
         tooltip.add(Component.literal("     ").append(Component.translatable("vivacore.shield.status." +
                 status.name().toLowerCase(java.util.Locale.ROOT), tier().stage(), VivaConfig.shieldMinRpm())
                 .withStyle(active() ? ChatFormatting.AQUA : ChatFormatting.RED)));
-        tooltip.add(Component.literal("     ").append(Component.translatable("vivacore.shield.goggles.radius", tier().radius())
+        tooltip.add(Component.literal("     ").append(Component.translatable("vivacore.shield.goggles.radius",
+                2 * tier().chunkRadius() + 1, Shields.width(tier().chunkRadius()))
                 .withStyle(ChatFormatting.GRAY)));
         tooltip.add(Component.literal("     ").append(Component.translatable("vivacore.shield.goggles.intercepted", intercepted)
                 .withStyle(ChatFormatting.GRAY)));
@@ -172,6 +177,8 @@ public class ShieldBlockEntity extends KineticBlockEntity {
 
     @Override
     public AABB getRenderBoundingBox() {
-        return new AABB(worldPosition).inflate(tier().radius() + 1);
+        // зона на всю высоту и луч до неба
+        return level == null ? new AABB(worldPosition) : Shields.zone(level, worldPosition, tier().chunkRadius())
+                .setMaxY(worldPosition.getY() + 1024);
     }
 }

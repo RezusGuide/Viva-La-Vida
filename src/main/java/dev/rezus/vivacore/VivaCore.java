@@ -86,6 +86,7 @@ public final class VivaCore {
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.shield.Shields::onLivingDestroyBlock);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.shield.Shields::onMobGriefing);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.shield.Shields::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.shield.Shields::onServerTick);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) ->
         {
             dev.rezus.vivacore.structures.Structures.onServerStopped();

@@ -33,9 +33,10 @@ public final class SporeGuard {
         return depth > 0;
     }
 
-    /** Отказать ли в установке блока: тикает сущность Spore, а позиция — в коробке постройки. */
+    /** Отказать ли в установке блока: тикает сущность Spore, а позиция — в коробке постройки или в зоне щита. */
     public static boolean denies(Level level, BlockPos pos) {
-        return depth > 0 && !level.isClientSide() && SiteProtection.isProtected(level, pos);
+        return depth > 0 && !level.isClientSide()
+                && (SiteProtection.isProtected(level, pos) || dev.rezus.vivacore.shield.Shields.covers(level, pos));
     }
 
     public static boolean isSporeType(EntityType<?> type) {
