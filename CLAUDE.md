@@ -1,7 +1,9 @@
 # Viva Core — правила для сессий Claude Code
 
 Мод Viva Core для сборки Minecraft «Viva La Vida». Ставится каждому игроку и на сервер.
-Репозиторий: https://github.com/RezusGuide/Viva-La-Vida (локально `C:\Users\batyr\OneDrive\Документы\Minecraft Projects\Viva La Vida\Viva Core`).
+Репозиторий: https://github.com/RezusGuide/Viva-La-Vida (локально `C:\dev\viva-core` — с задачи 20; старая копия в
+OneDrive больше не рабочая). Рядом в OneDrive остались `C:\Users\batyr\OneDrive\Документы\Minecraft Projects\Viva La Vida\Borya Fork` (форк кота) и
+`C:\Users\batyr\OneDrive\Документы\Minecraft Projects\Viva La Vida\vlv-models` (исходники моделей агента).
 
 ## Окружение
 - Minecraft 1.21.1, NeoForge 21.1.264, Java 21, ModDevGradle (шаблон NeoForge MDK 1.21.1).
@@ -15,10 +17,11 @@
   All Rights Reserved; `/*.jar` в .gitignore) и временно класть в `run/mods`.
 - GeckoLib 4.9.3: `software.bernie.geckolib:geckolib-neoforge-1.21.1:4.9.3` с
   `https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/` (sha1 совпадает с jar инстанса).
-- Инстанс Prism с jar всех модов сборки:
-  `C:\Users\batyr\AppData\Roaming\PrismLauncher\instances\Viva La Vida\minecraft\mods`.
+- Инстансы Prism: `C:\Users\batyr\AppData\Roaming\PrismLauncher\instances\`. Основной — «Viva La Vida 2» (`minecraft\mods`
+  клиента, `сервер` — серверная сборка, `убрано` — вынутые jar и конфиги); старый «Viva La Vida» не трогать.
+  Jar для сборки ищутся в корне проекта, потом в `gradle.properties: viva_instance_mods` (= моды «Viva La Vida 2»).
   Если зависимости нет на maven — бери jar оттуда (`compileOnly` / `localRuntime`), не качай с непонятных сайтов.
-- Заметки о сборке (Obsidian): `C:\Users\batyr\OneDrive\Документы\Obsidian\Viva La Vida` — **только читать, ничего не менять**.
+- Хранилище Obsidian (заметки о сборке): `C:\Users\batyr\OneDrive\Документы\Obsidian\Viva La Vida` — **только читать, ничего не менять**.
   Главные: «06 Viva Core», «03 Этап 1 — Земля», «07 Книга знаний», «16 Враги-армия», «17 Три стороны конфликта», «09 Тесты».
 
 ## Команды Gradle
@@ -190,7 +193,7 @@
   `knowledge/net/TabletNetwork`; клиент — `client/TabletScreen`, вид — `TabletTheme` (warm / tech, одинаковые имена
   спрайтов). Экран открывает только сервер пакетом `State`; заметки лежат в attachment `vivacore:tablet`, другим
   игрокам не уходят. Картинки рисует `python art/tablet/make_tablet.py` (чистый Python, без PIL; техническому виду нужен
-  `../vlv-models/gui/tablet_screen.png`) — png руками не править. Скриншоты и проверки: `-PvivaDevAction=tablet`, кадры —
+  `vlv-models/gui/tablet_screen.png` в OneDrive, путь — аргументом) — png руками не править. Скриншоты и проверки: `-PvivaDevAction=tablet`, кадры —
   в `client/TabletDevScene`. Самый тесный экран — 320×240 единиц GUI (960×720, масштаб 3): новое проверять на нём.
   Символ Живы на знамёнах — `VivaClientConfig.DEFAULT_EMBLEM` = 2 (солнце и росток, выбор Батыра).
   Сюжетные страницы Живы — только в Летописи; терминал устройства открывает их пакетом `Open("@zhiva")`.
@@ -275,8 +278,9 @@
   день`); раз в `shop.syncSeconds` Viva Core переписывает автоматам NBT (ключи Numismatics 1.1.0: `Filter`, `Mode` 0 = SELL /
   1 = BUY, `Prices`{монета}, `Owner` = нулевой UUID — настройки не открыть). Товар со знанием выше стадии сервера — пустой
   фильтр. Лимит сделок — свой (`ShopData`, отмена ПКМ; сделка засчитывается по изменению числа предметов у игрока на
-  следующем тике). VendorFlow в сборке нет. Numismatics в dev не грузится (падает на пути к log4j-конфигу с кириллицей) —
-  автоматы проверяются на сервере полной сборки.
+  следующем тике). VendorFlow в сборке нет. Numismatics читает `log4j2.configurationFile` через `URI.create` и падал на пути Windows с
+  `\` (не на кириллице, как думали в задаче 19) — `build.gradle` (`configureEach`) передаёт тот же файл как `file:/…`.
+  С jar Numismatics в `run/mods` тест `shopPlacesVendors` ставит настоящие автоматы, без него — проверяет «−1».
 - Вместимость Chromeware (`compat/CyberCapacity`, конфиг `cyberCapacity.*`): база = старт + знания × 0,3 + бонус стадии
   через attachment Chromeware `CAPACITY_LIMIT` + `CAPACITY_CUSTOM_LIMIT`; бонус Create (5 × 68 задач) урезан до
   `createPercent`. Без миксина; расчёт — `docs/chromeware-balance.md`, раздел «Вместимость от знаний».
@@ -314,7 +318,7 @@
   `zhivaCyberOptics` и `zhivaCouchSeatMount` сверяют 7 оптик и кушетку на настоящем Chromeware), сравнение сигнатур —
   `javap -cp <jar> com.chromeware.cyberware.Implant` старой и новой версии.
 - Личный кот (`companion/`, мод borya_local) — `docs/borya.md`. С задачи 15 в сборке — наш форк на NeoForge
-  (папка `..\Borya Fork`, только локальный git; автор оригинала разрешил форки). Мод ARR: его jar, код и фразы в этот
+  (папка `C:\Users\batyr\OneDrive\Документы\Minecraft Projects\Viva La Vida\Borya Fork`, только локальный git; автор оригинала разрешил форки). Мод ARR: его jar, код и фразы в этот
   репозиторий не кладём. Связь — только `compat/BoryaBridge` (рефлексия; реплики своего кота — через `BoryaApi`
   форка). `completeAttributes` нужен только старому jar через Connector. Реакции на сюжет — `companion/CatReactions`.
 - Проверка полной сборки в настоящем клиенте: из копии убирать e4mc (при открытии мира для LAN он сразу выдаёт публичный

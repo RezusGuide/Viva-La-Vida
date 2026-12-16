@@ -1,7 +1,7 @@
 # Личный кот: мод «Кот-компаньон» (borya_local)
 
 **С задачи 15 (15.12.2026) — форк на NeoForge** `cat-companion-neoforge-0.21.16-vlv.1.jar`, проект в соседней папке
-`..\Borya Fork` (только локальный git, в этот репозиторий не входит; как устроен — `Borya Fork/docs/porting.md`).
+`C:\Users\batyr\OneDrive\Документы\Minecraft Projects\Viva La Vida\Borya Fork` (только локальный git, в этот репозиторий не входит; как устроен — `Borya Fork/docs/porting.md`).
 Mod id и пакет те же (`borya_local`, `local.borya`): коты и их память в мирах сохраняются. Connector коту больше не
 нужен. Прежний вариант — исходный jar для Fabric через Sinytra Connector 2.0.0-beta.17 + Forgified Fabric API
 0.116.15 — тоже работает с Viva Core, но без реплик кота из задачи 15 (у него нет `BoryaApi`).

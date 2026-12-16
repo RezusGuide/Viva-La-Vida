@@ -12,7 +12,12 @@ import json, math, os, random, struct, sys, zlib
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 TEX = os.path.join(ROOT, 'src/main/resources/assets/vivacore/textures')
-TECH_SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, '..', 'vlv-models', 'gui', 'tablet_screen.png')
+# с задачи 20 репозиторий в C:\dev\viva-core, а vlv-models остался в OneDrive
+_VLV = [os.path.join(ROOT, '..', 'vlv-models'),
+        os.path.join(os.path.expanduser('~'), 'OneDrive', 'Документы', 'Minecraft Projects', 'Viva La Vida', 'vlv-models')]
+TECH_SRC = sys.argv[1] if len(sys.argv) > 1 else next(
+    (os.path.join(d, 'gui', 'tablet_screen.png') for d in _VLV if os.path.isdir(d)),
+    os.path.join(_VLV[0], 'gui', 'tablet_screen.png'))
 
 
 def c(s, a=255):

@@ -122,6 +122,9 @@ neoForge {
             // "REGISTRIES": For firing of registry events.
             // "REGISTRYDUMP": For getting the contents of all registries.
             systemProperty 'forge.logging.markers', 'REGISTRIES'
+            // Numismatics читает log4j2.configurationFile как URI (URI.create) — путь Windows с «\\» его роняет.
+            // Даём тот же файл ModDevGradle, но в виде file:/// (задача 20).
+            systemProperty 'log4j2.configurationFile', file("build/moddev/${name}Log4j2.xml").toURI().toString()
 
             // Recommended logging level for the console
             // You can set various levels here.
