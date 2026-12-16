@@ -254,11 +254,17 @@ OneDrive больше не рабочая). Рядом в OneDrive остали�
   (`SporeGuard.denies`), блок-сущность раз в `shield.scanInterval` гасит вражеские снаряды (хозяин — `Enemy` или
   машина ОРИОНа, либо тип из `shield.hostileProjectiles`) и бьёт летающие машины; пули армии (`Hitscan`) обрываются о
   стену зоны (`Shields.clipShot`, луч против прямоугольника XZ). Игроку при входе/выходе — строка над хотбаром
-  (`shield.notifyInterval`). Вид — `client/ShieldRenderer`: луч маяка цвета уровня (`BeaconRenderer.renderBeaconBeam`),
+  (`shield.notifyInterval`). **Перегрев** (задача 20, решение Батыра 16.12): погашенный снаряд, пуля о стену (через
+  `Shields.Zone.pendingHeat` → `takeHeat`), уберегённый взрыв и летающая машина в зоне греют щит (`shield.heat.*`,
+  × `shield.<уровень>.heatMultiplier`: 1 / 0,25 / 0 — большой не перегревается), нагрев остывает; на пороге —
+  `Status.OVERHEATED` на `shield.heat.overheatSeconds`: зона снята целиком, игрокам в зоне — сообщение, потом щит сам
+  включается с нулевым нагревом. Доля нагрева уходит клиенту (`vivacore:heat`): луч, герб и стена краснеют, выше 75 %
+  стена пульсирует, перегретый — мигает красным. Расчёт по волнам армии — `docs/shield.md`. Вид — `client/ShieldRenderer`: луч маяка цвета уровня (`BeaconRenderer.renderBeaconBeam`),
   герб с солнцем Живы над щитом (лицом к камере), стена по границе зоны с бегущей полосой и столбиками на стыках чанков;
   включение/выключение анимируется по `ShieldBlockEntity.changedAt` (время сервера в NBT — при повторной загрузке чанка
   анимация не играет). Клиентский конфиг `shield.beam/borderAlpha/borderHeight/emblemHeight/emblemSize/animTicks`.
-  Сцена: `-PvivaDevAction=shield -PvivaDevShots=108,118,150,300,336` (в небе на высоте 150). Модели — элементы с
+  Сцена: `-PvivaDevAction=shield -PvivaDevShots=108,118,150,300,370` (в небе на высоте 150; с 230 — малый щит рядом
+  греется и на ~331 перегревается). Модели — элементы с
   текстурами корпусов Create. GameTest `shield/ShieldGameTests` — настоящее вращение от творческого мотора Create.
 - keepInventory: `world/ServerDefaults` включает правило на каждом запуске сервера (`world.keepInventory`, по умолчанию
   true; решение Батыра 15.12 — могил и ragdoll_corpse в сборке нет).

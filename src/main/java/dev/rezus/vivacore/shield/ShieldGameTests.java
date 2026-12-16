@@ -98,6 +98,72 @@ public final class ShieldGameTests {
         });
     }
 
+    @GameTest(template = "wheels", batch = "shield_heat_small", timeoutTicks = 200)
+    public static void shieldOverheatSmall(GameTestHelper h) {
+        overheat(h, ShieldTier.SMALL);
+    }
+
+    @GameTest(template = "wheels", batch = "shield_heat_medium", timeoutTicks = 200)
+    public static void shieldOverheatMedium(GameTestHelper h) {
+        overheat(h, ShieldTier.MEDIUM);
+    }
+
+    @GameTest(template = "wheels", batch = "shield_heat_large", timeoutTicks = 200)
+    public static void shieldOverheatLarge(GameTestHelper h) {
+        overheat(h, ShieldTier.LARGE);
+    }
+
+    /**
+     * Перегрев (задача 20): столько погашенных снарядов, сколько нужно малому щиту до порога (+1). Малый отключается,
+     * зона без защиты, после остывания включается сам с нулевым нагревом; средний (× 0,25) от того же числа держится;
+     * большой не греется вовсе.
+     */
+    private static void overheat(GameTestHelper h, ShieldTier tier) {
+        ServerLevel level = h.getLevel();
+        MinecraftServer server = level.getServer();
+        int stageBefore = ServerStage.get(server);
+        ServerStage.set(server, tier.stage());
+        BlockPos motorRel = new BlockPos(6, 1, 7), shieldRel = new BlockPos(6, 2, 7);
+        var motor = BuiltInRegistries.BLOCK.get(ResourceLocation.parse("create:creative_motor"));
+        h.setBlock(motorRel, motor.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+        h.setBlock(shieldRel, ShieldRegistry.BLOCKS.get(tier).get().defaultBlockState());
+        if (h.getBlockEntity(motorRel) instanceof CreativeMotorBlockEntity m) m.generatedSpeed.setValue(64);
+        else h.fail("нет творческого мотора Create");
+        BlockPos center = h.absolutePos(shieldRel);
+        int shots = (int) Math.ceil(VivaConfig.shieldHeatMax() / VivaConfig.shieldHeatProjectile()) + 1;
+        int[] phase = {0};
+        h.succeedWhen(() -> {
+            ShieldBlockEntity be = (ShieldBlockEntity) h.getBlockEntity(shieldRel);
+            if (phase[0] == 0) {
+                h.assertTrue(be.active(), "щит " + tier + " поднят");
+                for (int i = 0; i < shots; i++) be.addHeat(VivaConfig.shieldHeatProjectile());
+                phase[0] = 1;
+                h.fail("ждём тик щита");
+            }
+            if (phase[0] == 1) {
+                if (tier == ShieldTier.SMALL) {
+                    h.assertTrue(be.overheated(), "малый перегрелся от " + shots + " снарядов (нагрев " + be.heat() + ")");
+                    h.assertFalse(Shields.covers(level, center), "при перегреве зона без защиты");
+                    be.finishOverheatForTests();
+                    phase[0] = 2;
+                    h.fail("ждём включения");
+                }
+                h.assertFalse(be.overheated(), tier + " не перегрелся от " + shots + " снарядов");
+                h.assertTrue(be.active() && Shields.covers(level, center), tier + " держит зону");
+                if (tier == ShieldTier.MEDIUM) h.assertTrue(be.heat() > 0 && be.heat() < VivaConfig.shieldHeatMax() / 2,
+                        "средний нагрелся слабо: " + be.heat());
+                if (tier == ShieldTier.LARGE) h.assertTrue(be.heat() == 0, "большой не греется: " + be.heat());
+            }
+            if (phase[0] == 2) {
+                h.assertTrue(be.active(), "после остывания щит включился сам");
+                h.assertTrue(be.heat() == 0, "нагрев сброшен: " + be.heat());
+                h.assertTrue(Shields.covers(level, center), "зона снова под защитой");
+            }
+            Shields.clear(level, center);
+            ServerStage.set(server, stageBefore);
+        });
+    }
+
     /** Правило включения: стадия, перегрузка, скорость. */
     @GameTest(template = "empty", batch = "shield_rules")
     public static void shieldStatusRule(GameTestHelper h) {
@@ -143,6 +209,7 @@ public final class ShieldGameTests {
             level.explode(null, at.x, at.y, at.z, 3f, Level.ExplosionInteraction.TNT);
             h.assertTrue(level.getBlockState(inside).is(Blocks.DIRT), "блок внутри купола цел");
             h.assertTrue(level.getBlockState(outside).isAir(), "блок за краем купола разрушен");
+            h.assertTrue(Shields.takeHeat(level, center) == VivaConfig.shieldHeatExplosion(), "уберегли блоки — щит греется");
             Zombie in = EntityType.ZOMBIE.create(level), out = EntityType.ZOMBIE.create(level);
             in.setPos(Vec3.atCenterOf(center));
             out.setPos(Vec3.atCenterOf(outside.east(2)));

@@ -25,7 +25,8 @@ import org.joml.Matrix4f;
 /**
  * Щит: вращающийся полувал снизу, луч до неба (как у маяка), висящий над щитом герб с солнцем Живы и полупрозрачная
  * стена по границе зоны (квадрат чанков) с бегущей полосой и столбиками на стыках чанков. Включение — луч бьёт вверх,
- * герб «выпрыгивает», стена разъезжается от щита к краям; выключение — то же назад.
+ * герб «выпрыгивает», стена разъезжается от щита к краям; выключение — то же назад. Нагрев красит всё в красный,
+ * выше 75 % стена пульсирует, перегретый щит мигает красной стеной и гербом (задача 20).
  * Задача 19, п. 4 (вид — просьба Батыра 16.12); номера в «09 Тесты» нет (вид проверяется глазами).
  */
 public class ShieldRenderer implements BlockEntityRenderer<ShieldBlockEntity> {
@@ -50,13 +51,31 @@ public class ShieldRenderer implements BlockEntityRenderer<ShieldBlockEntity> {
         float anim = Mth.clamp(since / VivaClientConfig.shieldAnimTicks(), 0f, 1f);
         // насколько щит «поднят»: 0 — нет, 1 — полностью
         float up = be.active() ? anim : 1f - anim;
-        if (up <= 0f) return;
-        float[] c = COLORS[be.tier().ordinal()];
-        if (VivaClientConfig.shieldBeam()) beam(pose, buffers, partialTick, now, c, up);
         double size = VivaClientConfig.shieldEmblemSize();
-        if (size > 0) emblem(pose, buffers.getBuffer(RenderType.lightning()), time, c, up, (float) size);
         float alpha = (float) VivaClientConfig.shieldBorderAlpha();
-        if (alpha > 0) border(be, pose, buffers.getBuffer(RenderType.lightning()), time, c, up, alpha);
+        // перегрев (задача 20): после анимации выключения красная стена и герб мигают
+        if (be.overheated() && up <= 0f) {
+            boolean on = ((int) (time / 4)) % 2 == 0;
+            if (alpha > 0) border(be, pose, buffers.getBuffer(RenderType.lightning()), time, RED, 1f, alpha * (on ? 0.9f : 0.15f));
+            if (on && size > 0) emblem(pose, buffers.getBuffer(RenderType.lightning()), time, RED, 1f, (float) size);
+            return;
+        }
+        if (up <= 0f) return;
+        // нагрев: цвет уходит в красный; выше 75 % стена тревожно пульсирует
+        float heat = be.heatFraction();
+        float[] c = heated(COLORS[be.tier().ordinal()], heat);
+        float warn = heat > 0.75f && be.active() ? 0.6f + 0.4f * Mth.sin(time * 0.9f) : 1f;
+        if (VivaClientConfig.shieldBeam()) beam(pose, buffers, partialTick, now, c, up);
+        if (size > 0) emblem(pose, buffers.getBuffer(RenderType.lightning()), time, c, up, (float) size);
+        if (alpha > 0) border(be, pose, buffers.getBuffer(RenderType.lightning()), time, c, up, alpha * warn * (1f + heat));
+    }
+
+    private static final float[] RED = {1f, 0.15f, 0.1f};
+
+    /** Цвет уровня, уходящий в красный по мере нагрева (с 20 %). */
+    private static float[] heated(float[] c, float heat) {
+        float t = Mth.clamp((heat - 0.2f) / 0.8f, 0f, 1f);
+        return new float[]{Mth.lerp(t, c[0], RED[0]), Mth.lerp(t, c[1], RED[1]), Mth.lerp(t, c[2], RED[2])};
     }
 
     /** Луч маяка цвета уровня; при включении растёт вверх с ускорением. */

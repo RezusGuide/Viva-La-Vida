@@ -19,8 +19,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
  * Только для разработки: вид щита (задача 19, п. 4) для {@link DevScreenshots}
- * ({@code -PvivaDevAction=shield -PvivaDevShots=104,116,200,300,336}): средний щит на творческом моторе — луч растёт,
- * герб выпрыгивает, полный вид, граница зоны издали, выключение.
+ * ({@code -PvivaDevAction=shield -PvivaDevShots=108,118,150,300,345}): средний щит на творческом моторе — луч растёт,
+ * герб выпрыгивает, полный вид; издали — малый щит рядом нагревается (300) и перегревается (345).
  */
 final class ShieldDevScene {
     private ShieldDevScene() {}
@@ -38,6 +38,10 @@ final class ShieldDevScene {
     /** Площадка 3×3 из стекла под ногами камеры. */
     private static void stand(ServerLevel l, BlockPos at) {
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) l.setBlock(at.offset(x, 0, z), Blocks.GLASS.defaultBlockState(), 3);
+    }
+
+    private static void heat(ServerLevel l, BlockPos at, double raw) {
+        if (l.getBlockEntity(at) instanceof dev.rezus.vivacore.shield.ShieldBlockEntity be) be.addHeat(raw);
     }
 
     private static void speed(ServerLevel l, int rpm) {
@@ -70,7 +74,17 @@ final class ShieldDevScene {
                 stand(p.serverLevel(), pos.offset(0, 25, 78));
                 p.teleportTo(p.serverLevel(), pos.getX() + 0.5, pos.getY() + 26, pos.getZ() + 78.5, 180f, 16f);
             });
-            case 320 -> server(mc, server, p -> speed(p.serverLevel(), 0));
+            // перегрев (задача 20): малый щит рядом со средним, нагрев 80 % → краснеет, ещё → перегрев и мигание
+            case 230 -> server(mc, server, p -> {
+                ServerLevel l = p.serverLevel();
+                BlockPos small = pos.east(20);
+                var motor = BuiltInRegistries.BLOCK.get(ResourceLocation.parse("create:creative_motor"));
+                l.setBlock(small, motor.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP), 3);
+                l.setBlock(small.above(), ShieldRegistry.BLOCKS.get(ShieldTier.SMALL).get().defaultBlockState(), 3);
+                if (l.getBlockEntity(small) instanceof CreativeMotorBlockEntity m) m.generatedSpeed.setValue(64);
+            });
+            case 270 -> server(mc, server, p -> heat(p.serverLevel(), pos.east(20).above(), 85));
+            case 330 -> server(mc, server, p -> heat(p.serverLevel(), pos.east(20).above(), 40));
             default -> { }
         }
     }

@@ -23,6 +23,11 @@ public enum ShieldTier {
         return VivaConfig.shieldChunkRadius(ordinal());
     }
 
+    /** Множитель нагрева (перегрев, задача 20): малый 1, средний 0,25, большой 0 — не перегревается. */
+    public double heatMultiplier() {
+        return VivaConfig.shieldHeatMultiplier(ordinal());
+    }
+
     public double stressPerRpm() {
         return VivaConfig.shieldStress(ordinal());
     }

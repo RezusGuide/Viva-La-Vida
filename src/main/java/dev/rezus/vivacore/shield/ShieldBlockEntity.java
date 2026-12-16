@@ -23,16 +23,26 @@ import java.util.List;
 /**
  * Щит: включён, если вал крутится не медленнее {@code shield.minRpm}, сеть не перегружена и стадия сервера дошла до
  * стадии уровня. Нагрузка — {@code shield.<уровень>.stressPerRpm} (Create умножает на скорость).
+ * Перегрев (задача 20, решение Батыра 16.12): погашенные снаряды, пули о стену, уберегённые от взрыва блоки и урон
+ * машинам греют щит (× {@code shield.<уровень>.heatMultiplier}: малый 1, средний 0,25, большой 0); нагрев остывает,
+ * на пороге щит отключается на {@code shield.heat.overheatSeconds} — зона без защиты, потом включается сам.
  * Задача 19, п. 4; номера в «09 Тесты» нет — {@code ShieldGameTests}.
  */
 public class ShieldBlockEntity extends KineticBlockEntity {
     /** Почему щит молчит — для очков инженера. */
-    public enum Status { ACTIVE, SLOW, OVERSTRESSED, STAGE }
+    public enum Status { ACTIVE, SLOW, OVERSTRESSED, STAGE, OVERHEATED }
 
     private Status status = Status.SLOW;
     private int intercepted;
     /** Игровое время последнего включения/выключения — клиент по нему играет анимацию луча и границы. */
     private long changedAt = Long.MIN_VALUE / 2;
+    /** Нагрев (сервер), 0…{@code shield.heat.max}. */
+    private double heat;
+    /** Сколько тиков ещё отключён после перегрева. */
+    private int overheatTicks;
+    /** Доля нагрева 0…1: на сервере — последняя отправленная, на клиенте — полученная. */
+    private float heatShown;
+    private long heatSentAt;
 
     public ShieldBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -58,6 +68,30 @@ public class ShieldBlockEntity extends KineticBlockEntity {
         return changedAt;
     }
 
+    public boolean overheated() {
+        return status == Status.OVERHEATED;
+    }
+
+    /** Нагрев (сервер). */
+    public double heat() {
+        return heat;
+    }
+
+    /** Доля нагрева 0…1 для вида (клиент; при перегреве — 1). */
+    public float heatFraction() {
+        return overheated() ? 1f : heatShown;
+    }
+
+    /** Нагрев от удара по щиту, до множителя уровня. Только у включённого щита. */
+    public void addHeat(double raw) {
+        if (active()) heat += raw * tier().heatMultiplier();
+    }
+
+    /** Для GameTest: перегрев кончается на следующем тике. */
+    public void finishOverheatForTests() {
+        if (overheatTicks > 0) overheatTicks = 1;
+    }
+
     @Override
     public float calculateStressApplied() {
         float impact = (float) tier().stressPerRpm();
@@ -77,18 +111,42 @@ public class ShieldBlockEntity extends KineticBlockEntity {
     public void tick() {
         super.tick();
         if (!(level instanceof ServerLevel server)) return;
-        Status now = statusFor(getSpeed(), isOverStressed(), ServerStage.get(server.getServer()), tier().stage(),
-                VivaConfig.shieldMinRpm());
+        if (overheatTicks > 0 && --overheatTicks == 0) heat = 0;
+        Status now = overheatTicks > 0 ? Status.OVERHEATED : statusFor(getSpeed(), isOverStressed(),
+                ServerStage.get(server.getServer()), tier().stage(), VivaConfig.shieldMinRpm());
         if (now != status) {
+            Status was = status;
             status = now;
             changedAt = server.getGameTime();
-            if (active()) Shields.set(level, worldPosition, tier().chunkRadius());
+            int r = tier().chunkRadius();
+            if (active()) Shields.set(level, worldPosition, r);
             else Shields.clear(level, worldPosition);
-            server.playSound(null, worldPosition, active() ? SoundEvents.BEACON_ACTIVATE : SoundEvents.BEACON_DEACTIVATE,
-                    SoundSource.BLOCKS, 1f, 1f);
+            if (now == Status.OVERHEATED && was == Status.ACTIVE) {
+                server.playSound(null, worldPosition, SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.BLOCKS, 1.5f, 0.6f);
+                server.playSound(null, worldPosition, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 1.5f, 0.6f);
+                server.sendParticles(ParticleTypes.LARGE_SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 1.2,
+                        worldPosition.getZ() + 0.5, 30, 0.3, 0.5, 0.3, 0.03);
+                Shields.tellInside(server, worldPosition, r, Component.translatable("vivacore.shield.overheat",
+                        VivaConfig.shieldOverheatSeconds()).withStyle(ChatFormatting.RED));
+            } else if (now != Status.OVERHEATED) {
+                server.playSound(null, worldPosition, active() ? SoundEvents.BEACON_ACTIVATE : SoundEvents.BEACON_DEACTIVATE,
+                        SoundSource.BLOCKS, 1f, 1f);
+                if (was == Status.OVERHEATED && active())
+                    Shields.tellInside(server, worldPosition, r, Component.translatable("vivacore.shield.restored")
+                            .withStyle(ChatFormatting.AQUA));
+            }
             sendData();
         }
-        if (!active()) return;
+        if (!active()) {
+            if (!overheated()) cool();
+            syncHeat(server);
+            return;
+        }
+        heat += Shields.takeHeat(level, worldPosition) * tier().heatMultiplier();
+        cool();
+        if (tier().heatMultiplier() > 0 && heat >= VivaConfig.shieldHeatMax())
+            overheatTicks = VivaConfig.shieldOverheatSeconds() * 20 + 1; // на следующем тике — OVERHEATED
+        syncHeat(server);
         int radius = tier().chunkRadius();
         // радиус мог смениться в конфиге
         Shields.set(level, worldPosition, radius);
@@ -107,14 +165,31 @@ public class ShieldBlockEntity extends KineticBlockEntity {
             server.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY(), p.getZ(), 8, 0.2, 0.2, 0.2, 0.1);
             p.discard();
             intercepted++;
+            addHeat(VivaConfig.shieldHeatProjectile());
         }
         int interval = VivaConfig.shieldScanInterval();
         float damage = (float) (VivaConfig.shieldFlyerDamage() * interval / 20.0);
         if (damage <= 0) return;
         for (FlyingMachine m : server.getEntitiesOfClass(FlyingMachine.class, box, FlyingMachine::isAlive)) {
             m.hurt(server.damageSources().lightningBolt(), damage);
+            addHeat(VivaConfig.shieldHeatFlyerPerSecond() * interval / 20.0);
             server.sendParticles(ParticleTypes.ELECTRIC_SPARK, m.getX(), m.getY() + m.getBbHeight() / 2, m.getZ(),
                     4, 0.4, 0.4, 0.4, 0.05);
+        }
+    }
+
+    private void cool() {
+        heat = Math.max(0, heat - VivaConfig.shieldHeatCoolPerSecond() / 20.0);
+    }
+
+    /** Доля нагрева клиенту: при заметной перемене, не чаще раза в 5 тиков. */
+    private void syncHeat(ServerLevel server) {
+        float f = (float) Math.min(1, heat / Math.max(1e-6, VivaConfig.shieldHeatMax()));
+        if (Math.abs(f - heatShown) >= 0.03f && server.getGameTime() - heatSentAt >= 5
+                || f == 0 && heatShown != 0) {
+            heatShown = f;
+            heatSentAt = server.getGameTime();
+            sendData();
         }
     }
 
@@ -143,6 +218,11 @@ public class ShieldBlockEntity extends KineticBlockEntity {
         tag.putString("vivacore:shield", status.name());
         tag.putInt("vivacore:intercepted", intercepted);
         tag.putLong("vivacore:changed_at", changedAt);
+        tag.putFloat("vivacore:heat", heatShown);
+        if (!clientPacket) {
+            tag.putDouble("vivacore:heat_raw", heat);
+            tag.putInt("vivacore:overheat_ticks", overheatTicks);
+        }
     }
 
     @Override
@@ -155,6 +235,11 @@ public class ShieldBlockEntity extends KineticBlockEntity {
         }
         intercepted = tag.getInt("vivacore:intercepted");
         changedAt = tag.contains("vivacore:changed_at") ? tag.getLong("vivacore:changed_at") : Long.MIN_VALUE / 2;
+        heatShown = tag.getFloat("vivacore:heat");
+        if (!clientPacket) {
+            heat = tag.getDouble("vivacore:heat_raw");
+            overheatTicks = tag.getInt("vivacore:overheat_ticks");
+        }
         // после загрузки чанка сервер пересчитает состояние на первом тике
         if (!clientPacket && level != null && !level.isClientSide()) status = Status.SLOW;
     }
@@ -165,11 +250,17 @@ public class ShieldBlockEntity extends KineticBlockEntity {
         tooltip.add(Component.literal("    ").append(Component.translatable("vivacore.shield.goggles.title")
                 .withStyle(ChatFormatting.GRAY)));
         tooltip.add(Component.literal("     ").append(Component.translatable("vivacore.shield.status." +
-                status.name().toLowerCase(java.util.Locale.ROOT), tier().stage(), VivaConfig.shieldMinRpm())
+                status.name().toLowerCase(java.util.Locale.ROOT), tier().stage(), VivaConfig.shieldMinRpm(),
+                (overheatTicks + 19) / 20)
                 .withStyle(active() ? ChatFormatting.AQUA : ChatFormatting.RED)));
         tooltip.add(Component.literal("     ").append(Component.translatable("vivacore.shield.goggles.radius",
                 2 * tier().chunkRadius() + 1, Shields.width(tier().chunkRadius()))
                 .withStyle(ChatFormatting.GRAY)));
+        tooltip.add(Component.literal("     ").append(tier().heatMultiplier() <= 0
+                ? Component.translatable("vivacore.shield.goggles.no_heat").withStyle(ChatFormatting.GRAY)
+                : Component.translatable("vivacore.shield.goggles.heat", Math.round(heatFraction() * 100))
+                        .withStyle(heatFraction() > 0.75f ? ChatFormatting.RED : heatFraction() > 0.4f ? ChatFormatting.GOLD
+                                : ChatFormatting.GRAY)));
         tooltip.add(Component.literal("     ").append(Component.translatable("vivacore.shield.goggles.intercepted", intercepted)
                 .withStyle(ChatFormatting.GRAY)));
         return true;

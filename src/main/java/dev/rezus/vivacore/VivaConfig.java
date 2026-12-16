@@ -851,6 +851,10 @@ public final class VivaConfig {
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> SHIELD_HOSTILE_PROJECTILES;
     public static final ModConfigSpec.IntValue SHIELD_MIN_RPM, SHIELD_SCAN_INTERVAL, SHIELD_RING_INTERVAL, SHIELD_NOTIFY_INTERVAL;
     public static final ModConfigSpec.DoubleValue SHIELD_FLYER_DAMAGE;
+    public static final ModConfigSpec.DoubleValue[] SHIELD_HEAT_MULT = new ModConfigSpec.DoubleValue[3];
+    public static final ModConfigSpec.DoubleValue SHIELD_HEAT_MAX, SHIELD_HEAT_COOL, SHIELD_HEAT_PROJECTILE, SHIELD_HEAT_BULLET,
+            SHIELD_HEAT_EXPLOSION, SHIELD_HEAT_FLYER;
+    public static final ModConfigSpec.IntValue SHIELD_OVERHEAT_SECONDS;
 
     static {
         BUILDER.comment("Блоки-щиты: защита базы по чанкам. Работают от вращения Create (вал снизу) и берут нагрузку SU,",
@@ -861,6 +865,7 @@ public final class VivaConfig {
         int[] chunkRadius = {1, 2, 3};
         double[] stress = {8, 16, 32};
         int[] stage = {3, 4, 5};
+        double[] heatMult = {1.0, 0.25, 0.0};
         for (int i = 0; i < 3; i++) {
             BUILDER.push(names[i]);
             SHIELD_CHUNK_RADIUS[i] = BUILDER.comment("Зона в чанках от чанка щита: 0 — только свой чанк, 1 — 3×3, 2 — 5×5, 3 — 7×7")
@@ -869,6 +874,8 @@ public final class VivaConfig {
                     .defineInRange("stressPerRpm", stress[i], 0.0, 1024.0);
             SHIELD_STAGE[i] = BUILDER.comment("С какой стадии сервера щит включается (раньше — стоит, но молчит)")
                     .defineInRange("stage", stage[i], 1, 5);
+            SHIELD_HEAT_MULT[i] = BUILDER.comment("Множитель нагрева: 1 — полный, 0 — щит не перегревается (задача 20)")
+                    .defineInRange("heatMultiplier", heatMult[i], 0.0, 10.0);
             BUILDER.pop();
         }
         SHIELD_MIN_RPM = BUILDER.comment("Щит включён, если вал крутится не медленнее, об/мин, и сеть не перегружена")
@@ -885,6 +892,18 @@ public final class VivaConfig {
                 .defineInRange("ringInterval", 40, 0, 1200);
         SHIELD_NOTIFY_INTERVAL = BUILDER.comment("Как часто проверять, вошёл ли игрок под щит (строка над хотбаром), тики; 0 — не сообщать")
                 .defineInRange("notifyInterval", 10, 0, 200);
+        BUILDER.comment("Перегрев (задача 20): удары по щиту греют его, нагрев остывает; на пороге щит отключается",
+                "на overheatSeconds — защита зоны снята целиком, потом включается сам. Нагрев умножается на heatMultiplier уровня").push("heat");
+        SHIELD_HEAT_MAX = BUILDER.comment("Порог перегрева").defineInRange("max", 100.0, 1.0, 100000.0);
+        SHIELD_HEAT_COOL = BUILDER.comment("Остывание в секунду").defineInRange("coolPerSecond", 2.0, 0.0, 10000.0);
+        SHIELD_HEAT_PROJECTILE = BUILDER.comment("Погашенный снаряд (стрела, снаряд танка, ракета, огненный шар)")
+                .defineInRange("projectile", 6.0, 0.0, 10000.0);
+        SHIELD_HEAT_BULLET = BUILDER.comment("Пуля армии, оборванная о стену зоны").defineInRange("bullet", 1.0, 0.0, 10000.0);
+        SHIELD_HEAT_EXPLOSION = BUILDER.comment("Взрыв, от которого уберегли блоки зоны").defineInRange("explosion", 10.0, 0.0, 10000.0);
+        SHIELD_HEAT_FLYER = BUILDER.comment("Летающая машина в зоне (щит её жжёт), в секунду на машину")
+                .defineInRange("flyerPerSecond", 3.0, 0.0, 10000.0);
+        SHIELD_OVERHEAT_SECONDS = BUILDER.comment("Сколько секунд щит отключён после перегрева").defineInRange("overheatSeconds", 20, 1, 3600);
+        BUILDER.pop();
         BUILDER.pop();
     }
 
@@ -1186,6 +1205,14 @@ public final class VivaConfig {
     public static boolean worldKeepInventory() { return c(WORLD_KEEP_INVENTORY); }
     public static int shieldChunkRadius(int tier) { return i(SHIELD_CHUNK_RADIUS[tier]); }
     public static int shieldNotifyInterval() { return i(SHIELD_NOTIFY_INTERVAL); }
+    public static double shieldHeatMultiplier(int tier) { return d(SHIELD_HEAT_MULT[tier]); }
+    public static double shieldHeatMax() { return d(SHIELD_HEAT_MAX); }
+    public static double shieldHeatCoolPerSecond() { return d(SHIELD_HEAT_COOL); }
+    public static double shieldHeatProjectile() { return d(SHIELD_HEAT_PROJECTILE); }
+    public static double shieldHeatBullet() { return d(SHIELD_HEAT_BULLET); }
+    public static double shieldHeatExplosion() { return d(SHIELD_HEAT_EXPLOSION); }
+    public static double shieldHeatFlyerPerSecond() { return d(SHIELD_HEAT_FLYER); }
+    public static int shieldOverheatSeconds() { return i(SHIELD_OVERHEAT_SECONDS); }
     public static double shieldStress(int tier) { return d(SHIELD_STRESS[tier]); }
     public static int shieldMinRpm() { return i(SHIELD_MIN_RPM); }
     public static int shieldScanInterval() { return i(SHIELD_SCAN_INTERVAL); }

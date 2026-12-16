@@ -35,19 +35,40 @@ import java.util.UUID;
 public final class Shields {
     private Shields() {}
 
-    /** Измерение → блок щита → радиус в чанках. */
-    private static final Map<ResourceKey<Level>, Map<BlockPos, Integer>> ACTIVE = new HashMap<>();
+    /** Включённый щит: радиус в чанках и нагрев, который ещё не забрала блок-сущность (перегрев, задача 20). */
+    static final class Zone {
+        int radius;
+        double pendingHeat;
+
+        Zone(int radius) {
+            this.radius = radius;
+        }
+    }
+
+    /** Измерение → блок щита → зона. */
+    private static final Map<ResourceKey<Level>, Map<BlockPos, Zone>> ACTIVE = new HashMap<>();
     /** Игроки, которые сейчас под щитом (для сообщения при входе и выходе). */
     private static final Set<UUID> INSIDE = new HashSet<>();
 
     public static void set(Level level, BlockPos pos, int chunkRadius) {
         if (level.isClientSide()) return;
-        ACTIVE.computeIfAbsent(level.dimension(), k -> new HashMap<>()).put(pos.immutable(), chunkRadius);
+        ACTIVE.computeIfAbsent(level.dimension(), k -> new HashMap<>()).computeIfAbsent(pos.immutable(), k -> new Zone(chunkRadius))
+                .radius = chunkRadius;
+    }
+
+    /** Нагрев, накопленный зоной от чужих событий (пули о стену, взрывы), — забирает блок-сущность на своём тике. */
+    public static double takeHeat(Level level, BlockPos pos) {
+        Map<BlockPos, Zone> m = ACTIVE.get(level.dimension());
+        Zone z = m == null ? null : m.get(pos);
+        if (z == null) return 0;
+        double h = z.pendingHeat;
+        z.pendingHeat = 0;
+        return h;
     }
 
     public static void clear(Level level, BlockPos pos) {
         if (level.isClientSide()) return;
-        Map<BlockPos, Integer> m = ACTIVE.get(level.dimension());
+        Map<BlockPos, Zone> m = ACTIVE.get(level.dimension());
         if (m != null) m.remove(pos);
     }
 
@@ -83,38 +104,42 @@ public final class Shields {
 
     /** Точка в зоне хотя бы одного включённого щита. */
     public static boolean covers(Level level, Vec3 p) {
-        Map<BlockPos, Integer> m = ACTIVE.get(level.dimension());
-        if (m == null || m.isEmpty()) return false;
-        int cx = Mth.floor(p.x) >> 4, cz = Mth.floor(p.z) >> 4;
-        for (var e : m.entrySet()) if (inZone(e.getKey(), e.getValue(), cx, cz)) return true;
-        return false;
+        return coversChunk(level, Mth.floor(p.x) >> 4, Mth.floor(p.z) >> 4);
     }
 
     public static boolean covers(Level level, BlockPos pos) {
-        Map<BlockPos, Integer> m = ACTIVE.get(level.dimension());
+        return coversChunk(level, pos.getX() >> 4, pos.getZ() >> 4);
+    }
+
+    private static boolean coversChunk(Level level, int cx, int cz) {
+        Map<BlockPos, Zone> m = ACTIVE.get(level.dimension());
         if (m == null || m.isEmpty()) return false;
-        int cx = pos.getX() >> 4, cz = pos.getZ() >> 4;
-        for (var e : m.entrySet()) if (inZone(e.getKey(), e.getValue(), cx, cz)) return true;
+        for (var e : m.entrySet()) if (inZone(e.getKey(), e.getValue().radius, cx, cz)) return true;
         return false;
     }
 
     /**
      * Мгновенный выстрел армии из {@code from} в {@code to}: если луч входит в зону снаружи — обрезать его на границе
-     * (пуля гаснет о стену щита). Стрелок внутри зоны — ничего не меняем.
+     * (пуля гаснет о стену щита, щит греется на {@code shield.heat.bullet}). Стрелок внутри зоны — ничего не меняем.
      */
     public static Vec3 clipShot(Level level, Vec3 from, Vec3 to) {
-        Map<BlockPos, Integer> m = ACTIVE.get(level.dimension());
+        Map<BlockPos, Zone> m = ACTIVE.get(level.dimension());
         if (m == null || m.isEmpty()) return to;
         Vec3 d = to.subtract(from);
         if (d.lengthSqr() < 1e-9) return to;
         double best = 1.0;
+        Zone hit = null;
         for (var e : m.entrySet()) {
-            int r = e.getValue();
+            int r = e.getValue().radius;
             double x0 = minX(e.getKey(), r), z0 = minZ(e.getKey(), r), w = width(r);
             if (from.x >= x0 && from.x < x0 + w && from.z >= z0 && from.z < z0 + w) continue; // стрелок внутри
             double t = enter(from.x, d.x, x0, x0 + w, from.z, d.z, z0, z0 + w);
-            if (t >= 0 && t < best) best = t;
+            if (t >= 0 && t < best) {
+                best = t;
+                hit = e.getValue();
+            }
         }
+        if (hit != null) hit.pendingHeat += VivaConfig.shieldHeatBullet();
         return best < 1.0 ? from.add(d.scale(best)) : to;
     }
 
@@ -146,10 +171,29 @@ public final class Shields {
         return VivaConfig.shieldHostileProjectiles().contains(BuiltInRegistries.ENTITY_TYPE.getKey(p.getType()).toString());
     }
 
+    /** Взрыв не трогает блоки в зоне; каждый щит, чьи блоки уберегли, греется на {@code shield.heat.explosion}. */
     public static void onExplosion(ExplosionEvent.Detonate event) {
         Level level = event.getLevel();
-        if (!ACTIVE.containsKey(level.dimension())) return;
-        event.getAffectedBlocks().removeIf(pos -> covers(level, pos));
+        Map<BlockPos, Zone> m = ACTIVE.get(level.dimension());
+        if (m == null || m.isEmpty()) return;
+        java.util.Set<Zone> saved = new HashSet<>();
+        event.getAffectedBlocks().removeIf(pos -> {
+            boolean in = false;
+            for (var e : m.entrySet()) {
+                if (inZone(e.getKey(), e.getValue().radius, pos.getX() >> 4, pos.getZ() >> 4)) {
+                    saved.add(e.getValue());
+                    in = true;
+                }
+            }
+            return in;
+        });
+        for (Zone z : saved) z.pendingHeat += VivaConfig.shieldHeatExplosion();
+    }
+
+    /** Игрокам в зоне щита — сообщение (перегрев, щит снова работает). */
+    public static void tellInside(net.minecraft.server.level.ServerLevel level, BlockPos center, int chunkRadius, Component msg) {
+        for (ServerPlayer p : level.players())
+            if (inZone(center, chunkRadius, p.getBlockX() >> 4, p.getBlockZ() >> 4)) p.sendSystemMessage(msg);
     }
 
     public static void onLivingDestroyBlock(LivingDestroyBlockEvent event) {
