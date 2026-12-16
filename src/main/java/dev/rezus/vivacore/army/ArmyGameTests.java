@@ -255,12 +255,15 @@ public final class ArmyGameTests {
         for (int s = 0; s < VivaConfig.armyWaveDelay() + 5; s++) {
             h.assertTrue(Waves.tickSector(List.of(p), 20) == Waves.Event.NONE, "волн нет");
         }
-        net.minecraft.world.phys.AABB area = new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).inflate(24);
+        // площадка теста, а не 24 блока вокруг: соседние тесты (они идут одновременно) роняют свои блоки — земля от них
+        // валила проверку «без дропа» (16.12)
+        net.minecraft.world.phys.AABB area = h.getBounds().inflate(2);
         h.runAfterDelay(110, () -> {
             boolean normalOff = normal.isShutDown() && (normal.isRemoved() || normal.isDeadOrDying());
             boolean tankOff = tank.isShutDown();
             boolean infectedAlive = infected.isAlive() && !infected.isShutDown();
-            int drops = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area).size();
+            var dropList = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area);
+            int drops = dropList.size();
             int orbs = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, area).size();
             infected.discard();
             Orion.reset(server);
@@ -269,7 +272,7 @@ public final class ArmyGameTests {
             VivaConfig.ARMY_ENABLED.set(was);
             h.assertTrue(normalOff && tankOff, "машины ОРИОНа отключились: пехота " + normalOff + ", танк " + tankOff);
             h.assertTrue(infectedAlive, "заражённая осталась");
-            h.assertTrue(drops == 0 && orbs == 0, "без дропа и опыта: предметов " + drops + ", опыта " + orbs);
+            h.assertTrue(drops == 0 && orbs == 0, "без дропа и опыта: предметов " + drops + " " + dropList.stream().map(e -> e.getItem().toString()).toList() + ", опыта " + orbs);
             h.succeed();
         });
     }

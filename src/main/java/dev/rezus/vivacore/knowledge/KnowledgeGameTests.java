@@ -647,6 +647,30 @@ public final class KnowledgeGameTests {
         });
     }
 
+    /** Стадия 1 открывает вторую сама при 60 % знаний (Батыр 16.12), без команды; стадия 2 — нет (у неё своё испытание). */
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void stageOneOpensItself(GameTestHelper h) {
+        String run = Long.toHexString(System.nanoTime());
+        Knowledge a = k("auto_a" + run, 1, "\"minecraft:bread\"", ""), b = k("auto_b" + run, 1, "\"minecraft:bow\"", ""),
+                c = k("auto_c" + run, 1, "\"minecraft:apple\"", ""), d = k("auto_d" + run, 2, "\"minecraft:stick\"", "");
+        with(h, 1, List.of(a, b, c, d), () -> {
+            MinecraftServer server = h.getLevel().getServer();
+            ServerPlayer p = player(h);
+            StageTrial.autoInTests = true;
+            try {
+                // 3 знания стадии 1, 60 % вниз → хватает одного; без знаний стадия стоит
+                h.assertTrue(!StageTrial.advanceIfReady(server) && ServerStage.get(server) == 1, "стадия 1 открылась без знаний");
+                Learning.learn(p, a);
+                h.assertTrue(ServerStage.get(server) == 2, "1 из 3 (порог " + StageTrial.requiredFor(3, 1) + ") — стадия 2 не открылась сама");
+                Learning.learn(p, d);
+                h.assertTrue(ServerStage.get(server) == 2, "стадия 2 открыла третью без испытания");
+            } finally {
+                StageTrial.autoInTests = false;
+            }
+            h.assertTrue(VivaConfig.knowledgeAutoAdvance(1) && !VivaConfig.knowledgeAutoAdvance(2), "по умолчанию сама — только стадия 1");
+        });
+    }
+
     /** Испытание по доле (задача 19, п. 10): на одно знание меньше порога — не пройдено, ровно порог — пройдено; вниз. */
     @GameTest(template = EMPTY, batch = BATCH)
     public static void stageTrialPercent(GameTestHelper h) {

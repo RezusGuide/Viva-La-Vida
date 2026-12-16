@@ -56,6 +56,7 @@ public final class Learning {
         dev.rezus.vivacore.companion.CatReactions.learned(p, k);
         dev.rezus.vivacore.zhiva.ZhivaCloseness.onLearned(p);
         dev.rezus.vivacore.compat.CyberCapacity.sync(p);
+        StageTrial.advanceIfReady(p.server);
         return Result.LEARNED;
     }
 

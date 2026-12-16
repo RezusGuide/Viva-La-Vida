@@ -580,6 +580,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> KNOWLEDGE_RESULT_SLOTS;
     public static final ModConfigSpec.IntValue KNOWLEDGE_NOTE_LENGTH;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> KNOWLEDGE_TRIAL_PERCENT;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> KNOWLEDGE_AUTO_ADVANCE;
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_RECIPE_STAGES;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> KNOWLEDGE_NATURAL_ITEMS;
     public static final ModConfigSpec.IntValue KNOWLEDGE_RECIPE_STAGE_ITERATIONS;
@@ -769,6 +770,11 @@ public final class VivaConfig {
                         "По порядку — стадии 1…5; нет числа для стадии — берётся последнее")
                 .defineList("trialPercent", java.util.List.of(60, 60, 60, 60, 60), () -> 60,
                         o -> o instanceof Integer n && n >= 1 && n <= 100);
+        KNOWLEDGE_AUTO_ADVANCE = BUILDER
+                .comment("Стадии, которые открывают следующую сами, без команды, как только пройден порог trialPercent",
+                        "(Батыр 16.12: стадия 1 — при 60 % знаний). У остальных стадий своё испытание")
+                .defineList("autoAdvanceStages", java.util.List.of(1), () -> 1,
+                        o -> o instanceof Integer n && n >= 1 && n <= 4);
         BUILDER.pop();
     }
 
@@ -1248,6 +1254,8 @@ public final class VivaConfig {
         return list.get(Math.max(0, Math.min(stage, list.size()) - 1));
     }
     public static boolean knowledgeRecipeStages() { return b(KNOWLEDGE_RECIPE_STAGES); }
+    /** Стадия открывает следующую сама по порогу знаний. */
+    public static boolean knowledgeAutoAdvance(int stage) { return c(KNOWLEDGE_AUTO_ADVANCE).contains(stage); }
     public static java.util.List<? extends String> knowledgeNaturalItems() { return c(KNOWLEDGE_NATURAL_ITEMS); }
     public static int knowledgeRecipeStageIterations() { return i(KNOWLEDGE_RECIPE_STAGE_ITERATIONS); }
     public static boolean knowledgeIngredientCheck() { return b(KNOWLEDGE_INGREDIENT_CHECK); }

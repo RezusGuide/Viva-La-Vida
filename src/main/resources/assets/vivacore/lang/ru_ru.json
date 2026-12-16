@@ -126,6 +126,7 @@
   "gamerule.vivaArmyGriefing": "Армия ОРИОНа разрушает блоки",
   "vivacore.stage.command.current": "Стадия сервера: %s — %s",
   "vivacore.stage.command.set": "Стадия сервера теперь %s — %s",
+  "vivacore.stage.auto_opened": "Вместе вы узнали достаточно на стадии «%s». Открыта стадия «%s»!",
   "vivacore.structures.command.status_header": "Постройки: угол %1$s°, стадия %2$s, Нексус уничтожен: %3$s",
   "vivacore.structures.command.status_line": "%1$s: %2$s, стоит: %3$s",
   "vivacore.structures.command.already": "Постройка %s уже стоит",

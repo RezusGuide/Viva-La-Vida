@@ -126,6 +126,7 @@
   "gamerule.vivaArmyGriefing": "ORION army destroys blocks",
   "vivacore.stage.command.current": "Server stage: %s, %s",
   "vivacore.stage.command.set": "Server stage is now %s, %s",
+  "vivacore.stage.auto_opened": "Together you have learned enough at the %s stage. The %s stage is open!",
   "vivacore.structures.command.status_header": "Sites: angle %1$s°, stage %2$s, Nexus destroyed: %3$s",
   "vivacore.structures.command.status_line": "%1$s: %2$s, placed: %3$s",
   "vivacore.structures.command.already": "Site %s is already placed",

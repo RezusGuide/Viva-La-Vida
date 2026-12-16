@@ -8,6 +8,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import dev.rezus.vivacore.stage.ServerStage;
+import dev.rezus.vivacore.stage.Stages;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 
 /**
@@ -46,6 +49,26 @@ public final class StageTrial {
     /** Порог пройден. Стадия без единого знания испытания не открывает. */
     static boolean ready(int known, int total, int percent) {
         return total > 0 && known >= required(total, percent);
+    }
+
+    /** Только для GameTest stageOneOpensItself. */
+    static boolean autoInTests;
+
+    /**
+     * После нового знания: стадия из {@code knowledge.autoAdvanceStages} (по умолчанию 1) открывает следующую сама, как
+     * только пройден порог — без команды оператора (Батыр 16.12). Номера теста в «09 Тесты» нет — GameTest
+     * {@code stageOneOpensItself}.
+     */
+    public static boolean advanceIfReady(MinecraftServer server) {
+        // на сервере тестов игроки прошлых прогонов знают почти всё: стадия прыгала бы посреди чужих тестов
+        if (server instanceof net.minecraft.gametest.framework.GameTestServer && !autoInTests) return false;
+        int stage = ServerStage.get(server);
+        if (stage >= ServerStage.MAX || !VivaConfig.knowledgeAutoAdvance(stage) || !isReady(server, stage)) return false;
+        ServerStage.set(server, stage + 1);
+        server.getPlayerList().broadcastSystemMessage(
+                Component.translatable("vivacore.stage.auto_opened", Stages.title(stage), Stages.title(stage + 1)), false);
+        dev.rezus.vivacore.VivaCore.LOGGER.info("Viva Core: стадия {} пройдена по знаниям, открыта стадия {}", stage, stage + 1);
+        return true;
     }
 
     public static boolean isReady(MinecraftServer server, int stage) {
