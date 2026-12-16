@@ -211,9 +211,19 @@ public final class Shields {
         if (every <= 0 || event.getServer().getTickCount() % every != 0) return;
         for (ServerPlayer p : event.getServer().getPlayerList().getPlayers()) {
             boolean in = covers(p.level(), p.position());
-            boolean was = in ? !INSIDE.add(p.getUUID()) : !INSIDE.remove(p.getUUID());
-            if (in != was) p.displayClientMessage(Component.translatable(in ? "vivacore.shield.enter" : "vivacore.shield.leave"), true);
+            if (crossed(INSIDE, p.getUUID(), in)) {
+                p.displayClientMessage(Component.translatable(in ? "vivacore.shield.enter" : "vivacore.shield.leave"), true);
+            }
         }
+    }
+
+    /**
+     * Игрок пересёк границу щита с прошлой проверки. Раньше «был внутри» вне щита считалось наоборот: всем, кто вне
+     * щита, строка «вышел из-под щита» шла снова каждые notifyInterval тиков и висела над хотбаром (Батыр 16.12).
+     * Номера теста в «09 Тесты» нет — GameTest shieldNotifyOnlyOnCrossing.
+     */
+    static boolean crossed(Set<UUID> inside, UUID id, boolean in) {
+        return in ? inside.add(id) : inside.remove(id);
     }
 
     /** Для GameTest: забыть все щиты. */

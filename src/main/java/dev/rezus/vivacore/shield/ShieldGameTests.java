@@ -37,6 +37,20 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class ShieldGameTests {
     private ShieldGameTests() {}
 
+    /** Строка над хотбаром — только при входе под щит и выходе, а не каждые notifyInterval тиков вне щита. */
+    @GameTest(template = "empty")
+    public static void shieldNotifyOnlyOnCrossing(GameTestHelper h) {
+        java.util.Set<java.util.UUID> inside = new java.util.HashSet<>();
+        java.util.UUID id = java.util.UUID.randomUUID();
+        h.assertTrue(!Shields.crossed(inside, id, false), "вне щита с самого начала — без строки");
+        h.assertTrue(!Shields.crossed(inside, id, false), "вне щита и дальше — без строки");
+        h.assertTrue(Shields.crossed(inside, id, true), "вошёл под щит — строка");
+        h.assertTrue(!Shields.crossed(inside, id, true), "стоит под щитом — без строки");
+        h.assertTrue(Shields.crossed(inside, id, false), "вышел — строка");
+        h.assertTrue(!Shields.crossed(inside, id, false), "после выхода — больше без строки");
+        h.succeed();
+    }
+
     @GameTest(template = "wheels", batch = "shield_small", timeoutTicks = 200)
     public static void shieldSmall(GameTestHelper h) {
         tier(h, ShieldTier.SMALL);
