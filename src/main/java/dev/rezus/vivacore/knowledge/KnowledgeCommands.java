@@ -188,6 +188,8 @@ public final class KnowledgeCommands {
             ctx.getSource().sendSuccess(() -> Component.translatable(
                     grant ? "vivacore.knowledge.command.granted" : "vivacore.knowledge.command.revoked", g.getName(), changed), true);
         }
+        // выданные командой знания тоже считаются к порогу стадии 1 (Батыр 16.12: после grant стадия 2 не открывалась)
+        if (grant) StageTrial.advanceIfReady(ctx.getSource().getServer());
         return n;
     }
 

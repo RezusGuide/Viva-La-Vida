@@ -242,6 +242,8 @@ public final class KnowledgeEvents {
         Learning.reset();
         ServerStage.onServerStarted(e.getServer());
         KnowledgeManager.index(e.getServer());
+        // порог мог быть пройден до обновления мода (или знания выданы, пока сервер был старым)
+        StageTrial.advanceIfReady(e.getServer());
         OreMasks.apply();
     }
 
