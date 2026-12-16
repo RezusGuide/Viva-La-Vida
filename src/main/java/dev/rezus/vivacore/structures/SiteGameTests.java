@@ -390,4 +390,23 @@ public final class SiteGameTests {
     private static double dist(BlockPos a, BlockPos b) {
         return Math.hypot(a.getX() - b.getX(), a.getZ() - b.getZ());
     }
+
+    /** Сменили расстояние: не поставленная постройка не на нём — точка забыта и пересчитается; поставленная — нет. */
+    @GameTest(template = "empty", batch = "sites_replan")
+    public static void replanAfterDistanceChange(GameTestHelper h) {
+        SiteData d = new SiteData();
+        BlockPos spawn = BlockPos.ZERO;
+        double want = VivaConfig.structuresDistance();
+        d.setPlan(0, new BlockPos(10000, 64, 0), new BlockPos((int) want, 64, 0));
+        d.setPlanned(SiteType.CRASH, spawn);
+        Structures.replanMoved(d, spawn);
+        h.assertTrue(d.entry(SiteType.LAB).planned() == null && !d.planned(), "лаборатория в 10 000 — точка забыта");
+        h.assertTrue(d.entry(SiteType.NEXUS).planned() != null, "Нексус на нужном расстоянии — остался");
+        SiteData placed = new SiteData();
+        placed.setPlan(0, new BlockPos(10000, 64, 0), new BlockPos((int) want, 64, 0));
+        placed.setPlaced(SiteType.LAB, new BoundingBox(9990, 60, -10, 10010, 80, 10), null, null);
+        Structures.replanMoved(placed, spawn);
+        h.assertTrue(placed.entry(SiteType.LAB).planned() != null && placed.planned(), "поставленную не трогает");
+        h.succeed();
+    }
 }

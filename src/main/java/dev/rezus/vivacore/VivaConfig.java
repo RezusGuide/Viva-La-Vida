@@ -161,8 +161,11 @@ public final class VivaConfig {
     private static ModConfigSpec.BooleanValue infAntiAir;
     private static ModConfigSpec.DoubleValue infRange, infDamage, infSpeed, infTurn, infSporeAlert, infFollow;
     private static ModConfigSpec.IntValue infCooldown, infShooters;
-    private static final ModConfigSpec.DoubleValue[] titanD = new ModConfigSpec.DoubleValue[19];
-    private static final ModConfigSpec.IntValue[] titanI = new ModConfigSpec.IntValue[11];
+    private static final ModConfigSpec.DoubleValue[] titanD = new ModConfigSpec.DoubleValue[20];
+    private static final ModConfigSpec.IntValue[] titanI = new ModConfigSpec.IntValue[12];
+    /** Страж ядра: удар, ракеты по летящим, фазы, поводок. */
+    private static final ModConfigSpec.DoubleValue[] guardD = new ModConfigSpec.DoubleValue[10];
+    private static final ModConfigSpec.IntValue[] guardI = new ModConfigSpec.IntValue[4];
 
     /** Значения оружия по умолчанию: урон, перезарядка, очередь, пауза, разброс, скорость. Баланс — в конфиге. */
     private static double weaponDefault(dev.rezus.vivacore.army.MachineType t, int i) {
@@ -176,6 +179,7 @@ public final class VivaConfig {
             case SWARM -> new double[] {2, 10, 1, 1, 0.0, 1.0};
             case TITAN -> new double[] {4, 30, 8, 2, 2.5, 3.0}; // пулемёт титана по летящим
             case GUNSHIP -> new double[] {4, 24, 8, 2, 3.0, 3.5}; // очередь вертолёта-босса по наземным и летящим
+            case GUARDIAN -> new double[] {12, 70, 2, 8, 2.0, 1.8}; // залп снарядов стража ядра (в фазах — больше и чаще)
             case NONE -> new double[] {0, 100, 1, 1, 0.0, 1.0};
         };
         return v[i];
@@ -334,7 +338,6 @@ public final class VivaConfig {
         tacD[7] = BUILDER.comment("Дальность, блоки").defineInRange("range", 24.0, 4.0, 128.0);
         tacI[2] = BUILDER.comment("Перезарядка дрона, тики").defineInRange("cooldownTicks", 300, 20, 12000);
         tacI[3] = BUILDER.comment("Сколько тиков после импульса нельзя снова раскрыть элитры, транспорт теряет ход").defineInRange("jamTicks", 80, 1, 1200);
-        tacD[8] = BUILDER.comment("Скорость заглушённого транспорта за тик умножается на это").defineInRange("vehicleDamping", 0.85, 0.0, 1.0);
         tacB[4] = BUILDER.comment("Сбитому игроку — медленное падение (чтобы ЭМИ не убивал падением)").define("slowFalling", true);
         BUILDER.pop();
         BUILDER.comment("Пробой: штурмовик и мех, не видя цель за стеной, закладывают заряд (только при vivaArmyGriefing;",
@@ -475,6 +478,24 @@ public final class VivaConfig {
             if (t == dev.rezus.vivacore.army.MachineType.SNIPER) {
                 sniperLaser[0] = BUILDER.comment("За сколько тиков до выстрела виден красный луч на цель").defineInRange("laserTicks", 30, 1, 200);
             }
+            if (t == dev.rezus.vivacore.army.MachineType.CORE_GUARDIAN) {
+                BUILDER.comment("Страж ядра: залп из пушки (damage/cooldownTicks/burst выше), удар об землю вблизи, ракеты по летящим, три фазы").push("guardian");
+                guardD[0] = BUILDER.comment("Удар об землю: цель ближе этого по горизонтали, блоки").defineInRange("slamRange", 5.0, 1.0, 32.0);
+                guardD[1] = BUILDER.comment("Удар: радиус, блоки").defineInRange("slamRadius", 5.5, 1.0, 32.0);
+                guardD[2] = BUILDER.comment("Удар: урон").defineInRange("slamDamage", 14.0, 0.0, 1000.0);
+                guardD[3] = BUILDER.comment("Удар: отбрасывание").defineInRange("slamKnockback", 1.3, 0.0, 8.0);
+                guardD[4] = BUILDER.comment("Сила взрыва снаряда пушки (TNT = 4; ломает блоки только при vivaArmyGriefing)").defineInRange("shellPower", 2.0, 0.0, 8.0);
+                guardD[5] = BUILDER.comment("Ракета по летящей цели: урон").defineInRange("missileDamage", 8.0, 0.0, 1000.0);
+                guardD[6] = BUILDER.comment("Не уходит от места появления дальше этого, блоки").defineInRange("leash", 20.0, 4.0, 128.0);
+                guardD[7] = BUILDER.comment("Фаза 2 — здоровье ниже этой доли (щиты раскрыты, залпы чаще и длиннее, зовёт подмогу)").defineInRange("phase2", 0.66, 0.0, 1.0);
+                guardD[8] = BUILDER.comment("Фаза 3 — здоровье ниже этой доли (ядро открыто: быстрее, перезарядки вдвое короче)").defineInRange("phase3", 0.33, 0.0, 1.0);
+                guardD[9] = BUILDER.comment("В фазе 2 зовёт машины ОРИОНа в этом радиусе, блоки").defineInRange("callRange", 64.0, 0.0, 256.0);
+                guardI[0] = BUILDER.comment("Удар: замах, тики (под анимацию attack_slam)").defineInRange("slamWindupTicks", 14, 1, 100);
+                guardI[1] = BUILDER.comment("Удар: перезарядка, тики").defineInRange("slamCooldownTicks", 60, 1, 2400);
+                guardI[2] = BUILDER.comment("Ракета по летящей цели: перезарядка, тики").defineInRange("missileCooldownTicks", 80, 1, 2400);
+                guardI[3] = BUILDER.comment("Ракета: время жизни, тики").defineInRange("missileLifetimeTicks", 120, 20, 1200);
+                BUILDER.pop();
+            }
             if (t == dev.rezus.vivacore.army.MachineType.MECH_TITAN) {
                 // номера в «09 Тесты» нет — проверка: TitanGameTests
                 BUILDER.comment("Луч: зарядка со звуком, потом луч бьёт в последнее место, где титан видел цель (через блоки)").push("beam");
@@ -482,7 +503,7 @@ public final class VivaConfig {
                 titanI[1] = BUILDER.comment("Сколько тиков луч горит и наносит урон (3 с)").defineInRange("fireTicks", 60, 1, 1200);
                 titanI[2] = BUILDER.comment("Перезарядка после луча, тики (20 с)").defineInRange("cooldownTicks", 400, 1, 12000);
                 titanI[3] = BUILDER.comment("Урон лучом раз в столько тиков").defineInRange("hitIntervalTicks", 10, 1, 100);
-                titanD[0] = BUILDER.comment("Урон за одно попадание луча").defineInRange("damage", 10.0, 0.0, 1000.0);
+                titanD[0] = BUILDER.comment("Урон за одно попадание луча").defineInRange("damage", 20.0, 0.0, 1000.0);
                 titanD[1] = BUILDER.comment("Радиус луча, блоки").defineInRange("radius", 1.5, 0.1, 8.0);
                 titanD[2] = BUILDER.comment("Дальность: дальше этого титан не заряжает луч, а идёт к цели, блоки").defineInRange("range", 96.0, 4.0, 256.0);
                 titanD[3] = BUILDER.comment("Насколько луч уходит дальше точки прицела, блоки").defineInRange("overshoot", 8.0, 0.0, 64.0);
@@ -513,6 +534,8 @@ public final class VivaConfig {
                 BUILDER.pop();
                 titanD[13] = BUILDER.comment("Громкость звуков титана (1 = 16 блоков слышимости)").defineInRange("soundVolume", 8.0, 0.0, 32.0);
                 titanD[14] = BUILDER.comment("На какую высоту шагает без прыжка, блоки").defineInRange("stepHeight", 3.0, 0.5, 10.0);
+                titanD[19] = BUILDER.comment("Упёрся в скалу: ломает перед собой блоки не прочнее этого (камень 1,5, булыжник 2, глубинный сланец 3; только при vivaArmyGriefing). Лес, листву, стекло и рыхлую землю ломает всегда").defineInRange("crushHardness", 2.0, 0.0, 50.0);
+                titanI[11] = BUILDER.comment("Не больше стольких блоков за раз (против лагов)").defineInRange("crushPerTick", 64, 1, 4096);
                 titanD[15] = BUILDER.comment("Обидчика преследует на такой дистанции, блоки").defineInRange("pursuitRange", 160.0, 16.0, 512.0);
                 titanD[16] = BUILDER.comment("Полоса здоровья видна игрокам в этом радиусе, блоки").defineInRange("bossBarRange", 96.0, 16.0, 512.0);
             }
@@ -622,7 +645,7 @@ public final class VivaConfig {
         BUILDER.comment("Три постройки: жилой отсек у спавна, лаборатория ОРИОНа, место падения капсулы (тест 31)").push("structures");
         STRUCTURES_AUTO_PLACE = BUILDER.comment("Ставить постройки самому: отсек — при первом запуске мира, лабораторию и Нексус — когда",
                 "их область впервые загрузилась. false — только командой /viva test sites place").define("autoPlace", true);
-        STRUCTURES_DISTANCE = BUILDER.comment("Расстояние от спавна до лаборатории и до Нексуса, блоки").defineInRange("distance", 10000.0, 0.0, 1.0e6);
+        STRUCTURES_DISTANCE = BUILDER.comment("Расстояние от спавна до лаборатории и до Нексуса, блоки").defineInRange("distance", 30000.0, 0.0, 1.0e6);
         STRUCTURES_ANGLE_SHIFT = BUILDER.comment("Поиск суши: сдвиг угла до ±, градусы").defineInRange("searchAngleDegrees", 20.0, 0.0, 180.0);
         STRUCTURES_ANGLE_STEP = BUILDER.comment("Поиск суши: шаг угла, градусы").defineInRange("searchAngleStepDegrees", 2.0, 0.1, 90.0);
         STRUCTURES_DISTANCE_SHIFT = BUILDER.comment("Поиск суши: сдвиг расстояния до ±, блоки").defineInRange("searchDistance", 1000.0, 0.0, 1.0e5);
@@ -1270,6 +1293,20 @@ public final class VivaConfig {
     public static double gunshipBossBar() { return d(gunBossBar); }
 
     public static boolean tacticsFlank() { return SPEC.isLoaded() ? tacB[0].get() : tacB[0].getDefault(); }
+    public static double guardianSlamRange() { return d(guardD[0]); }
+    public static double guardianSlamRadius() { return d(guardD[1]); }
+    public static double guardianSlamDamage() { return d(guardD[2]); }
+    public static double guardianSlamKnockback() { return d(guardD[3]); }
+    public static double guardianShellPower() { return d(guardD[4]); }
+    public static double guardianMissileDamage() { return d(guardD[5]); }
+    public static double guardianLeash() { return d(guardD[6]); }
+    public static double guardianPhase2() { return d(guardD[7]); }
+    public static double guardianPhase3() { return d(guardD[8]); }
+    public static double guardianCallRange() { return d(guardD[9]); }
+    public static int guardianSlamWindup() { return i(guardI[0]); }
+    public static int guardianSlamCooldown() { return i(guardI[1]); }
+    public static int guardianMissileCooldown() { return i(guardI[2]); }
+    public static int guardianMissileLifetime() { return i(guardI[3]); }
     public static double tacticsFlankStandoff() { return d(tacD[0]); }
     public static double tacticsFlankSpacing() { return d(tacD[1]); }
     public static boolean tacticsSuppression() { return SPEC.isLoaded() ? tacB[1].get() : tacB[1].getDefault(); }
@@ -1285,7 +1322,6 @@ public final class VivaConfig {
     public static double tacticsEmpRange() { return d(tacD[7]); }
     public static int tacticsEmpCooldown() { return i(tacI[2]); }
     public static int tacticsEmpJamTicks() { return i(tacI[3]); }
-    public static double tacticsEmpVehicleDamping() { return d(tacD[8]); }
     public static boolean tacticsEmpSlowFalling() { return SPEC.isLoaded() ? tacB[4].get() : tacB[4].getDefault(); }
     public static int tacticsBreachDelay() { return i(tacI[4]); }
     public static int tacticsBreachFuse() { return i(tacI[5]); }
@@ -1331,6 +1367,8 @@ public final class VivaConfig {
     public static double titanGunRange() { return d(titanD[17]); }
     public static double titanSoundVolume() { return d(titanD[13]); }
     public static double titanStepHeight() { return d(titanD[14]); }
+    public static double titanCrushHardness() { return d(titanD[19]); }
+    public static int titanCrushPerTick() { return i(titanI[11]); }
     public static double titanPursuitRange() { return d(titanD[15]); }
     public static double titanBossBarRange() { return d(titanD[16]); }
 
@@ -1367,6 +1405,47 @@ public final class VivaConfig {
         return SPEC.isLoaded() ? v.get() : v.getDefault();
     }
 
+    /**
+     * Разовый перенос сохранённых конфигов (16.12): у стража ядра раньше не было оружия — дальность, урон и скорость 0;
+     * титан был медленнее (0,14) и луч бил на 10; лаборатория и Нексус стояли в 10 000 блоков. Если в файле эти старые
+     * значения — ставим новые по умолчанию.
+     * Номера в «09 Тесты» нет — GuardianGameTests.oldConfigMigrated.
+     * @return что-то поменялось
+     */
+    public static boolean migrate() {
+        boolean changed = false;
+        Machine g = MACHINES.get(dev.rezus.vivacore.army.MachineType.CORE_GUARDIAN);
+        if (g.fireRange().get() == 0 && g.damage().get() == 0) {
+            for (ModConfigSpec.DoubleValue v : java.util.List.of(g.speed(), g.fireRange(), g.detectRange(), g.damage(), g.spread(), g.projectileSpeed())) {
+                v.set(v.getDefault());
+            }
+            for (ModConfigSpec.IntValue v : java.util.List.of(g.cooldown(), g.burst(), g.burstGap())) v.set(v.getDefault());
+            changed = true;
+        }
+        Machine titan = MACHINES.get(dev.rezus.vivacore.army.MachineType.MECH_TITAN);
+        if (Math.abs(titan.speed().get() - 0.14) < 1e-9) {
+            titan.speed().set(titan.speed().getDefault());
+            changed = true;
+        }
+        if (Math.abs(titanD[0].get() - 10.0) < 1e-9) {
+            titanD[0].set(titanD[0].getDefault());
+            changed = true;
+        }
+        // лаборатория (фабрика) и Нексус — с 10 000 на 30 000 блоков от спавна (решение Батыра 16.12)
+        if (Math.abs(STRUCTURES_DISTANCE.get() - 10000.0) < 1e-9) {
+            STRUCTURES_DISTANCE.set(STRUCTURES_DISTANCE.getDefault());
+            changed = true;
+        }
+        if (changed) SPEC.save();
+        return changed;
+    }
+
+    /** Загрузка серверного конфига — перенос старых значений. */
+    public static void onConfigLoading(net.neoforged.fml.event.config.ModConfigEvent.Loading event) {
+        if (event.getConfig().getSpec() != SPEC) return;
+        if (migrate()) dev.rezus.vivacore.VivaCore.LOGGER.info("Viva Core: конфиг — старые значения заменены новыми (страж ядра, титан, расстояние до построек)");
+    }
+
     public static double machineHealth(dev.rezus.vivacore.army.MachineType t) { return d(MACHINES.get(t).health()); }
     public static double machineScale(dev.rezus.vivacore.army.MachineType t) { return d(SIZES.get(t).scale()); }
     public static double machineHitboxWidth(dev.rezus.vivacore.army.MachineType t) { return d(SIZES.get(t).hitboxWidth()); }
@@ -1378,6 +1457,8 @@ public final class VivaConfig {
     public static ModConfigSpec.DoubleValue machineFireRangeValue(dev.rezus.vivacore.army.MachineType t) { return MACHINES.get(t).fireRange(); }
     public static double machineDetectRange(dev.rezus.vivacore.army.MachineType t) { return d(MACHINES.get(t).detectRange()); }
     public static double machineDamage(dev.rezus.vivacore.army.MachineType t) { return d(MACHINES.get(t).damage()); }
+    /** Для тестов: значение конфига урона. */
+    public static ModConfigSpec.DoubleValue machineDamageValue(dev.rezus.vivacore.army.MachineType t) { return MACHINES.get(t).damage(); }
     public static int machineCooldown(dev.rezus.vivacore.army.MachineType t) { return i(MACHINES.get(t).cooldown()); }
     public static int machineBurst(dev.rezus.vivacore.army.MachineType t) { return i(MACHINES.get(t).burst()); }
     public static int machineBurstGap(dev.rezus.vivacore.army.MachineType t) { return i(MACHINES.get(t).burstGap()); }

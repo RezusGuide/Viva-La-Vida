@@ -215,4 +215,33 @@ public final class TitanGameTests {
         cleanup(h, t);
         h.succeed();
     }
+
+    /** Шаг титана: лес и листву перед собой ломает всегда, камень — только упёршись (hard), и только при vivaArmyGriefing. */
+    @GameTest(template = AREA, batch = "titan_crush")
+    public static void titanCrushesForest(GameTestHelper h) {
+        var rules = h.getLevel().getGameRules();
+        boolean was = rules.getBoolean(ArmyRules.GRIEFING);
+        rules.getRule(ArmyRules.GRIEFING).set(true, h.getLevel().getServer());
+        MechTitan t = (MechTitan) ArmyEntities.type(MachineType.MECH_TITAN).spawn(h.getLevel(), h.absolutePos(new BlockPos(2, 1, 7)), MobSpawnType.SPAWN_EGG);
+        t.setNoAi(true);
+        BlockPos log = new BlockPos(5, 5, 7), leaves = new BlockPos(5, 6, 7), stone = new BlockPos(5, 4, 7);
+        h.setBlock(log, net.minecraft.world.level.block.Blocks.OAK_LOG);
+        h.setBlock(leaves, net.minecraft.world.level.block.Blocks.OAK_LEAVES);
+        h.setBlock(stone, net.minecraft.world.level.block.Blocks.STONE);
+        net.minecraft.world.phys.Vec3 dir = new net.minecraft.world.phys.Vec3(1, 0, 0);
+        int soft = t.crushAhead(dir, false);
+        boolean logGone = h.getBlockState(log).isAir() && h.getBlockState(leaves).isAir(), stoneStays = h.getBlockState(stone).is(net.minecraft.world.level.block.Blocks.STONE);
+        int hard = t.crushAhead(dir, true);
+        boolean stoneGone = h.getBlockState(stone).isAir();
+        h.setBlock(stone, net.minecraft.world.level.block.Blocks.STONE);
+        rules.getRule(ArmyRules.GRIEFING).set(false, h.getLevel().getServer());
+        int off = t.crushAhead(dir, true);
+        rules.getRule(ArmyRules.GRIEFING).set(was, h.getLevel().getServer());
+        t.discard();
+        h.assertTrue(soft >= 2 && logGone, "бревно и листва сломаны: " + soft);
+        h.assertTrue(stoneStays, "камень на ходу не ломает");
+        h.assertTrue(hard >= 1 && stoneGone, "упёршись — ломает камень: " + hard);
+        h.assertTrue(off == 0, "без vivaArmyGriefing ничего не ломает");
+        h.succeed();
+    }
 }

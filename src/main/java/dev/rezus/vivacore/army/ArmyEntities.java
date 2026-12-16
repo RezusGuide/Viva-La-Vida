@@ -49,6 +49,10 @@ public final class ArmyEntities {
                 // вертолёт-босс: огонь не страшен, как титану (номера в «09 Тесты» нет — GunshipGameTests)
                 TYPES.put(mt, VivaRegistries.ENTITIES.register(mt.id, () -> builder(
                         EntityType.Builder.<Gunship>of((t, l) -> new Gunship(t, l, mt), MobCategory.MONSTER).fireImmune(), mt)));
+            } else if (mt == MachineType.CORE_GUARDIAN) {
+                // страж ядра: огонь не страшен (номера в «09 Тесты» нет — ArmyBehaviorGameTests, GuardianGameTests)
+                TYPES.put(mt, VivaRegistries.ENTITIES.register(mt.id, () -> builder(
+                        EntityType.Builder.<CoreGuardian>of((t, l) -> new CoreGuardian(t, l, mt), MobCategory.MONSTER).fireImmune(), mt)));
             } else if (mt == MachineType.SPOTTER_DRONE) {
                 TYPES.put(mt, VivaRegistries.ENTITIES.register(mt.id, () -> builder(
                         EntityType.Builder.<SpotterDrone>of((t, l) -> new SpotterDrone(t, l, mt), MobCategory.MONSTER), mt)));

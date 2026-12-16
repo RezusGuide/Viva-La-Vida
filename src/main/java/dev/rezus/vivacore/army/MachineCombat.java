@@ -49,7 +49,7 @@ public final class MachineCombat {
         MachineType t = m.machine();
         MachineType.Weapon weapon = t.weapon();
         // у титана своё оружие — MechTitan (номера в «09 Тесты» нет)
-        if (weapon == MachineType.Weapon.NONE || weapon == MachineType.Weapon.TITAN) return;
+        if (weapon == MachineType.Weapon.NONE || weapon == MachineType.Weapon.TITAN || weapon == MachineType.Weapon.GUARDIAN) return;
         if (cooldown > 0) cooldown--;
         if (rocketCooldown > 0) rocketCooldown--;
         if (weapon == MachineType.Weapon.SWARM) {
@@ -221,7 +221,7 @@ public final class MachineCombat {
         return now.subtract(m.position()).add(m.getPosition(partialTick));
     }
 
-    private void fire(Vec3 aim, int muzzleIdx, OrionProjectile.Kind kind, float damage, float power,
+    void fire(Vec3 aim, int muzzleIdx, OrionProjectile.Kind kind, float damage, float power,
                       double speed, double spread, String anim) {
         if (!(m.level() instanceof ServerLevel level)) return;
         Vec3 from = muzzle(muzzleIdx);

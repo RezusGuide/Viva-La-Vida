@@ -78,6 +78,34 @@ public final class ArmyBehaviorGameTests {
         return out;
     }
 
+    /**
+     * Каждая вооружённая машина (и титан, и страж ядра, и вертолёт-босс) сама убивает живого врага — не просто стреляет:
+     * поборник без ИИ, 30 здоровья, за 30 с должен умереть. Проверка Батыра 16.12 «никто не бездействует».
+     */
+    @GameTestGenerator
+    public static Collection<TestFunction> everyoneKills() {
+        List<TestFunction> out = new ArrayList<>();
+        for (MachineType t : MachineType.values()) {
+            if (t.weapon() == MachineType.Weapon.NONE) continue;
+            String name = "army_kills_" + t.id;
+            out.add(new TestFunction(name, name, VivaCore.MOD_ID + ":" + AREA, 600, 0, true, h -> {
+                Mob enemy = h.spawn(EntityType.VINDICATOR, new BlockPos(9, 1, 7));
+                enemy.setNoAi(true);
+                enemy.setPersistenceRequired();
+                var hp = enemy.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+                if (hp != null) hp.setBaseValue(30);
+                enemy.setHealth(30);
+                OrionMachine m = machine(h, t, new BlockPos(2, t.movement == MachineType.Movement.FLYING ? 3 : 1, 7));
+                h.succeedWhen(() -> {
+                    h.assertTrue(!enemy.isAlive(), t.id + ": враг жив, здоровье " + enemy.getHealth() + ", выстрелов "
+                            + m.combat().shotsFired() + ", цель " + m.getTarget());
+                    m.discard();
+                });
+            }));
+        }
+        return out;
+    }
+
     /** Дрон без оружия видит врага, пехота за стеной — нет: дрон показывает цель, пехота её берёт. */
     @GameTest(template = AREA, batch = "army_alert", timeoutTicks = 200)
     public static void dronePointsTargetToAllies(GameTestHelper h) {

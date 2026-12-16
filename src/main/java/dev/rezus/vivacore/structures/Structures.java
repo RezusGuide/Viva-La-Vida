@@ -139,9 +139,10 @@ public final class Structures {
     /** План: угол из сида, точки на суше. Считается один раз на мир. */
     public static void ensurePlanned(MinecraftServer server) {
         SiteData d = SiteData.get(server);
-        if (d.planned()) return;
         ServerLevel level = server.overworld();
         BlockPos spawn = level.getSharedSpawnPos();
+        if (d.planned()) replanMoved(d, spawn);
+        if (d.planned()) return;
         long t0 = System.nanoTime();
         SitePlanner.Plan plan = SitePlanner.plan(level.getSeed(), spawn, params(), templateHalf(level, SiteType.LAB),
                 templateHalf(level, SiteType.NEXUS), SitePlanner.biomeLand(level));
@@ -151,6 +152,24 @@ public final class Structures {
         VivaCore.LOGGER.info("Viva Core: постройки — угол {}°, лаборатория {} (суша {}), Нексус {} (суша {})",
                 String.format("%.1f", Math.toDegrees(plan.angle())), plan.lab().toShortString(), plan.labOnLand(),
                 plan.nexus().toShortString(), plan.nexusOnLand());
+    }
+
+    /**
+     * Ещё не поставленные лаборатория и Нексус, чья точка не на structures.distance от спавна (расстояние сменили —
+     * 16.12 с 10 000 на 30 000), получают новую точку. Уже стоящие не трогаются. Номера в «09 Тесты» нет —
+     * SiteGameTests.replanAfterDistanceChange.
+     */
+    static void replanMoved(SiteData d, BlockPos spawn) {
+        double want = VivaConfig.structuresDistance(), slack = VivaConfig.structuresDistanceShift() + 64;
+        for (SiteType type : new SiteType[] {SiteType.LAB, SiteType.NEXUS}) {
+            SiteData.Entry e = d.entry(type);
+            if (e.placed() || e.planned() == null) continue;
+            double dx = e.planned().getX() - spawn.getX(), dz = e.planned().getZ() - spawn.getZ();
+            if (Math.abs(Math.sqrt(dx * dx + dz * dz) - want) > slack) {
+                VivaCore.LOGGER.info("Viva Core: {} в {} — не на {} блоков от спавна, ищу новое место", type, e.planned().toShortString(), (int) want);
+                d.unplan(type);
+            }
+        }
     }
 
     /** Центр отсека: спавн мира, а если там вода или берег — ближайшая суша (crashSearchRadius). Тест 31. */

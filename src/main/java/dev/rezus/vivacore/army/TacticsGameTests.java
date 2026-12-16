@@ -120,7 +120,7 @@ public final class TacticsGameTests {
         });
     }
 
-    /** ЭМИ дрона: сбивает с элитр, не даёт раскрыть их снова, даёт медленное падение; транспорт теряет ход. */
+    /** ЭМИ дрона: сбивает с элитр, не даёт раскрыть их снова, даёт медленное падение; транспорт не трогает. */
     @GameTest(template = AREA, batch = "tactics_emp")
     public static void empGroundsGlider(GameTestHelper h) {
         ScoutDrone drone = (ScoutDrone) machine(h, MachineType.SCOUT_DRONE, new BlockPos(6, 4, 7), false);
@@ -142,10 +142,8 @@ public final class TacticsGameTests {
         pilot.startRiding(boat, true);
         boat.setDeltaMovement(1, 0.5, 0);
         drone.empCooldown = 0;
-        h.assertTrue(drone.tryEmp(pilot), "импульс по транспорту");
-        h.assertTrue(boat.getDeltaMovement().x < 0.31, "транспорт затормозил: " + boat.getDeltaMovement());
-        Emp.apply(boat);
-        h.assertTrue(boat.getDeltaMovement().y < 0, "заглушённый транспорт снижается: " + boat.getDeltaMovement());
+        h.assertFalse(drone.tryEmp(pilot), "транспорт не глушит");
+        h.assertTrue(boat.getDeltaMovement().x == 1, "транспорт не тормозит: " + boat.getDeltaMovement());
         pilot.stopRiding();
         boat.discard();
         drone.discard();

@@ -37,7 +37,7 @@ public class ScoutDrone extends FlyingMachine {
     /** Тиков до следующего ЭМИ-импульса. */
     int empCooldown;
 
-    /** Ближайший летящий игрок (элитры, летящий транспорт) в дальности ЭМИ с прямой видимостью. */
+    /** Ближайший игрок на элитрах в дальности ЭМИ с прямой видимостью. */
     @Nullable
     Player flyingPlayer() {
         double r = VivaConfig.tacticsEmpRange();
@@ -46,7 +46,7 @@ public class ScoutDrone extends FlyingMachine {
         for (Player p : level().players()) {
             if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
             double d = p.distanceToSqr(this);
-            if (d <= bestD && Tactics.airborne(p, VivaConfig.titanFlyingHeight()) && hasLineOfSight(p.getRootVehicle())) {
+            if (d <= bestD && p.isFallFlying() && hasLineOfSight(p)) { // транспорт не глушим — только элитры
                 best = p;
                 bestD = d;
             }

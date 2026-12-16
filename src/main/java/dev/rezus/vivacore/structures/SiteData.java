@@ -83,6 +83,13 @@ public final class SiteData extends SavedData {
         changed();
     }
 
+    /** Забыть точку ещё не поставленной постройки — план пересчитается (сменилось расстояние в конфиге). */
+    void unplan(SiteType type) {
+        entry(type).planned = null;
+        planned = false;
+        changed();
+    }
+
     /** Для тестов и оператора: забыть, что постройка стоит (блоки не трогает). */
     void forget(SiteType type) {
         Entry e = entry(type);

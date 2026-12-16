@@ -26,6 +26,7 @@ public final class VivaCore {
         // Все числа функций живут в серверном конфиге: config/vivacore-server.toml (так кладёт NeoForge 21.1.264, проверено в dev)
         container.registerConfig(ModConfig.Type.SERVER, VivaConfig.SPEC);
         container.registerConfig(ModConfig.Type.CLIENT, VivaClientConfig.SPEC);
+        modBus.addListener(VivaConfig::onConfigLoading);
 
         dev.rezus.vivacore.army.ArmyRules.init();
         VivaRegistries.register(modBus);

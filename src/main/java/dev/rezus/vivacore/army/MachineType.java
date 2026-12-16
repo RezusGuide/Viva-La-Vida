@@ -23,9 +23,9 @@ public enum MachineType {
     TANK("tank", Movement.GROUND, true, false, 2.6f, 2.0f, 0x2B2E35, 0x8A9099, "move", "idle", "death", 40, 160, 0.15, 18, 24, 40),
     HELICOPTER("helicopter", Movement.FLYING, true, false, 2.4f, 1.6f, 0x3A3E47, 0xD8302A, "fly", "hover", "death", 50, 80, 0.5, 8, 24, 48),
     SWARM_UNIT("swarm_unit", Movement.FLYING, false, false, 1.5f, 1.5f, 0x111214, 0x45D16B, "fly", "fly", "death", 10, 30, 0.45, 0, 0.5, 24),
-    CORE_GUARDIAN("core_guardian", Movement.STATIC, false, false, 3.0f, 4.2f, 0xD8302A, 0xF2C230, "walk", "idle", "death", 60, 400, 0.0, 20, 0, 32),
+    CORE_GUARDIAN("core_guardian", Movement.GROUND, false, false, 3.0f, 4.2f, 0xD8302A, 0xF2C230, "walk", "phase1_idle", "death", 60, 400, 0.2, 20, 28, 40),
     /** Рейдовый босс: мех-титан в 30 блоков (луч, ракеты, топот, пулемёт) — {@link MechTitan}. Заражённой версии нет. */
-    MECH_TITAN("mech_titan", Movement.GROUND, true, false, 10f, 30f, 0x3A3E47, 0xD8302A, "walk", "idle", "death", 100, 1000, 0.14, 20, 16, 64),
+    MECH_TITAN("mech_titan", Movement.GROUND, true, false, 10f, 30f, 0x3A3E47, 0xD8302A, "walk", "idle", "death", 100, 1000, 0.2, 20, 16, 64),
     /** Дрон-наводчик: висит над игроком, пока жив — армия знает, где игрок ({@link SpotterDrone}). Безоружный. */
     SPOTTER_DRONE("spotter_drone", Movement.FLYING, false, false, 1.0f, 0.8f, 0xE6E6EA, 0xD8302A, "fly", "idle", null, 10, 14, 0.5, 0, 0, 48),
     /** Вертолёт-босс: очередь, самонаводящиеся ракеты, бомбёжка ({@link Gunship}). Заражённой версии нет. */
@@ -71,7 +71,7 @@ public enum MachineType {
     }
 
     /** Оружие машины (задача 7). Числа — конфиг army.&lt;id&gt;.*. */
-    public enum Weapon { NONE, RIFLE, CANNON, SNIPER, HELICOPTER, MECH, TANK, SWARM, TITAN, GUNSHIP }
+    public enum Weapon { NONE, RIFLE, CANNON, SNIPER, HELICOPTER, MECH, TANK, SWARM, TITAN, GUNSHIP, GUARDIAN }
 
     public Weapon weapon() {
         return switch (this) {
@@ -84,7 +84,8 @@ public enum MachineType {
             case SWARM_UNIT -> Weapon.SWARM;
             case MECH_TITAN -> Weapon.TITAN; // своё оружие — MechTitan, MachineCombat его не трогает
             case GUNSHIP -> Weapon.GUNSHIP; // очередь — MachineCombat, ракеты и бомбы — Gunship
-            default -> Weapon.NONE; // дроны — разведчики, страж ядра — фазы в задаче 8
+            case CORE_GUARDIAN -> Weapon.GUARDIAN; // пушка, удар, ракеты, фазы — CoreGuardian
+            default -> Weapon.NONE; // дроны — разведчики
         };
     }
 
@@ -106,6 +107,8 @@ public enum MachineType {
             case HELICOPTER, GUNSHIP -> new float[][] {{0f, 3.1f, -19.6f}, {-9f, 8.5f, -7.7f}, {9f, 8.5f, -7.7f}};
             case MECH_WALKER, MECH_WALKER_INFECTED -> new float[][] {{-15.7f, 34.4f, -22f}, {15.7f, 34.4f, -22f}};
             case TANK -> new float[][] {{0f, 18.8f, -30f}};
+            // страж ядра: [0] пушка правой руки (поднятой в attack_cannon), [1] ядро — ракеты по летящим
+            case CORE_GUARDIAN -> new float[][] {{-11.5f, 30f, -16f}, {0f, 42f, -6f}};
             // титан (art/titan/make_titan.py): [0] лучевое ядро, [1..6] ракетные трубы, [7] пулемёт
             case MECH_TITAN -> new float[][] {{0f, 44.5f, -13.5f},
                     {-21.5f, 56f, -8f}, {-19f, 56f, -8f}, {-16.5f, 56f, -8f}, {21.5f, 56f, -8f}, {19f, 56f, -8f}, {16.5f, 56f, -8f},

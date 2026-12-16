@@ -129,20 +129,15 @@ public final class Infection {
         if (hit instanceof LivingEntity l) {
             l.hurt(level.damageSources().mobProjectile(owner, owner instanceof LivingEntity ol ? ol : null), damage);
         }
-        if (rider != null) {
-            if (rider.isFallFlying()) rider.stopFallFlying();
+        // игрока на элитрах споры сбивают; транспорт не глушат (решение Батыра 16.12) — по пилоту только урон
+        if (rider != null && rider.isFallFlying()) {
+            rider.stopFallFlying();
             Emp.jam(level, rider, level.getGameTime() + VivaConfig.tacticsEmpJamTicks());
             if (VivaConfig.tacticsEmpSlowFalling()) {
                 rider.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, VivaConfig.tacticsEmpJamTicks() + 40, 0));
             }
             rider.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 80, 0));
             if (rider instanceof ServerPlayer sp) sp.displayClientMessage(Component.translatable("vivacore.army.spores"), true);
-        }
-        // транспорт (самолёт, вертолёт другого мода): теряет ход и снижается
-        if (root != rider && !(root instanceof Mob)) {
-            Emp.jam(level, root, level.getGameTime() + VivaConfig.tacticsEmpJamTicks());
-            root.setDeltaMovement(root.getDeltaMovement().scale(0.4));
-            root.hurtMarked = true;
         }
         Vec3 at = hit.getBoundingBox().getCenter();
         level.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, at.x, at.y, at.z, 30, 0.6, 0.6, 0.6, 0.02);

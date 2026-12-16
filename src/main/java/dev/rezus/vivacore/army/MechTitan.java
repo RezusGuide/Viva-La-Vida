@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -179,7 +180,42 @@ public class MechTitan extends OrionMachine {
     @Override
     protected void addMovementGoals() {
         goalSelector.addGoal(0, new StanceGoal(this));
-        super.addMovementGoals();
+        goalSelector.addGoal(1, new StrideGoal(this));
+        goalSelector.addGoal(2, new PatrolGoal(this));
+    }
+
+    /** Ломает ли титан этот блок шагом: лес, листва, растения, стекло, рыхлая земля и песок; у скалы (stuck) — и камень. */
+    static boolean crushable(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, boolean hard) {
+        if (state.isAir() || !state.getFluidState().isEmpty() || state.is(OrionProjectile.BLAST_PROOF)) return false;
+        float speed = state.getDestroySpeed(level, pos);
+        if (speed < 0) return false;
+        if (softBlock(state) || state.is(net.minecraft.tags.BlockTags.LOGS) || state.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE)
+                || state.is(net.minecraft.tags.BlockTags.IMPERMEABLE)) {
+            return true; // стекло — в теге impermeable
+        }
+        return speed <= (hard ? VivaConfig.titanCrushHardness() : 0.8f);
+    }
+
+    /**
+     * Проломить коробку перед титаном (на шаг вперёд, во весь рост выше stepHeight): только при vivaArmyGriefing,
+     * через LivingDestroyBlockEvent (приваты и защита построек), без выпадения, не больше crushPerTick блоков.
+     * @return сколько сломано
+     */
+    int crushAhead(Vec3 dir, boolean hard) {
+        if (!(level() instanceof ServerLevel server) || !ArmyRules.griefing(server)) return 0;
+        AABB box = getBoundingBox().move(dir.x * 1.2, 0, dir.z * 1.2).deflate(0.05, 0, 0.05);
+        double floor = getY() + (hard ? 0 : maxUpStep() + 0.5); // ниже — ступенька, её титан перешагнёт сам
+        int limit = VivaConfig.titanCrushPerTick(), n = 0;
+        for (BlockPos p : BlockPos.betweenClosed(Mth.floor(box.minX), Mth.floor(Math.max(box.minY, floor)), Mth.floor(box.minZ),
+                Mth.floor(box.maxX), Mth.floor(box.maxY), Mth.floor(box.maxZ))) {
+            if (n >= limit) break;
+            BlockState state = server.getBlockState(p);
+            if (!crushable(state, server, p, hard)) continue;
+            if (!net.neoforged.neoforge.event.EventHooks.onEntityDestroyBlock(this, p, state)) continue;
+            server.destroyBlock(p, false, this);
+            n++;
+        }
+        return n;
     }
 
     /** Программа ОРИОНа рейдового босса не отключает — с ним надо справиться самим. */
@@ -632,6 +668,81 @@ public class MechTitan extends OrionMachine {
     }
 
     // ---------------------------------------------------------------- стойка во время луча и топота
+
+    /**
+     * Шаг титана: к цели напрямую, без поиска пути (путь для хитбокса 10×30 почти никогда не строится — титан стоял).
+     * Лес, листву, стекло и рыхлую землю на пути проламывает; упёрся (за 20 тиков прошёл меньше 0,5 блока) — обходит
+     * под углом ±60° и при vivaArmyGriefing ломает перед собой и камень (до crushHardness). Цель на земле — подходит
+     * на топот, летящая — на 24 блока. Номера в «09 Тесты» нет — TitanGameTests.titanCrushesForest.
+     */
+    static final class StrideGoal extends Goal {
+        private final MechTitan t;
+        private Vec3 lastPos = Vec3.ZERO;
+        private int checkIn = 20, sidestep, stuckCount;
+        private double sideSign = 1;
+
+        StrideGoal(MechTitan t) {
+            this.t = t;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            return t.getTarget() != null && t.getTarget().isAlive();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void start() {
+            lastPos = t.position();
+            checkIn = 20;
+            stuckCount = 0;
+        }
+
+        @Override
+        public void tick() {
+            LivingEntity target = t.getTarget();
+            if (target == null) return;
+            t.getLookControl().setLookAt(target, 30f, 30f);
+            t.getNavigation().stop();
+            double dx = target.getX() - t.getX(), dz = target.getZ() - t.getZ();
+            double flat = Math.sqrt(dx * dx + dz * dz);
+            double stop = airborne(target, VivaConfig.titanFlyingHeight()) ? 24 : VivaConfig.titanStompTrigger() * 0.7;
+            if (flat <= stop) {
+                lastPos = t.position();
+                checkIn = 20;
+                return;
+            }
+            Vec3 dir = new Vec3(dx / flat, 0, dz / flat);
+            if (sidestep > 0) {
+                sidestep--;
+                double a = Math.toRadians(60) * sideSign;
+                dir = new Vec3(dir.x * Math.cos(a) - dir.z * Math.sin(a), 0, dir.x * Math.sin(a) + dir.z * Math.cos(a));
+            }
+            Vec3 to = t.position().add(dir.scale(4));
+            t.getMoveControl().setWantedPosition(to.x, t.getY(), to.z, 1.0);
+            if (t.tickCount % 4 == 0) t.crushAhead(dir, false);
+            if (--checkIn <= 0) {
+                checkIn = 20;
+                boolean stuck = t.position().distanceToSqr(lastPos) < 0.25;
+                lastPos = t.position();
+                if (stuck) {
+                    stuckCount++;
+                    t.crushAhead(dir, true); // скала — ломает и камень (при vivaArmyGriefing)
+                    if (sidestep <= 0) {
+                        sidestep = 60;
+                        sideSign = stuckCount % 2 == 0 ? -1 : 1;
+                    }
+                } else {
+                    stuckCount = 0;
+                }
+            }
+        }
+    }
 
     /** Пока титан заряжает, стреляет лучом или топает — стоит и разворачивается к точке прицела. */
     static final class StanceGoal extends Goal {
