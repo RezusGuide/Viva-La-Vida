@@ -663,7 +663,7 @@ public final class VivaConfig {
                         "create_mob_spawners=ponimanie", "create_sa=ponimanie", "create_radar=ponimanie",
                         "create_flight_control=ponimanie", "createthrusters=ponimanie", "create_hypertube=ponimanie",
                         "create_mobile_packages=ponimanie", "create_tweaked_controllers=ponimanie", "createtransmission=ponimanie",
-                        "create_pattern_schematics=ponimanie", "createshufflefilter=ponimanie", "sim_copycats=ponimanie",
+                        "create_pattern_schematics=ponimanie", "createshufflefilter=ponimanie", "sim_copycats=ponimanie", "tentaworks=ponimanie",
                         // стадия 4 — токсичные пещеры Alex's Caves (задача 19)
                         "alexscaves:radrock=ponimanie", "alexscaves:radrock_slab=ponimanie",
                         "alexscaves:radrock_stairs=ponimanie", "alexscaves:radrock_wall=ponimanie",

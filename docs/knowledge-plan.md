@@ -84,8 +84,10 @@
 - **Остались «НЕ ДОСТАТЬ»** (варианты, не тупики): стадия 2 — окисленные варианты co_workshop (51); стадия 3 —
   design_decor (22); стадия 4 — шоколад, conductor, confectionery, flight_control; стадия 5 — ion_thrusters, стержень
   тория реактора, торий.
-- **Не поставлено:** Create Octo Arms — на Modrinth нет, CurseForge не отдаёт файлы скриптам (ставить Батыру руками,
-  потом прогнать `/viva knowledge audit`). Mowzie's Mobs и Bosses of Mass Destruction — пропущены (в задаче они
+- **Не поставлено:** Create Octo Arms — на Modrinth нет, CurseForge не отдаёт файлы скриптам. *Задача 20: Батыр скачал
+  2.0.0-beta.159 (мод `tentaworks`), стоит в клиенте и «сервер»; знание `octo_rig` (стадия 4) — только ранцы. Щупальце и
+  манипулятор — детали пошаговой сборки (их делают машины, машины знаний не спрашивают) — без знания, стадия 4 по
+  `itemStages`: внутри знания они замыкали его на себя, аудит показывал тупик.* Mowzie's Mobs и Bosses of Mass Destruction — пропущены (в задаче они
   «если хватит времени»; версии под 1.21.1 есть — можно поставить следующей задачей).
 - **Перевод квестов стадий 1–3** (п. 8): главы Farmers Delight, Handy Stuff!, Sophisticated (стадия 2), Create,
   Connected, Enchantment Industry (стадия 3) — 239 строк в `config/ftbquests/quests/lang/ru_ru.snbt` (клиент и

@@ -1,0 +1,20 @@
+{
+  "name": "vivacore.knowledge.octo_rig",
+  "stage": "ponimanie",
+  "items": [
+    "tentaworks:copper_tentacle_rig",
+    "tentaworks:copper_tentacle_rig_placeable",
+    "tentaworks:netherite_tentacle_rig",
+    "tentaworks:netherite_tentacle_rig_placeable"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.octo_rig.hint",
+  "text": "vivacore.knowledge.octo_rig.text"
+}

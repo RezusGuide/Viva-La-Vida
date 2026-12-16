@@ -66,3 +66,5 @@ reeses-sodium-options, rolling-tones, skinlayers3d, sodium, sodium-extra, sounds
 - FTB Chunks берёт `config/ftbchunks-world.snbt` как значения сборки; `world/serverconfig/` только переопределяет.
 - Старая задача Chunky автора Aero убрана в `убрано/chunky-task-aero-16.12/`. Инструкция по прогрузке и замеры —
   `docs/plan-check.md`, раздел 4.
+- Create: Octo Arms 2.0.0-beta.159 (`tentaworks`, MIT) — в клиенте и на сервере (нужен обеим сторонам), добавлен вручную
+  16.12 (скачал Батыр): Prism о нём не знает. Сервер полной сборки с ним стартует без ошибок мода.

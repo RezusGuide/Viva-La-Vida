@@ -408,7 +408,9 @@ def build(b, S):
                 AC + "gingerbread_man"])
     # --- Viva Core: малый щит (задача 19) ---
     k("viva_shield", S, ["vivacore:shield_small"], BLOCK,
-      ("Щит", "Вал от мельницы, кристалл в корпусе — и над домом встаёт купол: внутри не рвутся блоки и гаснут вражеские стрелы.",
+      ("Щит", "Вал от мельницы, кристалл в корпусе — и над домом встаёт луч до неба. Земля вокруг, от облаков до самого низа, "
+       "под защитой: не рвутся блоки, не ползёт грибница, гаснут вражеские стрелы.",
        "Война идёт и к нашему дому. Можно ли его накрыть?"),
-      ("Shield", "A shaft from the mill, a crystal in a casing — and a dome rises over the home: blocks inside do not blow up, enemy arrows go out.",
+      ("Shield", "A shaft from the mill, a crystal in a casing — and a beam rises over the home into the sky. The land around it, "
+       "from the clouds to the very bottom, is protected: blocks do not blow up, the mycelium does not creep, enemy arrows go out.",
        "The war is coming to our home too. Can we cover it?"))

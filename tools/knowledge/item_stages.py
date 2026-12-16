@@ -60,7 +60,7 @@ LINES = [
                            "linearbearing", "kineticgrip", "buildinggadgets2", "create_mob_spawners", "create_sa", "create_radar",
                            "create_flight_control", "createthrusters", "create_hypertube", "create_mobile_packages",
                            "create_tweaked_controllers", "createtransmission", "create_pattern_schematics", "createshufflefilter",
-                           "sim_copycats")],
+                           "sim_copycats", "tentaworks")],
     # стадия 4 — токсичные пещеры Alex's Caves: уран, кислота, ядерное (задача 19)
     *[f"alexscaves:{i}={U}" for i in TOXIC],
     # стадия 5 — атом

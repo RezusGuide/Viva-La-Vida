@@ -21,7 +21,7 @@
 | server.properties: online-mode=false, enforce-secure-profile=false | **да** | Батыр 16.12 в 15:18 ещё поднял `max-players` 5 → 10. `white-list=false`. |
 | keepInventory включается сам | **да** | На свежем мире: «Viva Core: keepInventory …», `gamerule keepInventory` → true. Тест `WorldGameTests`. |
 | Нет ragdoll_corpse и Torchmaster | **да** | В клиенте и на сервере нет ни того, ни другого. Остались рэгдоллы физики Sable (`sable_player_ragdoll`, `ragdoll_reactions`, `ragdollpushmod`, `sable_ragdoll_revival`) — это не могилы, инвентарь они не держат. |
-| `/viva knowledge audit` 1–5 без тупиков | **да** | Свежий мир полной сборки: 42 / 122 / 69 / 89 / 14 = 336 знаний, **0 тупиков**. «Не достать на этой стадии» — 51 / 22 / 51 / 6: это варианты (окисленные блоки, декор), а не тупики (`docs/knowledge-plan.md`). |
+| `/viva knowledge audit` 1–5 без тупиков | **да** | Свежий мир полной сборки: 42 / 122 / 69 / 89 / 14 = 336 знаний, **0 тупиков**; после Octo Arms — 42 / 122 / 69 / 90 / 14 = 337, 0 тупиков. «Не достать на этой стадии» — 51 / 22 / 51 / 6: это варианты (окисленные блоки, декор), а не тупики (`docs/knowledge-plan.md`). |
 | checkLang без заглушек | **да** | Входит в `build`; build зелёный. |
 | Квесты грузятся без ошибок | **да** | «Loaded 3 chapter groups, 21 chapters, 624 quests», «translation tables for 2 language(s)». Ошибок FTB Quests нет. |
 | Датапаки мира (физика Sable) | **исправлено сегодня** | См. раздел 3. На свежем мире включены `file/shvairPressure.zip (world)` и `file/sturdy_leaves.zip (world)`. |
@@ -188,7 +188,7 @@
 | PatPat (13, 18) | да / да | 1.3.1 | — |
 | Skin Layers 3D (15, 18) | да / — | 1.12.0 | только клиент |
 | Quick Skin (вместо Skin Restorer, 18) | да / да | 4.0.0 | Skin Restorer не нужен: Quick Skin делает то же (18) |
-| Create Octo Arms (13, 18) | нет / нет | — | на Modrinth нет, CurseForge не отдаёт файл программам — **качает Батыр** |
+| Create Octo Arms (13, 18) | да / да | **2.0.0-beta.159** (мод `tentaworks`, MIT; скачал Батыр 16.12) | — В заметке 18 советовалась стабильная 1.8; стоит бета. Знание `octo_rig`, стадия 4 |
 | Mowzie's Mobs, Bosses of Mass Destruction (18) | нет / нет | — | «если хватит времени» — не ставили; версии под 1.21.1 есть |
 | L_Ender's Cataclysm, EEEAB's, Dungeon Now Loading, Craft of the Wild, Streams Reflowing, кайдзю (18) | нет / нет | — | решение «не ставить» (18) |
 | Ill-Tempered (18) | нет / нет | — | не найден, нужна ссылка |
@@ -222,7 +222,7 @@
 5. Решить, разрешать ли жителей и торговца в спавнере (две строки).
 6. Чем закрывается стадия 1. Сейчас по общему правилу 60 % знаний стадии + оператор.
 7. Нагрузка с настоящими базами Create при 16 force-load на игрока: замерить `spark` в первые дни.
-8. Create Octo Arms — скачать вручную, положить в клиент и «сервер», прогнать `/viva knowledge audit`.
+8. ~~Create Octo Arms~~ — стоит (2.0.0-beta.159, клиент и «сервер»), знание `octo_rig`, аудит 1–5 — 0 тупиков. Бету проверить в игре: ранец на корабле Sable, хватание мобов.
 9. Портреты Живы — сейчас заглушки (рисует Батыр).
 10. Репозиторий форка кота на GitHub — ждёт входа Батыра.
 

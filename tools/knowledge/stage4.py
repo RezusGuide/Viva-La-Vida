@@ -314,6 +314,17 @@ def build(b, S):
     k("air_tank", S, ["sophisticatedairtank:*"], CRAFT,
       ("Баллон за спиной", "Рюкзак со сжатым воздухом для ранца и водолазного шлема.", "Воздуха в баллоне хватает ненадолго."),
       ("Air Tank Pack", "A pack of compressed air for the jetpack and the diving helmet.", "The air in the tank does not last long."))
+    # Create: Octo Arms 2.0 (мод tentaworks; задача 20, Батыр скачал руками 16.12): ранец со щупальцами — стадия 4 (заметка 13)
+    k("octo_rig", S, ["tentaworks:*"], CRAFT,
+      ("Щупальцевый ранец", "Баллон за спиной и четыре пневматических щупальца: по стенам, по потолку, по борту корабля. "
+       "С двумя манипуляторами щупальца копают, ставят блоки и хватают мобов.",
+       "Баллон с воздухом, а к нему — руки, которых у людей нет."),
+      ("Tentacle Rig", "An air tank on your back and four pneumatic tentacles: up walls, across ceilings, along a ship's hull. "
+       "With two actuators the tentacles dig, place blocks and grab mobs.",
+       "An air tank, and attached to it — arms people do not have."),
+      # щупальце и манипулятор (и их заготовки) — детали пошаговой сборки Create: их делают машины, а машины знаний не
+      # спрашивают. В знании они замкнули бы его на себя (аудит: тупик) — оставлены деталями стадии 4 без знания
+      exclude=("tentaworks:incomplete_*", "tentaworks:tentacle", "tentaworks:actuator"))
     k("radar", S, ["create_radar:*"], CRAFT,
       ("Радар", "Тарелка видит корабли и мобов далеко вокруг, контроллер огня наводит пушки.", "Враг приходит из-за горизонта."),
       ("Radar", "A dish sees ships and mobs far around, a fire controller aims the guns.", "The enemy comes from beyond the horizon."),
@@ -562,7 +573,9 @@ def build(b, S):
       ("Grenades and Rockets", "A frag grenade and rockets for the launcher. Do not throw it at your feet.", "What if powder is locked in iron and thrown?"))
     # --- Viva Core: средний и большой щит (задача 19) ---
     k("viva_shield_heavy", S, ["vivacore:shield_medium", "vivacore:shield_large"], BLOCK,
-      ("Большие щиты", "Латунь и точный механизм раздвигают купол вдвое, а сталь и осколки эха — втрое. Но и вращения он ест больше.",
-       "Малый купол уже не накрывает весь дом."),
-      ("Heavy Shields", "Brass and a precision mechanism widen the dome twice, steel and echo shards — three times. It eats more rotation, too.",
-       "The small dome no longer covers the whole home."))
+      ("Большие щиты", "Латунь и точный механизм раздвигают защиту с 3×3 до 5×5 чанков, а сталь и осколки эха — до 7×7. "
+       "Но и вращения он ест больше.",
+       "Малый щит уже не накрывает весь дом."),
+      ("Heavy Shields", "Brass and a precision mechanism widen the protection from 3×3 to 5×5 chunks, steel and echo shards — to 7×7. "
+       "It eats more rotation, too.",
+       "The small shield no longer covers the whole home."))

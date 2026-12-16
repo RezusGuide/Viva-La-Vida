@@ -224,6 +224,7 @@ netherite_gear
 nethersteel
 nitrate
 numismatics
+octo_rig
 oil
 optics
 ore_processing

@@ -250,7 +250,7 @@
 | ac_candy | Сахарная полость | 66 | caniac, gumbeeper, candicorn, gum_worm, caramel_cube, gummy_bear, licowitch, gingerbread_man | ingredients, pickup, look_player | Из трещины в скале пахнет ванилью. |
 | viva_shield | Щит | 1 |  | ingredients, look | Война идёт и к нашему дому. Можно ли его накрыть? |
 
-## Стадия 4 «Понимание» — 89
+## Стадия 4 «Понимание» — 90
 
 | id | Название | Предметов | Мобы | Как изучить | Подсказка |
 |---|---|---|---|---|---|
@@ -307,6 +307,7 @@
 | sa_gear | Снаряжение мастера | 48 |  | ingredients, look_player | Обычный ранец не летает. |
 | sa_machines | Create: Stuff & Additions | 29 |  | ingredients, look_player | Не хватает мелочей, которые сделают жизнь проще. |
 | air_tank | Баллон за спиной | 2 |  | ingredients, look_player | Воздуха в баллоне хватает ненадолго. |
+| octo_rig | Щупальцевый ранец | 4 |  | ingredients, look_player | Баллон с воздухом, а к нему — руки, которых у людей нет. |
 | radar | Радар | 25 |  | ingredients, look_player | Враг приходит из-за горизонта. |
 | cannon_basics | Большие пушки | 52 |  | ingredients, look_player | Картофельная пушка — игрушка. |
 | cannon_foundry | Литейная | 51 |  | ingredients, look_player | Ствол из блоков слабый. А если отлить целиком? |
@@ -342,7 +343,7 @@
 | cgs_ammo | Патроны | 22 |  | ingredients, look_player | Пуля, порох, гильза. Как собрать их вместе? |
 | cgs_guns | Оружейная мастерская | 37 |  | ingredients, look_player | Механизмы крутятся сами. А могут они стрелять? |
 | cgs_explosives | Гранаты и ракеты | 6 |  | ingredients, look_player | Если порох запереть в железо и бросить? |
-| viva_shield_heavy | Большие щиты | 2 |  | ingredients, look | Малый купол уже не накрывает весь дом. |
+| viva_shield_heavy | Большие щиты | 2 |  | ingredients, look | Малый щит уже не накрывает весь дом. |
 
 ## Стадия 5 «Озарение» — 14
 
