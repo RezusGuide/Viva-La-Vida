@@ -26,6 +26,8 @@ public final class VivaClient {
         for (MachineType mt : MachineType.values()) {
             if (mt == MachineType.SWARM_UNIT) {
                 event.registerEntityRenderer(ArmyEntities.type(mt), MachineRenderer.Swarm::new);
+            } else if (mt == MachineType.MECH_TITAN) {
+                event.registerEntityRenderer(ArmyEntities.type(mt), MechTitanRenderer::new);
             } else {
                 event.registerEntityRenderer(ArmyEntities.type(mt), ctx -> new MachineRenderer(ctx, mt));
             }

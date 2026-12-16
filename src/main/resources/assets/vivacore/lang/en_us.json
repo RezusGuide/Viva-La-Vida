@@ -117,6 +117,8 @@
   "item.vivacore.swarm_unit_spawn_egg": "Swarm \"Nebula\" Spawn Egg",
   "entity.vivacore.core_guardian": "Core Guardian \"Betelgeuse\"",
   "item.vivacore.core_guardian_spawn_egg": "Core Guardian \"Betelgeuse\" Spawn Egg",
+  "entity.vivacore.mech_titan": "Mech Titan \"Meissa\"",
+  "item.vivacore.mech_titan_spawn_egg": "Mech Titan \"Meissa\" Spawn Egg",
   "vivacore.army.wave.warning": "A drone of engines grows in the distance. ORION is sending reinforcements.",
   "vivacore.army.command.on": "ORION army enabled",
   "vivacore.army.command.off": "ORION army disabled",

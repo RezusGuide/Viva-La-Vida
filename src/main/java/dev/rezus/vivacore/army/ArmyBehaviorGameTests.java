@@ -59,7 +59,7 @@ public final class ArmyBehaviorGameTests {
     public static Collection<TestFunction> everyoneFightsEveryEnemy() {
         List<TestFunction> out = new ArrayList<>();
         for (MachineType t : MachineType.values()) {
-            if (t.weapon() == MachineType.Weapon.NONE) continue;
+            if (t.weapon() == MachineType.Weapon.NONE || t == MachineType.MECH_TITAN) continue; // титан — TitanGameTests
             for (Enemy e : Enemy.values()) {
                 if (e == (t.infected ? Enemy.INFECTED : Enemy.ORION)) continue; // свои
                 String name = "army_vs_" + t.id + "_" + e.name().toLowerCase(java.util.Locale.ROOT);

@@ -42,7 +42,8 @@ public final class MachineCombat {
     void tick() {
         MachineType t = m.machine();
         MachineType.Weapon weapon = t.weapon();
-        if (weapon == MachineType.Weapon.NONE) return;
+        // у титана своё оружие — MechTitan (номера в «09 Тесты» нет)
+        if (weapon == MachineType.Weapon.NONE || weapon == MachineType.Weapon.TITAN) return;
         if (cooldown > 0) cooldown--;
         if (rocketCooldown > 0) rocketCooldown--;
         if (weapon == MachineType.Weapon.SWARM) {
@@ -168,6 +169,12 @@ public final class MachineCombat {
     Vec3 muzzle(int index) {
         float[][] all = m.machine().muzzles();
         float[] p = all[Math.max(0, Math.min(all.length - 1, index))];
+        return point(p[0], p[1], p[2]);
+    }
+
+    /** Мировая позиция точки модели (px, как у стволов) — с поворотом корпуса и масштабом. */
+    Vec3 point(float px, float py, float pz) {
+        float[] p = {px, py, pz};
         float yaw = m.yBodyRot * Mth.DEG_TO_RAD;
         Vec3 forward = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
         Vec3 right = new Vec3(-Mth.cos(yaw), 0, -Mth.sin(yaw));

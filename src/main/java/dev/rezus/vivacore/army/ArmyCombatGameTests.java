@@ -51,7 +51,8 @@ public final class ArmyCombatGameTests {
     private static List<MachineType> armed() {
         List<MachineType> out = new ArrayList<>();
         for (MachineType t : MachineType.values()) {
-            if (t.weapon() != MachineType.Weapon.NONE && !t.infected) out.add(t);
+            // титан — свои тесты (TitanGameTests): луч заряжается 5 с, пулемёт только по летящим
+            if (t.weapon() != MachineType.Weapon.NONE && !t.infected && t != MachineType.MECH_TITAN) out.add(t);
         }
         return out;
     }

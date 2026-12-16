@@ -88,7 +88,7 @@ public class MachineRenderer extends GeoEntityRenderer<OrionMachine> {
         quad(vc, m, muzzle.subtract(r).subtract(u), muzzle.add(r).subtract(u), muzzle.add(r).add(u), muzzle.subtract(r).add(u), 255, 60, 60, 255);
     }
 
-    private static void quad(com.mojang.blaze3d.vertex.VertexConsumer vc, org.joml.Matrix4f m,
+    static void quad(com.mojang.blaze3d.vertex.VertexConsumer vc, org.joml.Matrix4f m,
                              net.minecraft.world.phys.Vec3 a, net.minecraft.world.phys.Vec3 b, net.minecraft.world.phys.Vec3 c,
                              net.minecraft.world.phys.Vec3 d, int r, int g, int bl, int alpha) {
         vc.addVertex(m, (float) a.x, (float) a.y, (float) a.z).setColor(r, g, bl, alpha);

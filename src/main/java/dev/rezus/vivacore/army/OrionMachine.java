@@ -154,7 +154,7 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
         return grudge != null && level().getGameTime() < grudgeUntil && grudge.equals(e.getUUID());
     }
 
-    private void remember(net.minecraft.world.entity.LivingEntity attacker) {
+    void remember(net.minecraft.world.entity.LivingEntity attacker) {
         grudge = attacker.getUUID();
         grudgeUntil = level().getGameTime() + VivaConfig.armyGrudgeTicks();
     }
@@ -322,7 +322,7 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
         if (heal || getHealth() > getMaxHealth()) setHealth(getMaxHealth());
     }
 
-    private void setBase(Holder<Attribute> attribute, double value) {
+    protected void setBase(Holder<Attribute> attribute, double value) {
         AttributeInstance instance = getAttribute(attribute);
         if (instance != null && instance.getBaseValue() != value) instance.setBaseValue(value);
     }
@@ -403,7 +403,7 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
     }
 
     private void tickHeavyDespawn() {
-        if (!machine.heavy) return;
+        if (!machine.heavy || machine.boss()) return; // босс (титан) не исчезает без игроков
         boolean player = level().getNearestPlayer(this, 64) != null;
         noPlayerTicks = player ? 0 : noPlayerTicks + 20;
         if (noPlayerTicks >= VivaConfig.armyHeavyDespawn() * 20) {

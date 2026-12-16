@@ -23,7 +23,9 @@ public enum MachineType {
     TANK("tank", Movement.GROUND, true, false, 2.6f, 2.0f, 0x2B2E35, 0x8A9099, "move", "idle", "death", 40, 160, 0.15, 18, 24, 40),
     HELICOPTER("helicopter", Movement.FLYING, true, false, 2.4f, 1.6f, 0x3A3E47, 0xD8302A, "fly", "hover", "death", 50, 80, 0.5, 8, 24, 48),
     SWARM_UNIT("swarm_unit", Movement.FLYING, false, false, 1.5f, 1.5f, 0x111214, 0x45D16B, "fly", "fly", "death", 10, 30, 0.45, 0, 0.5, 24),
-    CORE_GUARDIAN("core_guardian", Movement.STATIC, false, false, 3.0f, 4.2f, 0xD8302A, 0xF2C230, "walk", "idle", "death", 60, 400, 0.0, 20, 0, 32);
+    CORE_GUARDIAN("core_guardian", Movement.STATIC, false, false, 3.0f, 4.2f, 0xD8302A, 0xF2C230, "walk", "idle", "death", 60, 400, 0.0, 20, 0, 32),
+    /** Рейдовый босс: мех-титан в 30 блоков (луч, ракеты, топот, пулемёт) — {@link MechTitan}. Заражённой версии нет. */
+    MECH_TITAN("mech_titan", Movement.GROUND, true, false, 10f, 30f, 0x3A3E47, 0xD8302A, "walk", "idle", "death", 100, 1000, 0.14, 20, 16, 64);
 
     public enum Movement { GROUND, FLYING, STATIC }
 
@@ -65,7 +67,7 @@ public enum MachineType {
     }
 
     /** Оружие машины (задача 7). Числа — конфиг army.&lt;id&gt;.*. */
-    public enum Weapon { NONE, RIFLE, CANNON, SNIPER, HELICOPTER, MECH, TANK, SWARM }
+    public enum Weapon { NONE, RIFLE, CANNON, SNIPER, HELICOPTER, MECH, TANK, SWARM, TITAN }
 
     public Weapon weapon() {
         return switch (this) {
@@ -76,6 +78,7 @@ public enum MachineType {
             case MECH_WALKER, MECH_WALKER_INFECTED -> Weapon.MECH;
             case TANK -> Weapon.TANK;
             case SWARM_UNIT -> Weapon.SWARM;
+            case MECH_TITAN -> Weapon.TITAN; // своё оружие — MechTitan, MachineCombat его не трогает
             default -> Weapon.NONE; // дроны — разведчики, страж ядра — фазы в задаче 8
         };
     }
@@ -98,6 +101,10 @@ public enum MachineType {
             case HELICOPTER -> new float[][] {{0f, 3.1f, -19.6f}, {-9f, 8.5f, -7.7f}, {9f, 8.5f, -7.7f}};
             case MECH_WALKER, MECH_WALKER_INFECTED -> new float[][] {{-15.7f, 34.4f, -22f}, {15.7f, 34.4f, -22f}};
             case TANK -> new float[][] {{0f, 18.8f, -30f}};
+            // титан (art/titan/make_titan.py): [0] лучевое ядро, [1..6] ракетные трубы, [7] пулемёт
+            case MECH_TITAN -> new float[][] {{0f, 44.5f, -13.5f},
+                    {-21.5f, 56f, -8f}, {-19f, 56f, -8f}, {-16.5f, 56f, -8f}, {21.5f, 56f, -8f}, {19f, 56f, -8f}, {16.5f, 56f, -8f},
+                    {18f, 29f, -23.5f}};
             default -> new float[][] {{0f, height * 8f, 0f}};
         };
     }
@@ -146,6 +153,7 @@ public enum MachineType {
             case TANK -> 2.0;
             case HELICOPTER -> 2.6;
             case MECH_WALKER, MECH_WALKER_INFECTED -> 1.45;
+            case MECH_TITAN -> 7.5; // модель 64 px × 7,5 = 30 блоков
             default -> 1.0;
         };
     }
@@ -156,6 +164,7 @@ public enum MachineType {
             case TANK -> new double[] {4.0, 4.0};
             case HELICOPTER -> new double[] {4.0, 4.2};
             case MECH_WALKER, MECH_WALKER_INFECTED -> new double[] {3.2, 5.0};
+            case MECH_TITAN -> new double[] {10.0, 30.0};
             default -> new double[] {width, height};
         };
     }
@@ -173,9 +182,9 @@ public enum MachineType {
         return "animation." + id + "." + name;
     }
 
-    /** Босс: не исчезает, не ходит (пока). */
+    /** Босс: не исчезает (страж ядра стоит, титан ходит). */
     public boolean boss() {
-        return this == CORE_GUARDIAN;
+        return this == CORE_GUARDIAN || this == MECH_TITAN;
     }
 
     @Nullable

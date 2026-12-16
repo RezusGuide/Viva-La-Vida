@@ -117,6 +117,8 @@
   "item.vivacore.swarm_unit_spawn_egg": "Яйцо призыва: Рой «Туманность»",
   "entity.vivacore.core_guardian": "Страж ядра «Бетельгейзе»",
   "item.vivacore.core_guardian_spawn_egg": "Яйцо призыва: Страж ядра «Бетельгейзе»",
+  "entity.vivacore.mech_titan": "Мех-титан «Мейсса»",
+  "item.vivacore.mech_titan_spawn_egg": "Яйцо призыва: Мех-титан «Мейсса»",
   "vivacore.army.wave.warning": "Вдали нарастает гул двигателей. ОРИОН высылает подкрепление.",
   "vivacore.army.command.on": "Армия ОРИОНа включена",
   "vivacore.army.command.off": "Армия ОРИОНа выключена",

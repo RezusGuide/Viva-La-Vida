@@ -144,6 +144,9 @@ public final class VivaConfig {
     private static final ModConfigSpec.DoubleValue[] heavyShield = new ModConfigSpec.DoubleValue[2];
     private static final ModConfigSpec.IntValue[] sniperLaser = new ModConfigSpec.IntValue[1];
     private static final ModConfigSpec.DoubleValue[] swarmRadius = new ModConfigSpec.DoubleValue[1];
+    /** Мех-титан (army.mech_titan.*): числа луча, ракет, топота и прочего — см. блок в конструкторе. */
+    private static final ModConfigSpec.DoubleValue[] titanD = new ModConfigSpec.DoubleValue[19];
+    private static final ModConfigSpec.IntValue[] titanI = new ModConfigSpec.IntValue[11];
 
     /** Значения оружия по умолчанию: урон, перезарядка, очередь, пауза, разброс, скорость. Баланс — в конфиге. */
     private static double weaponDefault(dev.rezus.vivacore.army.MachineType t, int i) {
@@ -155,6 +158,7 @@ public final class VivaConfig {
             case MECH -> new double[] {6, 40, 2, 5, 2.0, 3.0};
             case TANK -> new double[] {16, 100, 1, 1, 1.0, 2.2};
             case SWARM -> new double[] {2, 10, 1, 1, 0.0, 1.0};
+            case TITAN -> new double[] {4, 30, 8, 2, 2.5, 3.0}; // пулемёт титана по летящим
             case NONE -> new double[] {0, 100, 1, 1, 0.0, 1.0};
         };
         return v[i];
@@ -303,9 +307,9 @@ public final class VivaConfig {
                     BUILDER.comment("Разброс, градусы").defineInRange("spreadDegrees", weaponDefault(t, 4), 0.0, 45.0),
                     BUILDER.comment("Скорость снаряда, блоки за тик").defineInRange("projectileSpeed", weaponDefault(t, 5), 0.1, 10.0)));
             SIZES.put(t, new MachineSize(
-                    BUILDER.comment("Масштаб модели (и позиций стволов) — задача 11").defineInRange("scale", t.defaultScale(), 0.1, 8.0),
-                    BUILDER.comment("Ширина хитбокса, блоки").defineInRange("hitboxWidth", t.defaultHitbox()[0], 0.1, 16.0),
-                    BUILDER.comment("Высота хитбокса, блоки").defineInRange("hitboxHeight", t.defaultHitbox()[1], 0.1, 16.0)));
+                    BUILDER.comment("Масштаб модели (и позиций стволов) — задача 11").defineInRange("scale", t.defaultScale(), 0.1, 16.0),
+                    BUILDER.comment("Ширина хитбокса, блоки").defineInRange("hitboxWidth", t.defaultHitbox()[0], 0.1, 40.0),
+                    BUILDER.comment("Высота хитбокса, блоки").defineInRange("hitboxHeight", t.defaultHitbox()[1], 0.1, 40.0)));
             if (t == dev.rezus.vivacore.army.MachineType.HELICOPTER) {
                 BUILDER.comment("Ракеты (взрывные; при выключенном vivaArmyGriefing — сквозные)").push("rockets");
                 heliRocket[0] = BUILDER.defineInRange("damage", 10.0, 0.0, 1000.0);
@@ -334,6 +338,47 @@ public final class VivaConfig {
             }
             if (t == dev.rezus.vivacore.army.MachineType.SNIPER) {
                 sniperLaser[0] = BUILDER.comment("За сколько тиков до выстрела виден красный луч на цель").defineInRange("laserTicks", 30, 1, 200);
+            }
+            if (t == dev.rezus.vivacore.army.MachineType.MECH_TITAN) {
+                // номера в «09 Тесты» нет — проверка: TitanGameTests
+                BUILDER.comment("Луч: зарядка со звуком, потом луч бьёт в последнее место, где титан видел цель (через блоки)").push("beam");
+                titanI[0] = BUILDER.comment("Зарядка, тики (5 с)").defineInRange("chargeTicks", 100, 1, 1200);
+                titanI[1] = BUILDER.comment("Сколько тиков луч горит и наносит урон (3 с)").defineInRange("fireTicks", 60, 1, 1200);
+                titanI[2] = BUILDER.comment("Перезарядка после луча, тики (20 с)").defineInRange("cooldownTicks", 400, 1, 12000);
+                titanI[3] = BUILDER.comment("Урон лучом раз в столько тиков").defineInRange("hitIntervalTicks", 10, 1, 100);
+                titanD[0] = BUILDER.comment("Урон за одно попадание луча").defineInRange("damage", 10.0, 0.0, 1000.0);
+                titanD[1] = BUILDER.comment("Радиус луча, блоки").defineInRange("radius", 1.5, 0.1, 8.0);
+                titanD[2] = BUILDER.comment("Дальность: дальше этого титан не заряжает луч, а идёт к цели, блоки").defineInRange("range", 96.0, 4.0, 256.0);
+                titanD[3] = BUILDER.comment("Насколько луч уходит дальше точки прицела, блоки").defineInRange("overshoot", 8.0, 0.0, 64.0);
+                BUILDER.pop();
+                BUILDER.comment("Залп самонаводящихся ракет (взрыв по правилу vivaArmyGriefing)").push("missiles");
+                titanI[4] = BUILDER.comment("Ракет в залпе").defineInRange("count", 6, 1, 32);
+                titanI[5] = BUILDER.comment("Пауза между пусками, тики").defineInRange("intervalTicks", 4, 1, 40);
+                titanI[6] = BUILDER.comment("Перезарядка залпа, тики").defineInRange("cooldownTicks", 300, 1, 12000);
+                titanI[7] = BUILDER.comment("Время жизни ракеты, тики").defineInRange("lifetimeTicks", 200, 20, 1200);
+                titanI[10] = BUILDER.comment("Первые тики ракета летит вверх, потом наводится").defineInRange("homingDelayTicks", 6, 0, 100);
+                titanD[4] = BUILDER.comment("Урон при прямом попадании").defineInRange("damage", 6.0, 0.0, 1000.0);
+                titanD[5] = BUILDER.comment("Сила взрыва (TNT = 4)").defineInRange("explosionPower", 2.0, 0.0, 8.0);
+                titanD[6] = BUILDER.comment("Скорость, блоки за тик").defineInRange("speed", 1.1, 0.1, 10.0);
+                titanD[7] = BUILDER.comment("Поворот к цели за тик, градусы").defineInRange("turnDegrees", 9.0, 0.0, 180.0);
+                titanD[18] = BUILDER.comment("Дальность пуска, блоки").defineInRange("range", 80.0, 4.0, 256.0);
+                BUILDER.pop();
+                BUILDER.comment("Топот: удар ногой в землю, если цель рядом и на земле").push("stomp");
+                titanI[8] = BUILDER.comment("Замах до удара, тики (под анимацию stomp)").defineInRange("windupTicks", 14, 1, 100);
+                titanI[9] = BUILDER.comment("Перезарядка, тики").defineInRange("cooldownTicks", 80, 1, 2400);
+                titanD[8] = BUILDER.comment("Цель ближе этого (по горизонтали от центра) — топот, блоки").defineInRange("triggerRange", 10.0, 1.0, 64.0);
+                titanD[9] = BUILDER.comment("Радиус удара от ноги, блоки").defineInRange("radius", 8.0, 1.0, 32.0);
+                titanD[10] = BUILDER.comment("Урон").defineInRange("damage", 16.0, 0.0, 1000.0);
+                titanD[11] = BUILDER.comment("Отбрасывание").defineInRange("knockback", 1.4, 0.0, 8.0);
+                BUILDER.pop();
+                BUILDER.comment("Пулемёт — только по летящим целям (урон, очередь, разброс — поля army.mech_titan выше)").push("gun");
+                titanD[12] = BUILDER.comment("Цель «летит», если она выше земли на столько блоков (или на элитрах, в полёте, в летящем транспорте)").defineInRange("flyingHeight", 4.0, 1.0, 64.0);
+                titanD[17] = BUILDER.comment("Дальность пулемёта, блоки").defineInRange("range", 96.0, 4.0, 256.0);
+                BUILDER.pop();
+                titanD[13] = BUILDER.comment("Громкость звуков титана (1 = 16 блоков слышимости)").defineInRange("soundVolume", 8.0, 0.0, 32.0);
+                titanD[14] = BUILDER.comment("На какую высоту шагает без прыжка, блоки").defineInRange("stepHeight", 3.0, 0.5, 10.0);
+                titanD[15] = BUILDER.comment("Обидчика преследует на такой дистанции, блоки").defineInRange("pursuitRange", 160.0, 16.0, 512.0);
+                titanD[16] = BUILDER.comment("Полоса здоровья видна игрокам в этом радиусе, блоки").defineInRange("bossBarRange", 96.0, 16.0, 512.0);
             }
             if (t == dev.rezus.vivacore.army.MachineType.SWARM_UNIT) {
                 swarmRadius[0] = BUILDER.comment("Насколько дальше хитбокса роя бьют наниты, блоки").defineInRange("auraRadius", 0.5, 0.0, 8.0);
@@ -822,7 +867,7 @@ public final class VivaConfig {
         BOSS_GLOWING = BUILDER.comment("Босс светится контуром").define("glowing", true);
         BOSS_TYPES = BUILDER.comment("Типы боссов, по строке на тип: «имя=сущность|множитель здоровья» и, если нужна своя награда, «|таблица лута».",
                 "Сущность — любая по id, из любого мода. Награда по умолчанию — vivacore:events/boss. Ваниль не даёт здоровья больше 1024").defineListAllowEmpty("types",
-                java.util.List.of("core_guardian=vivacore:core_guardian|2.5", "ravager=minecraft:ravager|6"), () -> "ravager=minecraft:ravager|6", o -> o instanceof String);
+                java.util.List.of("core_guardian=vivacore:core_guardian|2.5", "ravager=minecraft:ravager|6", "mech_titan=vivacore:mech_titan|1"), () -> "ravager=minecraft:ravager|6", o -> o instanceof String);
         BUILDER.pop();
 
         BUILDER.comment("Кровавая луна: во сколько раз сильнее враждебные мобы, появившиеся этой ночью").push("bloodmoon");
@@ -1037,6 +1082,38 @@ public final class VivaConfig {
     public static int zhivaHealthCheckTicks() {
         return getOr(ZHIVA_HEALTH_CHECK_TICKS, ZHIVA_HEALTH_CHECK_TICKS::getDefault);
     }
+
+    // мех-титан (номера в «09 Тесты» нет — TitanGameTests)
+    public static int titanBeamChargeTicks() { return i(titanI[0]); }
+    public static int titanBeamFireTicks() { return i(titanI[1]); }
+    public static int titanBeamCooldown() { return i(titanI[2]); }
+    public static int titanBeamHitInterval() { return i(titanI[3]); }
+    public static double titanBeamDamage() { return d(titanD[0]); }
+    public static double titanBeamRadius() { return d(titanD[1]); }
+    public static double titanBeamRange() { return d(titanD[2]); }
+    public static double titanBeamOvershoot() { return d(titanD[3]); }
+    public static int titanMissileCount() { return i(titanI[4]); }
+    public static int titanMissileInterval() { return i(titanI[5]); }
+    public static int titanMissileCooldown() { return i(titanI[6]); }
+    public static int titanMissileLifetime() { return i(titanI[7]); }
+    public static int titanMissileHomingDelay() { return i(titanI[10]); }
+    public static double titanMissileDamage() { return d(titanD[4]); }
+    public static double titanMissilePower() { return d(titanD[5]); }
+    public static double titanMissileSpeed() { return d(titanD[6]); }
+    public static double titanMissileTurn() { return d(titanD[7]); }
+    public static double titanMissileRange() { return d(titanD[18]); }
+    public static int titanStompWindup() { return i(titanI[8]); }
+    public static int titanStompCooldown() { return i(titanI[9]); }
+    public static double titanStompTrigger() { return d(titanD[8]); }
+    public static double titanStompRadius() { return d(titanD[9]); }
+    public static double titanStompDamage() { return d(titanD[10]); }
+    public static double titanStompKnockback() { return d(titanD[11]); }
+    public static double titanFlyingHeight() { return d(titanD[12]); }
+    public static double titanGunRange() { return d(titanD[17]); }
+    public static double titanSoundVolume() { return d(titanD[13]); }
+    public static double titanStepHeight() { return d(titanD[14]); }
+    public static double titanPursuitRange() { return d(titanD[15]); }
+    public static double titanBossBarRange() { return d(titanD[16]); }
 
     private static double d(ModConfigSpec.DoubleValue v) {
         return SPEC.isLoaded() ? v.get() : v.getDefault();

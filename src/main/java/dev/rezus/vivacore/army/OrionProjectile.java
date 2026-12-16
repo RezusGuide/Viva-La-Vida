@@ -2,6 +2,7 @@ package dev.rezus.vivacore.army;
 
 import dev.rezus.vivacore.VivaConfig;
 import dev.rezus.vivacore.VivaCore;
+import javax.annotation.Nullable;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -34,11 +35,13 @@ import net.minecraft.world.phys.Vec3;
  *   <li>SHELL / ROCKET — взрывной (снаряд танка / ракета вертолёта): обычный ванильный взрыв с ломанием блоков
  *       (ExplosionInteraction.TNT — от mobGriefing не зависит; разрешает его наше правило vivaArmyGriefing).
  *       Ванильный взрыв проходит через ExplosionEvent.Detonate — приват OPAC вычищает из него свои блоки.</li>
+ *   <li>MISSILE — самонаводящаяся ракета мех-титана: сначала летит по пуску, потом поворачивает к цели (к её
+ *       транспорту, если цель в нём) не больше чем на turnDegrees за тик; взрывается как ROCKET.</li>
  * </ul>
  * Своих (та же сторона) не задевает.
  */
 public class OrionProjectile extends Projectile {
-    public enum Kind { BULLET, PIERCING, SHELL, ROCKET }
+    public enum Kind { BULLET, PIERCING, SHELL, ROCKET, MISSILE }
 
     public static final TagKey<Block> PIERCEABLE = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "pierceable"));
     public static final TagKey<Block> BLAST_PROOF = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "blast_proof"));
@@ -51,6 +54,12 @@ public class OrionProjectile extends Projectile {
     private ShotTrace.Pierce pierce = new ShotTrace.Pierce(0);
     /** Участок, в котором снаряд учтён в лимите ArmyLimits (null — не учтён). */
     private String countedSector;
+    /** Самонаведение (MISSILE): цель, время жизни, поворот за тик, задержка до наведения. */
+    @Nullable
+    private Entity homing;
+    private int lifetime = LIFETIME;
+    private double turnDegrees;
+    private int homingDelay;
 
     public OrionProjectile(EntityType<? extends OrionProjectile> type, Level level) {
         super(type, level);
@@ -65,6 +74,38 @@ public class OrionProjectile extends Projectile {
         p.explosionPower = explosionPower;
         p.pierce = new ShotTrace.Pierce(kind == Kind.PIERCING ? VivaConfig.armyPierceBlocks() : 0);
         return p;
+    }
+
+    /** Ракета титана наводится на цель (номера в «09 Тесты» нет — TitanGameTests.missileTurnsToTarget). */
+    public OrionProjectile homing(Entity target, int lifetime, double turnDegrees, int delay) {
+        this.homing = target;
+        this.lifetime = lifetime;
+        this.turnDegrees = turnDegrees;
+        this.homingDelay = delay;
+        return this;
+    }
+
+    @Nullable
+    public Entity homingTarget() {
+        return homing;
+    }
+
+    /**
+     * Повернуть скорость к направлению toTarget не больше чем на maxDegrees, сохранив модуль (номера в «09 Тесты»
+     * нет — TitanGameTests.missileTurnsToTarget).
+     */
+    public static Vec3 steer(Vec3 velocity, Vec3 toTarget, double maxDegrees) {
+        double speed = velocity.length();
+        if (speed < 1e-6 || toTarget.lengthSqr() < 1e-6) return velocity;
+        Vec3 a = velocity.scale(1 / speed), b = toTarget.normalize();
+        double angle = Math.acos(Math.max(-1, Math.min(1, a.dot(b))));
+        double max = Math.toRadians(maxDegrees);
+        if (angle <= max) return b.scale(speed);
+        // сферическая интерполяция на долю max/angle
+        double t = max / angle, sin = Math.sin(angle);
+        if (sin < 1e-6) return velocity; // ровно назад — повернуть некуда однозначно
+        Vec3 dir = a.scale(Math.sin((1 - t) * angle) / sin).add(b.scale(Math.sin(t * angle) / sin));
+        return dir.normalize().scale(speed);
     }
 
     public Kind kind() {
@@ -102,10 +143,25 @@ public class OrionProjectile extends Projectile {
         Vec3 from = position();
         Vec3 velocity = getDeltaMovement();
         Vec3 to = from.add(velocity);
+        if (kind() == Kind.MISSILE && level().isClientSide() && tickCount % 2 == 0) {
+            level().addParticle(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE, from.x, from.y, from.z, 0, 0.01, 0);
+        }
         if (!level().isClientSide()) {
-            if (tickCount > LIFETIME) {
+            if (tickCount > lifetime) {
+                if (kind() == Kind.MISSILE) explode(position()); // ракета титана не исчезает молча
                 discard();
                 return;
+            }
+            if (kind() == Kind.MISSILE && homing != null && tickCount > homingDelay) {
+                if (homing.isRemoved() || (homing instanceof LivingEntity l && !l.isAlive())) {
+                    homing = null;
+                } else {
+                    Entity aim = homing.getRootVehicle();
+                    Vec3 toAim = aim.getBoundingBox().getCenter().subtract(position());
+                    velocity = steer(velocity, toAim, turnDegrees);
+                    setDeltaMovement(velocity);
+                    to = from.add(velocity);
+                }
             }
             BlockHitResult blockHit = traceBlocks(level(), from, to);
             Vec3 end = blockHit != null ? blockHit.getLocation() : to;
@@ -135,6 +191,8 @@ public class OrionProjectile extends Projectile {
     protected boolean canHitEntity(Entity target) {
         Entity owner = getOwner();
         if (owner != null && (target == owner || Factions.sameSide(owner, target))) return false;
+        // ракета титана бьёт и транспорт цели (самолёт, лодку, вагонетку), не только живых
+        if (homing != null && target == homing.getRootVehicle()) return true;
         return super.canHitEntity(target) && target instanceof LivingEntity;
     }
 
@@ -142,7 +200,7 @@ public class OrionProjectile extends Projectile {
         setPos(hit.getLocation());
         Entity owner = getOwner();
         hit.getEntity().hurt(damageSources().mobProjectile(this, owner instanceof LivingEntity l ? l : null), damage);
-        if (kind() == Kind.SHELL || kind() == Kind.ROCKET) {
+        if (kind() == Kind.SHELL || kind() == Kind.ROCKET || kind() == Kind.MISSILE) {
             explode(hit.getLocation());
         } else {
             sparks(hit.getLocation(), 3);
@@ -156,7 +214,7 @@ public class OrionProjectile extends Projectile {
     private void hitBlock(BlockHitResult hit) {
         lastBlockHit = hit.getBlockPos().immutable();
         setPos(hit.getLocation());
-        if (kind() == Kind.SHELL || kind() == Kind.ROCKET) {
+        if (kind() == Kind.SHELL || kind() == Kind.ROCKET || kind() == Kind.MISSILE) {
             explode(hit.getLocation());
         } else {
             sparks(hit.getLocation(), 5);

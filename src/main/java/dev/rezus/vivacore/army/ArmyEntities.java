@@ -41,7 +41,11 @@ public final class ArmyEntities {
         TYPES.put(MachineType.SCOUT_DRONE, SCOUT_DRONE);
         for (MachineType mt : MachineType.values()) {
             if (mt == MachineType.SCOUT_DRONE) continue;
-            if (mt == MachineType.HELICOPTER) {
+            if (mt == MachineType.MECH_TITAN) {
+                // титан: огонь и лава ему не страшны (номера в «09 Тесты» нет)
+                TYPES.put(mt, VivaRegistries.ENTITIES.register(mt.id, () -> builder(
+                        EntityType.Builder.<MechTitan>of((t, l) -> new MechTitan(t, l, mt), MobCategory.MONSTER).fireImmune(), mt)));
+            } else if (mt == MachineType.HELICOPTER) {
                 TYPES.put(mt, VivaRegistries.ENTITIES.register(mt.id, () -> builder(
                         EntityType.Builder.<AttackHelicopter>of((t, l) -> new AttackHelicopter(t, l, mt), MobCategory.MONSTER), mt)));
             } else if (mt.movement == MachineType.Movement.FLYING) {

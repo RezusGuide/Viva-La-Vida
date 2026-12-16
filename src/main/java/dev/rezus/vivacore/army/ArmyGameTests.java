@@ -50,7 +50,7 @@ public final class ArmyGameTests {
             case HELICOPTER -> OrionItems.TURBINE_MODULE.get();
             case MECH_WALKER -> OrionItems.POWER_ACTUATOR.get();
             case TANK -> OrionItems.ARMOR_PLATE.get();
-            case CORE_GUARDIAN -> OrionItems.ORION_CORE.get();
+            case CORE_GUARDIAN, MECH_TITAN -> OrionItems.ORION_CORE.get();
             case SCOUT_DRONE_INFECTED, INFANTRY_LIGHT_INFECTED -> OrionItems.SERVO_INFECTED.get();
             case INFANTRY_HEAVY_INFECTED, MECH_WALKER_INFECTED -> OrionItems.ARMOR_PLATE_INFECTED.get();
         };
