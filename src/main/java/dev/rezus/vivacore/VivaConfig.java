@@ -145,6 +145,10 @@ public final class VivaConfig {
     private static final ModConfigSpec.IntValue[] sniperLaser = new ModConfigSpec.IntValue[1];
     private static final ModConfigSpec.DoubleValue[] swarmRadius = new ModConfigSpec.DoubleValue[1];
     /** Мех-титан (army.mech_titan.*): числа луча, ракет, топота и прочего — см. блок в конструкторе. */
+    /** Тактика армии (army.tactics.*): отряд, отход, ЭМИ, пробой стен, адаптация к игроку. */
+    private static final ModConfigSpec.DoubleValue[] tacD = new ModConfigSpec.DoubleValue[16];
+    private static final ModConfigSpec.IntValue[] tacI = new ModConfigSpec.IntValue[10];
+    private static final ModConfigSpec.BooleanValue[] tacB = new ModConfigSpec.BooleanValue[6];
     private static final ModConfigSpec.DoubleValue[] titanD = new ModConfigSpec.DoubleValue[19];
     private static final ModConfigSpec.IntValue[] titanI = new ModConfigSpec.IntValue[11];
 
@@ -290,6 +294,55 @@ public final class VivaConfig {
         ARMY_MAX_EXPLOSIONS = BUILDER
                 .comment("Не больше стольких взрывов ОРИОНа за тик на сервере; лишние — без взрыва, только урон рядом")
                 .defineInRange("maxExplosionsPerTick", 4, 0, 100);
+        BUILDER.pop();
+
+        // номера в «09 Тесты» нет — проверка: TacticsGameTests
+        BUILDER.comment("Тактика: машины воюют отрядом и подстраиваются под игрока").push("tactics");
+        BUILDER.comment("Фланги: пехота и снайперы с общей целью расходятся вокруг неё, а не идут толпой").push("flank");
+        tacB[0] = BUILDER.define("enabled", true);
+        tacD[0] = BUILDER.comment("На какой доле дальности огня машина держится от цели").defineInRange("standoff", 0.8, 0.2, 1.0);
+        tacD[1] = BUILDER.comment("Угол между соседями по флангу, градусы").defineInRange("spacingDegrees", 50.0, 10.0, 180.0);
+        BUILDER.pop();
+        BUILDER.comment("Подавление: цель скрылась — машины ещё столько тиков бьют очередями туда, где видели её в последний раз").push("suppression");
+        tacB[1] = BUILDER.define("enabled", true);
+        tacI[0] = BUILDER.defineInRange("ticks", 60, 0, 600);
+        BUILDER.pop();
+        BUILDER.comment("Отход: подбитая машина отходит, отстреливаясь, вызывает подкрепление и чинится").push("retreat");
+        tacB[2] = BUILDER.define("enabled", true);
+        tacD[2] = BUILDER.comment("Отходит при здоровье ниже этой доли").defineInRange("health", 0.35, 0.0, 1.0);
+        tacD[3] = BUILDER.comment("Возвращается в бой, починившись до этой доли").defineInRange("repairUntil", 0.8, 0.1, 1.0);
+        tacD[4] = BUILDER.comment("Чинит за секунду такую долю здоровья").defineInRange("repairPerSecond", 0.03, 0.0, 1.0);
+        tacI[1] = BUILDER.comment("Чинится, если её не били столько тиков").defineInRange("repairDelayTicks", 100, 0, 2400);
+        tacD[5] = BUILDER.comment("Отходит на такое расстояние от цели, блоки").defineInRange("distance", 24.0, 4.0, 96.0);
+        tacD[6] = BUILDER.comment("Вызов подкрепления: столько тревоги участку цели (0 — не вызывает)").defineInRange("callAlarm", 0.5, 0.0, 4.0);
+        BUILDER.pop();
+        BUILDER.comment("ЭМИ: дрон-разведчик глушит полёт — сбивает с элитр и тормозит летящий транспорт").push("emp");
+        tacB[3] = BUILDER.define("enabled", true);
+        tacD[7] = BUILDER.comment("Дальность, блоки").defineInRange("range", 24.0, 4.0, 128.0);
+        tacI[2] = BUILDER.comment("Перезарядка дрона, тики").defineInRange("cooldownTicks", 300, 20, 12000);
+        tacI[3] = BUILDER.comment("Сколько тиков после импульса нельзя снова раскрыть элитры, транспорт теряет ход").defineInRange("jamTicks", 80, 1, 1200);
+        tacD[8] = BUILDER.comment("Скорость заглушённого транспорта за тик умножается на это").defineInRange("vehicleDamping", 0.85, 0.0, 1.0);
+        tacB[4] = BUILDER.comment("Сбитому игроку — медленное падение (чтобы ЭМИ не убивал падением)").define("slowFalling", true);
+        BUILDER.pop();
+        BUILDER.comment("Пробой: штурмовик и мех, не видя цель за стеной, закладывают заряд (только при vivaArmyGriefing;",
+                "взрыв проходит через ExplosionEvent — приваты его чистят)").push("breach");
+        tacI[4] = BUILDER.comment("Цель за стеной столько тиков — закладывает заряд").defineInRange("delayTicks", 100, 20, 2400);
+        tacI[5] = BUILDER.comment("Запал, тики").defineInRange("fuseTicks", 30, 1, 200);
+        tacI[6] = BUILDER.comment("Перезарядка, тики").defineInRange("cooldownTicks", 300, 20, 12000);
+        tacD[9] = BUILDER.comment("Цель не дальше этого, блоки").defineInRange("range", 12.0, 2.0, 64.0);
+        tacD[10] = BUILDER.comment("Сила взрыва (TNT = 4)").defineInRange("power", 2.5, 0.5, 8.0);
+        BUILDER.pop();
+        BUILDER.comment("Адаптация: ОРИОН запоминает, чем игрок бьёт машины, и меняет манеру боя против него").push("doctrine");
+        tacB[5] = BUILDER.define("enabled", true);
+        tacI[7] = BUILDER.comment("Стиль определяется после стольких попаданий").defineInRange("minHits", 8, 1, 1000);
+        tacD[11] = BUILDER.comment("Стиль — если его доля попаданий не меньше этой").defineInRange("share", 0.6, 0.34, 1.0);
+        tacI[8] = BUILDER.comment("Память забывает половину за столько секунд").defineInRange("halfLifeSeconds", 300, 10, 86400);
+        tacD[12] = BUILDER.comment("Ближний бой — дальше этого от машины; против бойца ближнего боя машины держат дистанцию, блоки").defineInRange("meleeDistance", 4.5, 1.0, 16.0);
+        tacD[13] = BUILDER.comment("Против бойца ближнего боя машина отходит, если он ближе этого, блоки").defineInRange("kiteDistance", 7.0, 2.0, 32.0);
+        tacI[9] = BUILDER.comment("Против стрелка машина меняет сторону шага уклонения раз в столько тиков").defineInRange("strafeTicks", 30, 5, 400);
+        tacD[14] = BUILDER.comment("Против подрывника фланги шире во столько раз").defineInRange("spreadFactor", 1.6, 1.0, 4.0);
+        tacD[15] = BUILDER.comment("Шаг уклонения против стрелка, блоки").defineInRange("strafeStep", 4.0, 1.0, 16.0);
+        BUILDER.pop();
         BUILDER.pop();
 
         for (dev.rezus.vivacore.army.MachineType t : dev.rezus.vivacore.army.MachineType.values()) {
@@ -1082,6 +1135,40 @@ public final class VivaConfig {
     public static int zhivaHealthCheckTicks() {
         return getOr(ZHIVA_HEALTH_CHECK_TICKS, ZHIVA_HEALTH_CHECK_TICKS::getDefault);
     }
+
+    // тактика армии (номера в «09 Тесты» нет — TacticsGameTests)
+    public static boolean tacticsFlank() { return SPEC.isLoaded() ? tacB[0].get() : tacB[0].getDefault(); }
+    public static double tacticsFlankStandoff() { return d(tacD[0]); }
+    public static double tacticsFlankSpacing() { return d(tacD[1]); }
+    public static boolean tacticsSuppression() { return SPEC.isLoaded() ? tacB[1].get() : tacB[1].getDefault(); }
+    public static int tacticsSuppressTicks() { return i(tacI[0]); }
+    public static boolean tacticsRetreat() { return SPEC.isLoaded() ? tacB[2].get() : tacB[2].getDefault(); }
+    public static double tacticsRetreatHealth() { return d(tacD[2]); }
+    public static double tacticsRepairUntil() { return d(tacD[3]); }
+    public static double tacticsRepairPerSecond() { return d(tacD[4]); }
+    public static int tacticsRepairDelay() { return i(tacI[1]); }
+    public static double tacticsRetreatDistance() { return d(tacD[5]); }
+    public static double tacticsCallAlarm() { return d(tacD[6]); }
+    public static boolean tacticsEmp() { return SPEC.isLoaded() ? tacB[3].get() : tacB[3].getDefault(); }
+    public static double tacticsEmpRange() { return d(tacD[7]); }
+    public static int tacticsEmpCooldown() { return i(tacI[2]); }
+    public static int tacticsEmpJamTicks() { return i(tacI[3]); }
+    public static double tacticsEmpVehicleDamping() { return d(tacD[8]); }
+    public static boolean tacticsEmpSlowFalling() { return SPEC.isLoaded() ? tacB[4].get() : tacB[4].getDefault(); }
+    public static int tacticsBreachDelay() { return i(tacI[4]); }
+    public static int tacticsBreachFuse() { return i(tacI[5]); }
+    public static int tacticsBreachCooldown() { return i(tacI[6]); }
+    public static double tacticsBreachRange() { return d(tacD[9]); }
+    public static double tacticsBreachPower() { return d(tacD[10]); }
+    public static boolean tacticsDoctrine() { return SPEC.isLoaded() ? tacB[5].get() : tacB[5].getDefault(); }
+    public static int tacticsDoctrineMinHits() { return i(tacI[7]); }
+    public static double tacticsDoctrineShare() { return d(tacD[11]); }
+    public static int tacticsDoctrineHalfLife() { return i(tacI[8]); }
+    public static double tacticsMeleeDistance() { return d(tacD[12]); }
+    public static double tacticsKiteDistance() { return d(tacD[13]); }
+    public static int tacticsStrafeTicks() { return i(tacI[9]); }
+    public static double tacticsSpreadFactor() { return d(tacD[14]); }
+    public static double tacticsStrafeStep() { return d(tacD[15]); }
 
     // мех-титан (номера в «09 Тесты» нет — TitanGameTests)
     public static int titanBeamChargeTicks() { return i(titanI[0]); }

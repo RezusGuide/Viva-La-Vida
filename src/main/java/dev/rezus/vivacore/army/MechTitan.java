@@ -222,14 +222,7 @@ public class MechTitan extends OrionMachine {
      * Цель «летит»: элитры или полёт игрока; либо её транспорт не на земле и под ним пусто на flyingHeight блоков.
      */
     static boolean airborne(Entity target, double flyingHeight) {
-        if (target instanceof Player p && (p.getAbilities().flying || p.isFallFlying())) return true;
-        if (target instanceof LivingEntity l && l.isFallFlying()) return true;
-        Entity root = target.getRootVehicle();
-        if (root.onGround() || root.isInWater() || root.isInLava()) return false;
-        Vec3 from = root.position();
-        var hit = root.level().clip(new ClipContext(from, from.subtract(0, flyingHeight, 0), ClipContext.Block.COLLIDER,
-                ClipContext.Fluid.ANY, root));
-        return hit.getType() == HitResult.Type.MISS;
+        return Tactics.airborne(target, flyingHeight);
     }
 
     // ---------------------------------------------------------------- тик

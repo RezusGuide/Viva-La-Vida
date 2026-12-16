@@ -72,6 +72,8 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
     private int noPlayerTicks;
     /** Оружие (задача 7). */
     final MachineCombat combat = new MachineCombat(this);
+    /** Тактика: отход, ремонт, пробой, шаги уклонения ({@link Tactics}). */
+    final Tactics.State tactics = new Tactics.State();
     /** Цель лазера снайпера (id сущности, −1 — нет) — синхронизируется клиенту, рисует луч. */
     private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> LASER_TARGET =
             net.minecraft.network.syncher.SynchedEntityData.defineId(OrionMachine.class,
@@ -123,6 +125,10 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
 
     /** Движение: подойти к цели и патруль. У вертолёта — своё. */
     protected void addMovementGoals() {
+        // отход подбитой машины (сам решает Tactics.tick; заражённые и боссы не отходят)
+        if (machine.movement == MachineType.Movement.GROUND && !machine.infected && !machine.boss()) {
+            goalSelector.addGoal(0, new Tactics.RetreatGoal(this));
+        }
         goalSelector.addGoal(1, new ApproachTargetGoal(this));
         goalSelector.addGoal(2, new PatrolGoal(this));
     }
@@ -210,6 +216,13 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
             return false;
         }
         boolean hurt = super.hurt(source, amount);
+        if (hurt) {
+            tactics.lastHurt = level().getGameTime();
+            // ОРИОН запоминает, чем игрок бьёт его машины (заражение — нет)
+            if (!machine.infected && source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
+                Doctrine.record(player, this, source);
+            }
+        }
         if (hurt && isAlive() && machine.movement != MachineType.Movement.STATIC
                 && source.getEntity() instanceof net.minecraft.world.entity.LivingEntity attacker && Factions.canBeTarget(this, attacker)) {
             remember(attacker);
@@ -341,6 +354,7 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
         if (home == null) home = blockPosition();
         if (!isNoAi() && isAlive()) {
             combat.tick();
+            Tactics.tick(this);
         } else {
             setLaserTarget(-1);
         }
@@ -563,6 +577,9 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
         private int repath;
         /** Сколько ещё тиков ехать к цели напрямую (путь не нашёлся). */
         private int direct;
+        /** Тактическая точка (Tactics.position) или null — подходить как обычно. */
+        @Nullable
+        private Vec3 tactical;
 
         ApproachTargetGoal(OrionMachine m) {
             this.m = m;
@@ -577,6 +594,7 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
         @Override
         public void stop() {
             m.getNavigation().stop();
+            tactical = null;
         }
 
         @Override
@@ -594,6 +612,21 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
             }
             double fire = m.fireRange();
             double dist = m.distanceTo(target);
+            // тактика: фланги, дистанция против ближнего боя, уклонение от стрелка (Tactics.position)
+            // считаем раз в 10 тиков (поиск отряда), в остальные — последняя точка
+            if ((m.tickCount + m.getId()) % 10 == 0) tactical = Tactics.position(m, target, dist, fire);
+            if (tactical != null) {
+                direct = 0;
+                if (m.position().distanceToSqr(tactical) > 2.5 * 2.5) {
+                    if (--repath <= 0) {
+                        repath = 10;
+                        m.getNavigation().moveTo(tactical.x, tactical.y, tactical.z, 1.0);
+                    }
+                } else {
+                    m.getNavigation().stop();
+                }
+                return;
+            }
             if (m.machine.weapon() == MachineType.Weapon.SWARM) {
                 // рой — облако: летит прямо на цель без поиска пути (путь до тела цели часто не строится)
                 m.getNavigation().stop();

@@ -65,6 +65,7 @@ public final class DevScreenshots {
         if ("shield".equals(action)) ShieldDevScene.tick(mc, server, ticksInWorld);
         if ("helicopter".equals(action)) ArmyDevScene.tick(mc, server, ticksInWorld);
         if ("titan".equals(action)) TitanDevScene.tick(mc, server, ticksInWorld);
+        if ("squad".equals(action)) SquadDevScene.tick(mc, server, ticksInWorld);
         if ("wave".equals(action) && ticksInWorld == 130) {
             server.execute(() -> {
                 var sp = server.getPlayerList().getPlayer(id);

@@ -36,10 +36,17 @@ public final class Army {
     /** Раз в секунду: спад тревоги в пустых участках и таймеры волн игроков. */
     public static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
+        Emp.tick(server); // глушение полёта — каждый тик
         if (server.getTickCount() % 20 != 0) return;
         var players = server.getPlayerList().getPlayers();
         Alarm.decay(server, Alarm.occupied(players), 1.0);
         Waves.tickAll(server, players, 20);
+    }
+
+    /** Память адаптации и глушения — до остановки сервера. */
+    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        Doctrine.onServerStopped();
+        Emp.onServerStopped();
     }
 
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {

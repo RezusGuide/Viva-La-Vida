@@ -28,7 +28,42 @@ public class ScoutDrone extends FlyingMachine {
             if (seen != null) {
                 checkSight(seen);
             }
+            if (empCooldown > 0) empCooldown -= 20;
+            Player flyer = flyingPlayer();
+            if (flyer != null) tryEmp(flyer);
         }
+    }
+
+    /** Тиков до следующего ЭМИ-импульса. */
+    int empCooldown;
+
+    /** Ближайший летящий игрок (элитры, летящий транспорт) в дальности ЭМИ с прямой видимостью. */
+    @Nullable
+    Player flyingPlayer() {
+        double r = VivaConfig.tacticsEmpRange();
+        Player best = null;
+        double bestD = r * r;
+        for (Player p : level().players()) {
+            if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
+            double d = p.distanceToSqr(this);
+            if (d <= bestD && Tactics.airborne(p, VivaConfig.titanFlyingHeight()) && hasLineOfSight(p.getRootVehicle())) {
+                best = p;
+                bestD = d;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * ЭМИ по летящему игроку (army.tactics.emp): сбить с элитр, заглушить транспорт. Номера в «09 Тесты» нет —
+     * TacticsGameTests.empGroundsGlider. @return был ли импульс
+     */
+    public boolean tryEmp(Player target) {
+        if (machine.infected || empCooldown > 0 || !(level() instanceof ServerLevel server)) return false;
+        if (target.distanceTo(this) > VivaConfig.tacticsEmpRange()) return false;
+        if (!Emp.pulse(server, this, target)) return false;
+        empCooldown = VivaConfig.tacticsEmpCooldown();
+        return true;
     }
 
     /** Ближайший игрок в дальности обзора с прямой видимостью (не творческий режим, не наблюдатель). */

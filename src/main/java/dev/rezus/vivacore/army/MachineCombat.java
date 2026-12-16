@@ -34,6 +34,12 @@ public final class MachineCombat {
     private int rocketPod;
     /** Для тестов: сколько выстрелов сделано. */
     int shotsFired;
+    /** Где и когда цель видели в последний раз (подавление — Tactics). */
+    @javax.annotation.Nullable
+    Vec3 lastSeen;
+    long lastSeenAt = -100_000;
+    /** Для тестов: сколько очередей ушло «в подавление» — по месту, где цель видели. */
+    int suppressShots;
 
     MachineCombat(OrionMachine m) {
         this.m = m;
@@ -57,12 +63,16 @@ public final class MachineCombat {
             burstLeft = 0;
             return;
         }
+        if (m.hasLineOfSight(target)) {
+            lastSeen = aimOf(target);
+            lastSeenAt = m.level().getGameTime();
+        }
         switch (weapon) {
             case SNIPER -> sniperTick(t, target);
             case TANK -> {
                 boolean griefing = ArmyRules.griefing(m.level());
                 if (cooldown <= 0 && canShoot(target, !griefing)) {
-                    fire(target, 0, griefing ? OrionProjectile.Kind.SHELL : OrionProjectile.Kind.PIERCING,
+                    fire(aimOf(target), 0, griefing ? OrionProjectile.Kind.SHELL : OrionProjectile.Kind.PIERCING,
                             (float) VivaConfig.machineDamage(t), (float) VivaConfig.tankShellPower(),
                             VivaConfig.machineProjectileSpeed(t), VivaConfig.machineSpread(t), "shoot");
                     cooldown = VivaConfig.machineCooldown(t);
@@ -72,7 +82,7 @@ public final class MachineCombat {
                 boolean griefing = ArmyRules.griefing(m.level());
                 if (rocketCooldown <= 0 && canShoot(target, !griefing)) {
                     rocketPod = rocketPod == 1 ? 2 : 1;
-                    fire(target, rocketPod, griefing ? OrionProjectile.Kind.ROCKET : OrionProjectile.Kind.PIERCING,
+                    fire(aimOf(target), rocketPod, griefing ? OrionProjectile.Kind.ROCKET : OrionProjectile.Kind.PIERCING,
                             (float) VivaConfig.heliRocketDamage(), (float) VivaConfig.heliRocketPower(),
                             VivaConfig.heliRocketSpeed(), VivaConfig.machineSpread(t), "rocket");
                     rocketCooldown = VivaConfig.heliRocketCooldown();
@@ -85,17 +95,19 @@ public final class MachineCombat {
 
     /** Очереди: muzzle ≥ 0 — всегда этот ствол, −1 — по очереди все стволы модели. */
     private void burstTick(MachineType t, LivingEntity target, int muzzle) {
+        Vec3 aim = burstAim(target);
         if (burstLeft > 0) {
             if (--burstTimer <= 0) {
-                if (canShoot(target, false)) {
+                if (aim != null) {
                     int idx = muzzle >= 0 ? muzzle : (muzzleIndex++ % t.muzzles().length);
-                    fire(target, idx, OrionProjectile.Kind.BULLET, (float) VivaConfig.machineDamage(t), 0f,
+                    fire(aim, idx, OrionProjectile.Kind.BULLET, (float) VivaConfig.machineDamage(t), 0f,
                             VivaConfig.machineProjectileSpeed(t), VivaConfig.machineSpread(t), t.shootAnim());
                 }
                 burstLeft--;
                 burstTimer = VivaConfig.machineBurstGap(t);
             }
-        } else if (cooldown <= 0 && canShoot(target, false)) {
+        } else if (cooldown <= 0 && aim != null) {
+            if (!canShoot(target, false)) suppressShots++;
             burstLeft = VivaConfig.machineBurst(t);
             burstTimer = 0;
             cooldown = VivaConfig.machineCooldown(t);
@@ -107,7 +119,7 @@ public final class MachineCombat {
             m.setLaserTarget(target.getId());
             if (--laserTimer == 0) {
                 if (canShoot(target, false)) {
-                    fire(target, 0, OrionProjectile.Kind.BULLET, (float) VivaConfig.machineDamage(t), 0f,
+                    fire(aimOf(target), 0, OrionProjectile.Kind.BULLET, (float) VivaConfig.machineDamage(t), 0f,
                             VivaConfig.machineProjectileSpeed(t), VivaConfig.machineSpread(t), t.shootAnim());
                 }
                 cooldown = VivaConfig.machineCooldown(t);
@@ -133,6 +145,25 @@ public final class MachineCombat {
             e.hurt(m.damageSources().mobAttack(m), (float) VivaConfig.machineDamage(t));
             shotsFired++;
         }
+    }
+
+    /** Точка прицела: центр цели (её транспорта). */
+    static Vec3 aimOf(LivingEntity target) {
+        return new Vec3(target.getX(), target.getY(0.6), target.getZ());
+    }
+
+    /**
+     * Куда бить очередью: в цель, если видна; иначе (army.tactics.suppression) ещё suppression.ticks тиков — туда,
+     * где её видели в последний раз: подавление, пока фланги обходят укрытие. null — не стрелять.
+     */
+    @javax.annotation.Nullable
+    Vec3 burstAim(LivingEntity target) {
+        if (canShoot(target, false)) return aimOf(target);
+        if (VivaConfig.tacticsSuppression() && lastSeen != null
+                && m.level().getGameTime() - lastSeenAt <= VivaConfig.tacticsSuppressTicks()) {
+            return lastSeen;
+        }
+        return null;
     }
 
     /** Тяжёлые взрывные (танк, ракеты вертолёта) при выключенном vivaArmyGriefing — сквозные: видят цель за лёгкой стеной. */
@@ -189,11 +220,10 @@ public final class MachineCombat {
         return now.subtract(m.position()).add(m.getPosition(partialTick));
     }
 
-    private void fire(LivingEntity target, int muzzleIdx, OrionProjectile.Kind kind, float damage, float power,
+    private void fire(Vec3 aim, int muzzleIdx, OrionProjectile.Kind kind, float damage, float power,
                       double speed, double spread, String anim) {
         if (!(m.level() instanceof ServerLevel level)) return;
         Vec3 from = muzzle(muzzleIdx);
-        Vec3 aim = new Vec3(target.getX(), target.getY(0.6), target.getZ());
         Vec3 dir = aim.subtract(from);
         if (kind == OrionProjectile.Kind.BULLET && VivaConfig.armyHitscanBullets()) {
             // пули — мгновенный выстрел без сущности (задача 9, тест 38)
