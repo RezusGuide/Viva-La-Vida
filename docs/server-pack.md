@@ -57,3 +57,12 @@ reeses-sodium-options, rolling-tones, skinlayers3d, sodium, sodium-extra, sounds
   всего 2,86–2,98 мс (норма 50). **Механизмов и игроков на этих чанках не было** — нагрузку настоящих баз (Create,
   корабли Sable) так не измерить; это делается на мире Батыра: `/neoforge tps` и `/perf start` → `/perf stop` (отчёт в
   `debug/profiling`).
+
+## Задача 20 (16.12): свежий мир и Chunky
+
+- `сервер/world/` до первого запуска содержит **только** `datapacks/` с двумя датапаками физики Sable из Aero SMP 2
+  (`shvairPressure.zip`, `sturdy_leaves.zip`; в клиенте — `minecraft/datapacks`). Это не старый мир: при первом
+  `start.bat` мир создаётся с ними. Удалять папку нельзя — без неё мир создастся без этих правил.
+- FTB Chunks берёт `config/ftbchunks-world.snbt` как значения сборки; `world/serverconfig/` только переопределяет.
+- Старая задача Chunky автора Aero убрана в `убрано/chunky-task-aero-16.12/`. Инструкция по прогрузке и замеры —
+  `docs/plan-check.md`, раздел 4.
