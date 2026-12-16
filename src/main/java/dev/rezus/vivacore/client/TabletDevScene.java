@@ -54,13 +54,13 @@ final class TabletDevScene {
         switch (t) {
             case 40 -> server(mc, server, p -> {
                 command(p, "time set noon");
-                command(p, "viva stage set 2");
-                command(p, "viva zhiva state @p implanted");
+                command(p, "viva admin stage set 2");
+                command(p, "viva admin zhiva state @p implanted");
                 p.getInventory().clearContent();
                 p.setData(VivaRegistries.KNOWLEDGE_PROGRESS, new dev.rezus.vivacore.knowledge.KnowledgeProgress());
-                command(p, "viva knowledge revoke @p all");
+                command(p, "viva admin knowledge revoke @p all");
                 for (String id : new String[] {"crafting_table", "torch", "furnace", "stone_tools", "cow", "bread", "iron_tools", "bucket"}) {
-                    command(p, "viva knowledge grant @p " + id);
+                    command(p, "viva admin knowledge grant @p " + id);
                 }
                 // щит: доски есть, железа ещё нет — «найдено 1 из 2»
                 p.getInventory().add(new ItemStack(Items.OAK_PLANKS));
@@ -91,7 +91,7 @@ final class TabletDevScene {
             }
             case 278 -> {
                 view(mc, 1280, 720, 2);
-                server(mc, server, p -> command(p, "viva zhiva state @p revealed"));
+                server(mc, server, p -> command(p, "viva admin zhiva state @p revealed"));
             }
             case 280 -> TabletClient.request(Tablet.PAGE_ZHIVA);
             case 365 -> TabletClient.request("stone_tools");

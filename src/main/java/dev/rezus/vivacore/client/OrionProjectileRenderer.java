@@ -35,7 +35,8 @@ public class OrionProjectileRenderer extends EntityRenderer<OrionProjectile> {
         return switch (entity.kind()) {
             case BULLET -> BULLET;
             case PIERCING -> PIERCING;
-            case SHELL, ROCKET, MISSILE -> SHELL;
+            case SHELL, ROCKET, MISSILE, BOMB -> SHELL;
+            case SPORE -> PIERCING;
         };
     }
 
@@ -53,6 +54,8 @@ public class OrionProjectileRenderer extends EntityRenderer<OrionProjectile> {
             case BULLET -> 0.35f;
             case PIERCING -> 0.45f;
             case SHELL, ROCKET, MISSILE -> 0.6f;
+            case BOMB -> 0.8f;
+            case SPORE -> 0.5f;
         };
         pose.pushPose();
         pose.mulPose(entityRenderDispatcher.cameraOrientation());

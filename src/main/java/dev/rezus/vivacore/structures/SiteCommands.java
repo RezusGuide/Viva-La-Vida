@@ -16,8 +16,8 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.neoforged.fml.loading.FMLEnvironment;
 
 /**
- * Команды оператора (тест 31): /viva sites status | place &lt;lab|nexus|crash&gt; [here] | tp &lt;lab|nexus|crash&gt;
- * и /viva nexus destroy | restore. В dev-сборке ещё «build &lt;…&gt;» — генератор шаблонов-черновиков.
+ * Команды оператора (тест 31): /viva test sites status | place &lt;lab|nexus|crash&gt; [here] | tp &lt;lab|nexus|crash&gt;
+ * и /viva test nexus destroy | restore. В dev-сборке ещё «build &lt;…&gt;» — генератор шаблонов-черновиков.
  * Задача 11: только английские слова, корень sites (было structures и русские псевдонимы).
  */
 public final class SiteCommands {

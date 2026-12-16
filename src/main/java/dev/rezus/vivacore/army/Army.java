@@ -12,7 +12,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * Армия ОРИОНа: выключатели и события (тесты 24 и 27).
- * Армия активна, если включена (army.enabled / «/viva army on») и программа ОРИОНа не отменена.
+ * Армия активна, если включена (army.enabled / «/viva admin army on») и программа ОРИОНа не отменена.
  */
 public final class Army {
     private Army() {}
@@ -41,12 +41,16 @@ public final class Army {
         var players = server.getPlayerList().getPlayers();
         Alarm.decay(server, Alarm.occupied(players), 1.0);
         Waves.tickAll(server, players, 20);
+        Infection.tick(server); // споры заражения по летящим
+        Seismic.tick(server);   // сейсмодатчики слышат игроков под землёй
     }
 
     /** Память адаптации и глушения — до остановки сервера. */
     public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
         Doctrine.onServerStopped();
         Emp.onServerStopped();
+        Infection.onServerStopped();
+        Seismic.onServerStopped();
     }
 
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {

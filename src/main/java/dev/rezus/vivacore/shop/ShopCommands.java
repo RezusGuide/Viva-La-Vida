@@ -10,7 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
-/** /viva shop place | remove | list — оператор ставит ряд автоматов там, где стоит (лицом туда, куда смотрит). */
+/** /viva admin shop place | remove | list — оператор ставит ряд автоматов там, где стоит (лицом туда, куда смотрит). */
 public final class ShopCommands {
     private ShopCommands() {}
 
@@ -48,7 +48,7 @@ public final class ShopCommands {
         return n;
     }
 
-    /** Из консоли: /viva shop place &lt;x y z&gt; &lt;куда смотрят автоматы&gt;. */
+    /** Из консоли: /viva admin shop place &lt;x y z&gt; &lt;куда смотрят автоматы&gt;. */
     private static int placeAt(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         BlockPos at = net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(ctx, "pos");
         net.minecraft.core.Direction facing = net.minecraft.core.Direction.byName(

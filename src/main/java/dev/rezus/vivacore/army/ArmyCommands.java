@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * Команды оператора для армии (тесты 24 и 27): /viva army on | off | alarm &lt;0–4&gt; | status.
+ * Команды оператора для армии (тесты 24 и 27): /viva admin army on | off | alarm &lt;0–4&gt; | status.
  * on/off меняют конфиг army.enabled (сохраняется в файл).
  * Тревога и статус — для участка, где стоит выполняющий команду (у консоли — точка спавна мира).
  */

@@ -43,14 +43,14 @@ public final class ArmyGameTests {
     /** Что гарантированно выпадает из каждой машины (шансы и количество — в таблицах лута). */
     private static Item guaranteedDrop(MachineType t) {
         return switch (t) {
-            case SCOUT_DRONE -> OrionItems.OPTICAL_SENSOR.get();
+            case SCOUT_DRONE, SPOTTER_DRONE -> OrionItems.OPTICAL_SENSOR.get();
             case INFANTRY_LIGHT, INFANTRY_HEAVY -> OrionItems.SERVO.get();
             case SNIPER -> OrionItems.COMBAT_CHIP.get();
             case SWARM_UNIT -> OrionItems.NANITE_SUSPENSION.get();
             case HELICOPTER -> OrionItems.TURBINE_MODULE.get();
             case MECH_WALKER -> OrionItems.POWER_ACTUATOR.get();
             case TANK -> OrionItems.ARMOR_PLATE.get();
-            case CORE_GUARDIAN, MECH_TITAN -> OrionItems.ORION_CORE.get();
+            case CORE_GUARDIAN, MECH_TITAN, GUNSHIP -> OrionItems.ORION_CORE.get();
             case SCOUT_DRONE_INFECTED, INFANTRY_LIGHT_INFECTED -> OrionItems.SERVO_INFECTED.get();
             case INFANTRY_HEAVY_INFECTED, MECH_WALKER_INFECTED -> OrionItems.ARMOR_PLATE_INFECTED.get();
         };
@@ -82,7 +82,11 @@ public final class ArmyGameTests {
                         h.assertTrue(m.getY() > startY - VivaConfig.armyPatrolHeight() - 3, t.id + ": не падает, y=" + m.getY());
                     }
                 })
-                .thenExecute(m::kill)
+                .thenExecute(() -> {
+                    // вертолёт-босс облетает большой круг и может уйти из тикающих чанков теста — вернуть к месту
+                    m.teleportTo(m.getX() + (h.absolutePos(rel).getX() + 0.5 - m.getX()), startY, h.absolutePos(rel).getZ() + 0.5);
+                    m.kill();
+                })
                 .thenExecuteAfter(t.deathTicks + 5, () -> {
                     List<Item> items = new ArrayList<>();
                     for (ItemEntity e : h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(m.blockPosition()).inflate(6))) {
@@ -90,7 +94,8 @@ public final class ArmyGameTests {
                         e.discard();
                     }
                     dropped.set(items);
-                    h.assertTrue(m.isRemoved(), t.id + ": после анимации смерти удалён");
+                    h.assertTrue(m.isRemoved(), t.id + ": после анимации смерти удалён (deathTime " + m.deathTime + ", " + m.position()
+                            + ", старт " + h.absolutePos(rel) + ")");
                     h.assertTrue(items.contains(guaranteedDrop(t)), t.id + ": дроп " + items);
                 })
                 .thenSucceed();
@@ -181,7 +186,7 @@ public final class ArmyGameTests {
         // порог: предупреждение за warningSeconds, волна на delaySeconds; двое игроков в участке — одна волна
         Waves.reset();
         Alarm.set(h.getLevel(), at, VivaConfig.armyWaveThreshold());
-        ServerPlayer p2 = TestPlayers.player(h, new BlockPos(7, 1, 8));
+        ServerPlayer p2 = TestPlayers.player(h, new BlockPos(6, 1, 7)); // та же точка: место теста случайно, (7, 1, 8) бывало уже в соседнем участке
         h.assertTrue(Alarm.sector(h.getLevel(), p2.blockPosition()).equals(Alarm.sector(h.getLevel(), at)), "оба игрока в одном участке");
         int warnedAt = -1, spawnedAt = -1, waves = 0;
         for (int s = 1; s <= VivaConfig.armyWaveDelay(); s++) {

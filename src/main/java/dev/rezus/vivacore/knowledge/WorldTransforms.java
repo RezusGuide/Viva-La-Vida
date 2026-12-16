@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * Превращения блоков в мире без рецепта (задача 18): топор обдирает бревно, лопата делает тропинку, сухой бетон
  * застывает в воде, соты вощат медь, медь окисляется. Стадия по рецепту и аудит считают их рецептами «из A — B»:
  * иначе ободранное бревно и бетон получали стадию по рецептам модов (разделочная доска Farmer's Delight — стадия 2,
- * промывка Create — стадия 3). Найдено на полной сборке: /viva knowledge dump.
+ * промывка Create — стадия 3). Найдено на полной сборке: /viva admin knowledge dump.
  * Тест: KnowledgeEngineGameTests#worldTransforms.
  */
 public final class WorldTransforms {

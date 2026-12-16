@@ -75,6 +75,14 @@ public class AttackHelicopter extends FlyingMachine {
         wantedY = cruiseY(height);
     }
 
+    /** Лететь к точке (x, z) на абсолютной высоте y (облёт дирижабля). */
+    void flyToY(double x, double z, double speed, double y) {
+        Vec3 d = new Vec3(x - getX(), 0, z - getZ());
+        double len = d.length();
+        wantedVelocity = len < 0.5 ? Vec3.ZERO : d.scale(Math.min(speed, len * 0.1) / len);
+        wantedY = Math.min(y, level().getMaxBuildHeight() - 8);
+    }
+
     /** Нос и корпус — по направлению (x, z) от вертолёта, плавно. */
     void turnTo(double dx, double dz) {
         if (dx * dx + dz * dz < 1e-4) return;

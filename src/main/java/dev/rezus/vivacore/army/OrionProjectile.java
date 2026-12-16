@@ -41,7 +41,8 @@ import net.minecraft.world.phys.Vec3;
  * Своих (та же сторона) не задевает.
  */
 public class OrionProjectile extends Projectile {
-    public enum Kind { BULLET, PIERCING, SHELL, ROCKET, MISSILE }
+    /** BOMB — бомба вертолёта-босса (падает, взрывается через запал после падения); SPORE — споровый снаряд заражения. */
+    public enum Kind { BULLET, PIERCING, SHELL, ROCKET, MISSILE, BOMB, SPORE }
 
     public static final TagKey<Block> PIERCEABLE = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "pierceable"));
     public static final TagKey<Block> BLAST_PROOF = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "blast_proof"));
@@ -60,6 +61,9 @@ public class OrionProjectile extends Projectile {
     private int lifetime = LIFETIME;
     private double turnDegrees;
     private int homingDelay;
+    /** Бомба: тиков до взрыва после падения; −1 — ещё летит. */
+    private int fuse = -1;
+    private int fuseTicks = 20;
 
     public OrionProjectile(EntityType<? extends OrionProjectile> type, Level level) {
         super(type, level);
@@ -74,6 +78,22 @@ public class OrionProjectile extends Projectile {
         p.explosionPower = explosionPower;
         p.pierce = new ShotTrace.Pierce(kind == Kind.PIERCING ? VivaConfig.armyPierceBlocks() : 0);
         return p;
+    }
+
+    /**
+     * Бомба (Kind.BOMB): падает с ускорением, на земле или в воде взрывается через fuseTicks. Номера в «09 Тесты» нет —
+     * GunshipGameTests.bombFuse.
+     */
+    public OrionProjectile bomb(int fuseTicks) {
+        this.fuseTicks = fuseTicks;
+        this.lifetime = 600;
+        setNoGravity(false);
+        return this;
+    }
+
+    /** Бомба упала и горит запал. */
+    public boolean landed() {
+        return fuse >= 0;
     }
 
     /** Ракета титана наводится на цель (номера в «09 Тесты» нет — TitanGameTests.missileTurnsToTarget). */
@@ -146,13 +166,26 @@ public class OrionProjectile extends Projectile {
         if (kind() == Kind.MISSILE && level().isClientSide() && tickCount % 2 == 0) {
             level().addParticle(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE, from.x, from.y, from.z, 0, 0.01, 0);
         }
+        if (kind() == Kind.SPORE && level().isClientSide()) {
+            level().addParticle(net.minecraft.core.particles.ParticleTypes.SPORE_BLOSSOM_AIR, from.x, from.y, from.z, 0, 0, 0);
+        }
+        if (kind() == Kind.BOMB) {
+            bombTick(from, velocity);
+            return;
+        }
         if (!level().isClientSide()) {
+            // ракета в воде детонирует сразу (номера в «09 Тесты» нет — GunshipGameTests.missileWater)
+            if (kind() == Kind.MISSILE && (isInWater() || level().getFluidState(BlockPos.containing(to)).is(net.minecraft.tags.FluidTags.WATER))) {
+                explode(position());
+                discard();
+                return;
+            }
             if (tickCount > lifetime) {
                 if (kind() == Kind.MISSILE) explode(position()); // ракета титана не исчезает молча
                 discard();
                 return;
             }
-            if (kind() == Kind.MISSILE && homing != null && tickCount > homingDelay) {
+            if ((kind() == Kind.MISSILE || kind() == Kind.SPORE) && homing != null && tickCount > homingDelay) {
                 if (homing.isRemoved() || (homing instanceof LivingEntity l && !l.isAlive())) {
                     homing = null;
                 } else {
@@ -182,6 +215,42 @@ public class OrionProjectile extends Projectile {
         }
     }
 
+    /** Бомба: падение (гравитация), посадка на блок или в воду, запал, взрыв как у TNT (блоки — по vivaArmyGriefing). */
+    private void bombTick(Vec3 from, Vec3 velocity) {
+        if (fuse >= 0) {
+            setDeltaMovement(Vec3.ZERO);
+            if (level().isClientSide()) {
+                if (tickCount % 2 == 0) level().addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE, from.x, from.y + 0.3, from.z, 0, 0.05, 0);
+                return;
+            }
+            if (--fuse <= 0) {
+                explode(position());
+                discard();
+            }
+            return;
+        }
+        velocity = new Vec3(velocity.x * 0.99, velocity.y * 0.99 - 0.06, velocity.z * 0.99);
+        setDeltaMovement(velocity);
+        Vec3 to = from.add(velocity);
+        if (!level().isClientSide()) {
+            if (tickCount > lifetime) {
+                discard();
+                return;
+            }
+            BlockHitResult blockHit = traceBlocks(level(), from, to);
+            boolean water = !level().getFluidState(BlockPos.containing(to)).isEmpty();
+            if (blockHit != null || water) {
+                setPos(blockHit != null ? blockHit.getLocation().add(0, 0.1, 0) : to);
+                setDeltaMovement(Vec3.ZERO);
+                fuse = fuseTicks;
+                level().playSound(null, getX(), getY(), getZ(), net.minecraft.sounds.SoundEvents.TNT_PRIMED,
+                        net.minecraft.sounds.SoundSource.HOSTILE, 1.5f, 1.2f);
+                return;
+            }
+        }
+        setPos(to);
+    }
+
     /** Блоки на пути from→to ({@link ShotTrace}: видит корабли Sable, точка — в мире). @return первый стоп-блок или null */
     BlockHitResult traceBlocks(Level level, Vec3 from, Vec3 to) {
         return ShotTrace.blocks(level, this, from, to, kind() == Kind.PIERCING ? pierce : null);
@@ -191,6 +260,8 @@ public class OrionProjectile extends Projectile {
     protected boolean canHitEntity(Entity target) {
         Entity owner = getOwner();
         if (owner != null && (target == owner || Factions.sameSide(owner, target))) return false;
+        // споры заражения своих (заражённые машины, мобы Spore) не задевают
+        if (kind() == Kind.SPORE && (Factions.isInfected(target) || Factions.isSporeMob(target))) return false;
         // ракета титана бьёт и транспорт цели (самолёт, лодку, вагонетку), не только живых
         if (homing != null && target == homing.getRootVehicle()) return true;
         return super.canHitEntity(target) && target instanceof LivingEntity;
@@ -199,6 +270,11 @@ public class OrionProjectile extends Projectile {
     private void hitEntity(EntityHitResult hit) {
         setPos(hit.getLocation());
         Entity owner = getOwner();
+        if (kind() == Kind.SPORE) {
+            if (level() instanceof ServerLevel server) Infection.sporeHit(server, hit.getEntity(), owner, damage);
+            discard();
+            return;
+        }
         hit.getEntity().hurt(damageSources().mobProjectile(this, owner instanceof LivingEntity l ? l : null), damage);
         if (kind() == Kind.SHELL || kind() == Kind.ROCKET || kind() == Kind.MISSILE) {
             explode(hit.getLocation());
@@ -214,6 +290,11 @@ public class OrionProjectile extends Projectile {
     private void hitBlock(BlockHitResult hit) {
         lastBlockHit = hit.getBlockPos().immutable();
         setPos(hit.getLocation());
+        if (kind() == Kind.SPORE && level() instanceof ServerLevel server) {
+            server.sendParticles(net.minecraft.core.particles.ParticleTypes.SPORE_BLOSSOM_AIR, getX(), getY(), getZ(), 20, 0.5, 0.5, 0.5, 0.02);
+            discard();
+            return;
+        }
         if (kind() == Kind.SHELL || kind() == Kind.ROCKET || kind() == Kind.MISSILE) {
             explode(hit.getLocation());
         } else {
@@ -284,6 +365,8 @@ public class OrionProjectile extends Projectile {
         tag.putFloat("Damage", damage);
         tag.putFloat("ExplosionPower", explosionPower);
         tag.putInt("PierceLeft", pierce.left);
+        tag.putInt("Fuse", fuse);
+        tag.putInt("FuseTicks", fuseTicks);
     }
 
     @Override
@@ -293,6 +376,14 @@ public class OrionProjectile extends Projectile {
         damage = tag.getFloat("Damage");
         explosionPower = tag.getFloat("ExplosionPower");
         pierce = new ShotTrace.Pierce(tag.getInt("PierceLeft"));
+        if (tag.contains("Fuse")) {
+            fuse = tag.getInt("Fuse");
+            fuseTicks = tag.getInt("FuseTicks");
+        }
+        if (kind() == Kind.BOMB) {
+            lifetime = 600;
+            setNoGravity(false);
+        }
     }
 
     @Override

@@ -190,7 +190,7 @@ public final class ZhivaGameTests {
         CommandDispatcher<CommandSourceStack> d = p.server.getCommands().getDispatcher();
         CommandSourceStack src = p.server.createCommandSourceStack();
         h.assertTrue(d.parse("viva жива status", src).getReader().canRead(), "русской «viva жива» больше нет");
-        List<String> en = d.getCompletionSuggestions(d.parse("viva zhiva ", src)).join().getList().stream().map(Suggestion::getText).toList();
+        List<String> en = d.getCompletionSuggestions(d.parse("viva admin zhiva ", src)).join().getList().stream().map(Suggestion::getText).toList();
         h.assertTrue(en.containsAll(List.of("status", "state", "couch")), "подкоманды zhiva: " + en);
         h.succeed();
     }

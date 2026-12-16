@@ -118,22 +118,22 @@ public final class EventGameTests {
         var src = server.createCommandSourceStack().withSuppressedOutput();
         var dispatcher = server.getCommands().getDispatcher();
         try {
-            h.assertTrue(dispatcher.execute("viva event start zombie", src) == 1, "zombie");
+            h.assertTrue(dispatcher.execute("viva admin event start zombie", src) == 1, "zombie");
             ActiveEvent z = EventData.get(server).first(EventKind.ZOMBIE);
             h.assertTrue(z.total() == VivaConfig.zombieDays() * EventText.DAY, "длительность из конфига");
-            h.assertTrue(dispatcher.execute("viva event start zombie 2", src) == 0, "повтор — отказ");
-            h.assertTrue(dispatcher.execute("viva event start boss ravager 3", src) == 1 && dispatcher.execute("viva event start boss core_guardian", src) == 1, "два разных босса");
-            h.assertTrue(dispatcher.execute("viva event start boss ravager", src) == 0, "тот же босс — отказ");
-            h.assertTrue(dispatcher.execute("viva event start boss nobody", src) == 0, "неизвестный босс — отказ");
-            h.assertTrue(dispatcher.execute("viva event start bloodmoon 2", src) == 1 && dispatcher.execute("viva event list", src) == 4, "список из четырёх");
-            h.assertTrue(dispatcher.execute("viva event stop boss", src) == 2 && dispatcher.execute("viva event stop all", src) == 2, "остановка по типу и всех");
-            h.assertTrue(dispatcher.execute("viva event start spring", src) == 1 && dispatcher.execute("viva event stop spring", src) == 1, "весна");
-            h.assertTrue(dispatcher.execute("viva event stop all", src) == 0, "останавливать нечего");
+            h.assertTrue(dispatcher.execute("viva admin event start zombie 2", src) == 0, "повтор — отказ");
+            h.assertTrue(dispatcher.execute("viva admin event start boss ravager 3", src) == 1 && dispatcher.execute("viva admin event start boss core_guardian", src) == 1, "два разных босса");
+            h.assertTrue(dispatcher.execute("viva admin event start boss ravager", src) == 0, "тот же босс — отказ");
+            h.assertTrue(dispatcher.execute("viva admin event start boss nobody", src) == 0, "неизвестный босс — отказ");
+            h.assertTrue(dispatcher.execute("viva admin event start bloodmoon 2", src) == 1 && dispatcher.execute("viva admin event list", src) == 4, "список из четырёх");
+            h.assertTrue(dispatcher.execute("viva admin event stop boss", src) == 2 && dispatcher.execute("viva admin event stop all", src) == 2, "остановка по типу и всех");
+            h.assertTrue(dispatcher.execute("viva admin event start spring", src) == 1 && dispatcher.execute("viva admin event stop spring", src) == 1, "весна");
+            h.assertTrue(dispatcher.execute("viva admin event stop all", src) == 0, "останавливать нечего");
         } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
             h.fail("команда не разобрана: " + e.getMessage());
         }
-        h.assertTrue(dispatcher.parse("viva event start raid Steve 3", src).getExceptions().isEmpty(), "raid разбирается");
-        h.assertFalse(dispatcher.parse("viva event list", src.withPermission(0)).getContext().getNodes().size() > 1, "без прав команды нет");
+        h.assertTrue(dispatcher.parse("viva admin event start raid Steve 3", src).getExceptions().isEmpty(), "raid разбирается");
+        h.assertFalse(dispatcher.parse("viva admin event list", src.withPermission(0)).getContext().getNodes().size() > 1, "без прав команды нет");
         clean(h);
         h.succeed();
     }

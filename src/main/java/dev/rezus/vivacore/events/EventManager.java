@@ -137,13 +137,15 @@ public final class EventManager {
             if (p.at() > now) continue;
             data.unschedule(p);
             dev.rezus.vivacore.VivaCore.LOGGER.info("Viva Core: отложенный ивент — {}", p.command());
-            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), p.command());
+            // отложено до разделения /viva на категории — старый вид «viva event …»
+            String cmd = p.command().startsWith("viva event ") ? "viva admin " + p.command().substring(5) : p.command();
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), cmd);
         }
     }
 
     /** Отложить запуск: Жива заранее предупреждает близких ей игроков. @return скольких предупредила */
     public static int delay(MinecraftServer server, EventKind kind, String args, int minutes) {
-        String cmd = "viva event start " + kind.id + (args.isBlank() ? "" : " " + args.trim());
+        String cmd = "viva admin event start " + kind.id + (args.isBlank() ? "" : " " + args.trim());
         EventData.get(server).schedule(new EventData.Pending(server.overworld().getGameTime() + minutes * 1200L, kind.id, cmd));
         return dev.rezus.vivacore.zhiva.ZhivaCloseness.warn(server, kind.id, minutes);
     }

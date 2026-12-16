@@ -129,8 +129,30 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
         if (machine.movement == MachineType.Movement.GROUND && !machine.infected && !machine.boss()) {
             goalSelector.addGoal(0, new Tactics.RetreatGoal(this));
         }
+        if (machine.movement == MachineType.Movement.GROUND && !machine.boss()) {
+            goalSelector.addGoal(0, new Tactics.BlastCoverGoal(this)); // отойти от своего заряда
+        }
         goalSelector.addGoal(1, new ApproachTargetGoal(this));
         goalSelector.addGoal(2, new PatrolGoal(this));
+    }
+
+    /**
+     * Осада подземного игрока: машина спрыгивает в пробитую шахту с высоты до army.tactics.breach.dropHeight (путь с таким
+     * перепадом ищется только когда цель ниже) и не разбивается — машина. Номера в «09 Тесты» нет — TacticsGameTests.siege*.
+     */
+    @Override
+    public int getMaxFallDistance() {
+        var t = getTarget();
+        if (machine.movement == MachineType.Movement.GROUND && t != null && t.getY() < getY() - 2) {
+            return Math.max(super.getMaxFallDistance(), VivaConfig.tacticsSiegeDrop());
+        }
+        return super.getMaxFallDistance();
+    }
+
+    @Override
+    public boolean causeFallDamage(float distance, float multiplier, net.minecraft.world.damagesource.DamageSource source) {
+        if (machine.movement == MachineType.Movement.GROUND && distance <= VivaConfig.tacticsSiegeDrop() + 1) return false;
+        return super.causeFallDamage(distance, multiplier, source);
     }
 
     /** Дистанция огня (конфиг army.&lt;id&gt;.fireRange). */
@@ -163,6 +185,48 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
     void remember(net.minecraft.world.entity.LivingEntity attacker) {
         grudge = attacker.getUUID();
         grudgeUntil = level().getGameTime() + VivaConfig.armyGrudgeTicks();
+    }
+
+    // ---------------------------------------------------------------- наводка: армия знает, где цель
+
+    /**
+     * Цель, о которой армия знает (обидчик издалека, дрон-наводчик, сейсмодатчик, /viva test army): машина держит её
+     * на любой дистанции и без прямой видимости и идёт к ней. Номера в «09 Тесты» нет — TacticsGameTests.mark*.
+     */
+    @Nullable
+    private java.util.UUID mark;
+    private long markUntil;
+
+    /** Отметить цель на ticks тиков; без цели (или цель скрылась) — сразу переключиться на отмеченную. */
+    public void mark(net.minecraft.world.entity.LivingEntity target, int ticks) {
+        if (!Factions.canBeTarget(this, target)) return;
+        long now = level().getGameTime();
+        if (!target.getUUID().equals(mark)) markUntil = 0;
+        mark = target.getUUID();
+        markUntil = Math.max(markUntil, now + ticks);
+        var current = getTarget();
+        if (current == null || !current.isAlive() || current == target || !hasLineOfSight(current)) setTarget(target);
+    }
+
+    /** Цель отмечена для этой машины. */
+    public boolean isMarked(@Nullable net.minecraft.world.entity.Entity e) {
+        return e != null && mark != null && level().getGameTime() < markUntil && mark.equals(e.getUUID());
+    }
+
+    /**
+     * Сообщить машинам одной стороны (infected — заражённым, иначе ОРИОНу) в радиусе r, где цель (наводчик,
+     * сейсмодатчик, обидчик издалека). @return скольким машинам сообщено
+     */
+    public static int markAll(ServerLevel level, net.minecraft.world.phys.Vec3 center, double r,
+                              net.minecraft.world.entity.LivingEntity target, int ticks, boolean infected) {
+        int n = 0;
+        for (OrionMachine m : level.getEntitiesOfClass(OrionMachine.class, new net.minecraft.world.phys.AABB(center, center).inflate(r),
+                a -> a.isAlive() && !a.isNoAi() && a.machine.infected == infected)) {
+            if (!Factions.canBeTarget(m, target)) continue;
+            m.mark(target, ticks);
+            n++;
+        }
+        return n;
     }
 
     /** На какой дистанции машина держит уже выбранную цель. */
@@ -218,8 +282,8 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
         boolean hurt = super.hurt(source, amount);
         if (hurt) {
             tactics.lastHurt = level().getGameTime();
-            // ОРИОН запоминает, чем игрок бьёт его машины (заражение — нет)
-            if (!machine.infected && source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
+            // армия запоминает, чем игрок бьёт её машины (у заражения — та же память)
+            if (source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
                 Doctrine.record(player, this, source);
             }
         }
@@ -228,6 +292,17 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
             remember(attacker);
             if (getTarget() == null || !getTarget().isAlive()) setTarget(attacker);
             alertAllies(attacker);
+            // удар издалека (снайпер, лук, пушка) — машина сразу знает, откуда стреляли, и своим сообщает:
+            // ОРИОН опаснее ванильных мобов, которые на удар вне обзора не реагируют
+            if (VivaConfig.tacticsFarAggro() && level() instanceof ServerLevel server) {
+                int ticks = VivaConfig.armyGrudgeTicks();
+                mark(attacker, ticks);
+                if (distanceTo(attacker) > detectRange() || !hasLineOfSight(attacker)) {
+                    markAll(server, position(), VivaConfig.tacticsFarAggroRange(), attacker, ticks, machine.infected);
+                    // заражённые машины поднимают и мобов заражения (Spore) — та же система
+                    if (machine.infected) Infection.alertSpore(server, position(), attacker);
+                }
+            }
         }
         return hurt;
     }
@@ -646,7 +721,17 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
                     // летающие держатся выше цели; рой — прямо на цель (наниты бьют при касании)
                     boolean above = m.machine.movement == MachineType.Movement.FLYING && m.machine.weapon() != MachineType.Weapon.SWARM;
                     double y = above ? target.getY() + VivaConfig.armyPatrolHeight() : target.getY(0.3);
-                    boolean found = m.getNavigation().moveTo(target.getX(), y, target.getZ(), 1.0);
+                    double tx = target.getX(), tz = target.getZ();
+                    // цель дальше, чем ищет путь навигация (отмеченная), — идти к ней точками на поверхности
+                    double reach = Math.max(8, m.getAttributeValue(Attributes.FOLLOW_RANGE) - 4);
+                    if (dist > reach) {
+                        Vec3 dir = new Vec3(tx - m.getX(), 0, tz - m.getZ()).normalize().scale(reach);
+                        tx = m.getX() + dir.x;
+                        tz = m.getZ() + dir.z;
+                        y = above ? m.patrolY(Mth.floor(tx), Mth.floor(tz))
+                                : m.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(tx), Mth.floor(tz));
+                    }
+                    boolean found = m.getNavigation().moveTo(tx, y, tz, 1.0);
                     var path = m.getNavigation().getPath();
                     if (m.drivesDirect() && (!found || path == null || !path.canReach())) {
                         m.getNavigation().stop();
@@ -675,8 +760,8 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
             // с нечётным id выбор цели не срабатывал бы никогда
             if ((m.tickCount + m.getId()) % 10 != 0) return false;
             var current = m.getTarget();
-            if (current != null && current.isAlive() && Factions.isTarget(m, current)
-                    && m.distanceTo(current) <= m.keepRange()) {
+            if (current != null && current.isAlive() && ((Factions.isTarget(m, current)
+                    && m.distanceTo(current) <= m.keepRange()) || (m.isMarked(current) && Factions.canBeTarget(m, current)))) {
                 return false;
             }
             double range = m.detectRange();

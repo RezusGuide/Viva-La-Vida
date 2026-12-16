@@ -21,7 +21,7 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 
 /**
  * Плашки ивентов внизу справа: иконка, сколько осталось и тонкая полоска времени, без надписей (Батыр, 15.12: полосы
- * босса не понравились). Название ивента — в чате при старте и в /viva event list.
+ * босса не понравились). Название ивента — в чате при старте и в /viva admin event list.
  */
 public final class EventHud {
     private EventHud() {}

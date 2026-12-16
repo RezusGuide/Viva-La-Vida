@@ -51,6 +51,10 @@ public final class Tactics {
         BlockPos breachAt;
         int fuse;
         int breachCooldown;
+        /** Сейсмодатчик: когда машина может поставить следующий. */
+        long seismicReady;
+        /** Осада: машина отходит от заряда и ждёт взрыва. */
+        boolean waitingBlast;
     }
 
     // ---------------------------------------------------------------- цель «летит»
@@ -86,7 +90,7 @@ public final class Tactics {
      */
     @Nullable
     static Vec3 position(OrionMachine m, LivingEntity target, double dist, double fire) {
-        if (!flanker(m)) return null;
+        if (!flanker(m) || dist > fire * 2) return null; // далеко — сперва подойти
         Doctrine.Style style = Doctrine.style(target);
         Vec3 t = target.position();
         Vec3 away = m.position().subtract(t).multiply(1, 0, 1);
@@ -150,6 +154,7 @@ public final class Tactics {
             }
         }
         breachTick(m, level);
+        if ((m.tickCount + m.getId()) % 40 == 0) Seismic.deployTick(m, level);
     }
 
     /** Начать отход: один раз вызвать подкрепление — тревога участку цели и сигнал своим в двойном радиусе. */
@@ -218,16 +223,27 @@ public final class Tactics {
 
     // ---------------------------------------------------------------- пробой стен
 
-    /** Кто закладывает заряды: штурмовик и мех ОРИОНа. */
+    /** Кто закладывает заряды: машины из списка army.tactics.breach.machines (штурмовик, мех, пехота; и заражённые). */
     static boolean breacher(OrionMachine m) {
-        MachineType t = m.machine();
-        return !t.infected && (t == MachineType.INFANTRY_HEAVY || t == MachineType.MECH_WALKER);
+        return m.machine().movement == MachineType.Movement.GROUND && VivaConfig.tacticsBreachMachines().contains(m.machine().id);
+    }
+
+    /** Цель под машиной (под землёй) — осада сверху. */
+    static boolean below(OrionMachine m, LivingEntity target) {
+        return target.getY() < m.getY() - 3;
+    }
+
+    /** Путь до цели есть (машина может дойти или спрыгнуть). Дорого — раз в 20 тиков. */
+    static boolean reachable(OrionMachine m, LivingEntity target) {
+        var path = m.getNavigation().createPath(target, 1);
+        return path != null && path.canReach();
     }
 
     static void breachTick(OrionMachine m, ServerLevel level) {
         State s = m.tactics;
         if (s.breachCooldown > 0) s.breachCooldown--;
         if (s.breachAt != null) {
+            s.waitingBlast = true;
             if (--s.fuse > 0) {
                 if (s.fuse % 4 == 0) {
                     Vec3 c = Vec3.atCenterOf(s.breachAt);
@@ -238,20 +254,39 @@ public final class Tactics {
             }
             detonate(m, level, s.breachAt);
             s.breachAt = null;
+            s.waitingBlast = false;
             return;
         }
+        s.waitingBlast = false;
         if (!breacher(m) || !ArmyRules.griefing(level)) return;
         LivingEntity target = m.getTarget();
-        if (target == null || !target.isAlive() || m.distanceTo(target) > VivaConfig.tacticsBreachRange() || m.hasLineOfSight(target)) {
+        if (target == null || !target.isAlive()) {
+            s.blockedTicks = 0;
+            return;
+        }
+        // осада: цель под землёй под машиной (рядом по горизонтали) — пробиваться вниз, пока не откроется путь
+        boolean siege = below(m, target) && horizontal(m, target) <= VivaConfig.tacticsBreachRange();
+        boolean wall = !siege && m.distanceTo(target) <= VivaConfig.tacticsBreachRange() && !m.hasLineOfSight(target);
+        if (siege && (m.tickCount + m.getId()) % 20 == 0 && reachable(m, target)) {
+            s.blockedTicks = 0; // путь открыт — спрыгнуть (ApproachTargetGoal, dropHeight)
+            return;
+        }
+        if (!siege && !wall) {
             s.blockedTicks = 0;
             return;
         }
         if (++s.blockedTicks < VivaConfig.tacticsBreachDelay() || s.breachCooldown > 0) return;
-        BlockPos wall = blockingBlock(level, m, target);
-        if (wall == null) return;
+        BlockPos block = blockingBlock(level, m, target);
+        if (block == null) return;
         s.blockedTicks = 0;
-        s.breachCooldown = VivaConfig.tacticsBreachCooldown();
-        plant(m, level, wall, target);
+        // в осаде — следующий заряд вскоре после взрыва; стена — с обычной перезарядкой
+        s.breachCooldown = siege ? VivaConfig.tacticsBreachFuse() + 40 : VivaConfig.tacticsBreachCooldown();
+        plant(m, level, block, target);
+    }
+
+    static double horizontal(OrionMachine m, LivingEntity target) {
+        double dx = target.getX() - m.getX(), dz = target.getZ() - m.getZ();
+        return Math.sqrt(dx * dx + dz * dz);
     }
 
     /** Первый твёрдый ломаемый блок между глазами машины и целью (не blast_proof). */
@@ -271,7 +306,15 @@ public final class Tactics {
         State s = m.tactics;
         s.breachAt = wall.immutable();
         s.fuse = VivaConfig.tacticsBreachFuse();
+        s.waitingBlast = true;
         level.playSound(null, wall, SoundEvents.TNT_PRIMED, SoundSource.HOSTILE, 1.5f, 0.8f);
+        // заряд летит от машины к месту (в стену у ног или в яму) — дуга искр
+        Vec3 from = m.getEyePosition(), to = Vec3.atCenterOf(wall);
+        for (int i = 1; i <= 8; i++) {
+            double t = i / 8.0;
+            Vec3 p = from.lerp(to, t).add(0, Math.sin(t * Math.PI) * 1.5, 0);
+            level.sendParticles(ArmyParticles.SPARK.get(), p.x, p.y, p.z, 1, 0, 0, 0, 0);
+        }
         m.getNavigation().stop();
         if (target instanceof ServerPlayer sp) sp.displayClientMessage(Component.translatable("vivacore.army.breach"), true);
     }
@@ -283,6 +326,50 @@ public final class Tactics {
         // ванильный взрыв — через ExplosionEvent.Detonate: приваты вычищают свои блоки; свои машины взрыв не ранит
         level.explode(m, m.damageSources().explosion(m, m), null, c.x, c.y, c.z,
                 (float) VivaConfig.tacticsBreachPower(), false, Level.ExplosionInteraction.TNT);
+    }
+
+    /** Заложив заряд, машина отходит от него на siege.retreatDistance и ждёт взрыва (не стоит в воронке). */
+    static final class BlastCoverGoal extends Goal {
+        private final OrionMachine m;
+        private int repath;
+
+        BlastCoverGoal(OrionMachine m) {
+            this.m = m;
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            return m.tactics.waitingBlast && m.tactics.breachAt != null;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void stop() {
+            m.getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            BlockPos at = m.tactics.breachAt;
+            if (at == null || --repath > 0) return;
+            repath = 10;
+            Vec3 c = Vec3.atCenterOf(at);
+            Vec3 away = m.position().subtract(c).multiply(1, 0, 1);
+            double need = VivaConfig.tacticsSiegeRetreat();
+            if (away.length() >= need) {
+                m.getNavigation().stop();
+                return;
+            }
+            if (away.lengthSqr() < 1e-3) away = new Vec3(m.getRandom().nextDouble() - 0.5, 0, m.getRandom().nextDouble() - 0.5);
+            Vec3 to = c.add(away.normalize().scale(need + 1));
+            int y = m.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(to.x), Mth.floor(to.z));
+            m.getNavigation().moveTo(to.x, Math.min(y, m.getY() + 2), to.z, 1.2);
+        }
     }
 
     /** Для тестов: тактическое состояние. */

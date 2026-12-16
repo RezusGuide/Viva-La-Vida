@@ -23,7 +23,24 @@ public final class ZhivaCommands {
 
     public static final Words EN = new Words("zhiva", "status", "state", "couch", "player");
 
+    /** Вся ветка (старый вид); в /viva — разделена: {@link #build(Words, boolean)}. */
     public static LiteralArgumentBuilder<CommandSourceStack> build(Words w) {
+        return build(w, true).then(Commands.literal("look")
+                .then(Commands.literal("old").executes(ctx -> look(ctx, true)))
+                .then(Commands.literal("new").executes(ctx -> look(ctx, false))));
+    }
+
+    /**
+     * admin = true — команды оператора (/viva admin zhiva status|state|couch|bond), false — команда игрока
+     * (/viva zhiva look old|new). Номера в «09 Тесты» нет — ZhivaGameTests.
+     */
+    public static LiteralArgumentBuilder<CommandSourceStack> build(Words w, boolean admin) {
+        if (!admin) {
+            return Commands.literal(w.zhiva())
+                    .then(Commands.literal("look")
+                            .then(Commands.literal("old").executes(ctx -> look(ctx, true)))
+                            .then(Commands.literal("new").executes(ctx -> look(ctx, false))));
+        }
         var stateNode = Commands.argument(w.player(), EntityArgument.player());
         for (ZhivaState s : ZhivaState.values()) {
             stateNode.then(Commands.literal(s.getSerializedName()).executes(ctx -> setState(ctx, w, s)));
@@ -40,10 +57,7 @@ public final class ZhivaCommands {
                         .then(Commands.argument(w.player(), EntityArgument.player()).executes(ctx -> bond(ctx, w))
                                 .then(Commands.literal("set").then(Commands.argument("points", IntegerArgumentType.integer(0))
                                         .executes(ctx -> bondSet(ctx, w))))
-                                .then(Commands.literal("gift").executes(ctx -> bondGift(ctx, w)))))
-                .then(Commands.literal("look")
-                        .then(Commands.literal("old").executes(ctx -> look(ctx, true)))
-                        .then(Commands.literal("new").executes(ctx -> look(ctx, false))));
+                                .then(Commands.literal("gift").executes(ctx -> bondGift(ctx, w)))));
     }
 
     /** Близость игрока (задача 19, п. 11). */

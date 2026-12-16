@@ -13,6 +13,7 @@
     "vivacore:orion_door",
     "vivacore:orion_floor",
     "vivacore:orion_wall",
-    "vivacore:orion_wall_hazard"
+    "vivacore:orion_wall_hazard",
+    "vivacore:seismic_sensor"
   ]
 }

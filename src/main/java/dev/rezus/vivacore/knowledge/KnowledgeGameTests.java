@@ -691,15 +691,15 @@ public final class KnowledgeGameTests {
         with(h, 1, List.of(a, b), () -> {
             MinecraftServer server = h.getLevel().getServer();
             ServerPlayer p = player(h);
-            h.assertTrue(run(server, "viva stage set 2") == 2 && ServerStage.get(server) == 2, "/viva stage set не сработала");
-            h.assertTrue(run(server, "viva stage 1") == 1 && run(server, "viva stage") == 1, "/viva stage не сработала");
-            h.assertTrue(run(server, "viva knowledge status rozhdenie") == 1, "status: знания нет ни у кого");
+            h.assertTrue(run(server, "viva admin stage set 2") == 2 && ServerStage.get(server) == 2, "/viva admin stage set не сработала");
+            h.assertTrue(run(server, "viva admin stage 1") == 1 && run(server, "viva admin stage") == 1, "/viva admin stage не сработала");
+            h.assertTrue(run(server, "viva admin knowledge status rozhdenie") == 1, "status: знания нет ни у кого");
             h.assertTrue(KnowledgeCommands.change(p.getUUID(), List.of(a), true) == 1 && knows(p, a) && !knows(p, b), "grant одного знания");
-            h.assertTrue(run(server, "viva knowledge status 1") == 0, "status: знание есть, а команда говорит, что нет");
+            h.assertTrue(run(server, "viva admin knowledge status 1") == 0, "status: знание есть, а команда говорит, что нет");
             h.assertTrue(KnowledgeCommands.change(p.getUUID(), List.of(a, b), true) == 1 && knows(p, b), "grant all");
             h.assertTrue(KnowledgeCommands.change(p.getUUID(), List.of(a), false) == 1 && !knows(p, a) && knows(p, b), "revoke одного знания");
             h.assertTrue(run(server, "viva knowledge info " + a.id()) == 1, "info из консоли");
-            h.assertTrue(run(server, "viva knowledge info nosuch") == -1 && run(server, "viva knowledge status x") == -1, "ошибка не отвергнута");
+            h.assertTrue(run(server, "viva knowledge info nosuch") == -1 && run(server, "viva admin knowledge status x") == -1, "ошибка не отвергнута");
         });
     }
 

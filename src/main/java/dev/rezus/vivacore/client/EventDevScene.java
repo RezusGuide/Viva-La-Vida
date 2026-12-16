@@ -57,14 +57,14 @@ final class EventDevScene {
                 level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(base).inflate(40)).forEach(net.minecraft.world.entity.Entity::discard);
                 p.setGameMode(GameType.CREATIVE);
                 p.teleportTo(level, base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0, 12);
-                command(p, "viva event stop all");
+                command(p, "viva admin event stop all");
                 command(p, "time set noon");
                 command(p, "weather clear");
                 command(p, "gamerule doDaylightCycle false");
                 command(p, "difficulty normal");
             });
             case 90 -> server(mc, server, p -> {
-                command(p, "viva event start zombie");
+                command(p, "viva admin event start zombie");
                 natural(p, EntityType.SKELETON, -3, 7);
                 natural(p, EntityType.CREEPER, 0, 9);
                 natural(p, EntityType.SPIDER, 3, 7);
@@ -74,16 +74,16 @@ final class EventDevScene {
                 var level = p.serverLevel();
                 level.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(20)).forEach(net.minecraft.world.entity.Entity::discard);
                 p.teleportTo(level, p.getX(), p.getY(), p.getZ(), 0, 8);
-                command(p, "execute positioned ~ ~ ~14 run viva event start boss core_guardian 5 here");
+                command(p, "execute positioned ~ ~ ~14 run viva admin event start boss core_guardian 5 here");
             });
             case 250 -> mc.setScreen(new ChatScreen(""));
-            case 255 -> server(mc, server, p -> command(p, "viva event list"));
+            case 255 -> server(mc, server, p -> command(p, "viva admin event list"));
             case 320 -> {
                 mc.setScreen(null);
                 server(mc, server, p -> {
-                    command(p, "viva event stop all");
+                    command(p, "viva admin event stop all");
                     command(p, "time set 13500");
-                    command(p, "viva event start bloodmoon");
+                    command(p, "viva admin event start bloodmoon");
                 });
             }
             case 340 -> server(mc, server, p -> {
@@ -92,7 +92,7 @@ final class EventDevScene {
                 command(p, "effect give @s minecraft:night_vision infinite 0 true");
             });
             case 420 -> server(mc, server, p -> {
-                command(p, "viva event stop all");
+                command(p, "viva admin event stop all");
                 command(p, "gamerule doDaylightCycle true");
             });
             default -> { }

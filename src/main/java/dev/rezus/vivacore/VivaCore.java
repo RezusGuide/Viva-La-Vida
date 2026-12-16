@@ -48,6 +48,7 @@ public final class VivaCore {
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.army.Army::onServerTick);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.army.Army::onLogout);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.army.Army::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.army.Infection::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) -> {
             if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) {
                 dev.rezus.vivacore.orion.Orion.giveNoteIfNeeded(p);

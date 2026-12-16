@@ -45,6 +45,13 @@ public final class ArmyEntities {
                 // титан: огонь и лава ему не страшны (номера в «09 Тесты» нет)
                 TYPES.put(mt, VivaRegistries.ENTITIES.register(mt.id, () -> builder(
                         EntityType.Builder.<MechTitan>of((t, l) -> new MechTitan(t, l, mt), MobCategory.MONSTER).fireImmune(), mt)));
+            } else if (mt == MachineType.GUNSHIP) {
+                // вертолёт-босс: огонь не страшен, как титану (номера в «09 Тесты» нет — GunshipGameTests)
+                TYPES.put(mt, VivaRegistries.ENTITIES.register(mt.id, () -> builder(
+                        EntityType.Builder.<Gunship>of((t, l) -> new Gunship(t, l, mt), MobCategory.MONSTER).fireImmune(), mt)));
+            } else if (mt == MachineType.SPOTTER_DRONE) {
+                TYPES.put(mt, VivaRegistries.ENTITIES.register(mt.id, () -> builder(
+                        EntityType.Builder.<SpotterDrone>of((t, l) -> new SpotterDrone(t, l, mt), MobCategory.MONSTER), mt)));
             } else if (mt == MachineType.HELICOPTER) {
                 TYPES.put(mt, VivaRegistries.ENTITIES.register(mt.id, () -> builder(
                         EntityType.Builder.<AttackHelicopter>of((t, l) -> new AttackHelicopter(t, l, mt), MobCategory.MONSTER), mt)));

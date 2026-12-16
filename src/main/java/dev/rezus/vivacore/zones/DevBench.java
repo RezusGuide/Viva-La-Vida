@@ -28,7 +28,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * Только для разработки (не регистрируется в обычной сборке): замер нагрузки зон влияния (тест 32, нагрузка).
- * /viva devbench &lt;прогрев, с&gt; &lt;замер, с&gt; — ставит 5 ботов (ServerPlayer с «глухим» соединением, творческий режим,
+ * /viva test devbench &lt;прогрев, с&gt; &lt;замер, с&gt; — ставит 5 ботов (ServerPlayer с «глухим» соединением, творческий режим,
  * добавлены в мир — вокруг них грузятся чанки и идёт естественный спавн): у ядра лаборатории (100 — чанк центра в прорисовке: постройка встаёт сама), в 3 000 и 7 000
  * от неё, у ядра Нексуса (100) и на спавне. Стадия 4, армия включена. После прогрева меряет время тика с зонами,
  * потом без зон, пишет итоги в лог («Viva Core bench: …») и останавливает сервер.
@@ -56,7 +56,7 @@ public final class DevBench {
                         })));
     }
 
-    /** Только dev: /viva devdoor &lt;pos&gt; &lt;true|false&gt; — открыть/закрыть дверь ОРИОНа (для сцен dev-скриншотов, права 2 — из функций). */
+    /** Только dev: /viva test devdoor &lt;pos&gt; &lt;true|false&gt; — открыть/закрыть дверь ОРИОНа (для сцен dev-скриншотов, права 2 — из функций). */
     public static LiteralArgumentBuilder<CommandSourceStack> buildDoor() {
                 // dev-скриншоты двери (задача 11): открыть/закрыть дверь ОРИОНа без игрока с ключом
         return Commands.literal("devdoor").requires(src -> src.hasPermission(2)).then(Commands.argument("pos", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())

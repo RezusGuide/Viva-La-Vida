@@ -89,6 +89,7 @@ public final class MachineCombat {
                 }
                 burstTick(t, target, 0);
             }
+            case GUNSHIP -> burstTick(t, target, 0); // по наземным и летящим; ракеты и бомбы — Gunship
             default -> burstTick(t, target, -1);
         }
     }

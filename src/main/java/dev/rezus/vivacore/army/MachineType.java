@@ -25,7 +25,11 @@ public enum MachineType {
     SWARM_UNIT("swarm_unit", Movement.FLYING, false, false, 1.5f, 1.5f, 0x111214, 0x45D16B, "fly", "fly", "death", 10, 30, 0.45, 0, 0.5, 24),
     CORE_GUARDIAN("core_guardian", Movement.STATIC, false, false, 3.0f, 4.2f, 0xD8302A, 0xF2C230, "walk", "idle", "death", 60, 400, 0.0, 20, 0, 32),
     /** Рейдовый босс: мех-титан в 30 блоков (луч, ракеты, топот, пулемёт) — {@link MechTitan}. Заражённой версии нет. */
-    MECH_TITAN("mech_titan", Movement.GROUND, true, false, 10f, 30f, 0x3A3E47, 0xD8302A, "walk", "idle", "death", 100, 1000, 0.14, 20, 16, 64);
+    MECH_TITAN("mech_titan", Movement.GROUND, true, false, 10f, 30f, 0x3A3E47, 0xD8302A, "walk", "idle", "death", 100, 1000, 0.14, 20, 16, 64),
+    /** Дрон-наводчик: висит над игроком, пока жив — армия знает, где игрок ({@link SpotterDrone}). Безоружный. */
+    SPOTTER_DRONE("spotter_drone", Movement.FLYING, false, false, 1.0f, 0.8f, 0xE6E6EA, 0xD8302A, "fly", "idle", null, 10, 14, 0.5, 0, 0, 48),
+    /** Вертолёт-босс: очередь, самонаводящиеся ракеты, бомбёжка ({@link Gunship}). Заражённой версии нет. */
+    GUNSHIP("gunship", Movement.FLYING, true, false, 2.4f, 1.6f, 0x1D1F24, 0xD8302A, "fly", "hover", "death", 50, 500, 0.6, 16, 48, 96);
 
     public enum Movement { GROUND, FLYING, STATIC }
 
@@ -67,7 +71,7 @@ public enum MachineType {
     }
 
     /** Оружие машины (задача 7). Числа — конфиг army.&lt;id&gt;.*. */
-    public enum Weapon { NONE, RIFLE, CANNON, SNIPER, HELICOPTER, MECH, TANK, SWARM, TITAN }
+    public enum Weapon { NONE, RIFLE, CANNON, SNIPER, HELICOPTER, MECH, TANK, SWARM, TITAN, GUNSHIP }
 
     public Weapon weapon() {
         return switch (this) {
@@ -79,6 +83,7 @@ public enum MachineType {
             case TANK -> Weapon.TANK;
             case SWARM_UNIT -> Weapon.SWARM;
             case MECH_TITAN -> Weapon.TITAN; // своё оружие — MechTitan, MachineCombat его не трогает
+            case GUNSHIP -> Weapon.GUNSHIP; // очередь — MachineCombat, ракеты и бомбы — Gunship
             default -> Weapon.NONE; // дроны — разведчики, страж ядра — фазы в задаче 8
         };
     }
@@ -98,7 +103,7 @@ public enum MachineType {
             case INFANTRY_LIGHT, INFANTRY_LIGHT_INFECTED -> new float[][] {{-4.2f, 14f, -9.8f}};
             case INFANTRY_HEAVY, INFANTRY_HEAVY_INFECTED -> new float[][] {{-12f, 16f, -8f}};
             case SNIPER -> new float[][] {{-4.2f, 14f, -22.1f}};
-            case HELICOPTER -> new float[][] {{0f, 3.1f, -19.6f}, {-9f, 8.5f, -7.7f}, {9f, 8.5f, -7.7f}};
+            case HELICOPTER, GUNSHIP -> new float[][] {{0f, 3.1f, -19.6f}, {-9f, 8.5f, -7.7f}, {9f, 8.5f, -7.7f}};
             case MECH_WALKER, MECH_WALKER_INFECTED -> new float[][] {{-15.7f, 34.4f, -22f}, {15.7f, 34.4f, -22f}};
             case TANK -> new float[][] {{0f, 18.8f, -30f}};
             // титан (art/titan/make_titan.py): [0] лучевое ядро, [1..6] ракетные трубы, [7] пулемёт
@@ -125,7 +130,7 @@ public enum MachineType {
     @Nullable
     public String shootAnim() {
         return switch (weapon()) {
-            case RIFLE, CANNON, SNIPER, HELICOPTER, TANK -> "shoot";
+            case RIFLE, CANNON, SNIPER, HELICOPTER, TANK, GUNSHIP -> "shoot";
             case MECH -> "attack";
             default -> null;
         };
@@ -154,6 +159,7 @@ public enum MachineType {
             case HELICOPTER -> 2.6;
             case MECH_WALKER, MECH_WALKER_INFECTED -> 1.45;
             case MECH_TITAN -> 7.5; // модель 64 px × 7,5 = 30 блоков
+            case GUNSHIP -> 3.6; // модель вертолёта крупнее: ≈ 13 блоков в длину
             default -> 1.0;
         };
     }
@@ -165,6 +171,7 @@ public enum MachineType {
             case HELICOPTER -> new double[] {4.0, 4.2};
             case MECH_WALKER, MECH_WALKER_INFECTED -> new double[] {3.2, 5.0};
             case MECH_TITAN -> new double[] {10.0, 30.0};
+            case GUNSHIP -> new double[] {5.5, 5.8};
             default -> new double[] {width, height};
         };
     }
@@ -172,7 +179,7 @@ public enum MachineType {
     /** Помещается в пещеру (волна под землёй): дроны, рой, пехота. */
     public boolean fitsCave() {
         return switch (this) {
-            case SCOUT_DRONE, SWARM_UNIT, INFANTRY_LIGHT, INFANTRY_HEAVY, SNIPER -> true;
+            case SCOUT_DRONE, SPOTTER_DRONE, SWARM_UNIT, INFANTRY_LIGHT, INFANTRY_HEAVY, SNIPER -> true;
             default -> false;
         };
     }
@@ -184,7 +191,7 @@ public enum MachineType {
 
     /** Босс: не исчезает (страж ядра стоит, титан ходит). */
     public boolean boss() {
-        return this == CORE_GUARDIAN || this == MECH_TITAN;
+        return this == CORE_GUARDIAN || this == MECH_TITAN || this == GUNSHIP;
     }
 
     @Nullable

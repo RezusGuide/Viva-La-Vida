@@ -20,7 +20,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 
-/** /viva event start &lt;тип&gt; [параметры] | stop &lt;тип|all&gt; | list. */
+/** /viva admin event start &lt;тип&gt; [параметры] | stop &lt;тип|all&gt; | list. */
 public final class EventCommands {
     private EventCommands() {}
 
@@ -123,7 +123,7 @@ public final class EventCommands {
         return report(ctx, BossHuntEvent.start(src.getServer(), type, days * EventText.DAY, here ? BlockPos.containing(src.getPosition()) : null));
     }
 
-    /** /viva event delay &lt;минуты&gt; &lt;тип&gt; [параметры start] — запуск позже, Жива предупреждает заранее. */
+    /** /viva admin event delay &lt;минуты&gt; &lt;тип&gt; [параметры start] — запуск позже, Жива предупреждает заранее. */
     private static int delay(CommandContext<CommandSourceStack> ctx, String args) {
         String id = StringArgumentType.getString(ctx, "kind");
         EventKind kind = EventKind.byId(id);

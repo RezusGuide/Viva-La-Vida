@@ -64,11 +64,27 @@ public final class KnowledgeCommands {
         return k;
     }
 
+    /** Вся ветка (старый вид); в /viva — разделена: {@link #build(String, boolean)}. */
     public static LiteralArgumentBuilder<CommandSourceStack> build(String word) {
-        return Commands.literal(word)
+        return build(word, true)
                 .then(Commands.literal("info").then(idArg(false).executes(KnowledgeCommands::info)))
                 .then(Commands.literal("open").then(idArg(false).executes(KnowledgeCommands::open)))
-                .then(Commands.literal("crystal").then(idArg(false).executes(KnowledgeCommands::crystal)))
+                .then(Commands.literal("crystal").then(idArg(false).executes(KnowledgeCommands::crystal)));
+    }
+
+    /**
+     * admin = false — команды игрока (/viva knowledge info|open|crystal), true — оператора
+     * (/viva admin knowledge status|list|grant|revoke|page|dump|audit). Номера в «09 Тесты» нет — KnowledgeGameTests.
+     */
+    public static LiteralArgumentBuilder<CommandSourceStack> build(String word, boolean admin) {
+        if (!admin) {
+            return Commands.literal(word)
+                    .then(Commands.literal("info").then(idArg(false).executes(KnowledgeCommands::info)))
+                    .then(Commands.literal("open").then(idArg(false).executes(KnowledgeCommands::open)))
+                    .then(Commands.literal("crystal").then(idArg(false).executes(KnowledgeCommands::crystal)));
+        }
+        return Commands.literal(word)
+                .requires(src -> src.hasPermission(VivaConfig.knowledgeCommandPermission()))
                 .then(op("status").executes(ctx -> status(ctx, ServerStage.get(ctx.getSource().getServer())))
                         .then(Commands.argument("stage", StringArgumentType.word())
                                 .suggests((ctx, b) -> SharedSuggestionProvider.suggest(Stages.NAMES, b))

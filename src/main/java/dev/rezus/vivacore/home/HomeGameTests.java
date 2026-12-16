@@ -121,7 +121,7 @@ public final class HomeGameTests {
         CommandDispatcher<CommandSourceStack> dispatcher = server.getCommands().getDispatcher();
         CommandSourceStack src = server.createCommandSourceStack().withSuppressedOutput();
 
-        ParseResults<CommandSourceStack> parse = dispatcher.parse("viva home list", src);
+        ParseResults<CommandSourceStack> parse = dispatcher.parse("viva admin home list", src);
         h.assertTrue(parse.getExceptions().isEmpty() && !parse.getReader().canRead(), "команда разобрана целиком");
         try {
             dispatcher.execute(parse);
@@ -129,18 +129,22 @@ public final class HomeGameTests {
             h.fail("команда не выполнилась: " + e.getMessage());
         }
         List<String> top = suggest(dispatcher, src, "viva ");
-        h.assertTrue(top.containsAll(List.of("home", "zhiva", "orion", "army", "stage", "sites", "nexus")), "подкоманды: " + top);
+        h.assertTrue(top.containsAll(List.of("admin", "test", "knowledge", "zhiva")) && top.size() == 4, "категории: " + top);
+        List<String> admin = suggest(dispatcher, src, "viva admin ");
+        h.assertTrue(admin.containsAll(List.of("home", "zhiva", "orion", "army", "stage", "knowledge", "event", "shop")), "модерация: " + admin);
+        List<String> test = suggest(dispatcher, src, "viva test ");
+        h.assertTrue(test.containsAll(List.of("army", "spotter", "clear", "sites", "nexus")), "тесты: " + test);
         h.assertTrue(top.stream().noneMatch(w -> w.chars().anyMatch(c -> Character.UnicodeBlock.of(c) == Character.UnicodeBlock.CYRILLIC)),
                 "русских подкоманд нет: " + top);
         h.assertTrue(dispatcher.parse("viva дом список", src).getReader().canRead(), "«viva дом» больше не команда");
-        List<String> sub = suggest(dispatcher, src, "viva home ");
+        List<String> sub = suggest(dispatcher, src, "viva admin home ");
         h.assertTrue(sub.containsAll(List.of("approve", "remove", "list", "setpos", "add")), "подсказки подкоманд: " + sub);
 
-        CommandNode<CommandSourceStack> home = dispatcher.getRoot().getChild("viva").getChild("home");
+        CommandNode<CommandSourceStack> home = dispatcher.getRoot().getChild("viva").getChild("admin").getChild("home");
         String usage = String.join(" | ", dispatcher.getAllUsage(home, src, true));
         h.assertTrue(usage.contains("approve <player1> <player2>") && usage.contains("remove <player>")
                 && usage.contains("add <player> <to_player>") && usage.contains("setpos <player> <pos>"), "имена аргументов: " + usage);
-        h.assertTrue(dispatcher.parse("viva home removeX", src).getReader().canRead(), "лишние буквы не принимаются");
+        h.assertTrue(dispatcher.parse("viva admin home removeX", src).getReader().canRead(), "лишние буквы не принимаются");
         h.succeed();
     }
 

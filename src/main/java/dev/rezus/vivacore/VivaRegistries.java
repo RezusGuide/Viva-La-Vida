@@ -142,6 +142,7 @@ public final class VivaRegistries {
                     .displayItems((params, out) -> {
                         for (var mt : dev.rezus.vivacore.army.MachineType.values()) out.accept(dev.rezus.vivacore.army.ArmyEntities.egg(mt).get());
                         out.accept(IMPLANT_DEVICE_ITEM.get());
+                        out.accept(dev.rezus.vivacore.orion.block.OrionBlocks.SEISMIC_SENSOR_ITEM.get());
                         dev.rezus.vivacore.shield.ShieldRegistry.ITEMS.values().forEach(i -> out.accept(i.get()));
                         dev.rezus.vivacore.orion.block.OrionBlocks.items().forEach(i -> out.accept(i.get()));
                         dev.rezus.vivacore.orion.OrionItems.all().forEach(i -> out.accept(i.get()));

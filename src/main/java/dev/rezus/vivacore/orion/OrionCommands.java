@@ -6,7 +6,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 
-/** Команды оператора: /viva orion status | reset. */
+/** Команды оператора: /viva admin orion status | reset. */
 public final class OrionCommands {
     private OrionCommands() {}
 

@@ -8,7 +8,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 
-/** /viva stage — текущая стадия сервера; /viva stage n и /viva stage set n — сменить. */
+/** /viva admin stage — текущая стадия сервера; /viva admin stage n и /viva admin stage set n — сменить. */
 public final class StageCommands {
     private StageCommands() {}
 

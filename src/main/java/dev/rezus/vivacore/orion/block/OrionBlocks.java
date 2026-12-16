@@ -62,6 +62,11 @@ public final class OrionBlocks {
     public static final DeferredBlock<CodeTerminalBlock> CODE_TERMINAL = VivaRegistries.BLOCKS.register("code_terminal",
             () -> new CodeTerminalBlock(metalShaped()));
 
+    /** Сейсмодатчик ОРИОНа: ставят машины, пока стоит — армия слышит игроков под землёй (army.Seismic). */
+    public static final DeferredBlock<dev.rezus.vivacore.army.SeismicSensorBlock> SEISMIC_SENSOR = VivaRegistries.BLOCKS.register("seismic_sensor",
+            () -> new dev.rezus.vivacore.army.SeismicSensorBlock(metalShaped().strength(3f, 6f).lightLevel(s -> 5)));
+    public static final DeferredItem<BlockItem> SEISMIC_SENSOR_ITEM = VivaRegistries.ITEMS.registerSimpleBlockItem(SEISMIC_SENSOR);
+
     // --- предметы блоков ---
     public static final DeferredItem<BlockItem> HULL_PANEL_ITEM = item(HULL_PANEL);
     public static final DeferredItem<BlockItem> HULL_PANEL_BURNT_ITEM = item(HULL_PANEL_BURNT);

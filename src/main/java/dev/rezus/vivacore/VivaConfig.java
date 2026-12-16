@@ -20,7 +20,7 @@ public final class VivaConfig {
                 .comment("Сколько игроков может жить в одном доме")
                 .defineInRange("maxMembers", 2, 1, 16);
         HOME_COMMAND_PERMISSION = BUILDER
-                .comment("Уровень прав для /viva home (2 = оператор)")
+                .comment("Уровень прав для /viva admin home (2 = оператор)")
                 .defineInRange("commandPermissionLevel", 2, 0, 4);
         BUILDER.pop();
     }
@@ -149,6 +149,18 @@ public final class VivaConfig {
     private static final ModConfigSpec.DoubleValue[] tacD = new ModConfigSpec.DoubleValue[16];
     private static final ModConfigSpec.IntValue[] tacI = new ModConfigSpec.IntValue[10];
     private static final ModConfigSpec.BooleanValue[] tacB = new ModConfigSpec.BooleanValue[6];
+    /** Наводка (army.tactics.farAggro, spotter, seismic, siege), команда /viva test army, вертолёт-босс (army.gunship_boss). */
+    private static ModConfigSpec.BooleanValue farAggro, seismicDeploy, testSpotter;
+    private static ModConfigSpec.DoubleValue farAggroRange, spotHover, spotSpeed, spotShare, spotLose, spotAcquire,
+            seisRadius, seisShare, seisSpacing, siegeRetreat, testDistance,
+            gunMissileDamage, gunMissilePower, gunMissileSpeed, gunMissileTurn, gunBombPower, gunRunHeight, gunRunLength,
+            gunCruise, gunShipPadding, gunBossBar, gunMissileRange;
+    private static ModConfigSpec.IntValue seisCooldown, siegeDrop, testMarkSeconds, gunMissileCooldown, gunMissileCount,
+            gunMissileLifetime, gunRunCooldown, gunBombs, gunBombGap, gunBombFuse, gunShaftInterval, spotMarkTicks;
+    private static ModConfigSpec.ConfigValue<java.util.List<? extends String>> breachMachines, testSquad;
+    private static ModConfigSpec.BooleanValue infAntiAir;
+    private static ModConfigSpec.DoubleValue infRange, infDamage, infSpeed, infTurn, infSporeAlert, infFollow;
+    private static ModConfigSpec.IntValue infCooldown, infShooters;
     private static final ModConfigSpec.DoubleValue[] titanD = new ModConfigSpec.DoubleValue[19];
     private static final ModConfigSpec.IntValue[] titanI = new ModConfigSpec.IntValue[11];
 
@@ -163,6 +175,7 @@ public final class VivaConfig {
             case TANK -> new double[] {16, 100, 1, 1, 1.0, 2.2};
             case SWARM -> new double[] {2, 10, 1, 1, 0.0, 1.0};
             case TITAN -> new double[] {4, 30, 8, 2, 2.5, 3.0}; // пулемёт титана по летящим
+            case GUNSHIP -> new double[] {4, 24, 8, 2, 3.0, 3.5}; // очередь вертолёта-босса по наземным и летящим
             case NONE -> new double[] {0, 100, 1, 1, 0.0, 1.0};
         };
         return v[i];
@@ -171,7 +184,7 @@ public final class VivaConfig {
     static {
         BUILDER.comment("Армия ОРИОНа").push("army");
         ARMY_ENABLED = BUILDER
-                .comment("Армия включена: тревога растёт и приходят волны (выключено до стадий; /viva army on|off)")
+                .comment("Армия включена: тревога растёт и приходят волны (выключено до стадий; /viva admin army on|off)")
                 .define("enabled", false);
         ARMY_PATROL_RADIUS = BUILDER
                 .comment("Радиус патруля вокруг точки появления, блоки")
@@ -213,8 +226,8 @@ public final class VivaConfig {
                 .defineInRange("spawnDistance", 28.0, 8.0, 96.0);
         String[][] waves = {null,
                 {"scout_drone*2"},
-                {"swarm_unit", "infantry_light*2"},
-                {"helicopter|mech_walker", "infantry_light"},
+                {"swarm_unit", "infantry_light*2", "spotter_drone"},
+                {"helicopter|mech_walker", "infantry_light", "spotter_drone"},
                 {"tank", "mech_walker"}};
         for (int level = 1; level <= 4; level++) {
             ARMY_WAVES[level] = BUILDER
@@ -327,10 +340,37 @@ public final class VivaConfig {
         BUILDER.comment("Пробой: штурмовик и мех, не видя цель за стеной, закладывают заряд (только при vivaArmyGriefing;",
                 "взрыв проходит через ExplosionEvent — приваты его чистят)").push("breach");
         tacI[4] = BUILDER.comment("Цель за стеной столько тиков — закладывает заряд").defineInRange("delayTicks", 100, 20, 2400);
-        tacI[5] = BUILDER.comment("Запал, тики").defineInRange("fuseTicks", 30, 1, 200);
+        tacI[5] = BUILDER.comment("Запал, тики (машина успевает отойти)").defineInRange("fuseTicks", 60, 1, 200);
         tacI[6] = BUILDER.comment("Перезарядка, тики").defineInRange("cooldownTicks", 300, 20, 12000);
         tacD[9] = BUILDER.comment("Цель не дальше этого, блоки").defineInRange("range", 12.0, 2.0, 64.0);
         tacD[10] = BUILDER.comment("Сила взрыва (TNT = 4)").defineInRange("power", 2.5, 0.5, 8.0);
+        breachMachines = BUILDER.comment("Кто закладывает заряды (id машин)").defineListAllowEmpty("machines",
+                java.util.List.of("infantry_heavy", "mech_walker", "infantry_light", "infantry_heavy_infected", "mech_walker_infected"), () -> "infantry_heavy", o -> o instanceof String);
+        siegeRetreat = BUILDER.comment("Заложив заряд, машина отходит на столько блоков и ждёт взрыва").defineInRange("retreatDistance", 8.0, 2.0, 32.0);
+        siegeDrop = BUILDER.comment("Осада подземного игрока: машины спрыгивают в пробитую шахту с такой высоты без урона, блоки")
+                .defineInRange("dropHeight", 16, 3, 64);
+        BUILDER.pop();
+        BUILDER.comment("Удар издалека: машина сразу знает, кто и откуда стрелял, и сообщает своим (ванильные мобы на удар вне",
+                "обзора не реагируют — машины ОРИОНа опаснее)").push("farAggro");
+        farAggro = BUILDER.define("enabled", true);
+        farAggroRange = BUILDER.comment("Своим в этом радиусе от подбитой машины, блоки").defineInRange("range", 96.0, 0.0, 256.0);
+        BUILDER.pop();
+        BUILDER.comment("Дрон-наводчик «Хатиса»: висит над игроком выше досягаемости меча (с прыжка и с двух блоков:",
+                "2 + 1,25 + 1,62 + 3 ≈ 7,9 блока), пока он жив — армия знает, где игрок").push("spotter");
+        spotHover = BUILDER.comment("Высота над ногами игрока, блоки (под крышей и под землёй — над поверхностью над ним)").defineInRange("hoverHeight", 9.0, 3.0, 64.0);
+        spotSpeed = BUILDER.comment("Скорость, блоки за тик").defineInRange("speed", 0.8, 0.1, 4.0);
+        spotShare = BUILDER.comment("Сообщает машинам в этом радиусе от игрока, блоки").defineInRange("shareRange", 96.0, 8.0, 256.0);
+        spotAcquire = BUILDER.comment("Берёт под наблюдение игрока в этом радиусе (прямая видимость), блоки").defineInRange("acquireRange", 48.0, 4.0, 256.0);
+        spotLose = BUILDER.comment("Теряет игрока дальше этого, блоки").defineInRange("loseRange", 128.0, 8.0, 512.0);
+        spotMarkTicks = BUILDER.comment("Метка держится столько тиков после последнего сообщения").defineInRange("markTicks", 100, 20, 2400);
+        BUILDER.pop();
+        BUILDER.comment("Сейсмодатчик ОРИОНа: пока стоит, машины знают, где игроки под землёй в его радиусе. Машина ставит его сама,",
+                "если её цель ушла под землю").push("seismic");
+        seisRadius = BUILDER.comment("Слышит игроков под землёй в этом радиусе, блоки").defineInRange("radius", 64.0, 8.0, 256.0);
+        seisShare = BUILDER.comment("Сообщает машинам в этом радиусе от игрока, блоки").defineInRange("shareRange", 96.0, 8.0, 256.0);
+        seismicDeploy = BUILDER.comment("Машины ставят датчик сами").define("deploy", true);
+        seisCooldown = BUILDER.comment("Машина ставит датчик не чаще, тики").defineInRange("deployCooldownTicks", 1200, 20, 72000);
+        seisSpacing = BUILDER.comment("Не ставит, если другой датчик ближе этого, блоки").defineInRange("spacing", 48.0, 4.0, 256.0);
         BUILDER.pop();
         BUILDER.comment("Адаптация: ОРИОН запоминает, чем игрок бьёт машины, и меняет манеру боя против него").push("doctrine");
         tacB[5] = BUILDER.define("enabled", true);
@@ -343,6 +383,49 @@ public final class VivaConfig {
         tacD[14] = BUILDER.comment("Против подрывника фланги шире во столько раз").defineInRange("spreadFactor", 1.6, 1.0, 4.0);
         tacD[15] = BUILDER.comment("Шаг уклонения против стрелка, блоки").defineInRange("strafeStep", 4.0, 1.0, 16.0);
         BUILDER.pop();
+        BUILDER.pop();
+
+        BUILDER.comment("Заражение воюет так же: машины и мобы Spore слышат удар издалека и сбивают летящих споровыми снарядами",
+                "(сбивают с элитр, глушат транспорт — как ЭМИ ОРИОНа)").push("infection_tactics");
+        infAntiAir = BUILDER.comment("Споровые снаряды по летящим").define("antiAir", true);
+        infRange = BUILDER.comment("Стреляют по летящему игроку не дальше, блоки").defineInRange("antiAirRange", 32.0, 4.0, 128.0);
+        infCooldown = BUILDER.comment("Каждый стрелок — не чаще, тики").defineInRange("antiAirCooldownTicks", 100, 10, 2400);
+        infShooters = BUILDER.comment("Стрелков на одного летящего игрока за секунду").defineInRange("antiAirShooters", 3, 1, 32);
+        infDamage = BUILDER.comment("Урон спорового снаряда").defineInRange("sporeDamage", 3.0, 0.0, 100.0);
+        infSpeed = BUILDER.comment("Скорость снаряда, блоки за тик").defineInRange("sporeSpeed", 0.9, 0.1, 5.0);
+        infTurn = BUILDER.comment("Поворот к цели за тик, градусы").defineInRange("sporeTurnDegrees", 10.0, 0.0, 180.0);
+        infSporeAlert = BUILDER.comment("Моб Spore, которого ударили издалека, поднимает мобов Spore в этом радиусе, блоки (0 — нет)").defineInRange("sporeAlertRange", 64.0, 0.0, 256.0);
+        infFollow = BUILDER.comment("Поднятым мобам Spore дальность преследования увеличивается на столько блоков").defineInRange("sporeFollowBonus", 64.0, 0.0, 256.0);
+        BUILDER.pop();
+
+        BUILDER.comment("Команда /viva test army <игрок> <сколько> [машина]: отряд на поверхности идёт к игроку").push("test");
+        testDistance = BUILDER.comment("Отряд появляется на таком расстоянии от игрока, блоки").defineInRange("distance", 40.0, 8.0, 128.0);
+        testSquad = BUILDER.comment("Состав по кругу, если машина не указана").defineListAllowEmpty("squad",
+                java.util.List.of("infantry_light", "infantry_heavy", "infantry_light", "sniper", "mech_walker"), () -> "infantry_light", o -> o instanceof String);
+        testSpotter = BUILDER.comment("С отрядом прилетает дрон-наводчик").define("withSpotter", true);
+        testMarkSeconds = BUILDER.comment("Отряд знает, где игрок, столько секунд").defineInRange("markSeconds", 600, 10, 7200);
+        BUILDER.pop();
+
+        BUILDER.comment("Вертолёт-босс «Табит» (army.gunship — здоровье, скорость, очередь): ракеты, бомбёжка, против подземных и дирижаблей").push("gunship_boss");
+        gunCruise = BUILDER.comment("Высота полёта над землёй, блоки").defineInRange("cruiseHeight", 24.0, 6.0, 96.0);
+        gunMissileCooldown = BUILDER.comment("Ракеты: перезарядка, тики").defineInRange("missileCooldownTicks", 120, 10, 2400);
+        gunMissileCount = BUILDER.comment("Ракет за пуск").defineInRange("missileCount", 2, 1, 16);
+        gunMissileLifetime = BUILDER.comment("Время жизни ракеты, тики").defineInRange("missileLifetimeTicks", 140, 20, 1200);
+        gunMissileDamage = BUILDER.comment("Урон ракеты при прямом попадании").defineInRange("missileDamage", 8.0, 0.0, 1000.0);
+        gunMissilePower = BUILDER.comment("Сила взрыва ракеты (TNT = 4); в воде ракета взрывается сразу").defineInRange("missilePower", 2.5, 0.0, 8.0);
+        gunMissileSpeed = BUILDER.comment("Скорость ракеты, блоки за тик").defineInRange("missileSpeed", 1.2, 0.1, 10.0);
+        gunMissileTurn = BUILDER.comment("Поворот ракеты к цели за тик, градусы").defineInRange("missileTurnDegrees", 7.0, 0.0, 180.0);
+        gunMissileRange = BUILDER.comment("Дальность пуска, блоки").defineInRange("missileRange", 80.0, 4.0, 256.0);
+        gunRunCooldown = BUILDER.comment("Бомбёжка: заход по линии раз в столько тиков").defineInRange("bombRunCooldownTicks", 400, 20, 12000);
+        gunBombs = BUILDER.comment("Бомб за заход").defineInRange("bombsPerRun", 8, 1, 64);
+        gunBombGap = BUILDER.comment("Пауза между бомбами, тики").defineInRange("bombGapTicks", 4, 1, 40);
+        gunBombFuse = BUILDER.comment("Бомба взрывается через столько тиков после падения (1 с)").defineInRange("bombFuseTicks", 20, 1, 200);
+        gunBombPower = BUILDER.comment("Сила взрыва бомбы (TNT = 4; блоки ломает только при vivaArmyGriefing)").defineInRange("bombPower", 4.0, 0.0, 8.0);
+        gunRunHeight = BUILDER.comment("Высота захода над землёй, блоки").defineInRange("bombRunHeight", 20.0, 6.0, 96.0);
+        gunRunLength = BUILDER.comment("Длина захода (линия через цель), блоки").defineInRange("bombRunLength", 48.0, 8.0, 256.0);
+        gunShaftInterval = BUILDER.comment("Против игрока под землёй: бомба в одну точку над ним раз в столько тиков").defineInRange("shaftIntervalTicks", 40, 5, 1200);
+        gunShipPadding = BUILDER.comment("Против дирижабля (корабль Sable): кружит на таком расстоянии от его края, блоки").defineInRange("airshipPadding", 14.0, 2.0, 96.0);
+        gunBossBar = BUILDER.comment("Полоса здоровья видна игрокам в этом радиусе, блоки").defineInRange("bossBarRange", 96.0, 8.0, 512.0);
         BUILDER.pop();
 
         for (dev.rezus.vivacore.army.MachineType t : dev.rezus.vivacore.army.MachineType.values()) {
@@ -538,7 +621,7 @@ public final class VivaConfig {
     static {
         BUILDER.comment("Три постройки: жилой отсек у спавна, лаборатория ОРИОНа, место падения капсулы (тест 31)").push("structures");
         STRUCTURES_AUTO_PLACE = BUILDER.comment("Ставить постройки самому: отсек — при первом запуске мира, лабораторию и Нексус — когда",
-                "их область впервые загрузилась. false — только командой /viva sites place").define("autoPlace", true);
+                "их область впервые загрузилась. false — только командой /viva test sites place").define("autoPlace", true);
         STRUCTURES_DISTANCE = BUILDER.comment("Расстояние от спавна до лаборатории и до Нексуса, блоки").defineInRange("distance", 10000.0, 0.0, 1.0e6);
         STRUCTURES_ANGLE_SHIFT = BUILDER.comment("Поиск суши: сдвиг угла до ±, градусы").defineInRange("searchAngleDegrees", 20.0, 0.0, 180.0);
         STRUCTURES_ANGLE_STEP = BUILDER.comment("Поиск суши: шаг угла, градусы").defineInRange("searchAngleStepDegrees", 2.0, 0.1, 90.0);
@@ -799,7 +882,7 @@ public final class VivaConfig {
                         () -> "minecraft:nether_star", o -> o instanceof String);
         KNOWLEDGE_RECIPE_STAGES = BUILDER
                 .comment("Стадия по рецепту (задача 18): предмет без знания и без строки «id=стадия» не раньше самой поздней стадии",
-                        "ингредиентов своего самого раннего рецепта (рекурсивно). Строка мода — нижняя граница. Проверка: /viva knowledge dump")
+                        "ингредиентов своего самого раннего рецепта (рекурсивно). Строка мода — нижняя граница. Проверка: /viva admin knowledge dump")
                 .define("recipeStages", true);
         KNOWLEDGE_RECIPE_STAGE_ITERATIONS = BUILDER
                 .comment("Стадия по рецепту: сколько проходов по рецептам самое большее (длина самой длинной цепочки крафта)")
@@ -851,7 +934,7 @@ public final class VivaConfig {
                 .comment("«Кристалл памяти» расходуется при изучении; false — остаётся пустым")
                 .define("crystalConsumed", true);
         KNOWLEDGE_COMMAND_PERMISSION = BUILDER
-                .comment("Уровень прав для /viva knowledge status, list, grant, revoke, page")
+                .comment("Уровень прав для /viva admin knowledge status, list, grant, revoke, page")
                 .defineInRange("commandPermissionLevel", 2, 0, 4);
         KNOWLEDGE_RESULT_SLOTS = BUILDER
                 .comment("Слоты готового продукта в меню модов: неизвестный предмет из них не забрать. Полное имя класса слота;",
@@ -892,7 +975,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.IntValue SPRING_DAYS, SPRING_RADIUS, SPRING_GROWTH_TRIES;
 
     static {
-        BUILDER.comment("Ивенты по командам: /viva event start | stop | list").push("events");
+        BUILDER.comment("Ивенты по командам: /viva admin event start | stop | list").push("events");
         EVENTS_COMMAND_PERMISSION = BUILDER.comment("Уровень прав для команд").defineInRange("commandPermission", 2, 0, 4);
         EVENTS_PAUSE_WHEN_EMPTY = BUILDER.comment("Таймеры стоят, пока на сервере нет ни одного игрока").define("pauseWhenEmpty", true);
         EVENTS_SLEEP_COUNTS = BUILDER.comment("Проспали ночь — таймеры идут вместе с солнцем. false — день всегда 20 минут игры").define("sleepCounts", true);
@@ -915,12 +998,12 @@ public final class VivaConfig {
         BOSS_DAYS = BUILDER.comment("Сколько дней на охоту по умолчанию").defineInRange("days", 5, 1, 365);
         BOSS_MIN_DISTANCE = BUILDER.comment("Не ближе к спавну, блоки").defineInRange("minDistance", 1500.0, 0.0, 1.0e6);
         BOSS_MAX_DISTANCE = BUILDER.comment("Не дальше от спавна, блоки").defineInRange("maxDistance", 3000.0, 0.0, 1.0e6);
-        BOSS_HOME_DISTANCE = BUILDER.comment("Не ближе к одобренным домам (/viva home), блоки").defineInRange("homeDistance", 200.0, 0.0, 1.0e5);
+        BOSS_HOME_DISTANCE = BUILDER.comment("Не ближе к одобренным домам (/viva admin home), блоки").defineInRange("homeDistance", 200.0, 0.0, 1.0e5);
         BOSS_ANNOUNCE = BUILDER.comment("Что сообщить всем: COORDS — координаты, DIRECTION — сторона света и примерное расстояние от спавна").defineEnum("announce", dev.rezus.vivacore.events.BossHuntEvent.Announce.COORDS);
         BOSS_GLOWING = BUILDER.comment("Босс светится контуром").define("glowing", true);
         BOSS_TYPES = BUILDER.comment("Типы боссов, по строке на тип: «имя=сущность|множитель здоровья» и, если нужна своя награда, «|таблица лута».",
                 "Сущность — любая по id, из любого мода. Награда по умолчанию — vivacore:events/boss. Ваниль не даёт здоровья больше 1024").defineListAllowEmpty("types",
-                java.util.List.of("core_guardian=vivacore:core_guardian|2.5", "ravager=minecraft:ravager|6", "mech_titan=vivacore:mech_titan|1"), () -> "ravager=minecraft:ravager|6", o -> o instanceof String);
+                java.util.List.of("core_guardian=vivacore:core_guardian|2.5", "ravager=minecraft:ravager|6", "mech_titan=vivacore:mech_titan|1", "gunship=vivacore:gunship|1"), () -> "ravager=minecraft:ravager|6", o -> o instanceof String);
         BUILDER.pop();
 
         BUILDER.comment("Кровавая луна: во сколько раз сильнее враждебные мобы, появившиеся этой ночью").push("bloodmoon");
@@ -1044,7 +1127,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.IntValue SHOP_SYNC_SECONDS;
 
     static {
-        BUILDER.comment("Магазин: ряд творческих автоматов Numismatics (/viva shop place). Товар, закрытый знаниями выше",
+        BUILDER.comment("Магазин: ряд творческих автоматов Numismatics (/viva admin shop place). Товар, закрытый знаниями выше",
                 "стадии сервера, не продаётся (автомат пустой)").push("shop");
         SHOP_ENTRIES = BUILDER.comment("Строка: режим|предмет|штук за сделку|цена в шпорах|сделок на игрока в игровой день (0 — без лимита).",
                         "sell — автомат продаёт игроку, buy — покупает у игрока (источник денег).",
@@ -1137,6 +1220,55 @@ public final class VivaConfig {
     }
 
     // тактика армии (номера в «09 Тесты» нет — TacticsGameTests)
+    public static boolean infectionAntiAir() { return SPEC.isLoaded() ? infAntiAir.get() : infAntiAir.getDefault(); }
+    public static double infectionRange() { return d(infRange); }
+    public static int infectionCooldown() { return i(infCooldown); }
+    public static int infectionShooters() { return i(infShooters); }
+    public static double infectionDamage() { return d(infDamage); }
+    public static double infectionSpeed() { return d(infSpeed); }
+    public static double infectionTurn() { return d(infTurn); }
+    public static double infectionSporeAlert() { return d(infSporeAlert); }
+    public static double infectionFollowBonus() { return d(infFollow); }
+    public static boolean tacticsFarAggro() { return SPEC.isLoaded() ? farAggro.get() : farAggro.getDefault(); }
+    public static double tacticsFarAggroRange() { return d(farAggroRange); }
+    public static java.util.List<? extends String> tacticsBreachMachines() { return c(breachMachines); }
+    public static double tacticsSiegeRetreat() { return d(siegeRetreat); }
+    public static int tacticsSiegeDrop() { return i(siegeDrop); }
+    public static double spotterHover() { return d(spotHover); }
+    public static double spotterSpeed() { return d(spotSpeed); }
+    public static double spotterShare() { return d(spotShare); }
+    public static double spotterAcquire() { return d(spotAcquire); }
+    public static double spotterLose() { return d(spotLose); }
+    public static int spotterMarkTicks() { return i(spotMarkTicks); }
+    public static double seismicRadius() { return d(seisRadius); }
+    public static double seismicShare() { return d(seisShare); }
+    public static boolean seismicDeploy() { return SPEC.isLoaded() ? seismicDeploy.get() : seismicDeploy.getDefault(); }
+    public static int seismicCooldown() { return i(seisCooldown); }
+    public static double seismicSpacing() { return d(seisSpacing); }
+    public static double testDistance() { return d(testDistance); }
+    public static java.util.List<? extends String> testSquad() { return c(testSquad); }
+    public static boolean testSpotter() { return SPEC.isLoaded() ? testSpotter.get() : testSpotter.getDefault(); }
+    public static int testMarkSeconds() { return i(testMarkSeconds); }
+    public static double gunshipCruise() { return d(gunCruise); }
+    public static int gunshipMissileCooldown() { return i(gunMissileCooldown); }
+    public static int gunshipMissileCount() { return i(gunMissileCount); }
+    public static int gunshipMissileLifetime() { return i(gunMissileLifetime); }
+    public static double gunshipMissileDamage() { return d(gunMissileDamage); }
+    public static double gunshipMissilePower() { return d(gunMissilePower); }
+    public static double gunshipMissileSpeed() { return d(gunMissileSpeed); }
+    public static double gunshipMissileTurn() { return d(gunMissileTurn); }
+    public static double gunshipMissileRange() { return d(gunMissileRange); }
+    public static int gunshipRunCooldown() { return i(gunRunCooldown); }
+    public static int gunshipBombs() { return i(gunBombs); }
+    public static int gunshipBombGap() { return i(gunBombGap); }
+    public static int gunshipBombFuse() { return i(gunBombFuse); }
+    public static double gunshipBombPower() { return d(gunBombPower); }
+    public static double gunshipRunHeight() { return d(gunRunHeight); }
+    public static double gunshipRunLength() { return d(gunRunLength); }
+    public static int gunshipShaftInterval() { return i(gunShaftInterval); }
+    public static double gunshipShipPadding() { return d(gunShipPadding); }
+    public static double gunshipBossBar() { return d(gunBossBar); }
+
     public static boolean tacticsFlank() { return SPEC.isLoaded() ? tacB[0].get() : tacB[0].getDefault(); }
     public static double tacticsFlankStandoff() { return d(tacD[0]); }
     public static double tacticsFlankSpacing() { return d(tacD[1]); }

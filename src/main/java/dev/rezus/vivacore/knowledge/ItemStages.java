@@ -72,7 +72,7 @@ public final class ItemStages {
         return stage;
     }
 
-    /** Откуда стадия — для /viva knowledge dump. */
+    /** Откуда стадия — для /viva admin knowledge dump. */
     public static String sourceOf(Item item) {
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
         Parsed p = parsed();

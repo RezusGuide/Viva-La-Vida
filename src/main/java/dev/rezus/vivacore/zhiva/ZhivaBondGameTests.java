@@ -122,14 +122,14 @@ public final class ZhivaBondGameTests {
         h.succeed();
     }
 
-    /** /viva event delay: запуск откладывается и сохраняется командой. */
+    /** /viva admin event delay: запуск откладывается и сохраняется командой. */
     @GameTest(template = "empty", batch = "zhiva_bond")
     public static void eventDelayScheduled(GameTestHelper h) {
         var server = h.getLevel().getServer();
         EventData data = EventData.get(server);
         int before = data.pending().size();
         EventManager.delay(server, EventKind.SPRING, "2", 5);
-        var added = data.pending().stream().filter(p -> p.command().equals("viva event start spring 2")).findFirst().orElse(null);
+        var added = data.pending().stream().filter(p -> p.command().equals("viva admin event start spring 2")).findFirst().orElse(null);
         check(h, data.pending().size() == before + 1 && added != null, "отложенный запуск записан");
         check(h, added.at() - server.overworld().getGameTime() == 5 * 1200L, "через 5 минут");
         data.unschedule(added);

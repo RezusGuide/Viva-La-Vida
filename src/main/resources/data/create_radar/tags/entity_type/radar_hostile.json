@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "vivacore:scout_drone",
+    "vivacore:scout_drone_infected",
+    "vivacore:infantry_light",
+    "vivacore:infantry_light_infected",
+    "vivacore:infantry_heavy",
+    "vivacore:infantry_heavy_infected",
+    "vivacore:sniper",
+    "vivacore:mech_walker",
+    "vivacore:mech_walker_infected",
+    "vivacore:tank",
+    "vivacore:helicopter",
+    "vivacore:swarm_unit",
+    "vivacore:core_guardian",
+    "vivacore:mech_titan",
+    "vivacore:spotter_drone",
+    "vivacore:gunship"
+  ]
+}

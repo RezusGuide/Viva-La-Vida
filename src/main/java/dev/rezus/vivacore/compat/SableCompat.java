@@ -73,6 +73,34 @@ public final class SableCompat {
         }
     }
 
+    private static Method tracking, boxMethod, mojangMethod;
+
+    /**
+     * Корабль Sable (дирижабль, самолёт из блоков), на котором стоит или едет entity: его габариты в мире, иначе null.
+     * API: SableCompanion#getTrackingOrVehicleSubLevel(Entity) → SubLevelAccess#boundingBox() → BoundingBox3dc#toMojang().
+     * Номера в «09 Тесты» нет — GunshipGameTests (без Sable — всегда null).
+     */
+    @javax.annotation.Nullable
+    public static net.minecraft.world.phys.AABB shipBox(net.minecraft.world.entity.Entity entity) {
+        if (!ready()) return null;
+        try {
+            if (tracking == null) {
+                ClassLoader cl = SableCompat.class.getClassLoader();
+                // методы — у интерфейсов: классы реализаций Sable могут быть непубличными
+                tracking = Class.forName(COMPANION_CLASS, true, cl).getMethod("getTrackingOrVehicleSubLevel", net.minecraft.world.entity.Entity.class);
+                boxMethod = Class.forName("dev.ryanhcode.sable.companion.SubLevelAccess", true, cl).getMethod("boundingBox");
+                mojangMethod = Class.forName("dev.ryanhcode.sable.companion.math.BoundingBox3dc", true, cl).getMethod("toMojang");
+            }
+            Object sub = tracking.invoke(companion, entity);
+            if (sub == null) return null;
+            Object box = boxMethod.invoke(sub);
+            Object aabb = mojangMethod.invoke(box);
+            return aabb instanceof net.minecraft.world.phys.AABB a ? a : null;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            return null;
+        }
+    }
+
     /** Для тестов: API Sable найдено. */
     public static boolean available() {
         return ready();

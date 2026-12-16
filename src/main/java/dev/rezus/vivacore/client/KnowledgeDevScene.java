@@ -47,8 +47,8 @@ final class KnowledgeDevScene {
                 p.teleportTo(p.serverLevel(), base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0, 20);
                 command(p, "time set noon");
                 command(p, "weather clear");
-                command(p, "viva stage set 1");
-                command(p, "viva knowledge revoke @p all");
+                command(p, "viva admin stage set 1");
+                command(p, "viva admin knowledge revoke @p all");
                 p.getInventory().clearContent();
                 Item[] items = {Items.CRAFTING_TABLE, Items.IRON_SWORD, Items.DIRT, Items.TORCH, Items.APPLE};
                 for (int i = 0; i < items.length; i++) p.getInventory().setItem(i, new ItemStack(items[i]));

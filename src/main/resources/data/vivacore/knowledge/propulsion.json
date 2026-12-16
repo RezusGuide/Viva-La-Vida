@@ -2,7 +2,6 @@
   "name": "vivacore.knowledge.propulsion",
   "stage": "ponimanie",
   "items": [
-    "createpropulsion:advanced_tilt_adapter",
     "createpropulsion:assembler_stick",
     "createpropulsion:auto_glue",
     "createpropulsion:cable",
@@ -37,7 +36,6 @@
     "createpropulsion:symmetric_copycat_wing_8",
     "createpropulsion:symmetric_wing",
     "createpropulsion:thruster",
-    "createpropulsion:tilt_adapter",
     "createpropulsion:toolgun",
     "createpropulsion:turpentine_bucket",
     "createpropulsion:unfinished_vector_core",

@@ -26,7 +26,7 @@ import net.minecraft.world.item.crafting.RecipeManager;
 public final class RecipeStages {
     private RecipeStages() {}
 
-    /** Откуда стадия предмета — для /viva knowledge dump. */
+    /** Откуда стадия предмета — для /viva admin knowledge dump. */
     public record Entry(int stage, String source) {}
 
     private static volatile Map<Item, Entry> derived = Map.of();

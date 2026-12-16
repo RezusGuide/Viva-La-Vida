@@ -18,7 +18,7 @@ public final class EventData extends SavedData {
 
     private final List<ActiveEvent> events = new ArrayList<>();
     private int nextId = 1;
-    /** Отложенные запуски (задача 19, п. 11): игровое время запуска → команда «viva event start …». */
+    /** Отложенные запуски (задача 19, п. 11): игровое время запуска → команда «viva admin event start …». */
     private final List<Pending> pending = new ArrayList<>();
 
     public record Pending(long at, String kind, String command) {}

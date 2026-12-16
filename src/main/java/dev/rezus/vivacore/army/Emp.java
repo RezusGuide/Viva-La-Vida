@@ -61,7 +61,8 @@ public final class Emp {
         return true;
     }
 
-    private static void jam(ServerLevel level, Entity e, long until) {
+    /** Заглушить до тика until (ЭМИ ОРИОНа, споры заражения). */
+    static void jam(ServerLevel level, Entity e, long until) {
         JAMMED.put(e.getUUID(), until);
         LEVELS.put(e.getUUID(), level);
     }
