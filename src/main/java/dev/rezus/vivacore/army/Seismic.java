@@ -119,13 +119,18 @@ public final class Seismic {
         return best;
     }
 
-    /** Поставить датчик у ног машины (или в точке): только в воздух над твёрдым блоком. @return место или null */
+    /**
+     * Поставить датчик у ног машины (или в точке): только в воздух над твёрдым блоком и не в зоне включённого щита
+     * (решение Батыра 16.12 — щит не пускает чужие постройки ОРИОНа). @return место или null
+     */
     @Nullable
     public static BlockPos place(ServerLevel level, BlockPos at) {
+        if (dev.rezus.vivacore.shield.Shields.covers(level, at)) return null;
         List<BlockPos> tries = new ArrayList<>();
         tries.add(at);
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (dx != 0 || dz != 0) tries.add(at.offset(dx, 0, dz));
         for (BlockPos p : tries) {
+            if (dev.rezus.vivacore.shield.Shields.covers(level, p)) continue;
             for (int dy = 1; dy >= -2; dy--) {
                 BlockPos q = p.above(dy);
                 if (level.getBlockState(q).canBeReplaced() && level.getFluidState(q).isEmpty()

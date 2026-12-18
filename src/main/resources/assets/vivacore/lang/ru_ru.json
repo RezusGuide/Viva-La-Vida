@@ -139,6 +139,8 @@
   "vivacore.army.test.failed": "Не нашлось места рядом с %s",
   "vivacore.army.test.cleared": "Убрано машин: %s",
   "vivacore.army.test.no_machine": "Нет машины «%s»",
+  "vivacore.army.heard.vehicle": "Гул двигателя слышно издалека — враги идут на звук!",
+  "vivacore.army.heard.air": "Тебя видно в небе — враги заметили!",
   "vivacore.army.wave.warning": "Вдали нарастает гул двигателей. ОРИОН высылает подкрепление.",
   "vivacore.army.command.on": "Армия ОРИОНа включена",
   "vivacore.army.command.off": "Армия ОРИОНа выключена",

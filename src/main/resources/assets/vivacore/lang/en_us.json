@@ -139,6 +139,8 @@
   "vivacore.army.test.failed": "No room found near %s",
   "vivacore.army.test.cleared": "Machines removed: %s",
   "vivacore.army.test.no_machine": "No machine \"%s\"",
+  "vivacore.army.heard.vehicle": "Your engine can be heard from afar — enemies are closing in!",
+  "vivacore.army.heard.air": "You are visible in the sky — enemies have spotted you!",
   "vivacore.army.wave.warning": "A drone of engines grows in the distance. ORION is sending reinforcements.",
   "vivacore.army.command.on": "ORION army enabled",
   "vivacore.army.command.off": "ORION army disabled",

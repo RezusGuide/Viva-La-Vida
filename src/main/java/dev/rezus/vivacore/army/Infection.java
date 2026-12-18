@@ -65,15 +65,20 @@ public final class Infection {
         int n = 0;
         for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(center, center).inflate(r), Factions::isSporeMob)) {
             if (!mob.isAlive() || mob.isNoAi()) continue;
-            var follow = mob.getAttribute(Attributes.FOLLOW_RANGE);
-            if (follow != null && VivaConfig.infectionFollowBonus() > 0) {
-                follow.addOrUpdateTransientModifier(new AttributeModifier(FOLLOW_BONUS, VivaConfig.infectionFollowBonus(),
-                        AttributeModifier.Operation.ADD_VALUE));
-            }
+            followBonus(mob);
             mob.setTarget(attacker);
             n++;
         }
         return n;
+    }
+
+    /** Мобу Spore — запас дальности преследования (иначе ванильный моб бросает цель за followRange). */
+    static void followBonus(Mob mob) {
+        var follow = mob.getAttribute(Attributes.FOLLOW_RANGE);
+        if (follow != null && VivaConfig.infectionFollowBonus() > 0) {
+            follow.addOrUpdateTransientModifier(new AttributeModifier(FOLLOW_BONUS, VivaConfig.infectionFollowBonus(),
+                    AttributeModifier.Operation.ADD_VALUE));
+        }
     }
 
     // ---------------------------------------------------------------- по летящим

@@ -159,6 +159,10 @@ public final class VivaConfig {
             gunMissileLifetime, gunRunCooldown, gunBombs, gunBombGap, gunBombFuse, gunShaftInterval, spotMarkTicks;
     private static ModConfigSpec.ConfigValue<java.util.List<? extends String>> breachMachines, testSquad;
     private static ModConfigSpec.BooleanValue infAntiAir;
+    /** Как враги замечают игрока по следу: перечисление в Perception. */
+    private static ModConfigSpec.BooleanValue percOn;
+    private static ModConfigSpec.DoubleValue percVehicle, percAir, percLoud, percShipSpeed;
+    private static ModConfigSpec.IntValue percMark, percNotice;
     private static ModConfigSpec.DoubleValue infRange, infDamage, infSpeed, infTurn, infSporeAlert, infFollow;
     private static ModConfigSpec.IntValue infCooldown, infShooters;
     private static final ModConfigSpec.DoubleValue[] titanD = new ModConfigSpec.DoubleValue[20];
@@ -388,8 +392,20 @@ public final class VivaConfig {
         BUILDER.pop();
         BUILDER.pop();
 
+        BUILDER.comment("Как враги (ОРИОН и заражение одинаково) замечают игрока сверх обычного зрения — по следу, раз в секунду").push("perception");
+        percOn = BUILDER.define("enabled", true);
+        percVehicle = BUILDER.comment("В летящем или едущем корабле (самолёт, вертолёт, дирижабль, мотоцикл Aeronautics) или на летящем транспорте:",
+                "гул двигателя слышно на столько блоков, без прямой видимости").defineInRange("vehicleHearRange", 96.0, 0.0, 512.0);
+        percAir = BUILDER.comment("На элитрах, реактивном ранце, в полёте: силуэт в небе видно на столько блоков (нужна прямая видимость)")
+                .defineInRange("airSightRange", 64.0, 0.0, 512.0);
+        percLoud = BUILDER.comment("Бежит или только что дрался: слышно на столько блоков сквозь стены").defineInRange("loudRange", 20.0, 0.0, 128.0);
+        percShipSpeed = BUILDER.comment("Корабль на земле «гудит», если едет быстрее, блоков в секунду").defineInRange("shipSpeed", 2.0, 0.0, 100.0);
+        percMark = BUILDER.comment("Заметившие знают, где игрок, столько тиков").defineInRange("markTicks", 100, 20, 12000);
+        percNotice = BUILDER.comment("Сообщение «вас слышно/видно» — не чаще, секунды").defineInRange("noticeSeconds", 60, 0, 3600);
+        BUILDER.pop();
+
         BUILDER.comment("Заражение воюет так же: машины и мобы Spore слышат удар издалека и сбивают летящих споровыми снарядами",
-                "(сбивают с элитр, глушат транспорт — как ЭМИ ОРИОНа)").push("infection_tactics");
+                "(сбивают с элитр; транспорт не глушат — пилоту урон)").push("infection_tactics");
         infAntiAir = BUILDER.comment("Споровые снаряды по летящим").define("antiAir", true);
         infRange = BUILDER.comment("Стреляют по летящему игроку не дальше, блоки").defineInRange("antiAirRange", 32.0, 4.0, 128.0);
         infCooldown = BUILDER.comment("Каждый стрелок — не чаще, тики").defineInRange("antiAirCooldownTicks", 100, 10, 2400);
@@ -1243,6 +1259,13 @@ public final class VivaConfig {
     }
 
     // тактика армии (номера в «09 Тесты» нет — TacticsGameTests)
+    public static boolean perceptionEnabled() { return SPEC.isLoaded() ? percOn.get() : percOn.getDefault(); }
+    public static double perceptionVehicleRange() { return d(percVehicle); }
+    public static double perceptionAirRange() { return d(percAir); }
+    public static double perceptionLoudRange() { return d(percLoud); }
+    public static double perceptionShipSpeed() { return d(percShipSpeed); }
+    public static int perceptionMarkTicks() { return i(percMark); }
+    public static int perceptionNoticeSeconds() { return i(percNotice); }
     public static boolean infectionAntiAir() { return SPEC.isLoaded() ? infAntiAir.get() : infAntiAir.getDefault(); }
     public static double infectionRange() { return d(infRange); }
     public static int infectionCooldown() { return i(infCooldown); }

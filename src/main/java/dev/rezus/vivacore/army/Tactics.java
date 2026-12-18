@@ -63,6 +63,15 @@ public final class Tactics {
     public static boolean airborne(Entity target, double height) {
         if (target instanceof Player p && (p.getAbilities().flying || p.isFallFlying())) return true;
         if (target instanceof LivingEntity l && l.isFallFlying()) return true;
+        // корабль Sable (самолёт, вертолёт, дирижабль): игрок стоит на его блоках — onGround, но летит, если под днищем
+        // корабля пусто (блоки корабля в основном мире не лежат — луч вниз их не видит)
+        var ship = dev.rezus.vivacore.compat.SableCompat.shipBox(target);
+        if (ship != null) {
+            Vec3 bottom = new Vec3(ship.getCenter().x, ship.minY - 0.1, ship.getCenter().z);
+            var under = target.level().clip(new ClipContext(bottom, bottom.subtract(0, height, 0), ClipContext.Block.COLLIDER,
+                    ClipContext.Fluid.ANY, target));
+            return under.getType() == HitResult.Type.MISS;
+        }
         Entity root = target.getRootVehicle();
         if (root.onGround() || root.isInWater() || root.isInLava()) return false;
         Vec3 from = root.position();

@@ -199,4 +199,56 @@ public final class IntelGameTests {
         inf.discard();
         h.succeed();
     }
+
+    /** Восприятие: на летящем транспорте слышно сквозь стены; бегущего — вблизи; идущего тихо — только глазами. */
+    @GameTest(template = AREA, batch = "intel_perception")
+    public static void perceptionBySignature(GameTestHelper h) {
+        // заражённая машина в каменной будке — прямой видимости нет
+        OrionMachine inf = machine(h, MachineType.INFANTRY_LIGHT_INFECTED, new BlockPos(1, 1, 1), true);
+        for (int x = 0; x <= 2; x++) for (int z = 0; z <= 2; z++) for (int y = 1; y <= 3; y++) {
+            if (x != 1 || z != 1 || y == 3) h.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+        }
+        ServerPlayer p = survivor(h, new BlockPos(10, 1, 12));
+        Perception.forget(p);
+        h.assertTrue(Perception.signature(p) == Perception.Signature.QUIET, "идёт — тихо: " + Perception.signature(p));
+        h.assertTrue(Perception.perceive(h.getLevel(), p) == 0 && !inf.isMarked(p), "тихого за стеной не замечают");
+        p.setSprinting(true);
+        h.assertTrue(Perception.signature(p) == Perception.Signature.LOUD, "бежит — шумно");
+        h.assertTrue(Perception.perceive(h.getLevel(), p) >= 1 && inf.isMarked(p), "бегущего слышно сквозь стену");
+        p.setSprinting(false);
+
+        ServerPlayer pilot = survivor(h, new BlockPos(8, 6, 8)); // над шаблоном — потолок из барьеров
+        net.minecraft.world.entity.vehicle.Boat boat = h.spawn(EntityType.BOAT, new BlockPos(8, 6, 8));
+        boat.setNoGravity(true);
+        pilot.startRiding(boat, true);
+        h.assertTrue(Tactics.airborne(pilot, VivaConfig.titanFlyingHeight()), "транспорт в воздухе — летит");
+        h.assertTrue(Perception.signature(pilot) == Perception.Signature.VEHICLE, "на летящем транспорте: " + Perception.signature(pilot));
+        h.assertTrue(Perception.perceive(h.getLevel(), pilot) >= 1 && inf.isMarked(pilot), "гул слышно без прямой видимости");
+        pilot.stopRiding();
+        boat.discard();
+
+        ServerPlayer glider = survivor(h, new BlockPos(6, 6, 10));
+        glider.startFallFlying();
+        h.assertTrue(Perception.signature(glider) == Perception.Signature.AIR, "на элитрах — в небе");
+        h.assertTrue(Perception.perceive(h.getLevel(), glider) == 0, "в будке силуэт не видно");
+        OrionMachine orion = machine(h, MachineType.INFANTRY_LIGHT, new BlockPos(10, 1, 2), true);
+        h.assertTrue(Perception.perceive(h.getLevel(), glider) >= 1 && orion.isMarked(glider), "ОРИОН на открытом месте видит силуэт");
+        inf.discard();
+        orion.discard();
+        h.succeed();
+    }
+
+    /** Под включённым щитом машины сейсмодатчик не ставят. */
+    @GameTest(template = AREA, batch = "intel_seismic_shield")
+    public static void seismicNotInShield(GameTestHelper h) {
+        BlockPos at = h.absolutePos(new BlockPos(6, 1, 7));
+        dev.rezus.vivacore.shield.Shields.set(h.getLevel(), at, 1);
+        BlockPos placed = Seismic.place(h.getLevel(), at);
+        dev.rezus.vivacore.shield.Shields.clear(h.getLevel(), at);
+        h.assertTrue(placed == null, "под щитом не поставил: " + placed);
+        BlockPos free = Seismic.place(h.getLevel(), at);
+        h.assertTrue(free != null, "без щита — ставит");
+        h.getLevel().setBlockAndUpdate(free, Blocks.AIR.defaultBlockState());
+        h.succeed();
+    }
 }
