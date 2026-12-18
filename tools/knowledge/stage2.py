@@ -612,3 +612,55 @@ def build(b, S):
        "Медь зеленеет под дождём. Что из неё ещё сделать?"),
       ("Copper Workshop", "Copper chains, lanterns, scaffolding, rain drums, a gong, wind chimes and holograms.",
        "Copper turns green in the rain. What else can be made of it?"))
+    # ===== моды уюта Батыра (17.12, задача 22 п. 4): еда, вино, праздники, зима =====
+    k("vinery", S, ["vinery:*"], ANY,
+      ("Виноделие", "Дикий виноград, лозы на шпалерах, давильня и бочки: вино зреет, пока ты занят другим.",
+       "У дороги растёт кислый виноград. Что, если дать ему постоять?"),
+      ("Winemaking", "Wild grapes, vines on trellises, a press and barrels: wine ripens while you are busy with other things.",
+       "Sour grapes grow by the road. What if you let them sit?"),
+      exclude=("vinery:chorus_wine",))
+    k("vinery_chorus", "samosoznanie", ["vinery:chorus_wine"], CRAFT,
+      ("Вино из хоруса", "Плоды Края в бочке: вино, от которого шаг уводит в сторону.", "Хорус тоже можно забродить?"),
+      ("Chorus Wine", "Fruit of the End in a barrel: a wine that makes your step slip aside.", "Can chorus ferment too?"))
+    k("herbal_brews", S, ["herbalbrews:*"], ANY,
+      ("Травяные отвары", "Чай, кофе и настои: сушить, заваривать, пить — у каждого свой эффект.",
+       "В поле растут травы с сильным запахом. Их можно заварить?"),
+      ("Herbal Brews", "Tea, coffee and infusions: dry, brew, drink — each has its own effect.",
+       "Herbs with a strong smell grow in the field. Can they be brewed?"))
+    k("pantry", S, ["pantry:*"], ANY,
+      ("Кладовая", "Закуски и напитки на каждый день: из того, что уже лежит в сундуке.",
+       "Опять хлеб и печёная картошка. Есть ли что-то повкуснее?"),
+      ("Pantry", "Snacks and drinks for every day, from what is already in the chest.",
+       "Bread and baked potatoes again. Is there anything tastier?"))
+    k("holiday_decor", S, ["mcwholidays:*", "fairylights:*"], BLOCK,
+      ("Праздничный дом", "Гирлянды, фонарики, ёлочные игрушки и подарки: дом, в который хочется вернуться.",
+       "Стены есть, крыша есть. Чего-то не хватает для праздника."),
+      ("A Festive Home", "Garlands, fairy lights, ornaments and presents: a home you want to come back to.",
+       "There are walls and a roof. Something is missing for a celebration."))
+    k("winter_fun", S, ["snowyspirit:*", "winteroverhaul:*"], ANY,
+      ("Зимние забавы", "Сани, имбирные пряники, шарфы, шапки и коньки: зима не только для того, чтобы мёрзнуть.",
+       "Снега по колено. Можно ли из него сделать что-то весёлое?"),
+      ("Winter Fun", "Sleds, gingerbread, scarves, hats and skates: winter is not only for freezing.",
+       "The snow is knee-deep. Can you make something fun of it?"),
+      exclude=("snowyspirit:createdieselgenerators/*", "snowyspirit:spore/*"))
+    k("jackpot", S, ["jackpot:*"], BLOCK,
+      ("Казино", "Игровые автоматы, плинко, бильярд и карты: фишки приходят и уходят.",
+       "Монеты есть, а потратить негде. Может, рискнуть?"),
+      ("Casino", "Slot machines, plinko, pool and cards: chips come and go.",
+       "You have coins and nowhere to spend them. Maybe take a chance?"),
+      # корень (из золотой руды), фишки, контракты и билеты даёт мир и Дилер — без знания, открыты стадией 2 (itemStages);
+      # иначе бревно «avarice» (корень + брёвна) не изучить: его ингредиент закрыт тем же знанием
+      exclude=tuple("jackpot:" + i for i in ("root_of_all_evil", "chip", "bit", "life_chip", "contract", "contract_egg",
+                                             "lucky_ticket", "mulligan_ticket", "dealer_spawn_egg")))
+    LS = "dragnlivestock:"
+    k("livestock_tools", S, [LS + t for t in ("gender_test_strip", "male_gender_test_strip", "female_gender_test_strip", "utility_knife",
+                                              "spindle", "mount_key", "mount_registry", "coat_oscillator", "marking_oscillator",
+                                              "breed_oscillator", "vara", "animal_crate", "mane_scissors", "tail_scissors",
+                                              "magnifying_glass", "light_horse_armor_smithing_template")]
+      + [LS + "*_horse_armor", LS + "*saddle*"], CRAFT,
+      ("Скотный двор", "Тесты пола, лупа, ножницы для гривы, сёдла и конская броня: стадо растёт, если за ним смотреть.",
+       "Коровы разные: одна даёт больше молока, другая быстрее растёт. Как их различить?"),
+      ("Livestock Yard", "Gender tests, a magnifying glass, mane scissors, saddles and horse armor: a herd grows if you look after it.",
+       "The cows are different: one gives more milk, another grows faster. How do you tell them apart?"),
+      exclude=(LS + "*netherite_horse_armor",))  # незерит — стадия 3 по рецепту
+

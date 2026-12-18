@@ -1,0 +1,59 @@
+{
+  "name": "vivacore.knowledge.herbal_brews",
+  "stage": "pervye_shagi",
+  "items": [
+    "herbalbrews:black_tea",
+    "herbalbrews:black_tea_leaf_block",
+    "herbalbrews:cauldron",
+    "herbalbrews:coffee",
+    "herbalbrews:coffee_beans",
+    "herbalbrews:copper_tea_kettle",
+    "herbalbrews:dried_black_tea",
+    "herbalbrews:dried_green_tea",
+    "herbalbrews:dried_green_tea_leaf_block",
+    "herbalbrews:dried_oolong_tea",
+    "herbalbrews:dried_out_green_tea_leaf_block",
+    "herbalbrews:flask",
+    "herbalbrews:green_tea",
+    "herbalbrews:green_tea_leaf",
+    "herbalbrews:green_tea_leaf_block",
+    "herbalbrews:herbal_infusion",
+    "herbalbrews:herbalbrews_banner",
+    "herbalbrews:hibiscus",
+    "herbalbrews:hibiscus_tea",
+    "herbalbrews:jug",
+    "herbalbrews:lavender",
+    "herbalbrews:lavender_blossom",
+    "herbalbrews:lavender_tea",
+    "herbalbrews:milk_coffee",
+    "herbalbrews:mixed_tea_leaf_block",
+    "herbalbrews:oolong_tea",
+    "herbalbrews:oolong_tea_leaf_block",
+    "herbalbrews:rooibos_leaf",
+    "herbalbrews:rooibos_tea",
+    "herbalbrews:stove",
+    "herbalbrews:tea_blossom",
+    "herbalbrews:tea_kettle",
+    "herbalbrews:tea_leaf_crate",
+    "herbalbrews:top_hat",
+    "herbalbrews:wild_coffee_plant",
+    "herbalbrews:wild_rooibos_plant",
+    "herbalbrews:wild_yerba_mate_plant",
+    "herbalbrews:witch_hat",
+    "herbalbrews:yerba_mate_leaf",
+    "herbalbrews:yerba_mate_tea"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.herbal_brews.hint",
+  "text": "vivacore.knowledge.herbal_brews.text"
+}

@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.vinery_chorus",
+  "stage": "samosoznanie",
+  "items": [
+    "vinery:chorus_wine"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.vinery_chorus.hint",
+  "text": "vivacore.knowledge.vinery_chorus.text"
+}

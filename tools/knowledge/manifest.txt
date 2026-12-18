@@ -166,8 +166,10 @@ hc_pottery
 hc_seating
 hc_storage
 hc_tables
+herbal_brews
 high_seas
 hiveminds
+holiday_decor
 home_decor
 horses
 hydraulics
@@ -185,6 +187,7 @@ iron_building
 iron_tools
 irradiation
 item_vault
+jackpot
 jet_engines
 lead
 lead_metal
@@ -193,6 +196,7 @@ levitite
 library
 liquid_enchanting
 liquid_xp
+livestock_tools
 ln_cultists
 ln_executioners
 ln_furnace
@@ -231,6 +235,7 @@ ore_processing
 orion_machines
 packaging
 pancakes
+pantry
 paxels
 physics_assembly
 pig
@@ -323,12 +328,15 @@ trophies
 turtle
 uranium
 village_crafts
+vinery
+vinery_chorus
 viva_shield
 viva_shield_heavy
 walkers
 water_wheel
 wheels
 windmill
+winter_fun
 wither
 wither_skeleton
 wooden_tools

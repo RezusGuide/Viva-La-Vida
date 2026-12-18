@@ -32,7 +32,9 @@ MOB = [{"type": "look"}, {"type": "pickup"}]                             # мо�
 
 # как knowledge.naturalItems в VivaConfig — предметы без таблицы добычи (код моба, рамка, модификатор добычи)
 NATURAL_ITEMS = {"minecraft:nether_star", "minecraft:dragon_egg", "minecraft:dragon_head", "minecraft:dragon_breath",
-                 "minecraft:elytra", "minecraft:powder_snow_bucket", "farmersdelight:straw", "rusticdelight:calamari"}
+                 "minecraft:elytra", "minecraft:powder_snow_bucket", "farmersdelight:straw", "rusticdelight:calamari",
+                 # задача 22: Jackpot — корень из золотой руды (код), фишки и контракты у Дилера; дикий виноград Vinery — с кустов
+                 "jackpot:root_of_all_evil", "jackpot:chip", "jackpot:life_chip", "jackpot:contract", "jackpot:lucky_ticket", "jackpot:mulligan_ticket", "vinery:red_grape", "vinery:savanna_grapes_red", "vinery:savanna_grapes_white", "vinery:taiga_grapes_red", "vinery:taiga_grapes_white", "vinery:jungle_grapes_red", "vinery:jungle_grapes_white"}
 
 
 class Registry:

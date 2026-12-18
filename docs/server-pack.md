@@ -68,3 +68,39 @@ reeses-sodium-options, rolling-tones, skinlayers3d, sodium, sodium-extra, sounds
   `docs/plan-check.md`, раздел 4.
 - Create: Octo Arms 2.0.0-beta.159 (`tentaworks`, MIT) — в клиенте и на сервере (нужен обеим сторонам), добавлен вручную
   16.12 (скачал Батыр): Prism о нём не знает. Сервер полной сборки с ним стартует без ошибок мода.
+
+## Задача 22 (18.12): моды уюта Батыра от 17.12 — на сервер
+
+Все 11 — контентные (`side = "BOTH"`, свои блоки, предметы, сущности, рецепты), без них на сервере игроки не зайдут.
+Положены в `сервер/mods`, их общие конфиги (`*-common`, `jackpot-server`) — в `сервер/config` (копии из клиента).
+Список модов «только клиент» выше не изменился: из новых ни один не клиентский.
+
+| Мод | jar | Зависимости (на сервере уже были) |
+|---|---|---|
+| Kiwi | Kiwi-1.21.1-NeoForge-15.8.9 | — (библиотека Snow Real Magic) |
+| Snow Real Magic | SnowRealMagic-1.21.1-NeoForge-12.2.11 | Kiwi |
+| Winter Overhaul | WinterOverhaul-NeoForge-4.0.2+1.21.1 | Architectury, GeckoLib |
+| Snowy Spirit | snowyspirit-1.21.1-3.2.2-neoforge | Moonlight |
+| Fairy Lights | fairylights-neoforge-1.21.1-1.2.4 | — |
+| Macaw's Holidays | mcw-holidays-1.1.2-mc1.21.1neoforge | — |
+| Let's Do Vinery | letsdo-vinery-neoforge-1.5.6 | Architectury, [Let's Do] Foundation (внутри jar) |
+| Let's Do Herbal Brews | letsdo-herbalbrews-neoforge-1.1.4 | Architectury |
+| Yeon's Bites and Sips (`pantry`) | yeons-bites-and-sips-neoforge-1.21.1-1.3.1 | — |
+| Jackpot | jackpot-1.0.9 | — |
+| DragN's Livestock Overhaul | DragNs_Livestock_Overhaul-1.21.1-4.0.1 | GeckoLib, Patchouli |
+
+**Стадии.** Вино, отвары, кладовая, праздники, гирлянды, зимние забавы и казино — стадия 2, как другие простые моды уюта
+(решение 15.12); 8 новых знаний в `tools/knowledge/stage2.py`, вино из хоруса — стадия 3. DragN's Livestock без строки
+стадии: его звери заменяют ванильных, мясо, молоко, яйца и шерсть нужны с первой стадии; знание «Скотный двор» (стадия 2)
+закрывает только инструменты, сёдла и конскую броню. Аудит 1–5 на полной сборке — 0 тупиков.
+
+**Что влияет на баланс (конфиги не меняли, решает Батыр):**
+- Livestock (`livestock-overhaul-common.toml`): заменяет всех ванильных животных своими породами (`Replace … = true`),
+  своя добыча (`Use Vanilla Animal Loot = false`), молоко раз в 2 игровых дня (`Average Milking Cooldown` 48000), яйцо
+  раз в полдня (12000), шерсть отрастает за день, пол влияет на разведение и продукты. Ловит ли механический спавнер
+  O-животных — не проверено.
+  В логе 3 ошибки таблиц добычи для TerraFirmaCraft (`tfc:food/...`) — без TFC они просто не грузятся, не мешают.
+- Snow Real Magic: снег копится слоями до 6 (`accumulation.maxLayers`) только во время снежной бури, тает сам
+  (`naturalMelting`); снег замедляет и снижает урон от падения.
+- Jackpot: Дилер появляется сам (как странствующий торговец) и меняет фишки; «Корень всех зол» падает из золотой руды.
+

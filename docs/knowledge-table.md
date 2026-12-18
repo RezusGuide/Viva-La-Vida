@@ -49,7 +49,7 @@
 | slime | Слизень | 2 | slime | look, pickup | Что-то зелёное прыгает в низине. |
 | crash_site | Отсек | 6 |  | pickup, look | Ты очнулся среди обломков. Осмотрись внимательнее. |
 
-## Стадия 2 «Первые шаги» — 122
+## Стадия 2 «Первые шаги» — 129
 
 | id | Название | Предметов | Мобы | Как изучить | Подсказка |
 |---|---|---|---|---|---|
@@ -175,11 +175,19 @@
 | co_tools | Медные инструменты | 10 |  | ingredients, look_player | Меди много, а инструментов из неё нет. Почему? |
 | co_gear | Медное снаряжение | 6 |  | ingredients, look_player | Медь можно носить на себе? |
 | co_workshop | Медная мастерская | 82 |  | ingredients, look | Медь зеленеет под дождём. Что из неё ещё сделать? |
+| vinery | Виноделие | 157 |  | ingredients, pickup, look_player | У дороги растёт кислый виноград. Что, если дать ему постоять? |
+| herbal_brews | Травяные отвары | 40 |  | ingredients, pickup, look_player | В поле растут травы с сильным запахом. Их можно заварить? |
+| pantry | Кладовая | 4 |  | ingredients, pickup, look_player | Опять хлеб и печёная картошка. Есть ли что-то повкуснее? |
+| holiday_decor | Праздничный дом | 360 |  | ingredients, look | Стены есть, крыша есть. Чего-то не хватает для праздника. |
+| winter_fun | Зимние забавы | 76 |  | ingredients, pickup, look_player | Снега по колено. Можно ли из него сделать что-то весёлое? |
+| jackpot | Казино | 68 |  | ingredients, look | Монеты есть, а потратить негде. Может, рискнуть? |
+| livestock_tools | Скотный двор | 179 |  | ingredients, look_player | Коровы разные: одна даёт больше молока, другая быстрее растёт. Как их различить? |
 
-## Стадия 3 «Самосознание» — 69
+## Стадия 3 «Самосознание» — 70
 
 | id | Название | Предметов | Мобы | Как изучить | Подсказка |
 |---|---|---|---|---|---|
+| vinery_chorus | Вино из хоруса | 1 |  | ingredients, look_player | Хорус тоже можно забродить? |
 | andesite_alloy | Андезитовый сплав | 2 |  | ingredients, look_player | Серый андезит и немного металла. Что, если смешать? |
 | shafts_and_cogs | Валы и шестерни | 51 |  | ingredients, look_player | Колесо крутится. Как донести это вращение до другой стены? |
 | water_wheel | Водяное колесо | 2 |  | ingredients, look | Река течёт сама. Нельзя ли заставить её работать? |
@@ -290,7 +298,7 @@
 | ship_computers | Бортовой компьютер | 60 |  | ingredients, look_player | Корабль большой, а пилот один. |
 | flight_control | Автопилот | 29 |  | ingredients, look_player | Держать штурвал часами устаёшь. |
 | platinum | Платина | 18 |  | ingredients, pickup, look_player | Глубоко под землёй — тусклая белая руда. |
-| propulsion | Create: Propulsion | 41 |  | ingredients, look_player | Нужен двигатель, который не боится жара. |
+| propulsion | Create: Propulsion | 39 |  | ingredients, look_player | Нужен двигатель, который не боится жара. |
 | wheels | Колёса | 14 |  | ingredients, look_player | Корабль летает. А по земле? |
 | tracks | Гусеницы | 8 |  | ingredients, look_player | Колёса вязнут в болоте. |
 | walkers | Шагоход | 36 |  | ingredients, look_player | Колёса не лезут на скалу. А ноги? |

@@ -235,7 +235,9 @@ def build(b, S):
        "Нужен двигатель, который не боится жара."),
       ("Create: Propulsion", "Liquid and solid fuel thrusters, wings, a lidar and glue for whole machines.",
        "You need an engine that does not fear heat."),
-      exclude=("createpropulsion:creative_*", "createpropulsion:ion_thruster", "createpropulsion:vector_thruster"))
+      exclude=("createpropulsion:creative_*", "createpropulsion:ion_thruster", "createpropulsion:vector_thruster",
+               # устаревшие адаптеры наклона: в 2.1 без текстуры (чёрно-фиолетовые), их заменили новые — решение 16.12
+               "createpropulsion:tilt_adapter", "createpropulsion:advanced_tilt_adapter"))
     # ===== на земле и под водой =====
     k("wheels", S, ["offroad:*", "create_lnl:*"], CRAFT,
       ("Колёса", "Шины, крепления и подъёмник: машина едет по любой земле.", "Корабль летает. А по земле?"),

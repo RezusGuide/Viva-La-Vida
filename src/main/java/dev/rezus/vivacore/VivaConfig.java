@@ -12,6 +12,8 @@ public final class VivaConfig {
     /** Состав стороны лаборатории по поясам: до 3 000 — тяжёлые, до 12 500 — пехота и снайперы, до 29 500 — дроны. */
     static final List<String> LAB_COMPOSITION_DEFAULT = List.of("3000=infantry_heavy|mech_walker|sniper|tank",
             "12500=infantry_heavy|infantry_light|sniper", "29500=scout_drone|infantry_light|swarm_unit");
+    /** Задача 22: Jackpot — корень из золотой руды (код мода), фишки и контракты у Дилера; дикий виноград Vinery — с кустов. */
+    static final List<String> JACKPOT_VINERY_NATURAL = List.of("jackpot:root_of_all_evil", "jackpot:chip", "jackpot:life_chip", "jackpot:contract", "jackpot:lucky_ticket", "jackpot:mulligan_ticket", "vinery:red_grape", "vinery:savanna_grapes_red", "vinery:savanna_grapes_white", "vinery:taiga_grapes_red", "vinery:taiga_grapes_white", "vinery:jungle_grapes_red", "vinery:jungle_grapes_white");
     /** Прежний состав (зоны под постройки в 10 000) — для миграции. */
     static final List<String> LAB_COMPOSITION_OLD = List.of("1000=infantry_heavy|mech_walker|sniper|tank",
             "4000=infantry_heavy|infantry_light|sniper", "9500=scout_drone|infantry_light|swarm_unit");
@@ -849,6 +851,9 @@ public final class VivaConfig {
                         "naturescompass=pervye_shagi", "tinyredstone=pervye_shagi",
                         "simplest_paxels=pervye_shagi", "trashcans=pervye_shagi", "immersive_paintings=pervye_shagi",
                         "dummmmmmy=pervye_shagi", "simple_trowel=pervye_shagi", "measurements=pervye_shagi",
+                        // стадия 2 — моды уюта Батыра 17.12 (задача 22); DragN's Livestock без строки — его звери вместо ванильных
+                        "vinery=pervye_shagi", "herbalbrews=pervye_shagi", "pantry=pervye_shagi", "mcwholidays=pervye_shagi",
+                        "fairylights=pervye_shagi", "snowyspirit=pervye_shagi", "winteroverhaul=pervye_shagi", "jackpot=pervye_shagi",
                         // стадия 2 — новые моды задачи 19 (боссы, Незер, звери, медь); Край Alex's Mobs и Alex's Caves — 3
                         "block_factorys_bosses=pervye_shagi", "luminous_nether=pervye_shagi", "alexsmobs=pervye_shagi",
                         "copperoverthrow=pervye_shagi", "alexsmobs:void_worm_beak=samosoznanie",
@@ -922,9 +927,10 @@ public final class VivaConfig {
         KNOWLEDGE_NATURAL_ITEMS = BUILDER
                 .comment("Природные предметы, которых нет в таблицах добычи (задача 18): их даёт код моба, рамка в постройке,",
                         "модификатор добычи или ведро. Стадия по рецепту их не поднимает, аудит считает их добываемыми с их стадии")
-                .defineListAllowEmpty("naturalItems", java.util.List.of("minecraft:nether_star", "minecraft:dragon_egg",
-                        "minecraft:dragon_head", "minecraft:dragon_breath", "minecraft:elytra", "minecraft:powder_snow_bucket",
-                        "farmersdelight:straw", "rusticdelight:calamari"),
+                .defineListAllowEmpty("naturalItems", java.util.stream.Stream.concat(java.util.stream.Stream.of("minecraft:nether_star",
+                        "minecraft:dragon_egg", "minecraft:dragon_head", "minecraft:dragon_breath", "minecraft:elytra",
+                        "minecraft:powder_snow_bucket", "farmersdelight:straw", "rusticdelight:calamari"),
+                        JACKPOT_VINERY_NATURAL.stream()).toList(),
                         () -> "minecraft:nether_star", o -> o instanceof String);
         KNOWLEDGE_RECIPE_STAGES = BUILDER
                 .comment("Стадия по рецепту (задача 18): предмет без знания и без строки «id=стадия» не раньше самой поздней стадии",
@@ -1487,6 +1493,23 @@ public final class VivaConfig {
         if (same(ZONES_CORE_RADIUS.get(), 1000.0)) { ZONES_CORE_RADIUS.set(ZONES_CORE_RADIUS.getDefault()); changed = true; }
         if (LAB_COMPOSITION_OLD.equals(List.copyOf(ZONES_LAB_COMPOSITION.get()))) {
             ZONES_LAB_COMPOSITION.set(LAB_COMPOSITION_DEFAULT);
+            changed = true;
+        }
+        // моды уюта 17.12 (задача 22): в сохранённом списке itemStages их строк нет — дописать, если ни одной нет
+        List<String> cozy = List.of("vinery=pervye_shagi", "herbalbrews=pervye_shagi", "pantry=pervye_shagi", "mcwholidays=pervye_shagi",
+                "fairylights=pervye_shagi", "snowyspirit=pervye_shagi", "winteroverhaul=pervye_shagi", "jackpot=pervye_shagi");
+        List<? extends String> stages = KNOWLEDGE_ITEM_STAGES.get();
+        if (stages.stream().noneMatch(s -> cozy.stream().anyMatch(c -> s.startsWith(c.substring(0, c.indexOf('=') + 1))))) {
+            List<String> next = new java.util.ArrayList<>(stages);
+            next.addAll(cozy);
+            KNOWLEDGE_ITEM_STAGES.set(next);
+            changed = true;
+        }
+        List<? extends String> natural = KNOWLEDGE_NATURAL_ITEMS.get();
+        if (!natural.contains("jackpot:root_of_all_evil")) {
+            List<String> next = new java.util.ArrayList<>(natural);
+            next.addAll(JACKPOT_VINERY_NATURAL);
+            KNOWLEDGE_NATURAL_ITEMS.set(next);
             changed = true;
         }
         if (changed && save) SPEC.save();

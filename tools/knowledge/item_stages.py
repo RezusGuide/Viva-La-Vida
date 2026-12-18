@@ -29,6 +29,10 @@ LINES = [
                            "sophisticatedbackpacks", "sophisticatedstorage", "sophisticatedcore", "constructionwand",
                            "explorerscompass", "naturescompass", "tinyredstone", "simplest_paxels", "trashcans",
                            "immersive_paintings", "dummmmmmy", "simple_trowel", "measurements")],
+    # стадия 2 — моды уюта Батыра 17.12 (задача 22): вино, отвары, кладовая, праздники, зима, казино.
+    # DragN's Livestock — без строки: его звери заменяют ванильных, мясо, молоко и яйца нужны с первой стадии
+    *[f"{m}={P}" for m in ("vinery", "herbalbrews", "pantry", "mcwholidays", "fairylights", "snowyspirit", "winteroverhaul",
+                           "jackpot")],
     # стадия 2 — новые моды задачи 19: боссы, Незер, звери, медь
     *[f"{m}={P}" for m in ("block_factorys_bosses", "luminous_nether", "alexsmobs", "copperoverthrow")],
     # Alex's Mobs: Край — стадия 3 (Край открыт с 3)
