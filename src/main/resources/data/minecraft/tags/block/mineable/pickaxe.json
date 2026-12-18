@@ -18,6 +18,7 @@
     "vivacore:shield_large",
     "vivacore:shield_medium",
     "vivacore:shield_small",
-    "vivacore:seismic_sensor"
+    "vivacore:seismic_sensor",
+    "vivacore:unexploded_warhead"
   ]
 }

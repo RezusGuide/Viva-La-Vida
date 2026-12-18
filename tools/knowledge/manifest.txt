@@ -202,6 +202,7 @@ immersive_paintings
 infection
 infested_land
 inquisition
+interceptor
 ion_thrusters
 iron_armor
 iron_building

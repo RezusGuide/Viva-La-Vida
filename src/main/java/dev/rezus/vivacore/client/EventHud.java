@@ -61,6 +61,7 @@ public final class EventHud {
         return switch (kind) {
             case "zombie" -> 0xFF6FBF4A;
             case "raid", "bloodmoon" -> 0xFFD8302A;
+            case "marauders" -> 0xFFB8864A;
             case "boss" -> 0xFFA24DE0;
             case "spring" -> 0xFFF2C230;
             case "nuke" -> 0xFFFF7A00;
@@ -78,9 +79,14 @@ public final class EventHud {
             case "bloodmoon" -> g.blitSprite(BLOOD_MOON, x, y, 16, 16);
             case "spring" -> g.blitSprite(SPRING, x, y, 16, 16);
             case "zombie" -> g.renderItem(new ItemStack(Items.ZOMBIE_HEAD), x, y);
-            case "nuke" -> g.renderItem(new ItemStack(e.icon().equals("fallout") ? Items.GREEN_STAINED_GLASS : Items.TNT), x, y);
+            case "nuke" -> g.renderItem(new ItemStack(switch (e.icon()) {
+                case "fallout" -> Items.GREEN_STAINED_GLASS;
+                case "flight" -> Items.FIREWORK_ROCKET;
+                default -> Items.TNT;
+            }), x, y);
             case "outbreak" -> g.renderItem(new ItemStack(Items.ROTTEN_FLESH), x, y);
             case "noticed" -> g.renderItem(new ItemStack(Items.OBSERVER), x, y);
+            case "marauders" -> g.renderItem(new ItemStack(Items.CROSSBOW), x, y);
             case "meteor" -> g.renderItem(new ItemStack(Items.FIRE_CHARGE), x, y);
             case "fullmoon" -> g.renderItem(new ItemStack(Items.CLOCK), x, y);
             case "weather" -> g.renderItem(new ItemStack(e.icon().equals("snow") ? Items.SNOWBALL : Items.WATER_BUCKET), x, y);
@@ -101,7 +107,7 @@ public final class EventHud {
         for (EventNetwork.Entry e : entries) {
             g.fill(x, y, x + WIDTH, y + HEIGHT, 0x90000000);
             icon(g, mc, e, x + 2, y + 1);
-            Component text = remaining(e.remaining());
+            Component text = e.icon().equals("flight") ? Component.translatable("vivacore.event.hud.seconds", (e.remaining() + 19) / 20) : remaining(e.remaining());
             g.drawString(mc.font, text, x + WIDTH - 3 - mc.font.width(text), y + 5, 0xFFFFFFFF, true);
             // полоска времени: сколько осталось от всего
             int bar = WIDTH - 4, filled = Math.round(bar * Math.min(1f, (float) e.remaining() / Math.max(1, e.total())));

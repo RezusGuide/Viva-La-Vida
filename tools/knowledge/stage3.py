@@ -564,3 +564,11 @@ def build(b, S):
        "и меч, в котором гремит гроза.", "Над нижними островами всегда гремит. Почему?"),
       ("Storm Dungeons", "The brass dungeon and the lair of Eots, lord of storms. His forge gives stormforged armour "
        "and a sword with thunder inside.", "Thunder always rumbles over the lower islands. Why?"))
+    # ===== задача 22, продолжение, п. A: ракету ОРИОНа сбивает только перехватчик. Пушки и радары — стадия 4 =====
+    k("interceptor", S, ["vivacore:interceptor_round"], CRAFT,
+      ("Перехватчик", "Снаряд для автопушки с аметистом в носу: чует ракету и рвётся рядом с ней. Обычные снаряды её не остановят. "
+       "Сбитая ракета не взрывается, а втыкается в землю — не подавай на неё сигнал.",
+       "Ракета летит быстрее стрелы. Чем её достать?"),
+      ("Interceptor", "An autocannon round with amethyst in its nose: it senses a missile and bursts beside it. Ordinary shells will not stop one. "
+       "A downed missile does not explode, it sticks in the ground — do not power it.",
+       "A missile flies faster than an arrow. What can reach it?"))

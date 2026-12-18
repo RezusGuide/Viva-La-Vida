@@ -187,6 +187,8 @@ public final class Shields {
     public static boolean hostileProjectile(Projectile p) {
         Entity owner = p.getOwner();
         if (owner instanceof Player) return false;
+        // шар приручённого дракона — не враг своей базе (Ice and Fire, задача 22, п. 5)
+        if (owner instanceof net.minecraft.world.entity.TamableAnimal pet && pet.isTame()) return false;
         if (owner instanceof Enemy || owner instanceof dev.rezus.vivacore.army.OrionMachine) return true;
         return VivaConfig.shieldHostileProjectiles().contains(BuiltInRegistries.ENTITY_TYPE.getKey(p.getType()).toString());
     }

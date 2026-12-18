@@ -164,5 +164,6 @@ public final class EventManager {
         hudShown = false;
         WeatherEvent.onServerStopped();
         FullMoonEvent.forced = false;
+        NukeEvent.onServerStopped();
     }
 }

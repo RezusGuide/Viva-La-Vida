@@ -46,15 +46,27 @@ public final class EventCommands {
                                         .executes(ctx -> bloodMoon(ctx, IntegerArgumentType.getInteger(ctx, "nights")))))
                         .then(Commands.literal(EventKind.RAID.id)
                                 .then(Commands.argument("player", GameProfileArgument.gameProfile())
-                                        .executes(ctx -> raid(ctx, VivaConfig.raidLevel()))
+                                        .executes(ctx -> raid(ctx, VivaConfig.raidLevel(), EventKind.RAID))
                                         .then(Commands.argument("level", IntegerArgumentType.integer(1, 5))
-                                                .executes(ctx -> raid(ctx, IntegerArgumentType.getInteger(ctx, "level"))))))
-                        .then(Commands.literal(EventKind.NUKE.id)
-                                .then(Commands.literal("here").executes(ctx -> nukeHere(ctx, VivaConfig.nukeCountdownDays()))
-                                        .then(days().executes(ctx -> nukeHere(ctx, daysArg(ctx)))))
+                                                .executes(ctx -> raid(ctx, IntegerArgumentType.getInteger(ctx, "level"), EventKind.RAID)))))
+                        .then(Commands.literal(EventKind.MARAUDERS.id)
+                                .then(Commands.literal("here").executes(ctx -> maraudersHere(ctx, VivaConfig.marauderLevel()))
+                                        .then(Commands.argument("level", IntegerArgumentType.integer(1, 5))
+                                                .executes(ctx -> maraudersHere(ctx, IntegerArgumentType.getInteger(ctx, "level")))))
                                 .then(Commands.argument("player", GameProfileArgument.gameProfile())
-                                        .executes(ctx -> nuke(ctx, VivaConfig.nukeCountdownDays()))
-                                        .then(days().executes(ctx -> nuke(ctx, daysArg(ctx))))))
+                                        .executes(ctx -> raid(ctx, VivaConfig.marauderLevel(), EventKind.MARAUDERS))
+                                        .then(Commands.argument("level", IntegerArgumentType.integer(1, 5))
+                                                .executes(ctx -> raid(ctx, IntegerArgumentType.getInteger(ctx, "level"), EventKind.MARAUDERS)))))
+                        .then(Commands.literal(EventKind.NUKE.id)
+                                .then(Commands.literal("here").executes(ctx -> nukeHere(ctx, VivaConfig.nukeCountdownDays(), -1))
+                                        .then(Commands.literal("now").executes(ctx -> nukeHere(ctx, 0, -1))
+                                                .then(azimuth().executes(ctx -> nukeHere(ctx, 0, azimuthArg(ctx)))))
+                                        .then(days().executes(ctx -> nukeHere(ctx, daysArg(ctx), -1))
+                                                .then(azimuth().executes(ctx -> nukeHere(ctx, daysArg(ctx), azimuthArg(ctx))))))
+                                .then(Commands.argument("player", GameProfileArgument.gameProfile())
+                                        .executes(ctx -> nuke(ctx, VivaConfig.nukeCountdownDays(), -1))
+                                        .then(days().executes(ctx -> nuke(ctx, daysArg(ctx), -1))
+                                                .then(azimuth().executes(ctx -> nuke(ctx, daysArg(ctx), azimuthArg(ctx)))))))
                         .then(Commands.literal(EventKind.OUTBREAK.id)
                                 .executes(ctx -> timed(ctx, EventKind.OUTBREAK, VivaConfig.outbreakDays()))
                                 .then(days().executes(ctx -> timed(ctx, EventKind.OUTBREAK, daysArg(ctx)))))
@@ -96,6 +108,15 @@ public final class EventCommands {
         return Commands.argument("days", IntegerArgumentType.integer(1, MAX_DAYS));
     }
 
+    /** Откуда прилетит ракета: градусы по часовой от севера. */
+    private static RequiredArgumentBuilder<CommandSourceStack, Integer> azimuth() {
+        return Commands.argument("azimuth", IntegerArgumentType.integer(0, 359));
+    }
+
+    private static int azimuthArg(CommandContext<CommandSourceStack> ctx) {
+        return IntegerArgumentType.getInteger(ctx, "azimuth");
+    }
+
     private static int daysArg(CommandContext<CommandSourceStack> ctx) {
         return IntegerArgumentType.getInteger(ctx, "days");
     }
@@ -118,7 +139,7 @@ public final class EventCommands {
         return report(ctx, BloodMoonEvent.start(ctx.getSource().getServer(), nights));
     }
 
-    private static int raid(CommandContext<CommandSourceStack> ctx, int level) throws CommandSyntaxException {
+    private static int raid(CommandContext<CommandSourceStack> ctx, int level, EventKind kind) throws CommandSyntaxException {
         MinecraftServer server = ctx.getSource().getServer();
         Collection<GameProfile> found = GameProfileArgument.getGameProfiles(ctx, "player");
         if (found.size() != 1) {
@@ -131,10 +152,18 @@ public final class EventCommands {
             ctx.getSource().sendFailure(Component.translatable("vivacore.event.raid.error.no_place", profile.getName()));
             return 0;
         }
-        return report(ctx, RaidEvent.start(server, profile.getName(), target, level, VivaConfig.raidDays() * EventText.DAY));
+        return report(ctx, kind == EventKind.MARAUDERS
+                ? MarauderEvent.start(server, profile.getName(), target, level, VivaConfig.marauderDays() * EventText.DAY)
+                : RaidEvent.start(server, profile.getName(), target, level, VivaConfig.raidDays() * EventText.DAY));
     }
 
-    private static int nuke(CommandContext<CommandSourceStack> ctx, int days) throws CommandSyntaxException {
+    private static int maraudersHere(CommandContext<CommandSourceStack> ctx, int level) {
+        CommandSourceStack src = ctx.getSource();
+        return report(ctx, MarauderEvent.start(src.getServer(), src.getTextName(),
+                GlobalPos.of(src.getLevel().dimension(), BlockPos.containing(src.getPosition())), level, VivaConfig.marauderDays() * EventText.DAY));
+    }
+
+    private static int nuke(CommandContext<CommandSourceStack> ctx, int days, int azimuth) throws CommandSyntaxException {
         MinecraftServer server = ctx.getSource().getServer();
         Collection<GameProfile> found = GameProfileArgument.getGameProfiles(ctx, "player");
         if (found.size() != 1) {
@@ -147,16 +176,16 @@ public final class EventCommands {
             ctx.getSource().sendFailure(Component.translatable("vivacore.event.nuke.error.no_place", profile.getName()));
             return 0;
         }
-        return report(ctx, NukeEvent.start(server, profile.getName(), target.pos(), days));
+        return report(ctx, NukeEvent.start(server, profile.getName(), target.pos(), days, azimuth));
     }
 
-    private static int nukeHere(CommandContext<CommandSourceStack> ctx, int days) {
+    private static int nukeHere(CommandContext<CommandSourceStack> ctx, int days, int azimuth) {
         CommandSourceStack src = ctx.getSource();
         if (src.getLevel() != src.getServer().overworld()) {
             src.sendFailure(Component.translatable("vivacore.event.boss.error.dimension"));
             return 0;
         }
-        return report(ctx, NukeEvent.start(src.getServer(), src.getTextName(), BlockPos.containing(src.getPosition()), days));
+        return report(ctx, NukeEvent.start(src.getServer(), src.getTextName(), BlockPos.containing(src.getPosition()), days, azimuth));
     }
 
     private static int weather(CommandContext<CommandSourceStack> ctx, boolean snow, int days) {

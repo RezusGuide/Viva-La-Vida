@@ -27,6 +27,7 @@ public final class VivaCommands {
 
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         register(event.getDispatcher());
+        dev.rezus.vivacore.gametest.FullPackTests.register(event.getDispatcher());
     }
 
     /** Категорию видит тот, кому доступна хоть одна её команда. */

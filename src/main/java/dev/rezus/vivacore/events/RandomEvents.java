@@ -61,6 +61,13 @@ public final class RandomEvents {
                 List<BossType> types = bossesForStage(ServerStage.get(server));
                 yield types.isEmpty() ? null : BossHuntEvent.start(server, types.get(random.nextInt(types.size())), VivaConfig.bossDays() * EventText.DAY, null);
             }
+            case MARAUDERS -> {
+                List<ServerPlayer> ps = EventWorld.survivors(server);
+                if (ps.isEmpty()) yield null;
+                ServerPlayer p = ps.get(random.nextInt(ps.size()));
+                yield MarauderEvent.start(server, p.getScoreboardName(), RaidEvent.target(server, p.getGameProfile(), p), VivaConfig.marauderLevel(),
+                        VivaConfig.marauderDays() * EventText.DAY);
+            }
             default -> null;
         };
     }

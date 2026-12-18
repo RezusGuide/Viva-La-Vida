@@ -26,6 +26,13 @@ public final class EventText {
         return d >= 2 && d <= 4 && (h < 12 || h > 14) ? "few" : "many";
     }
 
+    /** Срок после «через» и «до пуска»: «3 дня», а меньше дня — реальные минуты или секунды. */
+    public static Component span(int ticks) {
+        if (ticks >= DAY) return daysText(days(ticks));
+        if (ticks >= 1200) return Component.translatable("vivacore.event.minutes", ticks / 1200);
+        return Component.translatable("vivacore.event.seconds", (ticks + 19) / 20);
+    }
+
     /** «осталось: 3 дня» или «последний день». */
     public static Component remaining(int ticks) {
         int n = days(ticks);

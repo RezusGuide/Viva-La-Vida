@@ -85,6 +85,76 @@ public final class SporeGuardGameTests {
         h.succeed();
     }
 
+    /**
+     * Задача 22, п. 5 (номера в «09 Тесты» нет): дракон Ice and Fire не меняет блоки в зоне щита. Мода в dev нет —
+     * вместо дракона стойка, чей тип на время теста вписан в protection.blockGuardTypes.
+     */
+    @GameTest(template = "wheels", batch = "dragon_shield")
+    public static void dragonCannotBurnUnderShield(GameTestHelper h) {
+        List<? extends String> before = VivaConfig.protectionGuardTypes();
+        BlockPos shield = h.absolutePos(new BlockPos(3, 1, 3));
+        BlockPos house = h.absolutePos(new BlockPos(5, 1, 5));
+        h.assertTrue(before.contains("iceandfire:fire_dragon") && VivaConfig.shieldHostileProjectiles().contains("iceandfire:fire_dragon_charge"),
+                "драконы и их шары есть в списках по умолчанию");
+        try {
+            VivaConfig.PROTECTION_GUARD_TYPES.set(List.of("minecraft:armor_stand"));
+            ArmorStand dragon = EntityType.ARMOR_STAND.create(h.getLevel());
+            h.getLevel().setBlock(house, Blocks.OAK_PLANKS.defaultBlockState(), 3);
+            dev.rezus.vivacore.shield.Shields.set(h.getLevel(), shield, 1);
+            SporeGuard.onTickPre(new EntityTickEvent.Pre(dragon));
+            h.getLevel().destroyBlock(house, false);
+            h.getLevel().setBlockAndUpdate(house.above(), Blocks.FIRE.defaultBlockState());
+            SporeGuard.onTickPost(new EntityTickEvent.Post(dragon));
+            h.assertTrue(h.getLevel().getBlockState(house).is(Blocks.OAK_PLANKS) && h.getLevel().getBlockState(house.above()).isAir(),
+                    "под щитом дракон не ломает и не поджигает");
+            dev.rezus.vivacore.shield.Shields.clear(h.getLevel(), shield);
+            SporeGuard.onTickPre(new EntityTickEvent.Pre(dragon));
+            h.getLevel().destroyBlock(house, false);
+            SporeGuard.onTickPost(new EntityTickEvent.Post(dragon));
+            h.assertTrue(h.getLevel().getBlockState(house).isAir(), "без щита дракон ломает как обычно");
+            realDragon(h, shield, house);
+        } finally {
+            dev.rezus.vivacore.shield.Shields.clear(h.getLevel(), shield);
+            VivaConfig.PROTECTION_GUARD_TYPES.set(before);
+        }
+        h.succeed();
+    }
+
+    /** Только в полной сборке: настоящий дракон Ice and Fire дышит (его же код разрушения) на доски под щитом и без него. */
+    private static void realDragon(GameTestHelper h, BlockPos shield, BlockPos house) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("iceandfire")) return;
+        VivaConfig.PROTECTION_GUARD_TYPES.set(List.of("iceandfire:fire_dragon"));
+        var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(
+                net.minecraft.resources.ResourceLocation.parse("iceandfire:fire_dragon"));
+        net.minecraft.world.entity.Entity dragon = type.create(h.getLevel());
+        h.assertTrue(dragon != null, "дракон создаётся");
+        dragon.setPos(Vec3.atCenterOf(house.above(3)));
+        dev.rezus.vivacore.shield.Shields.set(h.getLevel(), shield, 1);
+        h.getLevel().setBlock(house, Blocks.OAK_PLANKS.defaultBlockState(), 3);
+        breathe(h, dragon, house);
+        h.assertTrue(h.getLevel().getBlockState(house).is(Blocks.OAK_PLANKS), "Ice and Fire: под щитом доски целы");
+        dev.rezus.vivacore.shield.Shields.clear(h.getLevel(), shield);
+        breathe(h, dragon, house);
+        h.assertTrue(!h.getLevel().getBlockState(house).is(Blocks.OAK_PLANKS), "Ice and Fire: без щита доски сгорели");
+        for (BlockPos p : BlockPos.betweenClosed(house.offset(-3, 0, -3), house.offset(3, 3, 3)))
+            h.getLevel().setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+        VivaCore.LOGGER.info("Viva Core GameTest: щит против настоящего дракона Ice and Fire — проверено");
+    }
+
+    private static void breathe(GameTestHelper h, net.minecraft.world.entity.Entity dragon, BlockPos at) {
+        SporeGuard.onTickPre(new EntityTickEvent.Pre(dragon));
+        try {
+            Class<?> base = Class.forName("com.iafenvoy.iceandfire.entity.DragonBaseEntity");
+            var m = Class.forName("com.iafenvoy.iceandfire.entity.util.dragon.IafDragonDestructionManager")
+                    .getMethod("destroyAreaBreath", net.minecraft.world.level.Level.class, BlockPos.class, base);
+            for (int i = 0; i < 40; i++) m.invoke(null, h.getLevel(), at, dragon);
+        } catch (ReflectiveOperationException ex) {
+            throw new IllegalStateException(ex);
+        } finally {
+            SporeGuard.onTickPost(new EntityTickEvent.Post(dragon));
+        }
+    }
+
     @GameTest(template = "empty", batch = "spore_stage")
     public static void sporeLockedBeforeUnderstanding(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();

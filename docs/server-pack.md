@@ -104,3 +104,24 @@ reeses-sodium-options, rolling-tones, skinlayers3d, sodium, sodium-extra, sounds
   (`naturalMelting`); снег замедляет и снижает урон от падения.
 - Jackpot: Дилер появляется сам (как странствующий торговец) и меняет фишки; «Корень всех зол» падает из золотой руды.
 
+## Задача 22, п. 5 (19.12): драконы, Эфир, космос
+
+Все, кроме ServerCore, — в клиенте и на сервере; ServerCore — только на сервере.
+
+| Мод | jar | Стадия |
+|---|---|---|
+| Ice and Fire CE | IceAndFireCE-1.21.1-neoforge-2.2.3 (+ jupiter 2.3.7, uranus 3.0) | 3 |
+| Dragonworks | dragonworks-1.2.12 | 3 |
+| Aether | aether-1.21.1-1.5.10-neoforge | 3 |
+| Deep Aether | deep_aether-1.21.1-1.1.5.1 | 3 |
+| Aether Villages | AetherVillages-1.21.1-1.0.8-neoforge | — (постройки) |
+| Create: Northstar | Northstar-0.6.6+1.21.1 | 5 |
+| CN Bridge | cnbridge-1.0.0 | по Create Nuclear |
+| ServerCore | servercore-neoforge-1.5.19+1.21.1 | — |
+
+- **Драконы и щит.** Ice and Fire ломает блоки напрямую, без событий NeoForge. Поэтому сущности из `protection.blockGuardTypes`
+  не меняют блоки в зоне щита и в защищённых постройках. Проверено настоящим огненным драконом.
+- **Топливо Dragonworks.** Рецепты `*_jet_fuel` требуют TFMG, которого в сборке нет, — без него они выключены и в JEI не висят.
+- **Нагрузка (spark).** Без игроков: медиана тика 1,3 мс. 32 огненных дракона и 17 циклопов разом: медиана 6,0 мс,
+  95 % — 9,1 мс, TPS 20. С живыми игроками не мерили.
+- **Аудит знаний 1–5** на полной сборке — 0 тупиков.

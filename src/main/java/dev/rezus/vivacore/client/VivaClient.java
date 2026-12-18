@@ -13,6 +13,7 @@ public final class VivaClient {
     public static void init(IEventBus modBus) {
         modBus.addListener(VivaClient::onRegisterRenderers);
         modBus.addListener(ArmyParticleProviders::register);
+        modBus.addListener((net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional e) -> e.register(MissileRenderer.MODEL));
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(Tracers::onClientTick);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(Tracers::onRenderLevel);
         TabletClient.init(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
@@ -33,6 +34,7 @@ public final class VivaClient {
             }
         }
         event.registerEntityRenderer(ArmyEntities.PROJECTILE.get(), OrionProjectileRenderer::new);
+        event.registerEntityRenderer(dev.rezus.vivacore.missile.MissileRegistry.MISSILE.get(), MissileRenderer::new);
         event.registerBlockEntityRenderer(VivaRegistries.ORION_DOOR_BE.get(), OrionDoorRenderer::create);
         event.registerBlockEntityRenderer(dev.rezus.vivacore.shield.ShieldRegistry.BLOCK_ENTITY.get(), ShieldRenderer::new);
     }

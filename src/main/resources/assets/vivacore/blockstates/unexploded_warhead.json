@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "vivacore:block/unexploded_warhead"
+    },
+    "facing=east": {
+      "model": "vivacore:block/unexploded_warhead",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "vivacore:block/unexploded_warhead",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "vivacore:block/unexploded_warhead",
+      "y": 270
+    }
+  }
+}

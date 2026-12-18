@@ -190,7 +190,8 @@ public final class TitanGameTests {
         Item core = OrionItems.ORION_CORE.get();
         t.kill();
         h.startSequence()
-                .thenExecuteAfter(2, () -> h.assertTrue(h.getLevel().getEntitiesOfClass(ItemEntity.class, area).isEmpty(), "лута ещё нет"))
+                .thenExecuteAfter(2, () -> // только ядро: рядом могут лежать предметы соседних тестов
+                        h.assertTrue(h.getLevel().getEntitiesOfClass(ItemEntity.class, area, i -> i.getItem().is(core)).isEmpty(), "лута ещё нет"))
                 .thenExecuteAfter(t.machine().deathTicks / 2, () -> h.assertFalse(t.isRemoved(), "ещё рассыпается"))
                 .thenExecuteAfter(t.machine().deathTicks / 2 + 5, () -> {
                     h.assertTrue(t.isRemoved(), "удалён после анимации");

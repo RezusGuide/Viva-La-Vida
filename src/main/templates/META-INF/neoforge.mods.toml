@@ -50,6 +50,14 @@ config="${mod_id}.mixins.json"
     ordering="AFTER"
     side="BOTH"
 
+# Наши data/dragonworks (рецепты топлива без TFMG выключены) должны перекрывать данные мода — грузимся после него
+[[dependencies.${mod_id}]]
+    modId="dragonworks"
+    type="optional"
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"
+
 [[dependencies.${mod_id}]]
     modId="chromeware"
     type="optional"

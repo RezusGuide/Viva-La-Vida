@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.interceptor",
+  "stage": "samosoznanie",
+  "items": [
+    "vivacore:interceptor_round"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.interceptor.hint",
+  "text": "vivacore.knowledge.interceptor.text"
+}

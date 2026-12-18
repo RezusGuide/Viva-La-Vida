@@ -170,6 +170,8 @@ dependencies {
     localRuntime(localJar(jade_jar))
     compileOnly(localJar(jei_jar))
     localRuntime(localJar(jei_jar))
+    // Create Big Cannons — только компиляция: снаряд-перехватчик ракеты (задача 22, п. A); в dev мода нет
+    compileOnly(localJar(cbc_jar))
 
     // Create 6.0.10 и его зависимости (те же версии, что лежат jar-in-jar в create-1.21.1-6.0.10.jar из инстанса)
     implementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }

@@ -141,7 +141,7 @@ public final class ZhivaCloseness {
     }
 
     /** События задачи 22, о которых Жива говорит при начале (lang vivacore.zhiva.event.&lt;вид&gt;). */
-    private static final java.util.Set<String> EVENT_LINES = java.util.Set.of("nuke", "outbreak", "noticed", "meteor", "fullmoon", "weather");
+    private static final java.util.Set<String> EVENT_LINES = java.util.Set.of("nuke", "outbreak", "noticed", "meteor", "fullmoon", "weather", "marauders");
 
     /** Событие началось: близким Живе игрокам — её слово (тот же уровень, что для предупреждений). @return скольким */
     public static int eventStarted(MinecraftServer server, String kind) {

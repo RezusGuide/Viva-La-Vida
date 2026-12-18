@@ -25,6 +25,11 @@ public final class VivaConfig {
                     "frozen_splinters", "dragon_ice", "dragon_ice_spikes", "crackled_dirt", "crackled_grass", "crackled_stone",
                     "crackled_cobblestone", "crackled_gravel", "crackled_dirt_path", "burnt_torch").map(i -> "iceandfire:" + i + "=rozhdenie"))
             .toList();
+    /** Задача 22, п. 5: кто из Ice and Fire ломает блоки сам, без событий. */
+    static final List<String> IAF_GRIEFERS = List.of("iceandfire:fire_dragon", "iceandfire:ice_dragon", "iceandfire:lightning_dragon",
+            "iceandfire:fire_dragon_charge", "iceandfire:ice_dragon_charge", "iceandfire:lightning_dragon_charge", "iceandfire:cyclops",
+            "iceandfire:troll", "iceandfire:sea_serpent", "iceandfire:deathworm", "iceandfire:hydra_breath");
+    static final List<String> IAF_CHARGES = List.of("iceandfire:fire_dragon_charge", "iceandfire:ice_dragon_charge", "iceandfire:lightning_dragon_charge");
     /** Задача 22, п. 5: руды Ice and Fire под маской до стадии 3. */
     static final List<String> MODS_22_5_ORE_MASKS = List.of("iceandfire:silver_ore=minecraft:stone=samosoznanie",
             "iceandfire:deepslate_silver_ore=minecraft:deepslate=samosoznanie", "iceandfire:sapphire_ore=minecraft:stone=samosoznanie");
@@ -686,6 +691,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> PROTECTION_STRUCTURES;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> PROTECTION_NO_TELEPORT;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> PROTECTION_SPORE_NAMESPACES;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> PROTECTION_GUARD_TYPES;
     public static final ModConfigSpec.IntValue SPORE_OPEN_STAGE;
     public static final ModConfigSpec.IntValue SKIES_RAID_STAGE;
 
@@ -753,6 +759,10 @@ public final class VivaConfig {
         PROTECTION_SPORE_NAMESPACES = BUILDER.comment("Сущности этих модов (пространства имён) не меняют блоки в коробках построек: рост Spore,",
                         "курганы, снаряды, «гриферы». Пустой список — проверка выключена. Задача 17: курган Spore Inquisition разросся по отсеку")
                 .defineListAllowEmpty("sporeGuardNamespaces", java.util.List.of("spore", "inqui"), () -> "", o -> o instanceof String);
+        PROTECTION_GUARD_TYPES = BUILDER.comment("Сущности (id типа), которые не меняют блоки в коробках построек и в зоне щита. Драконы, циклопы, тролли",
+                        "Ice and Fire меняют блоки напрямую, без событий NeoForge (задача 22, п. 5). Яйца драконов не вписывать:",
+                        "ледяное яйцо вылупляется через блок льда")
+                .defineListAllowEmpty("blockGuardTypes", IAF_GRIEFERS, () -> "", o -> o instanceof String);
         SPORE_OPEN_STAGE = BUILDER.comment("С какой стадии сервера в мир допускаются сущности Spore (те же пространства имён, что sporeGuardNamespaces).",
                         "Раньше — ни мобов, ни курганов, ни сущностей роста (тест 4: «Spore закрыта до Понимания»). 1 — без замка")
                 .defineInRange("sporeOpenStage", 4, 1, 5);
@@ -1113,6 +1123,12 @@ public final class VivaConfig {
 
     // --- события задачи 22: апокалипсис сильнее, ядерный удар, вспышка заражения, «Фабрика заметила», метеориты,
     // полнолуние, вечная непогода, случайный запуск. Номера в «09 Тесты» нет — EventGameTests22.
+    private static ModConfigSpec.IntValue marauderDays, marauderLevel, marauderShipCount, marauderLootRadius, marauderLootStacks, marauderCarryStacks;
+    private static ModConfigSpec.ConfigValue<java.util.List<? extends String>> marauderShips;
+    private static ModConfigSpec.BooleanValue warheadBreakable;
+    private static ModConfigSpec.DoubleValue missileDistance, missileHeight, missileSpeed, interceptRadius;
+    private static ModConfigSpec.IntValue interceptHits;
+    private static ModConfigSpec.ConfigValue<java.util.List<? extends String>> interceptorTypes;
     private static ModConfigSpec.BooleanValue zombieDoors, nukeRealTime, nukeFire, nukeShieldBlocks, nukeOrionCancels, randomOn;
     private static ModConfigSpec.DoubleValue zombieGrowth, nukePower, nukeRadius, nukeShieldHeat, meteorPower, meteorChance,
             moonHealth, moonDamage, moonSpeed, moonExtra, randomChance;
@@ -1151,6 +1167,19 @@ public final class VivaConfig {
                 "1000 — малый и средний перегреваются и пропускают взрыв, большой держит").defineInRange("shieldHeat", 1000.0, 0.0, 100000.0);
         nukeShieldBlocks = BUILDER.comment("Щит не пускает радиацию в свою зону").define("shieldBlocksRadiation", false);
         nukeOrionCancels = BUILDER.comment("Отменённая программа ОРИОНа отменяет удар (код в лаборатории)").define("orionCancelStops", true);
+        // ракета (задача 22, продолжение, п. A): летит из объявленного направления, сбивают перехватчиками
+        missileDistance = BUILDER.comment("С какого расстояния от цели летит ракета, блоки").defineInRange("missileDistance", 900.0, 100.0, 4000.0);
+        missileHeight = BUILDER.comment("Высота полёта над целью, блоки; за столько же блоков до цели ракета пикирует под 45°.",
+                "Небесный радар Create: Radars видит всё выше себя (сам — от Y 85), наземный — только ±radarYScanRange по высоте")
+                .defineInRange("missileHeight", 90.0, 10.0, 250.0);
+        missileSpeed = BUILDER.comment("Скорость ракеты, блоков за тик (1.5 = 30 блоков в секунду; 900 блоков — полминуты)")
+                .defineInRange("missileSpeed", 1.5, 0.2, 8.0);
+        interceptRadius = BUILDER.comment("Перехватчик срабатывает, если прошёл к ракете ближе стольких блоков").defineInRange("interceptRadius", 3.0, 0.5, 16.0);
+        interceptHits = BUILDER.comment("Сколько перехватчиков нужно, чтобы сбить ракету").defineInRange("interceptHits", 1, 1, 50);
+        interceptorTypes = BUILDER.comment("Чем ещё можно сбить (id типов снарядов), кроме снаряда-перехватчика Viva Core. Обычные попадания ракету не останавливают")
+                .defineListAllowEmpty("interceptorTypes", List.of(), () -> "createbigcannons:flak_autocannon", o -> o instanceof String);
+        warheadBreakable = BUILDER.comment("Неразорвавшуюся боеголовку можно сломать киркой и забрать. false — только взорвать сигналом редстоуна")
+                .define("warheadBreakable", false);
         BUILDER.pop();
 
         BUILDER.comment("Вспышка заражения рядом с игроками: мобы Spore (стадия sporeOpenStage) или, раньше, заражённые машины").push("outbreak");
@@ -1204,12 +1233,26 @@ public final class VivaConfig {
                 .defineInRange("thawDays", 3, 0, 30);
         BUILDER.pop();
 
+        BUILDER.comment("«Нападение землян»: рейд мародёров на базу игрока с земли и корабли Hostile Skies с воздуха").push("marauders");
+        marauderDays = BUILDER.comment("Сколько дней рейд ждёт и длится, потом мародёры уходят с награбленным").defineInRange("days", 2, 1, 365);
+        marauderLevel = BUILDER.comment("Уровень наземного рейда по умолчанию (1–5), как у набега").defineInRange("level", 2, 1, 5);
+        marauderShipCount = BUILDER.comment("Сколько кораблей прилетает (0 — только с земли)").defineInRange("shipCount", 3, 0, 8);
+        marauderShips = BUILDER.comment("Корабли Hostile Skies по стадии сервера: «стадия=корабль|корабль» (строка самой высокой стадии ≤ текущей).",
+                "Событие обходит protection.hostileSkiesRaidStage: та закрывает только случайные рейды самого мода")
+                .defineListAllowEmpty("ships", List.of("1=hostile_skies:karve_t1|hostile_skies:lookout_t1|hostile_skies:outrider_t1",
+                        "3=hostile_skies:outrider_t1|hostile_skies:graf_t2|hostile_skies:hirdskip_t2",
+                        "5=hostile_skies:graf_t2|hostile_skies:hirdskip_t2|hostile_skies:sky_reaver_t3"), () -> "1=hostile_skies:karve_t1", o -> o instanceof String);
+        marauderLootRadius = BUILDER.comment("В скольких блоках мародёр замечает сундук (под щитом — не замечает)").defineInRange("lootRadius", 24, 0, 64);
+        marauderLootStacks = BUILDER.comment("Сколько стопок берёт за раз").defineInRange("lootStacks", 3, 1, 27);
+        marauderCarryStacks = BUILDER.comment("Сколько стопок унесёт один мародёр; с убитого всё падает").defineInRange("carryStacks", 9, 1, 54);
+        BUILDER.pop();
+
         BUILDER.comment("Случайный запуск событий — выключен, решает Батыр").push("random");
         randomOn = BUILDER.define("enabled", false);
         randomMinutes = BUILDER.comment("Раз в сколько минут бросать кубик").defineInRange("checkMinutes", 60, 5, 10080);
         randomChance = BUILDER.defineInRange("chance", 0.1, 0.0, 1.0);
         randomMinStage = BUILDER.comment("С какой стадии сервера").defineInRange("minStage", 2, 1, 5);
-        randomKinds = BUILDER.comment("Какие события (без набега и ядерки — у них цель-игрок)").defineListAllowEmpty("kinds",
+        randomKinds = BUILDER.comment("Какие события (без набега, мародёров и ядерки — у них цель-игрок; marauders можно добавить)").defineListAllowEmpty("kinds",
                 List.of("zombie", "bloodmoon", "fullmoon", "meteor", "weather", "outbreak", "noticed", "boss"), () -> "zombie", o -> o instanceof String);
         BUILDER.pop();
     }
@@ -1268,7 +1311,8 @@ public final class VivaConfig {
         SHIELD_HOSTILE_PROJECTILES = BUILDER.comment("Снаряды, которые щит гасит всегда, даже без хозяина-врага (id типа сущности).",
                         "Остальные гаснут, если их выпустил враждебный моб или машина ОРИОНа")
                 .defineListAllowEmpty("hostileProjectiles", java.util.List.of("minecraft:fireball", "minecraft:small_fireball",
-                        "minecraft:wither_skull", "minecraft:dragon_fireball", "minecraft:shulker_bullet"), () -> "", o -> o instanceof String);
+                        "minecraft:wither_skull", "minecraft:dragon_fireball", "minecraft:shulker_bullet", "iceandfire:fire_dragon_charge",
+                        "iceandfire:ice_dragon_charge", "iceandfire:lightning_dragon_charge"), () -> "", o -> o instanceof String);
         SHIELD_RING_INTERVAL = BUILDER.comment("Как часто показывать границу зоны частицами на высоте щита, тики (0 — не показывать)")
                 .defineInRange("ringInterval", 40, 0, 1200);
         SHIELD_NOTIFY_INTERVAL = BUILDER.comment("Как часто проверять, вошёл ли игрок под щит (строка над хотбаром), тики; 0 — не сообщать")
@@ -1669,6 +1713,9 @@ public final class VivaConfig {
             changed |= appendMissing(KNOWLEDGE_DIMENSION_STAGES, MODS_22_5_DIMENSIONS);
         }
         if (!KNOWLEDGE_NATURAL_ITEMS.get().contains(MODS_22_5_NATURAL.get(0))) {
+            List<String> shots = new java.util.ArrayList<>(SHIELD_HOSTILE_PROJECTILES.get());
+            for (String i : IAF_CHARGES) if (!shots.contains(i)) shots.add(i);
+            SHIELD_HOSTILE_PROJECTILES.set(shots);
             List<String> nat = new java.util.ArrayList<>(KNOWLEDGE_NATURAL_ITEMS.get());
             for (String i : MODS_22_5_NATURAL) if (!nat.contains(i)) nat.add(i);
             KNOWLEDGE_NATURAL_ITEMS.set(nat);
@@ -1821,6 +1868,7 @@ public final class VivaConfig {
     public static java.util.List<? extends String> protectionStructures() { return c(PROTECTION_STRUCTURES); }
     public static java.util.List<? extends String> protectionNoTeleportInto() { return c(PROTECTION_NO_TELEPORT); }
     public static java.util.List<? extends String> protectionSporeNamespaces() { return c(PROTECTION_SPORE_NAMESPACES); }
+    public static java.util.List<? extends String> protectionGuardTypes() { return c(PROTECTION_GUARD_TYPES); }
     public static int sporeOpenStage() { return i(SPORE_OPEN_STAGE); }
     public static int hostileSkiesRaidStage() { return i(SKIES_RAID_STAGE); }
 
@@ -1928,6 +1976,26 @@ public final class VivaConfig {
     public static double nukeShieldHeat() { return d(nukeShieldHeat); }
     public static boolean nukeShieldBlocksRadiation() { return b(nukeShieldBlocks); }
     public static boolean nukeOrionCancels() { return b(nukeOrionCancels); }
+    public static int marauderDays() { return i(marauderDays); }
+    public static int marauderLevel() { return i(marauderLevel); }
+    public static int marauderShipCount() { return i(marauderShipCount); }
+    public static java.util.List<? extends String> marauderShips() { return c(marauderShips); }
+    public static int marauderLootRadius() { return i(marauderLootRadius); }
+    public static int marauderLootStacks() { return i(marauderLootStacks); }
+    public static int marauderCarryStacks() { return i(marauderCarryStacks); }
+    public static double missileDistance() { return d(missileDistance); }
+    public static double missileHeight() { return d(missileHeight); }
+    public static double missileSpeed() { return d(missileSpeed); }
+    public static double interceptRadius() { return d(interceptRadius); }
+    public static int interceptHits() { return i(interceptHits); }
+    public static java.util.List<? extends String> interceptorTypes() { return c(interceptorTypes); }
+    public static boolean warheadBreakable() { return b(warheadBreakable); }
+    /** Для GameTest: полёт короче и быстрее. Вернуть прежние значения обязательно. */
+    public static void missileForTests(double distance, double height, double speed) {
+        missileDistance.set(distance);
+        missileHeight.set(height);
+        missileSpeed.set(speed);
+    }
     public static int outbreakDays() { return i(outbreakDays); }
     public static int outbreakInterval() { return i(outbreakInterval); }
     public static int outbreakCount() { return i(outbreakCount); }

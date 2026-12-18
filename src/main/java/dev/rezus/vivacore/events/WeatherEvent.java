@@ -19,8 +19,6 @@ public final class WeatherEvent extends EventLogic {
 
     /** «Холодно везде»: на сервере — пока идёт снег, у клиента — пока есть плашка снега. Читает миксин биома. */
     public static volatile boolean snowEverywhere;
-    /** До какого игрового тика тает и в тёплых биомах (после снега; до перезапуска сервера). */
-    private static long thawUntil = -1;
 
     static EventManager.Started start(MinecraftServer server, boolean snow, int days) {
         CompoundTag data = new CompoundTag();
@@ -36,6 +34,10 @@ public final class WeatherEvent extends EventLogic {
     void tick(MinecraftServer server, ActiveEvent e) {
         boolean snow = e.data().getBoolean(SNOW);
         snowEverywhere = snow;
+        if (snow && EventData.get(server).thawUntil() >= 0) { // новый снегопад отменяет прошлую оттепель
+            EventData.get(server).setThawUntil(-1);
+            SnowRealMagicCompat.restore();
+        }
         if (snow && !storm()) SnowRealMagicCompat.accumulateDuringSnowfall(true);
         ServerLevel level = server.overworld();
         if (server.getTickCount() % 20 == 0 || !level.isRaining()) level.setWeatherParameters(0, 1200, true, snow && storm());
@@ -48,22 +50,28 @@ public final class WeatherEvent extends EventLogic {
         if (!e.data().getBoolean(SNOW)) return;
         SnowRealMagicCompat.restore();
         if (VivaConfig.weatherThawDays() > 0) {
-            SnowRealMagicCompat.meltInWarmBiomes(true);
-            thawUntil = server.overworld().getGameTime() + (long) VivaConfig.weatherThawDays() * EventText.DAY;
+            EventData.get(server).setThawUntil(server.overworld().getGameTime() + (long) VivaConfig.weatherThawDays() * EventText.DAY);
+            tickThaw(server);
         }
     }
 
-    /** Раз в тик (EventManager): кончилось таяние — вернуть конфиг SRM. */
+    /**
+     * Раз в тик (EventManager): идёт оттепель — снег тает и в тёплых биомах, кончилась — вернуть конфиг SRM. Срок — в
+     * {@link EventData}, флаг SRM — в памяти: после перезапуска сервера он ставится здесь же на первом тике.
+     */
     static void tickThaw(MinecraftServer server) {
-        if (thawUntil >= 0 && server.overworld().getGameTime() >= thawUntil) {
-            thawUntil = -1;
+        EventData data = EventData.get(server);
+        if (data.thawUntil() < 0) return;
+        if (server.overworld().getGameTime() < data.thawUntil()) {
+            SnowRealMagicCompat.meltInWarmBiomes(true);
+        } else {
+            data.setThawUntil(-1);
             SnowRealMagicCompat.restore();
         }
     }
 
     static void onServerStopped() {
         snowEverywhere = false;
-        thawUntil = -1;
         SnowRealMagicCompat.restore();
     }
 

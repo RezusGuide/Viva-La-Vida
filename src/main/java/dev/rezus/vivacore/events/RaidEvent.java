@@ -29,8 +29,9 @@ import net.minecraft.world.level.GameRules;
  * недействительным и сразу его снимает — для рейдов ивента это отключает {@link dev.rezus.vivacore.mixin.RaidMixin}.
  * Волны начинаются, только когда чанк дома загружен (кто-то рядом); если за время ивента никто не пришёл — рейд уходит.
  */
-public final class RaidEvent extends EventLogic {
-    private static final String RAID = "raid", DIMENSION = "dimension", CENTER = "center", PLAYER = "player";
+public class RaidEvent extends EventLogic {
+    private static final String RAID = "raid", DIMENSION = "dimension", CENTER = "center";
+    static final String PLAYER = "player";
     /** Радиус, в котором ваниль относит место к рейду (ServerLevel.getRaidAt). */
     private static final double RAID_RADIUS = Math.sqrt(Raid.VALID_RAID_RADIUS_SQR);
     /** Больше волн таблицы ванили (RaiderType) не знают. */
@@ -53,6 +54,11 @@ public final class RaidEvent extends EventLogic {
     }
 
     static EventManager.Started start(MinecraftServer server, String playerName, GlobalPos target, int level, int ticks) {
+        return startRaid(server, EventKind.RAID, playerName, target, level, ticks);
+    }
+
+    /** Ванильный рейд у дома для ивента вида kind: набег или мародёры ({@link MarauderEvent}). */
+    static EventManager.Started startRaid(MinecraftServer server, EventKind kind, String playerName, GlobalPos target, int level, int ticks) {
         ServerLevel world = server.getLevel(target.dimension());
         if (world == null || !world.dimensionType().hasRaids()) return fail("vivacore.event.raid.error.dimension");
         if (world.getDifficulty() == Difficulty.PEACEFUL) return fail("vivacore.event.error.peaceful");
@@ -66,7 +72,7 @@ public final class RaidEvent extends EventLogic {
         data.putString(DIMENSION, target.dimension().location().toString());
         data.put(CENTER, NbtUtils.writeBlockPos(target.pos()));
         data.putString(PLAYER, playerName);
-        Component error = EventManager.conflict(server, EventKind.RAID, data);
+        Component error = EventManager.conflict(server, kind, data);
         if (error != null) return EventManager.Started.fail(error);
 
         Raid raid = new Raid(id, world, target.pos());
@@ -74,7 +80,7 @@ public final class RaidEvent extends EventLogic {
         ((RaidAccessor) raid).vivacore$setNumGroups(Math.min(MAX_WAVES, VivaConfig.raidBaseWaves() + level));
         ((RaidsAccessor) raids).vivacore$raidMap().put(id, raid);
         raids.setDirty();
-        return EventManager.start(server, EventKind.RAID, ticks, data);
+        return EventManager.start(server, kind, ticks, data);
     }
 
     private static EventManager.Started fail(String key) {
@@ -82,7 +88,7 @@ public final class RaidEvent extends EventLogic {
     }
 
     @Nullable
-    private static ServerLevel level(MinecraftServer server, ActiveEvent e) {
+    static ServerLevel level(MinecraftServer server, ActiveEvent e) {
         ResourceLocation id = ResourceLocation.tryParse(e.data().getString(DIMENSION));
         return id == null ? null : server.getLevel(ResourceKey.create(Registries.DIMENSION, id));
     }
@@ -93,12 +99,16 @@ public final class RaidEvent extends EventLogic {
         return level == null ? null : level.getRaids().get(e.data().getInt(RAID));
     }
 
+    static BlockPos center(ActiveEvent e) {
+        return NbtUtils.readBlockPos(e.data(), CENTER).orElse(BlockPos.ZERO);
+    }
+
     /** Место pos — «деревня» для этого рейда, хотя жителей нет: рейд ивента и недалеко от его центра. */
     public static boolean countsAsVillage(Raid raid, BlockPos pos) {
         if (!(raid.getLevel() instanceof ServerLevel level) || raid.getCenter().distSqr(pos) > Raid.VALID_RAID_RADIUS_SQR) return false;
         String dimension = level.dimension().location().toString();
         for (ActiveEvent e : EventData.get(level.getServer()).events()) {
-            if (e.kind() == EventKind.RAID && e.data().getInt(RAID) == raid.getId() && e.data().getString(DIMENSION).equals(dimension)) return true;
+            if (e.kind().logic instanceof RaidEvent && e.data().getInt(RAID) == raid.getId() && e.data().getString(DIMENSION).equals(dimension)) return true;
         }
         return false;
     }

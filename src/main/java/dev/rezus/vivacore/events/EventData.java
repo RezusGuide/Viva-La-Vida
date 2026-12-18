@@ -21,6 +21,18 @@ public final class EventData extends SavedData {
     /** Отложенные запуски (задача 19, п. 11): игровое время запуска → команда «viva admin event start …». */
     private final List<Pending> pending = new ArrayList<>();
 
+    /** До какого игрового тика тает снег «Вечного снега» и в тёплых биомах; −1 — не тает. Переживает перезапуск. */
+    private long thawUntil = -1;
+
+    long thawUntil() {
+        return thawUntil;
+    }
+
+    void setThawUntil(long tick) {
+        thawUntil = tick;
+        setDirty();
+    }
+
     public record Pending(long at, String kind, String command) {}
 
     public List<Pending> pending() {
@@ -89,6 +101,7 @@ public final class EventData extends SavedData {
             later.add(t);
         }
         tag.put("pending", later);
+        if (thawUntil >= 0) tag.putLong("thawUntil", thawUntil);
         return tag;
     }
 
@@ -104,6 +117,7 @@ public final class EventData extends SavedData {
             CompoundTag c = (CompoundTag) t;
             d.pending.add(new Pending(c.getLong("at"), c.getString("kind"), c.getString("command")));
         }
+        if (tag.contains("thawUntil")) d.thawUntil = tag.getLong("thawUntil");
         return d;
     }
 }

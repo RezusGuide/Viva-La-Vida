@@ -21,6 +21,9 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * {@code protection.sporeGuardNamespaces}. Не ловится то, что Spore делает вне тика своей сущности (события смерти,
  * случайные тики блоков Spore) — но блоков Spore в коробке тогда и не появится.
  * <p>
+ * Так же ловятся драконы, циклопы и тролли Ice and Fire ({@code protection.blockGuardTypes}, задача 22, п. 5):
+ * {@code IafDragonDestructionManager} тоже зовёт setBlock/destroyBlock без событий, и щит их раньше не видел.
+ * <p>
  * Цена: на каждый setBlock — одно сравнение статического int; проверка коробок — только во время тика сущности Spore.
  */
 public final class SporeGuard {
@@ -44,7 +47,8 @@ public final class SporeGuard {
     }
 
     private static boolean counts(Entity e) {
-        return !e.level().isClientSide() && isSporeType(e.getType());
+        return !e.level().isClientSide() && (isSporeType(e.getType())
+                || VivaConfig.protectionGuardTypes().contains(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString()));
     }
 
     /** Самый поздний приоритет: если тик отменят раньше нас, Post не придёт — и мы не считаем. */

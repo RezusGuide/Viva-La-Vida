@@ -1,5 +1,17 @@
 {
   "values": [
-    "vivacore:zhiva_chip"
+    "vivacore:zhiva_chip",
+    {
+      "id": "dragonworks:dragonfire_jet_fuel_bucket",
+      "required": false
+    },
+    {
+      "id": "dragonworks:rimefire_jet_fuel_bucket",
+      "required": false
+    },
+    {
+      "id": "dragonworks:stormfire_jet_fuel_bucket",
+      "required": false
+    }
   ]
 }
