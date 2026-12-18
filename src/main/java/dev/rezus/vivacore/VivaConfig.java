@@ -1,5 +1,6 @@
 package dev.rezus.vivacore;
 
+import java.util.List;
 import java.util.function.Supplier;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
@@ -8,6 +9,13 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  * Каждый раздел соответствует модулю (пакету) мода.
  */
 public final class VivaConfig {
+    /** Состав стороны лаборатории по поясам: до 3 000 — тяжёлые, до 12 500 — пехота и снайперы, до 29 500 — дроны. */
+    static final List<String> LAB_COMPOSITION_DEFAULT = List.of("3000=infantry_heavy|mech_walker|sniper|tank",
+            "12500=infantry_heavy|infantry_light|sniper", "29500=scout_drone|infantry_light|swarm_unit");
+    /** Прежний состав (зоны под постройки в 10 000) — для миграции. */
+    static final List<String> LAB_COMPOSITION_OLD = List.of("1000=infantry_heavy|mech_walker|sniper|tank",
+            "4000=infantry_heavy|infantry_light|sniper", "9500=scout_drone|infantry_light|swarm_unit");
+
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
     // --- home: испытание «Приятный дом» (заметка «03 Этап 1 — Земля») ---
@@ -698,15 +706,14 @@ public final class VivaConfig {
 
         BUILDER.comment("Зоны влияния вокруг ядер (тест 32): доля стороны = 100% − dropPer1000 × (расстояние ÷ 1000)").push("zones");
         ZONES_ENABLED = BUILDER.comment("Включены ли зоны").define("enabled", true);
-        ZONES_CORE_RADIUS = BUILDER.comment("Ближе этого к ядру обычные мобы не появляются, блоки").defineInRange("coreRadius", 1000.0, 0.0, 1.0e5);
-        ZONES_RADIUS = BUILDER.comment("Радиус большого круга, блоки (дальше — доля 0)").defineInRange("radius", 9500.0, 0.0, 1.0e6);
-        ZONES_DROP_PER_1000 = BUILDER.comment("На сколько падает доля за 1000 блоков (0.1 = 10%)").defineInRange("dropPer1000", 0.1, 0.0, 1.0);
+        ZONES_CORE_RADIUS = BUILDER.comment("Ближе этого к ядру обычные мобы не появляются, блоки").defineInRange("coreRadius", 3000.0, 0.0, 1.0e5);
+        ZONES_RADIUS = BUILDER.comment("Радиус большого круга, блоки (дальше — доля 0)").defineInRange("radius", 29500.0, 0.0, 1.0e6);
+        ZONES_DROP_PER_1000 = BUILDER.comment("На сколько падает доля за 1000 блоков (0.0322 = 3,22%: у края круга 29 500 — около 5%)").defineInRange("dropPer1000", 0.0322, 0.0, 1.0);
         ZONES_GUARD_CHANCE = BUILDER.comment("До полной стадии: шанс моба стороны у ядра (охрана)").defineInRange("guardChance", 0.3, 0.0, 1.0);
         ZONES_FULL_STAGE = BUILDER.comment("С какой стадии сервера включаются большие круги (4 — «Понимание», латунь)").defineInRange("fullStage", 4, 1, 5);
         ZONES_LAB_COMPOSITION = BUILDER.comment("Сторона лаборатории: «до расстояния=тип|тип» по возрастанию; берётся первая строка,",
                 "где расстояние до ядра ≤ числа, иначе последняя").defineListAllowEmpty("labComposition",
-                java.util.List.of("1000=infantry_heavy|mech_walker|sniper|tank", "4000=infantry_heavy|infantry_light|sniper",
-                        "9500=scout_drone|infantry_light|swarm_unit"), () -> "", o -> o instanceof String);
+                java.util.List.of(LAB_COMPOSITION_DEFAULT.toArray(String[]::new)), () -> "", o -> o instanceof String);
         ZONES_INFECTION_STUB = BUILDER.comment("Сторона заражения, заглушка до Spore: какие заражённые машины ставить").defineListAllowEmpty("infectionStubTypes",
                 java.util.List.of("scout_drone_infected", "infantry_light_infected"), () -> "", o -> o instanceof String);
         BUILDER.pop();
@@ -1428,6 +1435,10 @@ public final class VivaConfig {
         return SPEC.isLoaded() ? v.get() : v.getDefault();
     }
 
+    private static boolean same(double a, double b) {
+        return Math.abs(a - b) < 1e-9;
+    }
+
     /**
      * Разовый перенос сохранённых конфигов (16.12): у стража ядра раньше не было оружия — дальность, урон и скорость 0;
      * титан был медленнее (0,14) и луч бил на 10; лаборатория и Нексус стояли в 10 000 блоков. Если в файле эти старые
@@ -1436,6 +1447,16 @@ public final class VivaConfig {
      * @return что-то поменялось
      */
     public static boolean migrate() {
+        return migrate(true);
+    }
+
+    /** Для тестов в других пакетах: перенос без записи в файл. */
+    public static boolean migrateForTests() {
+        return migrate(false);
+    }
+
+    /** @param save записать в файл (тесты — false, чтобы их значения не остались в конфиге) */
+    static boolean migrate(boolean save) {
         boolean changed = false;
         Machine g = MACHINES.get(dev.rezus.vivacore.army.MachineType.CORE_GUARDIAN);
         if (g.fireRange().get() == 0 && g.damage().get() == 0) {
@@ -1459,7 +1480,16 @@ public final class VivaConfig {
             STRUCTURES_DISTANCE.set(STRUCTURES_DISTANCE.getDefault());
             changed = true;
         }
-        if (changed) SPEC.save();
+        // зоны влияния под постройки на 30 000: все расстояния ×3,1 (решение Батыра 17.12, задача 21).
+        // Каждое число — только если в файле старое значение по умолчанию: правку Батыра руками не трогаем
+        if (same(ZONES_RADIUS.get(), 9500.0)) { ZONES_RADIUS.set(ZONES_RADIUS.getDefault()); changed = true; }
+        if (same(ZONES_DROP_PER_1000.get(), 0.1)) { ZONES_DROP_PER_1000.set(ZONES_DROP_PER_1000.getDefault()); changed = true; }
+        if (same(ZONES_CORE_RADIUS.get(), 1000.0)) { ZONES_CORE_RADIUS.set(ZONES_CORE_RADIUS.getDefault()); changed = true; }
+        if (LAB_COMPOSITION_OLD.equals(List.copyOf(ZONES_LAB_COMPOSITION.get()))) {
+            ZONES_LAB_COMPOSITION.set(LAB_COMPOSITION_DEFAULT);
+            changed = true;
+        }
+        if (changed && save) SPEC.save();
         return changed;
     }
 

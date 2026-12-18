@@ -38,20 +38,22 @@ public final class ZoneGameTests {
     public static void sharesAtControlPoints(GameTestHelper h) {
         int full = 4;
         h.assertTrue(near(InfluenceZones.factionShare(0, full), 1.0), "у ядра — 100%");
-        h.assertTrue(near(InfluenceZones.factionShare(1000, full), 0.9), "1 000 — 90%");
-        h.assertTrue(near(InfluenceZones.factionShare(5000, full), 0.5), "5 000 — 50%");
-        h.assertTrue(near(InfluenceZones.factionShare(9000, full), 0.1), "9 000 — 10%");
-        h.assertTrue(near(InfluenceZones.factionShare(9500, full), 0.05), "9 500 — 5%");
-        h.assertTrue(near(InfluenceZones.factionShare(9600, full), 0.0), "9 600 — 0");
-        h.assertTrue(near(InfluenceZones.skipChance(500, full), 1.0) && near(InfluenceZones.skipChance(0, full), 1.0), "ближе 1 000 обычных нет");
-        h.assertTrue(near(InfluenceZones.skipChance(5000, full), 0.5), "обычные пропускаются с долей стороны");
+        // задача 21: круги 29 500, −3,22% на 1000 блоков, ядро 3 000
+        h.assertTrue(near(InfluenceZones.factionShare(2999, full), 1.0), "внутри ядра — 100%");
+        h.assertTrue(near(InfluenceZones.factionShare(3000, full), 1 - 0.0322 * 3), "3 000 — около 90%");
+        h.assertTrue(near(InfluenceZones.factionShare(15500, full), 1 - 0.0322 * 15.5), "15 500 — около 50%");
+        h.assertTrue(near(InfluenceZones.factionShare(29500, full), 1 - 0.0322 * 29.5), "29 500 — около 5%");
+        h.assertTrue(Math.abs(InfluenceZones.factionShare(29500, full) - 0.05) < 0.001, "у края круга снова около 5%");
+        h.assertTrue(near(InfluenceZones.factionShare(29600, full), 0.0), "29 600 — 0");
+        h.assertTrue(near(InfluenceZones.skipChance(2500, full), 1.0) && near(InfluenceZones.skipChance(0, full), 1.0), "ближе 3 000 обычных нет");
+        h.assertTrue(near(InfluenceZones.skipChance(15500, full), InfluenceZones.factionShare(15500, full)), "обычные пропускаются с долей стороны");
         // до 4-й стадии: только охрана у ядра
         for (int stage = 1; stage <= 3; stage++) {
-            h.assertTrue(near(InfluenceZones.factionShare(0, stage), 0.3) && near(InfluenceZones.factionShare(999, stage), 0.3),
+            h.assertTrue(near(InfluenceZones.factionShare(0, stage), 0.3) && near(InfluenceZones.factionShare(2999, stage), 0.3),
                     "стадия " + stage + ": у ядра охрана 30%");
-            h.assertTrue(near(InfluenceZones.skipChance(500, stage), 1.0), "стадия " + stage + ": у ядра обычных нет");
-            h.assertTrue(near(InfluenceZones.factionShare(1000, stage), 0) && near(InfluenceZones.factionShare(5000, stage), 0)
-                    && near(InfluenceZones.skipChance(5000, stage), 0), "стадия " + stage + ": большие круги выключены");
+            h.assertTrue(near(InfluenceZones.skipChance(2500, stage), 1.0), "стадия " + stage + ": у ядра обычных нет");
+            h.assertTrue(near(InfluenceZones.factionShare(3000, stage), 0) && near(InfluenceZones.factionShare(15000, stage), 0)
+                    && near(InfluenceZones.skipChance(15000, stage), 0), "стадия " + stage + ": большие круги выключены");
         }
         h.succeed();
     }
@@ -67,21 +69,24 @@ public final class ZoneGameTests {
         Structures.setPlanned(server, SiteType.NEXUS, new BlockPos(-100000, 0, 0));
         ServerStage.set(server, 4);
         try {
-            InfluenceZones.Share lab = InfluenceZones.shareAt(server, 105000.5, 0.5);
-            h.assertTrue(lab.side() == InfluenceZones.Side.LAB && Math.abs(lab.faction() - 0.5) < 1e-6, "5 000 от лаборатории — 50%: " + lab);
-            InfluenceZones.Share inf = InfluenceZones.shareAt(server, -100000.5, 9000.5);
-            h.assertTrue(inf.side() == InfluenceZones.Side.INFECTION && Math.abs(inf.faction() - 0.1) < 1e-3, "9 000 от Нексуса — 10%: " + inf);
+            InfluenceZones.Share lab = InfluenceZones.shareAt(server, 115500.5, 0.5);
+            h.assertTrue(lab.side() == InfluenceZones.Side.LAB && Math.abs(lab.faction() - (1 - 0.0322 * 15.5)) < 1e-6,
+                    "15 500 от лаборатории — около 50%: " + lab);
+            InfluenceZones.Share inf = InfluenceZones.shareAt(server, -100000.5, 29000.5);
+            h.assertTrue(inf.side() == InfluenceZones.Side.INFECTION && Math.abs(inf.faction() - (1 - 0.0322 * 29)) < 1e-3,
+                    "29 000 от Нексуса — около 7%: " + inf);
+            h.assertTrue(InfluenceZones.shareAt(server, 130000.5, 0.5).side() == InfluenceZones.Side.NONE, "30 000 от ядра — за кругом");
             h.assertTrue(InfluenceZones.shareAt(server, 0.5, 0.5).side() == InfluenceZones.Side.NONE, "между ядрами (спавн) — нейтрально");
             ServerStage.set(server, 3);
-            h.assertTrue(InfluenceZones.shareAt(server, 105000.5, 0.5).side() == InfluenceZones.Side.NONE, "стадия 3: большой круг выключен");
-            InfluenceZones.Share guard = InfluenceZones.shareAt(server, 100500.5, 0.5);
+            h.assertTrue(InfluenceZones.shareAt(server, 115500.5, 0.5).side() == InfluenceZones.Side.NONE, "стадия 3: большой круг выключен");
+            InfluenceZones.Share guard = InfluenceZones.shareAt(server, 102500.5, 0.5);
             h.assertTrue(guard.side() == InfluenceZones.Side.LAB && Math.abs(guard.faction() - 0.3) < 1e-6 && guard.skip() == 1.0,
                     "стадия 3: охрана у ядра 30%: " + guard);
             ServerStage.set(server, 4);
             Structures.setNexusDestroyed(server, true);
-            h.assertTrue(InfluenceZones.shareAt(server, -100000.5, 9000.5).side() == InfluenceZones.Side.NONE, "Нексус уничтожен — зоны нет");
+            h.assertTrue(InfluenceZones.shareAt(server, -100000.5, 29000.5).side() == InfluenceZones.Side.NONE, "Нексус уничтожен — зоны нет");
             Orion.cancel(server, "test");
-            h.assertTrue(InfluenceZones.shareAt(server, 105000.5, 0.5).side() == InfluenceZones.Side.NONE, "программа отменена — зоны нет");
+            h.assertTrue(InfluenceZones.shareAt(server, 115500.5, 0.5).side() == InfluenceZones.Side.NONE, "программа отменена — зоны нет");
         } finally {
             VivaConfig.ARMY_ENABLED.set(armyWas);
             Orion.reset(server);
@@ -165,10 +170,30 @@ public final class ZoneGameTests {
     public static void labCompositionByDistance(GameTestHelper h) {
         RandomSource r = RandomSource.create(3);
         for (int i = 0; i < 40; i++) {
-            var near = LabZone.pick(500, r);
-            var far = LabZone.pick(8000, r);
+            var near = LabZone.pick(2000, r);
+            var far = LabZone.pick(25000, r);
             h.assertTrue(near != null && NEAR.contains(near.id), "ближе к ядру — тяжёлые: " + near);
             h.assertTrue(far != null && FAR.contains(far.id), "дальше — дроны и пехота: " + far);
+        }
+        h.succeed();
+    }
+
+    /** Задача 21: старые значения зон по умолчанию заменяются новыми, ручная правка Батыра остаётся. */
+    @GameTest(template = "empty", batch = "zones_migrate")
+    public static void oldZoneConfigMigrated(GameTestHelper h) {
+        VivaConfig.ZONES_RADIUS.set(9500.0);
+        VivaConfig.ZONES_DROP_PER_1000.set(0.1);
+        VivaConfig.ZONES_CORE_RADIUS.set(1234.0); // «Батыр поменял руками»
+        VivaConfig.ZONES_LAB_COMPOSITION.set(java.util.List.of("1000=infantry_heavy|mech_walker|sniper|tank",
+                "4000=infantry_heavy|infantry_light|sniper", "9500=scout_drone|infantry_light|swarm_unit"));
+        try {
+            h.assertTrue(VivaConfig.migrateForTests(), "перенос сработал");
+            h.assertTrue(near(VivaConfig.zonesRadius(), 29500) && near(VivaConfig.zonesDropPer1000(), 0.0322), "круг и спад — новые");
+            h.assertTrue(near(VivaConfig.zonesCoreRadius(), 1234), "ручное значение не тронуто");
+            h.assertTrue(VivaConfig.zonesLabComposition().get(2).startsWith("29500="), "состав — новые пояса");
+            h.assertFalse(VivaConfig.migrateForTests(), "второй раз — ничего");
+        } finally {
+            VivaConfig.ZONES_CORE_RADIUS.set(VivaConfig.ZONES_CORE_RADIUS.getDefault());
         }
         h.succeed();
     }
