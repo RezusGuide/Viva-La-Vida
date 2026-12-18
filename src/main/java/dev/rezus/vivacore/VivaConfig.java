@@ -758,9 +758,22 @@ public final class VivaConfig {
     public static final ModConfigSpec.DoubleValue CAT_REACTION_RADIUS;
     public static final ModConfigSpec.DoubleValue CAT_LEARN_CHANCE;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> CAT_INFECTION_EFFECTS;
+    public static final ModConfigSpec.BooleanValue CAT_LOOT_STAGES;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> CAT_LOOT_REPLACEMENTS;
+    public static boolean catLootByStage() { return b(CAT_LOOT_STAGES); }
+    public static java.util.List<? extends String> catLootReplacements() { return c(CAT_LOOT_REPLACEMENTS); }
 
     static {
         BUILDER.comment("Личные коты (мод «Кот-компаньон»): реплики о котах других игроков. Без мода раздел не работает").push("companion");
+        CAT_LOOT_STAGES = BUILDER.comment("Задача 22: добыча кота (шахта, лес, урожай, клад) проверяется стадией сервера — закрытую руду он не",
+                "ищет, а сломав по приказу, получает то же, что маска; закрытые предметы меняются на доступные").define("lootByStage", true);
+        CAT_LOOT_REPLACEMENTS = BUILDER.comment("Чем заменять закрытое: «стадия=предмет|предмет» — строка самой высокой стадии ≤ стадии сервера,",
+                "предмет — случайный из неё (сами замены тоже проверяются стадией; ничего не подошло — булыжник)")
+                .defineListAllowEmpty("lootReplacements", List.of("1=minecraft:cobblestone|minecraft:coal|minecraft:raw_copper|minecraft:flint",
+                        "2=minecraft:cobblestone|minecraft:coal|minecraft:raw_iron|minecraft:raw_copper",
+                        "3=minecraft:coal|minecraft:raw_iron|minecraft:raw_gold|minecraft:redstone",
+                        "4=minecraft:raw_iron|minecraft:raw_gold|minecraft:redstone|minecraft:lapis_lazuli|minecraft:diamond"),
+                        () -> "1=minecraft:cobblestone", o -> o instanceof String);
         CAT_CHATTER_ENABLED = BUILDER
                 .comment("Коты разных игроков при встрече говорят друг о друге")
                 .define("chatter", true);

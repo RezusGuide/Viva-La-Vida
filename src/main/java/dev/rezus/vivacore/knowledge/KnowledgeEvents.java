@@ -241,6 +241,7 @@ public final class KnowledgeEvents {
     private static void onServerStarted(ServerStartedEvent e) {
         Learning.reset();
         ServerStage.onServerStarted(e.getServer());
+        dev.rezus.vivacore.compat.BoryaLoot.install(); // задача 22: добыча кота по стадии
         KnowledgeManager.index(e.getServer());
         // порог мог быть пройден до обновления мода (или знания выданы, пока сервер был старым)
         StageTrial.advanceIfReady(e.getServer());
