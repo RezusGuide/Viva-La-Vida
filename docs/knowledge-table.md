@@ -183,7 +183,7 @@
 | jackpot | Казино | 68 |  | ingredients, look | Монеты есть, а потратить негде. Может, рискнуть? |
 | livestock_tools | Скотный двор | 179 |  | ingredients, look_player | Коровы разные: одна даёт больше молока, другая быстрее растёт. Как их различить? |
 
-## Стадия 3 «Самосознание» — 70
+## Стадия 3 «Самосознание» — 89
 
 | id | Название | Предметов | Мобы | Как изучить | Подсказка |
 |---|---|---|---|---|---|
@@ -257,8 +257,27 @@
 | ac_forlorn | Забытые пустоты | 45 | underzealot, watcher, corrodent, vesper, gloomoth, forsaken | ingredients, pickup, look_player | Факел здесь светит вполовину, а из темноты шепчут. |
 | ac_candy | Сахарная полость | 66 | caniac, gumbeeper, candicorn, gum_worm, caramel_cube, gummy_bear, licowitch, gingerbread_man | ingredients, pickup, look_player | Из трещины в скале пахнет ванилью. |
 | viva_shield | Щит | 1 |  | ingredients, look | Война идёт и к нашему дому. Можно ли его накрыть? |
+| iaf_silver | Серебро | 17 |  | ingredients, pickup, look_player | В камне блестит не железо и не золото. Что это? |
+| iaf_sapphire | Сапфир | 3 |  | ingredients, pickup, look_player | В снегу под скалой — синий отблеск. |
+| iaf_bestiary | Бестиарий | 13 |  | ingredients, look_player | Кто-то уже встречал этих тварей и записал. Где эти записи? |
+| iaf_dragons | Драконы | 40 | fire_dragon, ice_dragon, lightning_dragon | look, pickup | Тень над холмами больше любого облака. Что это летит? |
+| iaf_scale_armor | Чешуйчатая броня | 60 |  | ingredients, look_player | Чешуя выдержала пламя. Выдержит ли она меч? |
+| iaf_dragonbone | Драконья кость | 12 |  | ingredients, look_player | От дракона остался скелет. Неужели пропадёт? |
+| iaf_dragon_taming | Свой дракон | 31 |  | ingredients, look_player | Яйцо тёплое. Что будет, если его не съесть? |
+| iaf_dragonforge | Драконья кузня | 15 |  | ingredients, look | Обычная печь этот металл не берёт. Чьё дыхание горячее? |
+| iaf_dragonsteel | Драконья сталь | 39 |  | ingredients, look_player | Сталь из кузни ещё горячая. Что из неё выковать? |
+| iaf_creatures | Чудовища старых легенд | 43 | hippogryph, pixie, siren, troll, deathworm, sea_serpent, gorgon, hydra, cyclops, cockatrice, stymphalian_bird, amphithere, hippocampus, ghost | look, pickup | Следы у реки слишком большие для медведя. |
+| iaf_creature_gear | Трофеи охотника | 97 |  | ingredients, look_player | Чудовище повержено. Что сделать из того, что от него осталось? |
+| iaf_dread | Мёртвые земли | 22 | dread_thrall, dread_ghoul, dread_beast, dread_scuttler, dread_lich, dread_knight, dread_horse | look, pickup | Из-под снега торчит чёрный шпиль. |
+| iaf_food | Кухня драконьих земель | 10 |  | ingredients, look_player | Цветок на пепелище не сгорел. Съедобен? |
+| aether_portal | Эфир | 81 |  | ingredients, pickup, look_player | Светокамень гудит, если сложить его кругом. Что за ним? |
+| aether_zanite | Занит и гравитит | 46 |  | ingredients, pickup, look_player | Синий камень на острове светится изнутри. |
+| aether_dungeons | Подземелья Эфира | 77 | slider, valkyrie_queen, sun_spirit, valkyrie, sentry | ingredients, pickup, look_player | Камень острова в одном месте выложен руками. |
+| aether_creatures | Жители облаков | 11 | moa, flying_cow, phyg, sheepuff, aerbunny, aerwhale, blue_swet, golden_swet, zephyr, cockatrice, whirlwind | look, pickup | В облаке кто-то хрюкает. |
+| deep_aether | Глубины Эфира | 193 |  | ingredients, pickup, look_player | Под островом виден ещё один, ниже. |
+| deep_aether_storm | Буревые подземелья | 26 |  | ingredients, pickup, look_player | Над нижними островами всегда гремит. Почему? |
 
-## Стадия 4 «Понимание» — 90
+## Стадия 4 «Понимание» — 91
 
 | id | Название | Предметов | Мобы | Как изучить | Подсказка |
 |---|---|---|---|---|---|
@@ -352,8 +371,9 @@
 | cgs_guns | Оружейная мастерская | 37 |  | ingredients, look_player | Механизмы крутятся сами. А могут они стрелять? |
 | cgs_explosives | Гранаты и ракеты | 6 |  | ingredients, look_player | Если порох запереть в железо и бросить? |
 | viva_shield_heavy | Большие щиты | 2 |  | ingredients, look | Малый щит уже не накрывает весь дом. |
+| dragonworks_shells | Драконьи снаряды | 9 |  | ingredients, look_player | Кровь дракона обжигает даже в склянке. А если зарядить её в ствол? |
 
-## Стадия 5 «Озарение» — 14
+## Стадия 5 «Озарение» — 18
 
 | id | Название | Предметов | Мобы | Как изучить | Подсказка |
 |---|---|---|---|---|---|
@@ -371,3 +391,7 @@
 | ion_thrusters | Ионный двигатель | 4 |  | ingredients, look_player | Топливо кончается. А путь, который ты задумал, длинный. |
 | nethersteel | Нетерсталь | 33 |  | ingredients, look_player | Стальной ствол треснул от заряда. |
 | apogee | За Чёрным заслоном | 20 |  | ingredients, look_player | Импланты врага открыты, как книга. Как далеко ты готов зайти? |
+| northstar_rocketry | Ракета | 22 |  | ingredients, look | Луна видна каждую ночь. Как до неё долететь? |
+| northstar_life_support | Жизнь вне Земли | 41 |  | ingredients, look | За краем неба нечем дышать. Как взять воздух с собой? |
+| northstar_planets | Другие миры | 215 |  | ingredients, pickup, look_player | Камень под ногами серый и лёгкий. Что в нём? |
+| cnbridge | Корабль за край неба | 5 |  | ingredients, look | Дирижабль упирается в потолок неба. А если пробить? |

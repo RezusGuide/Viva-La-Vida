@@ -13,7 +13,26 @@ public final class VivaConfig {
     static final List<String> LAB_COMPOSITION_DEFAULT = List.of("3000=infantry_heavy|mech_walker|sniper|tank",
             "12500=infantry_heavy|infantry_light|sniper", "29500=scout_drone|infantry_light|swarm_unit");
     /** Задача 22: Jackpot — корень из золотой руды (код мода), фишки и контракты у Дилера; дикий виноград Vinery — с кустов. */
+    /** Задача 22, п. 5: дроп из кода мобов Ice and Fire и находки Эфира — без таблиц добычи, аудит их иначе не видит. */
+    static final List<String> MODS_22_5_NATURAL = List.of("iceandfire:dragonscales_red", "iceandfire:dragonscales_green", "iceandfire:dragonscales_bronze", "iceandfire:dragonscales_gray", "iceandfire:dragonscales_blue", "iceandfire:dragonscales_white", "iceandfire:dragonscales_sapphire", "iceandfire:dragonscales_silver", "iceandfire:dragonscales_electric", "iceandfire:dragonscales_amethyst", "iceandfire:dragonscales_copper", "iceandfire:dragonscales_black", "iceandfire:fire_dragon_blood", "iceandfire:ice_dragon_blood", "iceandfire:lightning_dragon_blood", "iceandfire:sea_serpent_scales_blue", "iceandfire:sea_serpent_scales_bronze", "iceandfire:sea_serpent_scales_deepblue", "iceandfire:sea_serpent_scales_green", "iceandfire:sea_serpent_scales_purple", "iceandfire:sea_serpent_scales_red", "iceandfire:sea_serpent_scales_teal", "aether:black_moa_egg", "deep_aether:stratus_smithing_template", "deep_aether:stormforged_smithing_template");
     static final List<String> JACKPOT_VINERY_NATURAL = List.of("jackpot:root_of_all_evil", "jackpot:chip", "jackpot:life_chip", "jackpot:contract", "jackpot:lucky_ticket", "jackpot:mulligan_ticket", "vinery:red_grape", "vinery:savanna_grapes_red", "vinery:savanna_grapes_white", "vinery:taiga_grapes_red", "vinery:taiga_grapes_white", "vinery:jungle_grapes_red", "vinery:jungle_grapes_white");
+    /** Задача 22, п. 5: драконы и Эфир — стадия 3, космос Northstar — стадия 5; земля после драконьего огня — стадия 1. */
+    static final List<String> MODS_22_5_STAGES = java.util.stream.Stream.concat(java.util.stream.Stream.of(
+            "iceandfire=samosoznanie", "dragonworks=samosoznanie", "aether=samosoznanie", "deep_aether=samosoznanie",
+            "aether_villages=samosoznanie", "northstar=ozarenie", "cnbridge=ozarenie"),
+            java.util.stream.Stream.of("chared_dirt", "chared_grass", "chared_stone", "chared_cobblestone", "chared_gravel", "chared_dirt_path",
+                    "ash", "frozen_dirt", "frozen_grass", "frozen_stone", "frozen_cobblestone", "frozen_gravel", "frozen_dirt_path",
+                    "frozen_splinters", "dragon_ice", "dragon_ice_spikes", "crackled_dirt", "crackled_grass", "crackled_stone",
+                    "crackled_cobblestone", "crackled_gravel", "crackled_dirt_path", "burnt_torch").map(i -> "iceandfire:" + i + "=rozhdenie"))
+            .toList();
+    /** Задача 22, п. 5: руды Ice and Fire под маской до стадии 3. */
+    static final List<String> MODS_22_5_ORE_MASKS = List.of("iceandfire:silver_ore=minecraft:stone=samosoznanie",
+            "iceandfire:deepslate_silver_ore=minecraft:deepslate=samosoznanie", "iceandfire:sapphire_ore=minecraft:stone=samosoznanie");
+    /** Задача 22, п. 5: Эфир — со стадии 3, планеты и орбиты Northstar — со стадии 5. */
+    static final List<String> MODS_22_5_DIMENSIONS = java.util.stream.Stream.concat(java.util.stream.Stream.of("aether:the_aether=samosoznanie"),
+            java.util.stream.Stream.of("earth_orbit", "moon", "mars", "mars_orbit", "venus", "venus_orbit", "mercury", "mercury_orbit")
+                    .map(d -> "northstar:" + d + "=ozarenie")).toList();
+
     /** Задача 22: боссы Bosses'Rise (block_factorys_bosses) в ивент «Атака босса»; стадии — events.boss_stages. */
     static final List<String> BOSSES_RISE = List.of("yeti=block_factorys_bosses:yeti|1", "sandworm=block_factorys_bosses:sandworm|1",
             "underworld_knight=block_factorys_bosses:underworld_knight|1", "infernal_dragon=block_factorys_bosses:infernal_dragon|1");
@@ -849,7 +868,7 @@ public final class VivaConfig {
                         "  minecraft:blaze_rod=ponimanie — один предмет; create=samosoznanie — весь мод; create*=samosoznanie — все моды с таким началом id.",
                         "Побеждает самое точное. Стадия: rozhdenie, pervye_shagi, samosoznanie, ponimanie, ozarenie или число 1–5.",
                         "Предмет, который есть в знании, проверяется только по знанию — строки отсюда на него не действуют.")
-                .defineListAllowEmpty("itemStages", java.util.List.of(
+                .defineListAllowEmpty("itemStages", java.util.stream.Stream.concat(java.util.stream.Stream.of(
                         // стадия 1: открыто сразу, хоть префикс и общий (aero* — стадия 4); природные блоки, которым камнерез модов дал рецепт
                         "aeroclaims=rozhdenie", "minecraft:calcite=rozhdenie", "minecraft:basalt=rozhdenie",
                         "minecraft:smooth_basalt=rozhdenie",
@@ -938,7 +957,7 @@ public final class VivaConfig {
                         "alexscaves:sulfur_bud_large=ponimanie", "alexscaves:sulfur_cluster=ponimanie",
                         "alexscaves:spelunkie=ponimanie",
                         // стадия 5 — атом
-                        "createnuclear=ozarenie"),
+                        "createnuclear=ozarenie"), MODS_22_5_STAGES.stream()).toList(),
                         () -> "minecraft:stick=rozhdenie", o -> o instanceof String);
         KNOWLEDGE_NATURAL_ITEMS = BUILDER
                 .comment("Природные предметы, которых нет в таблицах добычи (задача 18): их даёт код моба, рамка в постройке,",
@@ -946,7 +965,7 @@ public final class VivaConfig {
                 .defineListAllowEmpty("naturalItems", java.util.stream.Stream.concat(java.util.stream.Stream.of("minecraft:nether_star",
                         "minecraft:dragon_egg", "minecraft:dragon_head", "minecraft:dragon_breath", "minecraft:elytra",
                         "minecraft:powder_snow_bucket", "farmersdelight:straw", "rusticdelight:calamari"),
-                        JACKPOT_VINERY_NATURAL.stream()).toList(),
+                        java.util.stream.Stream.concat(JACKPOT_VINERY_NATURAL.stream(), MODS_22_5_NATURAL.stream())).toList(),
                         () -> "minecraft:nether_star", o -> o instanceof String);
         KNOWLEDGE_RECIPE_STAGES = BUILDER
                 .comment("Стадия по рецепту (задача 18): предмет без знания и без строки «id=стадия» не раньше самой поздней стадии",
@@ -962,7 +981,7 @@ public final class VivaConfig {
         KNOWLEDGE_ORE_MASKS = BUILDER
                 .comment("Руда под маскировкой (задача 18): «руда=маска=стадия». До стадии руда выглядит как маска и игроку даёт то же,",
                         "что маска (AStages, тест 13). Бур и взрыв достают настоящую руду. Строки руд модов, которых нет, пропускаются")
-                .defineListAllowEmpty("oreMasks", java.util.List.of(
+                .defineListAllowEmpty("oreMasks", java.util.stream.Stream.concat(java.util.stream.Stream.of(
                         "minecraft:iron_ore=minecraft:stone=pervye_shagi", "minecraft:deepslate_iron_ore=minecraft:deepslate=pervye_shagi",
                         "minecraft:raw_iron_block=minecraft:stone=pervye_shagi",
                         "minecraft:diamond_ore=minecraft:stone=pervye_shagi", "minecraft:deepslate_diamond_ore=minecraft:deepslate=pervye_shagi",
@@ -973,12 +992,13 @@ public final class VivaConfig {
                         "createnuclear:thorium_ore=minecraft:stone=ozarenie", "createnuclear:deepslate_thorium_ore=minecraft:deepslate=ozarenie",
                         "createnuclear:nitrate_ore=minecraft:stone=ozarenie", "createnuclear:deepslate_nitrate_ore=minecraft:deepslate=ozarenie",
                         "createpropulsion:platinum_ore=minecraft:stone=ponimanie",
-                        "createpropulsion:deepslate_platinum_ore=minecraft:deepslate=ponimanie"),
+                        "createpropulsion:deepslate_platinum_ore=minecraft:deepslate=ponimanie"), MODS_22_5_ORE_MASKS.stream()).toList(),
                         () -> "minecraft:iron_ore=minecraft:stone=pervye_shagi", o -> o instanceof String);
         KNOWLEDGE_DIMENSION_STAGES = BUILDER
                 .comment("Измерения по стадии сервера (задача 18): «измерение=стадия». Игрок не пройдёт в измерение раньше стадии —",
                         "иначе в Незер можно попасть на стадии 1 огненным зарядом из сундука руин портала")
-                .defineListAllowEmpty("dimensionStages", java.util.List.of("minecraft:the_nether=pervye_shagi", "minecraft:the_end=samosoznanie"),
+                .defineListAllowEmpty("dimensionStages", java.util.stream.Stream.concat(java.util.stream.Stream.of("minecraft:the_nether=pervye_shagi",
+                        "minecraft:the_end=samosoznanie"), MODS_22_5_DIMENSIONS.stream()).toList(),
                         () -> "minecraft:the_nether=pervye_shagi", o -> o instanceof String);
         KNOWLEDGE_RECIPE_VIEWER = BUILDER
                 .comment("Неизвестные предметы в JEI: QUESTION_MARKS — видны с подписью «???», HIDDEN — нет в списке, пока не изучены")
@@ -1563,6 +1583,21 @@ public final class VivaConfig {
         return SPEC.isLoaded() ? v.get() : v.getDefault();
     }
 
+    /** Дописать строки, ключа которых (до первого «=») в списке нет. @return что-то дописано */
+    private static boolean appendMissing(ModConfigSpec.ConfigValue<java.util.List<? extends String>> value, List<String> lines) {
+        List<String> next = new java.util.ArrayList<>(value.get());
+        boolean added = false;
+        for (String line : lines) {
+            String key = line.substring(0, line.indexOf('=') + 1);
+            if (next.stream().noneMatch(x -> x.startsWith(key))) {
+                next.add(line);
+                added = true;
+            }
+        }
+        if (added) value.set(next);
+        return added;
+    }
+
     private static boolean same(double a, double b) {
         return Math.abs(a - b) < 1e-9;
     }
@@ -1625,6 +1660,18 @@ public final class VivaConfig {
             List<String> next = new java.util.ArrayList<>(stages);
             next.addAll(cozy);
             KNOWLEDGE_ITEM_STAGES.set(next);
+            changed = true;
+        }
+        // задача 22, п. 5 (метка — строка iceandfire): новые моды в itemStages, маски руд и измерения
+        if (KNOWLEDGE_ITEM_STAGES.get().stream().noneMatch(x -> x.startsWith("iceandfire="))) {
+            changed |= appendMissing(KNOWLEDGE_ITEM_STAGES, MODS_22_5_STAGES);
+            changed |= appendMissing(KNOWLEDGE_ORE_MASKS, MODS_22_5_ORE_MASKS);
+            changed |= appendMissing(KNOWLEDGE_DIMENSION_STAGES, MODS_22_5_DIMENSIONS);
+        }
+        if (!KNOWLEDGE_NATURAL_ITEMS.get().contains(MODS_22_5_NATURAL.get(0))) {
+            List<String> nat = new java.util.ArrayList<>(KNOWLEDGE_NATURAL_ITEMS.get());
+            for (String i : MODS_22_5_NATURAL) if (!nat.contains(i)) nat.add(i);
+            KNOWLEDGE_NATURAL_ITEMS.set(nat);
             changed = true;
         }
         List<? extends String> bosses = BOSS_TYPES.get();

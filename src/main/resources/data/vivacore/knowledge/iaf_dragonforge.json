@@ -1,0 +1,31 @@
+{
+  "name": "vivacore.knowledge.iaf_dragonforge",
+  "stage": "samosoznanie",
+  "items": [
+    "iceandfire:dragonforge_fire_brick",
+    "iceandfire:dragonforge_fire_core",
+    "iceandfire:dragonforge_fire_input",
+    "iceandfire:dragonforge_ice_brick",
+    "iceandfire:dragonforge_ice_core",
+    "iceandfire:dragonforge_ice_input",
+    "iceandfire:dragonforge_lightning_brick",
+    "iceandfire:dragonforge_lightning_core",
+    "iceandfire:dragonforge_lightning_input",
+    "iceandfire:dragonsteel_fire_ingot",
+    "iceandfire:dragonsteel_ice_ingot",
+    "iceandfire:dragonsteel_lightning_ingot",
+    "iceandfire:dragonsteel_fire_block",
+    "iceandfire:dragonsteel_ice_block",
+    "iceandfire:dragonsteel_lightning_block"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.iaf_dragonforge.hint",
+  "text": "vivacore.knowledge.iaf_dragonforge.text"
+}

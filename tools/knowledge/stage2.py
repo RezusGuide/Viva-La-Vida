@@ -642,7 +642,8 @@ def build(b, S):
        "Снега по колено. Можно ли из него сделать что-то весёлое?"),
       ("Winter Fun", "Sleds, gingerbread, scarves, hats and skates: winter is not only for freezing.",
        "The snow is knee-deep. Can you make something fun of it?"),
-      exclude=("snowyspirit:createdieselgenerators/*", "snowyspirit:spore/*"))
+      exclude=("snowyspirit:createdieselgenerators/*", "snowyspirit:spore/*", "snowyspirit:aether/*", "snowyspirit:deep_aether/*",
+               "snowyspirit:iceandfire/*", "snowyspirit:northstar/*"))
     k("jackpot", S, ["jackpot:*"], BLOCK,
       ("Казино", "Игровые автоматы, плинко, бильярд и карты: фишки приходят и уходят.",
        "Монеты есть, а потратить негде. Может, рискнуть?"),

@@ -1,0 +1,40 @@
+{
+  "name": "vivacore.knowledge.aether_creatures",
+  "stage": "samosoznanie",
+  "items": [
+    "aether:black_moa_egg",
+    "aether:blue_moa_egg",
+    "aether:white_moa_egg",
+    "aether:swet_ball",
+    "aether:aechor_petal",
+    "aether:blue_gummy_swet",
+    "aether:golden_gummy_swet",
+    "aether:enchanted_berry",
+    "aether:white_apple",
+    "aether:candy_cane",
+    "aether:gingerbread_man"
+  ],
+  "entities": [
+    "aether:moa",
+    "aether:flying_cow",
+    "aether:phyg",
+    "aether:sheepuff",
+    "aether:aerbunny",
+    "aether:aerwhale",
+    "aether:blue_swet",
+    "aether:golden_swet",
+    "aether:zephyr",
+    "aether:cockatrice",
+    "aether:whirlwind"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.aether_creatures.hint",
+  "text": "vivacore.knowledge.aether_creatures.text"
+}

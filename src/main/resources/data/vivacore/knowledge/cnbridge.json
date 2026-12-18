@@ -1,0 +1,21 @@
+{
+  "name": "vivacore.knowledge.cnbridge",
+  "stage": "ozarenie",
+  "items": [
+    "cnbridge:dimensional_drive",
+    "cnbridge:telemetry_reader",
+    "cnbridge:altitude_sensor",
+    "cnbridge:gyroscope",
+    "cnbridge:thruster"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.cnbridge.hint",
+  "text": "vivacore.knowledge.cnbridge.text"
+}

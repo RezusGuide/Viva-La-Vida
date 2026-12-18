@@ -1,0 +1,47 @@
+{
+  "name": "vivacore.knowledge.iaf_dread",
+  "stage": "samosoznanie",
+  "items": [
+    "iceandfire:dread_key",
+    "iceandfire:dread_knight_sword",
+    "iceandfire:dread_queen_staff",
+    "iceandfire:dread_queen_sword",
+    "iceandfire:dread_shard",
+    "iceandfire:dread_stone",
+    "iceandfire:dread_stone_bricks",
+    "iceandfire:dread_stone_bricks_chiseled",
+    "iceandfire:dread_stone_bricks_cracked",
+    "iceandfire:dread_stone_bricks_mossy",
+    "iceandfire:dread_stone_face",
+    "iceandfire:dread_stone_slab",
+    "iceandfire:dread_stone_stairs",
+    "iceandfire:dread_stone_tile",
+    "iceandfire:dread_sword",
+    "iceandfire:dread_torch",
+    "iceandfire:dreadwood_leaves",
+    "iceandfire:dreadwood_log",
+    "iceandfire:dreadwood_planks",
+    "iceandfire:dreadwood_sapling",
+    "iceandfire:lich_staff",
+    "snowyspirit:iceandfire/sled_dreadwood"
+  ],
+  "entities": [
+    "iceandfire:dread_thrall",
+    "iceandfire:dread_ghoul",
+    "iceandfire:dread_beast",
+    "iceandfire:dread_scuttler",
+    "iceandfire:dread_lich",
+    "iceandfire:dread_knight",
+    "iceandfire:dread_horse"
+  ],
+  "learn": [
+    {
+      "type": "look"
+    },
+    {
+      "type": "pickup"
+    }
+  ],
+  "hint": "vivacore.knowledge.iaf_dread.hint",
+  "text": "vivacore.knowledge.iaf_dread.text"
+}

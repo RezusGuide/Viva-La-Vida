@@ -8,6 +8,10 @@ ac_primordial
 ac_toxic
 ac_tremorzilla
 aeroworks
+aether_creatures
+aether_dungeons
+aether_portal
+aether_zanite
 air_tank
 am_animals
 am_caves
@@ -74,6 +78,7 @@ chicken
 chipped_workbenches
 chocolate
 chrome_shards
+cnbridge
 co_gear
 co_tools
 co_workshop
@@ -109,6 +114,8 @@ cyber_organs
 cyber_surgery
 cyberdecks
 dash_panels
+deep_aether
+deep_aether_storm
 deep_dark
 deployer
 design_decor
@@ -118,6 +125,7 @@ diamond_tools
 diesel_engines
 diesel_tools
 diving_gear
+dragonworks_shells
 dyes
 electricity
 elytra
@@ -177,6 +185,19 @@ hypertube
 ia_firearms
 ia_gunslingers
 ia_modifiers
+iaf_bestiary
+iaf_creature_gear
+iaf_creatures
+iaf_dragon_taming
+iaf_dragonbone
+iaf_dragonforge
+iaf_dragons
+iaf_dragonsteel
+iaf_dread
+iaf_food
+iaf_sapphire
+iaf_scale_armor
+iaf_silver
 immersive_paintings
 infection
 infested_land
@@ -227,6 +248,9 @@ netherite
 netherite_gear
 nethersteel
 nitrate
+northstar_life_support
+northstar_planets
+northstar_rocketry
 numismatics
 octo_rig
 oil

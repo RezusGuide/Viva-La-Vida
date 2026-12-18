@@ -1,0 +1,36 @@
+{
+  "name": "vivacore.knowledge.iaf_silver",
+  "stage": "samosoznanie",
+  "items": [
+    "iceandfire:silver_ingot",
+    "iceandfire:silver_nugget",
+    "iceandfire:raw_silver",
+    "iceandfire:silver_ore",
+    "iceandfire:deepslate_silver_ore",
+    "iceandfire:silver_block",
+    "iceandfire:raw_silver_block",
+    "iceandfire:silver_pile",
+    "iceandfire:silver_sword",
+    "iceandfire:silver_shovel",
+    "iceandfire:silver_pickaxe",
+    "iceandfire:silver_axe",
+    "iceandfire:silver_hoe",
+    "iceandfire:armor_silver_metal_boots",
+    "iceandfire:armor_silver_metal_chestplate",
+    "iceandfire:armor_silver_metal_helmet",
+    "iceandfire:armor_silver_metal_leggings"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.iaf_silver.hint",
+  "text": "vivacore.knowledge.iaf_silver.text"
+}

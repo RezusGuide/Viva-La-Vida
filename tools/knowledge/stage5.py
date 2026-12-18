@@ -76,3 +76,35 @@ def build(b, S):
       ("Beyond the Blackwall", "Hacks after which a person does not get up, and a Sandevistan that nearly stops time.",
        "The enemy's implants lie open like a book. How far are you willing to go?"))
     # урановая отделка chisel_chipped_integration — у её блоков нет рецепта без Chisel (его в сборке нет): знания нет
+    # ===== задача 22, п. 5: космос — Create: Northstar Redux и CN Bridge (решение Батыра 18.12: космос — Northstar) =====
+    N = "northstar:"
+    k("northstar_rocketry", S, [N + "rocket_*", N + "auto_lander", N + "interplanetary_navigator", N + "computer_rack",
+                                N + "targeting_computer", N + "unfinished_targeting_computer", N + "*circuit", N + "circuit_engraver",
+                                N + "hardened_precision_mechanism", N + "incomplete_hardened_precision_mechanism", N + "return_ticket",
+                                N + "space_atlas", N + "astronomical_reading", N + "telescope", N + "astronomy_table"], BLOCK,
+      ("Ракета", "Камера сгорания, двигатели, станция сборки и навигатор. Ракета собирается из блоков, как машина Create, "
+       "и летит туда, куда смотрел телескоп.", "Луна видна каждую ночь. Как до неё долететь?"),
+      ("Rocket", "A combustion chamber, thrusters, an assembly station and a navigator. The rocket is built from blocks like a Create "
+       "machine and flies where the telescope was looking.", "The Moon is visible every night. How do you fly there?"))
+    k("northstar_life_support", S, [N + "*space_suit*", N + "oxygen_*", N + "temperature_regulator", N + "atmospheric_concentrator",
+                                    N + "electrolysis_machine", N + "*_bucket", N + "solar_panel", N + "combustion_engine", N + "ice_box",
+                                    N + "large_fan", N + "fan_blade", N + "durable_fabric"], BLOCK,
+      ("Жизнь вне Земли", "Скафандр, кислород и тепло. Без них на Луне не прожить и минуты: там нет воздуха, а холод режет.",
+       "За краем неба нечем дышать. Как взять воздух с собой?"),
+      ("Life Beyond Earth", "A space suit, oxygen and warmth. Without them you cannot last a minute on the Moon: there is no air, and the cold cuts.",
+       "Past the edge of the sky there is nothing to breathe. How do you take air with you?"))
+    k("northstar_planets", S, [N + "titanium_*", N + "tungsten_*", N + "martian_steel_*", N + "raw_*", N + "*_ore", N + "martian_*",
+                               N + "lunar_sapphire_*", N + "polished_*", N + "moon_*", N + "mars_*", N + "venus_*", N + "mercury_*",
+                               N + "crushed_raw_tungsten", N + "incomplete_titanium_ingot", N + "enriched_glowstone_ore", N + "salt",
+                               N + "sodium_catalyst", N + "rutile_concentrate", "snowyspirit:northstar/*"], ANY,
+      ("Другие миры", "Луна, Марс, Венера, Меркурий: свой камень, свои руды — титан, вольфрам, лунный сапфир — и свои твари.",
+       "Камень под ногами серый и лёгкий. Что в нём?"),
+      ("Other Worlds", "The Moon, Mars, Venus, Mercury: their own stone, their own ores — titanium, tungsten, lunar sapphire — "
+       "and their own creatures.", "The stone underfoot is grey and light. What is inside it?"),
+      exclude=(N + "*_spawn_egg", N + "*_bucket", N + "martian_steel_space_suit_*"))
+    k("cnbridge", S, ["cnbridge:dimensional_drive", "cnbridge:telemetry_reader", "cnbridge:altitude_sensor", "cnbridge:gyroscope",
+                      "cnbridge:thruster"], BLOCK,
+      ("Корабль за край неба", "Измерительный двигатель переносит целый корабль Aeronautics в космос Northstar и обратно, "
+       "гироскоп и датчики держат его ровно.", "Дирижабль упирается в потолок неба. А если пробить?"),
+      ("Ship Past the Sky", "The dimensional drive carries a whole Aeronautics ship into Northstar's space and back; "
+       "the gyroscope and sensors keep it level.", "The airship hits the ceiling of the sky. What if you break through?"))

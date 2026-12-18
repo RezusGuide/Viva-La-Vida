@@ -1,0 +1,25 @@
+{
+  "name": "vivacore.knowledge.dragonworks_shells",
+  "stage": "ponimanie",
+  "items": [
+    "dragonworks:emberfang_round",
+    "dragonworks:frostfang_round",
+    "dragonworks:stormfang_round",
+    "dragonworks:emberfang_shell",
+    "dragonworks:frostfang_shell",
+    "dragonworks:incomplete_emberfang_shell",
+    "dragonworks:incomplete_frostfang_shell",
+    "dragonworks:incomplete_stormfang_shell",
+    "dragonworks:stormfang_shell"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.dragonworks_shells.hint",
+  "text": "vivacore.knowledge.dragonworks_shells.text"
+}

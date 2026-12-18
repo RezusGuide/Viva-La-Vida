@@ -1,0 +1,45 @@
+{
+  "name": "vivacore.knowledge.deep_aether_storm",
+  "stage": "samosoznanie",
+  "items": [
+    "deep_aether:stormforged_boots",
+    "deep_aether:stormforged_chestplate",
+    "deep_aether:stormforged_gloves",
+    "deep_aether:stormforged_helmet",
+    "deep_aether:stormforged_leggings",
+    "deep_aether:stormforged_smithing_template",
+    "deep_aether:storm_bow",
+    "deep_aether:storm_sword",
+    "deep_aether:blade_of_luck",
+    "deep_aether:aercloud_necklace",
+    "deep_aether:cloud_cape",
+    "deep_aether:wind_shield",
+    "deep_aether:floaty_scarf",
+    "deep_aether:squall_block",
+    "deep_aether:squall_plate",
+    "deep_aether:sun_core",
+    "deep_aether:afterburner",
+    "deep_aether:magnetic_cog",
+    "deep_aether:magnetic_staff",
+    "deep_aether:medal_of_honor",
+    "deep_aether:slider_eye",
+    "deep_aether:spooky_ring",
+    "deep_aether:gravitite_ring",
+    "deep_aether:brass_dungeon_key",
+    "deep_aether:combiner",
+    "deep_aether:chaos_emerald"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.deep_aether_storm.hint",
+  "text": "vivacore.knowledge.deep_aether_storm.text"
+}

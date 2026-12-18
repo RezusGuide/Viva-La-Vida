@@ -1,0 +1,26 @@
+{
+  "name": "vivacore.knowledge.iaf_food",
+  "stage": "samosoznanie",
+  "items": [
+    "iceandfire:fire_stew",
+    "iceandfire:frost_stew",
+    "iceandfire:lightning_stew",
+    "iceandfire:cooked_rice_with_fire_dragon_meat",
+    "iceandfire:cooked_rice_with_ice_dragon_meat",
+    "iceandfire:cooked_rice_with_lightning_dragon_meat",
+    "iceandfire:cannoli",
+    "iceandfire:ambrosia",
+    "iceandfire:ghost_cream",
+    "iceandfire:pixie_dust_milky_tea"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.iaf_food.hint",
+  "text": "vivacore.knowledge.iaf_food.text"
+}

@@ -13,7 +13,17 @@ TOXIC = ("radrock", "radrock_slab", "radrock_stairs", "radrock_wall", "radrock_b
          "unrefined_waste", "waste_drum", "green_soylent", "remote_detonator", "raygun", "tremorzilla_egg", "sulfur",
          "sulfur_bud_small", "sulfur_bud_medium", "sulfur_bud_large", "sulfur_cluster", "spelunkie")
 
+IAF_TERRAIN = ("chared_dirt", "chared_grass", "chared_stone", "chared_cobblestone", "chared_gravel", "chared_dirt_path", "ash",
+               "frozen_dirt", "frozen_grass", "frozen_stone", "frozen_cobblestone", "frozen_gravel", "frozen_dirt_path",
+               "frozen_splinters", "dragon_ice", "dragon_ice_spikes", "crackled_dirt", "crackled_grass", "crackled_stone",
+               "crackled_cobblestone", "crackled_gravel", "crackled_dirt_path", "burnt_torch")
+
 LINES = [
+    # задача 22, п. 5: драконы и Эфир — стадия 3, космос Northstar — стадия 5 (до неё закрыто)
+    *[f"{m}={S}" for m in ("iceandfire", "dragonworks", "aether", "deep_aether", "aether_villages")],
+    *[f"{m}={O}" for m in ("northstar", "cnbridge")],
+    # земля после драконьего огня, льда и грозы — как обычная земля, со стадии 1 (дракон может прилететь в первый день)
+    *[f"iceandfire:{i}=rozhdenie" for i in IAF_TERRAIN],
     # стадия 1: открыто сразу, хоть префикс и общий (aero* — стадия 4)
     "aeroclaims=rozhdenie",
     # природные блоки, у которых есть ванильный тип рецепта из модов (камнерез Bits 'n' Bobs) — без строки стадия по

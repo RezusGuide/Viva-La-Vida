@@ -1,0 +1,65 @@
+{
+  "name": "vivacore.knowledge.aether_zanite",
+  "stage": "samosoznanie",
+  "items": [
+    "aether:zanite_axe",
+    "aether:zanite_block",
+    "aether:zanite_boots",
+    "aether:zanite_chestplate",
+    "aether:zanite_gemstone",
+    "aether:zanite_gloves",
+    "aether:zanite_helmet",
+    "aether:zanite_hoe",
+    "aether:zanite_leggings",
+    "aether:zanite_ore",
+    "aether:zanite_pendant",
+    "aether:zanite_pickaxe",
+    "aether:zanite_ring",
+    "aether:zanite_shovel",
+    "aether:zanite_sword",
+    "aether:enchanted_gravitite",
+    "aether:gravitite_axe",
+    "aether:gravitite_boots",
+    "aether:gravitite_chestplate",
+    "aether:gravitite_gloves",
+    "aether:gravitite_helmet",
+    "aether:gravitite_hoe",
+    "aether:gravitite_leggings",
+    "aether:gravitite_ore",
+    "aether:gravitite_pickaxe",
+    "aether:gravitite_shovel",
+    "aether:gravitite_sword",
+    "aether:aerogel",
+    "aether:aerogel_slab",
+    "aether:aerogel_stairs",
+    "aether:aerogel_wall",
+    "aether:altar",
+    "aether:freezer",
+    "aether:incubator",
+    "aether:skyroot_bucket",
+    "aether:skyroot_axolotl_bucket",
+    "aether:skyroot_cod_bucket",
+    "aether:skyroot_milk_bucket",
+    "aether:skyroot_poison_bucket",
+    "aether:skyroot_powder_snow_bucket",
+    "aether:skyroot_pufferfish_bucket",
+    "aether:skyroot_remedy_bucket",
+    "aether:skyroot_salmon_bucket",
+    "aether:skyroot_tadpole_bucket",
+    "aether:skyroot_tropical_fish_bucket",
+    "aether:skyroot_water_bucket"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "pickup"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.aether_zanite.hint",
+  "text": "vivacore.knowledge.aether_zanite.text"
+}

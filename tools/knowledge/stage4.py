@@ -581,3 +581,9 @@ def build(b, S):
       ("Heavy Shields", "Brass and a precision mechanism widen the protection from 3×3 to 5×5 chunks, steel and echo shards — to 7×7. "
        "It eats more rotation, too.",
        "The small shield no longer covers the whole home."))
+    # задача 22, п. 5: снаряды Dragonworks — по рецепту стадия 4 (латунь, пушки CBC)
+    k("dragonworks_shells", S, ["dragonworks:*fang_round", "dragonworks:*fang_shell", "dragonworks:incomplete_*"], CRAFT,
+      ("Драконьи снаряды", "Пули и снаряды с драконьей кровью и чешуёй: огонь, лёд и молния летят туда, куда ты целишься.",
+       "Кровь дракона обжигает даже в склянке. А если зарядить её в ствол?"),
+      ("Dragon Shells", "Rounds and shells with dragon blood and scales: fire, ice and lightning fly where you aim.",
+       "Dragon blood burns even in a flask. What if you load it into a barrel?"))

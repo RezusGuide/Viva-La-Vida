@@ -1,0 +1,29 @@
+{
+  "name": "vivacore.knowledge.iaf_bestiary",
+  "stage": "samosoznanie",
+  "items": [
+    "iceandfire:bestiary",
+    "iceandfire:manuscript",
+    "iceandfire:lectern",
+    "iceandfire:podium_acacia",
+    "iceandfire:podium_birch",
+    "iceandfire:podium_dark_oak",
+    "iceandfire:podium_jungle",
+    "iceandfire:podium_oak",
+    "iceandfire:podium_spruce",
+    "iceandfire:dragon_seeker",
+    "iceandfire:epic_dragon_seeker",
+    "iceandfire:legendary_dragon_seeker",
+    "iceandfire:godly_dragon_seeker"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.iaf_bestiary.hint",
+  "text": "vivacore.knowledge.iaf_bestiary.text"
+}

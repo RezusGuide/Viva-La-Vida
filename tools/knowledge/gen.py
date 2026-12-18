@@ -34,7 +34,9 @@ MOB = [{"type": "look"}, {"type": "pickup"}]                             # мо�
 NATURAL_ITEMS = {"minecraft:nether_star", "minecraft:dragon_egg", "minecraft:dragon_head", "minecraft:dragon_breath",
                  "minecraft:elytra", "minecraft:powder_snow_bucket", "farmersdelight:straw", "rusticdelight:calamari",
                  # задача 22: Jackpot — корень из золотой руды (код), фишки и контракты у Дилера; дикий виноград Vinery — с кустов
-                 "jackpot:root_of_all_evil", "jackpot:chip", "jackpot:life_chip", "jackpot:contract", "jackpot:lucky_ticket", "jackpot:mulligan_ticket", "vinery:red_grape", "vinery:savanna_grapes_red", "vinery:savanna_grapes_white", "vinery:taiga_grapes_red", "vinery:taiga_grapes_white", "vinery:jungle_grapes_red", "vinery:jungle_grapes_white"}
+                 "jackpot:root_of_all_evil", "jackpot:chip", "jackpot:life_chip", "jackpot:contract", "jackpot:lucky_ticket", "jackpot:mulligan_ticket", "vinery:red_grape", "vinery:savanna_grapes_red", "vinery:savanna_grapes_white", "vinery:taiga_grapes_red", "vinery:taiga_grapes_white", "vinery:jungle_grapes_red", "vinery:jungle_grapes_white",
+                 # задача 22, п. 5: дроп из кода мобов Ice and Fire, находки Эфира
+                 "iceandfire:dragonscales_red", "iceandfire:dragonscales_green", "iceandfire:dragonscales_bronze", "iceandfire:dragonscales_gray", "iceandfire:dragonscales_blue", "iceandfire:dragonscales_white", "iceandfire:dragonscales_sapphire", "iceandfire:dragonscales_silver", "iceandfire:dragonscales_electric", "iceandfire:dragonscales_amethyst", "iceandfire:dragonscales_copper", "iceandfire:dragonscales_black", "iceandfire:fire_dragon_blood", "iceandfire:ice_dragon_blood", "iceandfire:lightning_dragon_blood", "iceandfire:sea_serpent_scales_blue", "iceandfire:sea_serpent_scales_bronze", "iceandfire:sea_serpent_scales_deepblue", "iceandfire:sea_serpent_scales_green", "iceandfire:sea_serpent_scales_purple", "iceandfire:sea_serpent_scales_red", "iceandfire:sea_serpent_scales_teal", "aether:black_moa_egg", "deep_aether:stratus_smithing_template", "deep_aether:stormforged_smithing_template"}
 
 
 class Registry:

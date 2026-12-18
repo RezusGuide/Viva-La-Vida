@@ -1,0 +1,28 @@
+{
+  "name": "vivacore.knowledge.iaf_dragonbone",
+  "stage": "samosoznanie",
+  "items": [
+    "iceandfire:dragonbone_arrow",
+    "iceandfire:dragonbone_axe",
+    "iceandfire:dragonbone_bow",
+    "iceandfire:dragonbone_hoe",
+    "iceandfire:dragonbone_pickaxe",
+    "iceandfire:dragonbone_shovel",
+    "iceandfire:dragonbone_sword",
+    "iceandfire:dragonbone_sword_fire",
+    "iceandfire:dragonbone_sword_ice",
+    "iceandfire:dragonbone_sword_lightning",
+    "iceandfire:dragon_bone_block",
+    "iceandfire:dragon_bone_wall"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.iaf_dragonbone.hint",
+  "text": "vivacore.knowledge.iaf_dragonbone.text"
+}

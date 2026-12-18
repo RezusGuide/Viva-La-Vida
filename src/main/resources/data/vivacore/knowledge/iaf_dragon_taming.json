@@ -1,0 +1,47 @@
+{
+  "name": "vivacore.knowledge.iaf_dragon_taming",
+  "stage": "samosoznanie",
+  "items": [
+    "iceandfire:dragon_meal",
+    "iceandfire:sickly_dragon_meal",
+    "iceandfire:dragon_stick",
+    "iceandfire:dragon_flute",
+    "iceandfire:summoning_crystal_fire",
+    "iceandfire:summoning_crystal_ice",
+    "iceandfire:summoning_crystal_lightning",
+    "iceandfire:dragonarmor_iron_body",
+    "iceandfire:dragonarmor_iron_head",
+    "iceandfire:dragonarmor_iron_neck",
+    "iceandfire:dragonarmor_iron_tail",
+    "iceandfire:dragonarmor_copper_body",
+    "iceandfire:dragonarmor_copper_head",
+    "iceandfire:dragonarmor_copper_neck",
+    "iceandfire:dragonarmor_copper_tail",
+    "iceandfire:dragonarmor_silver_body",
+    "iceandfire:dragonarmor_silver_head",
+    "iceandfire:dragonarmor_silver_neck",
+    "iceandfire:dragonarmor_silver_tail",
+    "iceandfire:dragonarmor_gold_body",
+    "iceandfire:dragonarmor_gold_head",
+    "iceandfire:dragonarmor_gold_neck",
+    "iceandfire:dragonarmor_gold_tail",
+    "iceandfire:dragonarmor_diamond_body",
+    "iceandfire:dragonarmor_diamond_head",
+    "iceandfire:dragonarmor_diamond_neck",
+    "iceandfire:dragonarmor_diamond_tail",
+    "iceandfire:dragonarmor_netherite_body",
+    "iceandfire:dragonarmor_netherite_head",
+    "iceandfire:dragonarmor_netherite_neck",
+    "iceandfire:dragonarmor_netherite_tail"
+  ],
+  "learn": [
+    {
+      "type": "ingredients"
+    },
+    {
+      "type": "look_player"
+    }
+  ],
+  "hint": "vivacore.knowledge.iaf_dragon_taming.hint",
+  "text": "vivacore.knowledge.iaf_dragon_taming.text"
+}
