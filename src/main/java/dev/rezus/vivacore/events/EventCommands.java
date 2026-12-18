@@ -49,6 +49,32 @@ public final class EventCommands {
                                         .executes(ctx -> raid(ctx, VivaConfig.raidLevel()))
                                         .then(Commands.argument("level", IntegerArgumentType.integer(1, 5))
                                                 .executes(ctx -> raid(ctx, IntegerArgumentType.getInteger(ctx, "level"))))))
+                        .then(Commands.literal(EventKind.NUKE.id)
+                                .then(Commands.literal("here").executes(ctx -> nukeHere(ctx, VivaConfig.nukeCountdownDays()))
+                                        .then(days().executes(ctx -> nukeHere(ctx, daysArg(ctx)))))
+                                .then(Commands.argument("player", GameProfileArgument.gameProfile())
+                                        .executes(ctx -> nuke(ctx, VivaConfig.nukeCountdownDays()))
+                                        .then(days().executes(ctx -> nuke(ctx, daysArg(ctx))))))
+                        .then(Commands.literal(EventKind.OUTBREAK.id)
+                                .executes(ctx -> timed(ctx, EventKind.OUTBREAK, VivaConfig.outbreakDays()))
+                                .then(days().executes(ctx -> timed(ctx, EventKind.OUTBREAK, daysArg(ctx)))))
+                        .then(Commands.literal(EventKind.METEOR.id)
+                                .executes(ctx -> timed(ctx, EventKind.METEOR, VivaConfig.meteorDays()))
+                                .then(days().executes(ctx -> timed(ctx, EventKind.METEOR, daysArg(ctx)))))
+                        .then(Commands.literal(EventKind.FULLMOON.id)
+                                .executes(ctx -> timed(ctx, EventKind.FULLMOON, VivaConfig.fullMoonNights()))
+                                .then(Commands.argument("nights", IntegerArgumentType.integer(1, MAX_DAYS))
+                                        .executes(ctx -> timed(ctx, EventKind.FULLMOON, IntegerArgumentType.getInteger(ctx, "nights")))))
+                        .then(Commands.literal(EventKind.WEATHER.id)
+                                .then(Commands.literal("rain").executes(ctx -> weather(ctx, false, VivaConfig.weatherDays()))
+                                        .then(days().executes(ctx -> weather(ctx, false, daysArg(ctx)))))
+                                .then(Commands.literal("snow").executes(ctx -> weather(ctx, true, VivaConfig.weatherDays()))
+                                        .then(days().executes(ctx -> weather(ctx, true, daysArg(ctx))))))
+                        .then(Commands.literal(EventKind.NOTICED.id)
+                                .then(Commands.argument("target", net.minecraft.commands.arguments.EntityArgument.player())
+                                        .executes(ctx -> noticed(ctx, VivaConfig.noticedMinutes()))
+                                        .then(Commands.argument("minutes", IntegerArgumentType.integer(1, MAX_DAYS * 20))
+                                                .executes(ctx -> noticed(ctx, IntegerArgumentType.getInteger(ctx, "minutes"))))))
                         .then(Commands.literal(EventKind.BOSS.id)
                                 .then(Commands.argument("type", StringArgumentType.word())
                                         .suggests((ctx, b) -> SharedSuggestionProvider.suggest(BossType.all().keySet(), b))
@@ -106,6 +132,40 @@ public final class EventCommands {
             return 0;
         }
         return report(ctx, RaidEvent.start(server, profile.getName(), target, level, VivaConfig.raidDays() * EventText.DAY));
+    }
+
+    private static int nuke(CommandContext<CommandSourceStack> ctx, int days) throws CommandSyntaxException {
+        MinecraftServer server = ctx.getSource().getServer();
+        Collection<GameProfile> found = GameProfileArgument.getGameProfiles(ctx, "player");
+        if (found.size() != 1) {
+            ctx.getSource().sendFailure(Component.translatable("vivacore.home.error.not_single", found.size()));
+            return 0;
+        }
+        GameProfile profile = found.iterator().next();
+        GlobalPos target = RaidEvent.target(server, profile);
+        if (target == null || target.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+            ctx.getSource().sendFailure(Component.translatable("vivacore.event.nuke.error.no_place", profile.getName()));
+            return 0;
+        }
+        return report(ctx, NukeEvent.start(server, profile.getName(), target.pos(), days));
+    }
+
+    private static int nukeHere(CommandContext<CommandSourceStack> ctx, int days) {
+        CommandSourceStack src = ctx.getSource();
+        if (src.getLevel() != src.getServer().overworld()) {
+            src.sendFailure(Component.translatable("vivacore.event.boss.error.dimension"));
+            return 0;
+        }
+        return report(ctx, NukeEvent.start(src.getServer(), src.getTextName(), BlockPos.containing(src.getPosition()), days));
+    }
+
+    private static int weather(CommandContext<CommandSourceStack> ctx, boolean snow, int days) {
+        return report(ctx, WeatherEvent.start(ctx.getSource().getServer(), snow, days));
+    }
+
+    private static int noticed(CommandContext<CommandSourceStack> ctx, int minutes) throws CommandSyntaxException {
+        var p = net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "target");
+        return report(ctx, NoticedEvent.start(ctx.getSource().getServer(), p, minutes));
     }
 
     private static int boss(CommandContext<CommandSourceStack> ctx, int days, boolean here) {

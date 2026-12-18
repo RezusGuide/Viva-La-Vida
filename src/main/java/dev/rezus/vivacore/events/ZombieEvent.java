@@ -56,7 +56,27 @@ public final class ZombieEvent extends EventLogic {
         z.moveTo(mob.getX(), y, mob.getZ(), mob.getYRot(), 0);
         z.getPersistentData().putBoolean(TAG, true);
         z.finalizeSpawn(level, level.getCurrentDifficultyAt(z.blockPosition()), MobSpawnType.EVENT, null);
+        arm(z);
         return z;
+    }
+
+    /** Зомби ивента ломают двери (events.zombie_apocalypse.breakDoors). Под щитом — нет: щит запрещает мобам ломать блоки. */
+    static void arm(Zombie z) {
+        if (VivaConfig.zombieBreakDoors()) z.setCanBreakDoors(true); // сам проверит, умеет ли этот вид ломать двери
+    }
+
+    /** Лишние зомби растущей волны: extraPerDay за каждый прошедший день ивента. @return сколько добавлено */
+    static int extra(ServerLevel level, Mob near, ActiveEvent e) {
+        double want = VivaConfig.zombieExtraPerDay() * ((e.total() - e.remaining()) / EventText.DAY);
+        int n = (int) want + (level.random.nextDouble() < want - (int) want ? 1 : 0);
+        int made = 0;
+        for (int i = 0; i < n; i++) {
+            Zombie z = replacement(level, near);
+            if (z == null) continue;
+            z.moveTo(near.getX() + level.random.nextInt(5) - 2, z.getY(), near.getZ() + level.random.nextInt(5) - 2, z.getYRot(), 0);
+            if (level.addFreshEntity(z)) made++;
+        }
+        return made;
     }
 
     /** Зомби из выгруженного чанка, когда ивент уже кончился: при VANISH его больше нет. */

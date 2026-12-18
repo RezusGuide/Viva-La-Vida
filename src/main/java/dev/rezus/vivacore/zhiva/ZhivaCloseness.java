@@ -140,6 +140,20 @@ public final class ZhivaCloseness {
         return n;
     }
 
+    /** События задачи 22, о которых Жива говорит при начале (lang vivacore.zhiva.event.&lt;вид&gt;). */
+    private static final java.util.Set<String> EVENT_LINES = java.util.Set.of("nuke", "outbreak", "noticed", "meteor", "fullmoon", "weather");
+
+    /** Событие началось: близким Живе игрокам — её слово (тот же уровень, что для предупреждений). @return скольким */
+    public static int eventStarted(MinecraftServer server, String kind) {
+        if (!EVENT_LINES.contains(kind)) return 0;
+        int n = 0;
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (present(p) && level(p) >= VivaConfig.bondWarnLevel()
+                    && ZhivaVoice.dialog(p, "worried", "vivacore.zhiva.event." + kind)) n++;
+        }
+        return n;
+    }
+
     /** Предупредить одного игрока, если уровень дорос и Жива на связи. */
     public static boolean warn(ServerPlayer p, String kind, int minutes) {
         if (!present(p) || level(p) < VivaConfig.bondWarnLevel()) return false;

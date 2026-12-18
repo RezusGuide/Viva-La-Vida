@@ -66,6 +66,26 @@ public final class Shields {
         return h;
     }
 
+    /**
+     * Ядерный удар (задача 22): нагреть щиты, чья зона ближе range блоков к точке (по горизонтали). Нагрев забирает блок
+     * щита на своём тике (× нагрев уровня) — малый и средний перегреваются и пропускают взрыв, большой держит.
+     * @return сколько щитов нагрето
+     */
+    public static int heatNear(Level level, Vec3 at, double range, double amount) {
+        Map<BlockPos, Zone> m = ACTIVE.get(level.dimension());
+        if (m == null) return 0;
+        int n = 0;
+        for (var e : m.entrySet()) {
+            double reach = range + (e.getValue().radius + 1) * 16;
+            double dx = e.getKey().getX() + 0.5 - at.x, dz = e.getKey().getZ() + 0.5 - at.z;
+            if (dx * dx + dz * dz <= reach * reach) {
+                e.getValue().pendingHeat += amount;
+                n++;
+            }
+        }
+        return n;
+    }
+
     public static void clear(Level level, BlockPos pos) {
         if (level.isClientSide()) return;
         Map<BlockPos, Zone> m = ACTIVE.get(level.dimension());

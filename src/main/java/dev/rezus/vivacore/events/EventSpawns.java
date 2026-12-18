@@ -34,9 +34,11 @@ public final class EventSpawns {
             return;
         }
         Mob result = mob;
-        if (EventManager.isActive(server, EventKind.ZOMBIE) && !ZombieEvent.keeps(mob)) {
-            if (mob instanceof Zombie) {
+        ActiveEvent zombies = EventData.get(server).first(EventKind.ZOMBIE);
+        if (zombies != null && !ZombieEvent.keeps(mob)) {
+            if (mob instanceof Zombie z) {
                 mob.getPersistentData().putBoolean(ZombieEvent.TAG, true); // обычный зомби, кадавр, подмога — только пометка
+                ZombieEvent.arm(z);
             } else if (type == MobSpawnType.NATURAL) {
                 Zombie z = ZombieEvent.replacement(level, mob);
                 if (z != null) {
@@ -44,7 +46,9 @@ public final class EventSpawns {
                     result = z;
                 }
             }
+            if (type == MobSpawnType.NATURAL) ZombieEvent.extra(level, result, zombies);
         }
+        if (EventManager.isActive(server, EventKind.FULLMOON) && type == MobSpawnType.NATURAL) FullMoonEvent.onNightSpawn(level, result);
         if (BloodMoonEvent.risen(server)) BloodMoonEvent.empower(result);
         if (result != mob) level.addFreshEntityWithPassengers(result);
     }

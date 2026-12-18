@@ -35,6 +35,9 @@ public final class EventHud {
 
     public static void update(List<EventNetwork.Entry> list) {
         entries = List.copyOf(list);
+        // небо клиента: полная луна и снег везде, пока есть их плашки (задача 22)
+        dev.rezus.vivacore.events.FullMoonEvent.forced = list.stream().anyMatch(e -> e.kind().equals("fullmoon"));
+        dev.rezus.vivacore.events.WeatherEvent.snowEverywhere = list.stream().anyMatch(e -> e.kind().equals("weather") && e.icon().equals("snow"));
     }
 
     static List<EventNetwork.Entry> entries() {
@@ -44,7 +47,7 @@ public final class EventHud {
     static void init(IEventBus modBus, IEventBus gameBus) {
         modBus.addListener((RegisterGuiLayersEvent e) ->
                 e.registerAboveAll(ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "events"), EventHud::render));
-        gameBus.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> entries = List.of());
+        gameBus.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> update(List.of()));
     }
 
     /** Сколько осталось цифрами: «3д», на последнем дне — игровые часы «14ч», меньше часа — «<1ч». */
@@ -60,6 +63,12 @@ public final class EventHud {
             case "raid", "bloodmoon" -> 0xFFD8302A;
             case "boss" -> 0xFFA24DE0;
             case "spring" -> 0xFFF2C230;
+            case "nuke" -> 0xFFFF7A00;
+            case "outbreak" -> 0xFF8E4AB8;
+            case "noticed" -> 0xFF3AA0E0;
+            case "meteor" -> 0xFFE05A2A;
+            case "fullmoon" -> 0xFFE8E8C8;
+            case "weather" -> 0xFF8FB8E8;
             default -> 0xFFFFFFFF;
         };
     }
@@ -69,6 +78,12 @@ public final class EventHud {
             case "bloodmoon" -> g.blitSprite(BLOOD_MOON, x, y, 16, 16);
             case "spring" -> g.blitSprite(SPRING, x, y, 16, 16);
             case "zombie" -> g.renderItem(new ItemStack(Items.ZOMBIE_HEAD), x, y);
+            case "nuke" -> g.renderItem(new ItemStack(e.icon().equals("fallout") ? Items.GREEN_STAINED_GLASS : Items.TNT), x, y);
+            case "outbreak" -> g.renderItem(new ItemStack(Items.ROTTEN_FLESH), x, y);
+            case "noticed" -> g.renderItem(new ItemStack(Items.OBSERVER), x, y);
+            case "meteor" -> g.renderItem(new ItemStack(Items.FIRE_CHARGE), x, y);
+            case "fullmoon" -> g.renderItem(new ItemStack(Items.CLOCK), x, y);
+            case "weather" -> g.renderItem(new ItemStack(e.icon().equals("snow") ? Items.SNOWBALL : Items.WATER_BUCKET), x, y);
             case "raid" -> g.renderItem(Raid.getLeaderBannerInstance(mc.level.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN)), x, y);
             default -> {
                 ResourceLocation id = ResourceLocation.tryParse(e.icon());

@@ -14,6 +14,9 @@ public final class VivaConfig {
             "12500=infantry_heavy|infantry_light|sniper", "29500=scout_drone|infantry_light|swarm_unit");
     /** Задача 22: Jackpot — корень из золотой руды (код мода), фишки и контракты у Дилера; дикий виноград Vinery — с кустов. */
     static final List<String> JACKPOT_VINERY_NATURAL = List.of("jackpot:root_of_all_evil", "jackpot:chip", "jackpot:life_chip", "jackpot:contract", "jackpot:lucky_ticket", "jackpot:mulligan_ticket", "vinery:red_grape", "vinery:savanna_grapes_red", "vinery:savanna_grapes_white", "vinery:taiga_grapes_red", "vinery:taiga_grapes_white", "vinery:jungle_grapes_red", "vinery:jungle_grapes_white");
+    /** Задача 22: боссы Bosses'Rise (block_factorys_bosses) в ивент «Атака босса»; стадии — events.boss_stages. */
+    static final List<String> BOSSES_RISE = List.of("yeti=block_factorys_bosses:yeti|1", "sandworm=block_factorys_bosses:sandworm|1",
+            "underworld_knight=block_factorys_bosses:underworld_knight|1", "infernal_dragon=block_factorys_bosses:infernal_dragon|1");
     /** Прежний состав (зоны под постройки в 10 000) — для миграции. */
     static final List<String> LAB_COMPOSITION_OLD = List.of("1000=infantry_heavy|mech_walker|sniper|tank",
             "4000=infantry_heavy|infantry_light|sniper", "9500=scout_drone|infantry_light|swarm_unit");
@@ -1055,7 +1058,9 @@ public final class VivaConfig {
         BOSS_GLOWING = BUILDER.comment("Босс светится контуром").define("glowing", true);
         BOSS_TYPES = BUILDER.comment("Типы боссов, по строке на тип: «имя=сущность|множитель здоровья» и, если нужна своя награда, «|таблица лута».",
                 "Сущность — любая по id, из любого мода. Награда по умолчанию — vivacore:events/boss. Ваниль не даёт здоровья больше 1024").defineListAllowEmpty("types",
-                java.util.List.of("core_guardian=vivacore:core_guardian|2.5", "ravager=minecraft:ravager|6", "mech_titan=vivacore:mech_titan|1", "gunship=vivacore:gunship|1"), () -> "ravager=minecraft:ravager|6", o -> o instanceof String);
+                java.util.stream.Stream.concat(java.util.stream.Stream.of("core_guardian=vivacore:core_guardian|2.5", "ravager=minecraft:ravager|6",
+                        "mech_titan=vivacore:mech_titan|1", "gunship=vivacore:gunship|1"), BOSSES_RISE.stream()).toList(),
+                        () -> "ravager=minecraft:ravager|6", o -> o instanceof String);
         BUILDER.pop();
 
         BUILDER.comment("Кровавая луна: во сколько раз сильнее враждебные мобы, появившиеся этой ночью").push("bloodmoon");
@@ -1069,6 +1074,110 @@ public final class VivaConfig {
         SPRING_RADIUS = BUILDER.comment("Радиус быстрого роста вокруг игрока, блоки").defineInRange("radius", 24, 1, 64);
         SPRING_GROWTH_TRIES = BUILDER.comment("Сколько случайных блоков проверить вокруг игрока раз в секунду (1000 — рост примерно втрое быстрее)").defineInRange("growthTries", 1000, 0, 20000);
         BUILDER.pop();
+        defineEvents22();
+        BUILDER.pop();
+    }
+
+    // --- события задачи 22: апокалипсис сильнее, ядерный удар, вспышка заражения, «Фабрика заметила», метеориты,
+    // полнолуние, вечная непогода, случайный запуск. Номера в «09 Тесты» нет — EventGameTests22.
+    private static ModConfigSpec.BooleanValue zombieDoors, nukeRealTime, nukeFire, nukeShieldBlocks, nukeOrionCancels, randomOn;
+    private static ModConfigSpec.DoubleValue zombieGrowth, nukePower, nukeRadius, nukeShieldHeat, meteorPower, meteorChance,
+            moonHealth, moonDamage, moonSpeed, moonExtra, randomChance;
+    private static ModConfigSpec.IntValue nukeDays, nukeFallout, outbreakDays, outbreakInterval, outbreakCount, outbreakMin, outbreakMax,
+            noticedMinutes, noticedAlarm, meteorDays, meteorInterval, meteorMin, meteorMax, meteorAliens, moonNights, weatherDays,
+            weatherThaw, randomMinutes, randomMinStage;
+    private static ModConfigSpec.ConfigValue<String> nukeEffect, weatherSnowMode;
+    private static ModConfigSpec.ConfigValue<java.util.List<? extends String>> nukeProtection, outbreakSpore, outbreakMachines,
+            meteorAlienTypes, meteorOres, bossStages, randomKinds;
+
+    private static void defineEvents22() {
+        BUILDER.push("zombie_apocalypse");
+        zombieDoors = BUILDER.comment("Зомби ивента ломают двери (под щитом — нет: щит запрещает мобам ломать блоки)").define("breakDoors", true);
+        zombieGrowth = BUILDER.comment("Волны растут: за каждый прошедший день ивента — столько лишних зомби на каждый заменённый спавн",
+                "(0.5 — на 3-й день по 1 лишнему, на 5-й по 2)").defineInRange("extraPerDay", 0.5, 0.0, 10.0);
+        BUILDER.pop();
+
+        BUILDER.comment("Стадия сервера для случайного выбора босса: «тип=стадия» (команда оператора ставит любого)").push("boss_stages");
+        bossStages = BUILDER.defineListAllowEmpty("stages", List.of("ravager=2", "yeti=2", "sandworm=2", "underworld_knight=3",
+                "infernal_dragon=3", "core_guardian=4", "gunship=4", "mech_titan=4"), () -> "ravager=2", o -> o instanceof String);
+        BUILDER.pop();
+
+        BUILDER.comment("Ядерный удар ОРИОНа по координатам игрока: отсчёт, взрыв, радиация").push("nuke");
+        nukeDays = BUILDER.comment("Отсчёт, игровые дни (realTime = true — реальные сутки)").defineInRange("countdownDays", 3, 1, 30);
+        nukeRealTime = BUILDER.comment("Отсчёт в реальном времени: идёт и без игроков, сон его не двигает").define("realTime", false);
+        nukePower = BUILDER.comment("Сила взрыва (4 — один блок TNT; 16 — как 16 TNT в одной точке)").defineInRange("power", 16.0, 1.0, 64.0);
+        nukeFire = BUILDER.comment("Взрыв поджигает").define("fire", true);
+        nukeRadius = BUILDER.comment("Радиус радиационной зоны, блоки").defineInRange("radiationRadius", 640.0, 0.0, 4096.0);
+        nukeFallout = BUILDER.comment("Сколько игровых дней держится радиация").defineInRange("falloutDays", 3, 0, 365);
+        nukeEffect = BUILDER.comment("Эффект радиации: если есть в игре (Create Nuclear) — урон и защиту костюмом считает его мод.",
+                "Иначе — своё отравление и слабость").define("radiationEffect", "createnuclear:radiation");
+        nukeProtection = BUILDER.comment("Без эффекта Create Nuclear: в чём не страшно (шаблоны id, нужен полный комплект — 4 части)")
+                .defineListAllowEmpty("fallbackProtection", List.of("createnuclear:*anti_radiation_*", "alexscaves:hazmat_*"),
+                        () -> "alexscaves:hazmat_*", o -> o instanceof String);
+        nukeShieldHeat = BUILDER.comment("Нагрев щитов у цели перед взрывом (× нагрев уровня: малый 1, средний 0,25, большой 0).",
+                "1000 — малый и средний перегреваются и пропускают взрыв, большой держит").defineInRange("shieldHeat", 1000.0, 0.0, 100000.0);
+        nukeShieldBlocks = BUILDER.comment("Щит не пускает радиацию в свою зону").define("shieldBlocksRadiation", false);
+        nukeOrionCancels = BUILDER.comment("Отменённая программа ОРИОНа отменяет удар (код в лаборатории)").define("orionCancelStops", true);
+        BUILDER.pop();
+
+        BUILDER.comment("Вспышка заражения рядом с игроками: мобы Spore (стадия sporeOpenStage) или, раньше, заражённые машины").push("outbreak");
+        outbreakDays = BUILDER.comment("Длительность, игровые дни").defineInRange("days", 1, 1, 30);
+        outbreakInterval = BUILDER.comment("Раз в сколько секунд — новая группа у каждого игрока").defineInRange("intervalSeconds", 120, 10, 3600);
+        outbreakCount = BUILDER.comment("Сколько в группе").defineInRange("count", 3, 1, 20);
+        outbreakMin = BUILDER.defineInRange("minDistance", 16, 4, 128);
+        outbreakMax = BUILDER.defineInRange("maxDistance", 32, 8, 160);
+        outbreakSpore = BUILDER.comment("Мобы Spore (id сущностей)").defineListAllowEmpty("sporeMobs", List.of("spore:inf_human",
+                "spore:inf_villager", "spore:inf_husk", "spore:leaper", "spore:slasher", "spore:knight"), () -> "spore:inf_human", o -> o instanceof String);
+        outbreakMachines = BUILDER.comment("До открытия Spore — заражённые машины").defineListAllowEmpty("machines",
+                List.of("infantry_light_infected", "scout_drone_infected"), () -> "infantry_light_infected", o -> o instanceof String);
+        BUILDER.pop();
+
+        BUILDER.comment("«Фабрика вас заметила»: тревога лаборатории ОРИОНа на участке игрока и волна армии (только если армия активна)").push("noticed");
+        noticedMinutes = BUILDER.comment("Сколько минут тревога держится").defineInRange("minutes", 20, 1, 1440);
+        noticedAlarm = BUILDER.comment("Уровень тревоги 1–4").defineInRange("alarm", 3, 1, 4);
+        BUILDER.pop();
+
+        BUILDER.comment("Метеориты с пришельцами: падают вокруг игроков, вне щита — кратер, в нём руда по стадии и заражённые машины").push("meteor");
+        meteorDays = BUILDER.defineInRange("days", 1, 1, 30);
+        meteorInterval = BUILDER.comment("Раз в сколько секунд — попытка у каждого игрока").defineInRange("intervalSeconds", 180, 10, 3600);
+        meteorChance = BUILDER.defineInRange("chance", 0.6, 0.0, 1.0);
+        meteorMin = BUILDER.defineInRange("minDistance", 24, 8, 256);
+        meteorMax = BUILDER.defineInRange("maxDistance", 64, 16, 512);
+        meteorPower = BUILDER.comment("Сила взрыва при падении (4 — TNT)").defineInRange("power", 3.0, 0.0, 16.0);
+        meteorAliens = BUILDER.comment("Сколько пришельцев в кратере").defineInRange("aliens", 2, 0, 10);
+        meteorAlienTypes = BUILDER.comment("Пришельцы: машины ОРИОНа (id типа) — по умолчанию заражённые (лор: заражение из космоса)")
+                .defineListAllowEmpty("alienTypes", List.of("infantry_light_infected", "scout_drone_infected"), () -> "infantry_light_infected",
+                        o -> o instanceof String);
+        meteorOres = BUILDER.comment("Сердце метеорита по стадии сервера: «стадия=блок|блок» (берётся строка самой высокой стадии ≤ текущей)")
+                .defineListAllowEmpty("ores", List.of("1=minecraft:magma_block|minecraft:iron_ore|minecraft:coal_ore",
+                        "2=minecraft:magma_block|minecraft:iron_ore|minecraft:gold_ore|minecraft:diamond_ore",
+                        "3=minecraft:magma_block|minecraft:ancient_debris|minecraft:diamond_ore",
+                        "4=minecraft:magma_block|minecraft:ancient_debris|minecraft:raw_iron_block"), () -> "1=minecraft:magma_block", o -> o instanceof String);
+        BUILDER.pop();
+
+        BUILDER.comment("Полнолуние: луна полная, ночью враждебных мобов больше и они сильнее").push("fullmoon");
+        moonNights = BUILDER.defineInRange("nights", 1, 1, 30);
+        moonHealth = BUILDER.defineInRange("health", 1.25, 0.1, 10.0);
+        moonDamage = BUILDER.defineInRange("damage", 1.25, 0.1, 10.0);
+        moonSpeed = BUILDER.defineInRange("speed", 1.1, 0.1, 3.0);
+        moonExtra = BUILDER.comment("Шанс, что с ночным мобом появится ещё один такой же").defineInRange("extraSpawnChance", 0.3, 0.0, 1.0);
+        BUILDER.pop();
+
+        BUILDER.comment("Вечный дождь или снег. Снег копит мод Snow Real Magic (до accumulation.maxLayers слоёв)").push("weather");
+        weatherDays = BUILDER.defineInRange("days", 10, 1, 60);
+        weatherSnowMode = BUILDER.comment("snowfall — обычный снегопад, на время события в SRM включается накопление при снегопаде;",
+                "storm — снежная буря (гроза: молнии, тьма), SRM копит сам").define("snowMode", "snowfall");
+        weatherThaw = BUILDER.comment("После снега: сколько игровых дней тает и в тёплых биомах (иначе SRM там снег не трогает)")
+                .defineInRange("thawDays", 3, 0, 30);
+        BUILDER.pop();
+
+        BUILDER.comment("Случайный запуск событий — выключен, решает Батыр").push("random");
+        randomOn = BUILDER.define("enabled", false);
+        randomMinutes = BUILDER.comment("Раз в сколько минут бросать кубик").defineInRange("checkMinutes", 60, 5, 10080);
+        randomChance = BUILDER.defineInRange("chance", 0.1, 0.0, 1.0);
+        randomMinStage = BUILDER.comment("С какой стадии сервера").defineInRange("minStage", 2, 1, 5);
+        randomKinds = BUILDER.comment("Какие события (без набега и ядерки — у них цель-игрок)").defineListAllowEmpty("kinds",
+                List.of("zombie", "bloodmoon", "fullmoon", "meteor", "weather", "outbreak", "noticed", "boss"), () -> "zombie", o -> o instanceof String);
         BUILDER.pop();
     }
 
@@ -1505,6 +1614,18 @@ public final class VivaConfig {
             KNOWLEDGE_ITEM_STAGES.set(next);
             changed = true;
         }
+        List<? extends String> bosses = BOSS_TYPES.get();
+        if (bosses.stream().noneMatch(s -> s.startsWith("yeti="))) {
+            // один раз (метка — yeti): Bosses'Rise и пропущенные старыми конфигами Мейсса и вертолёт
+            List<String> next = new java.util.ArrayList<>(bosses);
+            for (String line : java.util.stream.Stream.concat(java.util.stream.Stream.of("mech_titan=vivacore:mech_titan|1",
+                    "gunship=vivacore:gunship|1"), BOSSES_RISE.stream()).toList()) {
+                String id = line.substring(0, line.indexOf('=') + 1);
+                if (next.stream().noneMatch(x -> x.startsWith(id))) next.add(line);
+            }
+            BOSS_TYPES.set(next);
+            changed = true;
+        }
         List<? extends String> natural = KNOWLEDGE_NATURAL_ITEMS.get();
         if (!natural.contains("jackpot:root_of_all_evil")) {
             List<String> next = new java.util.ArrayList<>(natural);
@@ -1732,6 +1853,53 @@ public final class VivaConfig {
     public static boolean eventsPauseWhenEmpty() { return b(EVENTS_PAUSE_WHEN_EMPTY); }
     public static boolean eventsSleepCounts() { return b(EVENTS_SLEEP_COUNTS); }
     public static int eventsBarInterval() { return i(EVENTS_BAR_INTERVAL); }
+    // --- события задачи 22 ---
+    public static boolean zombieBreakDoors() { return b(zombieDoors); }
+    public static double zombieExtraPerDay() { return d(zombieGrowth); }
+    public static java.util.List<? extends String> bossStages() { return c(bossStages); }
+    public static int nukeCountdownDays() { return i(nukeDays); }
+    public static boolean nukeRealTime() { return b(nukeRealTime); }
+    public static double nukePower() { return d(nukePower); }
+    public static boolean nukeFire() { return b(nukeFire); }
+    public static double nukeRadiationRadius() { return d(nukeRadius); }
+    public static int nukeFalloutDays() { return i(nukeFallout); }
+    public static String nukeRadiationEffect() { return SPEC.isLoaded() ? nukeEffect.get() : nukeEffect.getDefault(); }
+    public static java.util.List<? extends String> nukeFallbackProtection() { return c(nukeProtection); }
+    public static double nukeShieldHeat() { return d(nukeShieldHeat); }
+    public static boolean nukeShieldBlocksRadiation() { return b(nukeShieldBlocks); }
+    public static boolean nukeOrionCancels() { return b(nukeOrionCancels); }
+    public static int outbreakDays() { return i(outbreakDays); }
+    public static int outbreakInterval() { return i(outbreakInterval); }
+    public static int outbreakCount() { return i(outbreakCount); }
+    public static int outbreakMinDistance() { return i(outbreakMin); }
+    public static int outbreakMaxDistance() { return i(outbreakMax); }
+    public static java.util.List<? extends String> outbreakSporeMobs() { return c(outbreakSpore); }
+    public static java.util.List<? extends String> outbreakMachines() { return c(outbreakMachines); }
+    public static int noticedMinutes() { return i(noticedMinutes); }
+    public static int noticedAlarm() { return i(noticedAlarm); }
+    public static int meteorDays() { return i(meteorDays); }
+    public static int meteorInterval() { return i(meteorInterval); }
+    public static double meteorChance() { return d(meteorChance); }
+    public static int meteorMinDistance() { return i(meteorMin); }
+    public static int meteorMaxDistance() { return i(meteorMax); }
+    public static double meteorPower() { return d(meteorPower); }
+    public static int meteorAliens() { return i(meteorAliens); }
+    public static java.util.List<? extends String> meteorAlienTypes() { return c(meteorAlienTypes); }
+    public static java.util.List<? extends String> meteorOres() { return c(meteorOres); }
+    public static int fullMoonNights() { return i(moonNights); }
+    public static double fullMoonHealth() { return d(moonHealth); }
+    public static double fullMoonDamage() { return d(moonDamage); }
+    public static double fullMoonSpeed() { return d(moonSpeed); }
+    public static double fullMoonExtraChance() { return d(moonExtra); }
+    public static int weatherDays() { return i(weatherDays); }
+    public static String weatherSnowMode() { return SPEC.isLoaded() ? weatherSnowMode.get() : weatherSnowMode.getDefault(); }
+    public static int weatherThawDays() { return i(weatherThaw); }
+    public static boolean eventsRandom() { return b(randomOn); }
+    public static int eventsRandomMinutes() { return i(randomMinutes); }
+    public static double eventsRandomChance() { return d(randomChance); }
+    public static int eventsRandomMinStage() { return i(randomMinStage); }
+    public static java.util.List<? extends String> eventsRandomKinds() { return c(randomKinds); }
+
     public static int zombieDays() { return i(ZOMBIE_DAYS); }
     public static dev.rezus.vivacore.events.ZombieEvent.After zombieAfter() { return c(ZOMBIE_AFTER); }
     public static java.util.List<? extends String> zombieKeep() { return c(ZOMBIE_KEEP); }

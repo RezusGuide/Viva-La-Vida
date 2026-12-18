@@ -5,10 +5,12 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "BaseFireBlockMixin",
+    "BiomeSnowMixin",
     "CreateBlockHelperMixin",
     "CreateBreakingBlockEntityMixin",
     "CreateBreakingMovementMixin",
     "CreateContraptionMixin",
+    "DimensionTypeMoonMixin",
     "DispenserBlockMixin",
     "FireBlockMixin",
     "FlowingFluidMixin",

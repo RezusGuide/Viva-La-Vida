@@ -48,6 +48,8 @@ public final class CatReactions {
             Map.entry("orion", 4), Map.entry("infected_machine", 3), Map.entry("spore", 3), Map.entry("infected", 3),
             Map.entry("event.zombie", 3), Map.entry("event.raid", 2), Map.entry("event.boss", 3),
             Map.entry("event.bloodmoon", 2), Map.entry("event.spring", 2),
+            Map.entry("event.nuke", 2), Map.entry("event.outbreak", 2), Map.entry("event.noticed", 2), Map.entry("event.meteor", 2),
+            Map.entry("event.fullmoon", 2), Map.entry("event.weather", 2),
             Map.entry("event.won", 3), Map.entry("event.over", 2));
 
     /** Что было при прошлой проверке у игрока. */

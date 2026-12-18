@@ -7,7 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 public final class ActiveEvent {
     private final int id;
     private final EventKind kind;
-    private final int total;
+    private int total;
     private int remaining;
     private final CompoundTag data;
 
@@ -27,6 +27,11 @@ public final class ActiveEvent {
     public int remaining() { return remaining; }
     /** Данные вида; после изменения — EventData.setDirty(). */
     public CompoundTag data() { return data; }
+
+    /** Новая полная длительность (ядерный удар: после взрыва полоса — время радиации). */
+    void setTotal(int ticks) {
+        total = Math.max(1, ticks);
+    }
 
     void setRemaining(int ticks) {
         remaining = Math.max(0, ticks);

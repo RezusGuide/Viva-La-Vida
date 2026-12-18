@@ -8,7 +8,14 @@ public enum EventKind {
     RAID("raid", new RaidEvent()),
     BOSS("boss", new BossHuntEvent()),
     BLOODMOON("bloodmoon", new BloodMoonEvent()),
-    SPRING("spring", new SpringEvent());
+    SPRING("spring", new SpringEvent()),
+    // задача 22
+    NUKE("nuke", new NukeEvent()),
+    OUTBREAK("outbreak", new OutbreakEvent()),
+    NOTICED("noticed", new NoticedEvent()),
+    METEOR("meteor", new MeteorEvent()),
+    FULLMOON("fullmoon", new FullMoonEvent()),
+    WEATHER("weather", new WeatherEvent());
 
     public final String id;
     public final EventLogic logic;
@@ -24,8 +31,12 @@ public enum EventKind {
         return null;
     }
 
-    /** Не могут идти вместе: «Весна Живы» убирает враждебный спавн, а эти два ивента на нём держатся. */
+    /** Не могут идти вместе: «Весна Живы» убирает враждебный спавн, а зомби, луны и вспышка на нём держатся. */
     public boolean conflictsWith(EventKind other) {
-        return (this == SPRING && (other == ZOMBIE || other == BLOODMOON)) || (other == SPRING && (this == ZOMBIE || this == BLOODMOON));
+        return (this == SPRING && hostile(other)) || (other == SPRING && hostile(this));
+    }
+
+    private static boolean hostile(EventKind k) {
+        return k == ZOMBIE || k == BLOODMOON || k == FULLMOON || k == OUTBREAK;
     }
 }

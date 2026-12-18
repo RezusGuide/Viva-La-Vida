@@ -52,6 +52,7 @@ public final class EventManager {
         ActiveEvent e = EventData.get(server).add(kind, ticks, data);
         broadcast(server, kind.logic.startMessage(e).copy().withStyle(ChatFormatting.GOLD));
         dev.rezus.vivacore.companion.CatReactions.eventStarted(server, kind);
+        dev.rezus.vivacore.zhiva.ZhivaCloseness.eventStarted(server, kind.id);
         syncHud(server);
         VivaCore.LOGGER.info("Viva Core: ивент {} №{} начат, тиков: {}", kind.id, e.id(), ticks);
         return new Started(e, null);
@@ -105,7 +106,7 @@ public final class EventManager {
         return new EventNetwork.Hud(list);
     }
 
-    private static void syncHud(MinecraftServer server) {
+    static void syncHud(MinecraftServer server) {
         EventNetwork.Hud hud = hud(server);
         if (hud.entries().isEmpty() && !hudShown) return;
         hudShown = !hud.entries().isEmpty();
@@ -123,6 +124,8 @@ public final class EventManager {
         MinecraftServer server = event.getServer();
         EventData data = EventData.get(server);
         runPending(server, data);
+        WeatherEvent.tickThaw(server);
+        RandomEvents.tick(server);
         if (data.isEmpty()) return;
         for (ActiveEvent e : data.events()) e.kind().logic.tick(server, e);
         if (!VivaConfig.eventsPauseWhenEmpty() || server.getPlayerCount() > 0) advance(server, 1);
@@ -159,5 +162,7 @@ public final class EventManager {
 
     public static void onServerStopped(ServerStoppedEvent event) {
         hudShown = false;
+        WeatherEvent.onServerStopped();
+        FullMoonEvent.forced = false;
     }
 }
