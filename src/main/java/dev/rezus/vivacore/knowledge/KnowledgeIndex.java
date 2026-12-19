@@ -51,7 +51,7 @@ public final class KnowledgeIndex {
                     case LOOK_PLAYER -> {
                         for (Item i : k.items()) if (r.accepts(BuiltInRegistries.ITEM.getKey(i))) put(lookPlayer, i, k);
                     }
-                    case INGREDIENTS -> { }
+                    case INGREDIENTS, ELDER -> { }
                 }
             }
         }

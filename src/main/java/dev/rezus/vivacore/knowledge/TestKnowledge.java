@@ -16,6 +16,17 @@ public final class TestKnowledge {
                 "{\"name\":\"" + id + "\",\"stage\":\"" + Stages.name(stage) + "\",\"items\":[\"" + item + "\"]}"));
     }
 
+    /** Знание, которое даёт только староста: id — как есть. */
+    public static Knowledge elder(String id, int stage, String item) {
+        return KnowledgeLoader.parse(id, JsonParser.parseString("{\"name\":\"" + id + "\",\"stage\":\"" + Stages.name(stage)
+                + "\",\"items\":[\"" + item + "\"],\"learn\":[{\"type\":\"elder\"}]}"));
+    }
+
+    /** Что попало бы на страницу знания для этого игрока; null — нечего. */
+    public static Knowledge page(MinecraftServer server, java.util.UUID player) {
+        return KnowledgePages.pick(server, player, server.overworld().random, java.util.Set.of());
+    }
+
     /** Знания и стадия — свои; потом как было. */
     public static void with(MinecraftServer server, int stage, List<Knowledge> list, Runnable body) {
         int before = ServerStage.get(server);

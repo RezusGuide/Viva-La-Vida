@@ -5,6 +5,7 @@ import dev.rezus.vivacore.orders.OrdersNetwork;
 import dev.rezus.vivacore.orders.OrdersRegistry;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -31,6 +32,7 @@ public final class OrdersScreen extends Screen {
 
     private OrdersNetwork.State data;
     private final List<Button> buttons = new ArrayList<>();
+    private Map<String, ResourceLocation> faces = Map.of();
     private int left, top, w, h;
     private double scroll;
 
@@ -55,6 +57,7 @@ public final class OrdersScreen extends Screen {
         h = Mth.clamp(data.rows().size() * (ROW + 2) + 46, 120, height - 12);
         left = (width - w) / 2;
         top = (height - h) / 2 + 2;
+        faces = VillagePortraits.residents(data.rows().stream().map(OrdersNetwork.Row::id).toList());
         buttons.clear();
         for (OrdersNetwork.Row r : data.rows()) {
             buttons.add(addRenderableWidget(new RowButton(label(r), active(r), b -> PacketDistributor.sendToServer(new OrdersNetwork.Press(r.id())))));
@@ -113,6 +116,8 @@ public final class OrdersScreen extends Screen {
         T.draw(g, "panel", x, y, wide, ROW);
         T.draw(g, r.done() ? "medal_known" : "medal_open", x + 4, y + 4, 24, 24);
         g.renderFakeItem(icon(r), x + 8, y + 8);
+        ResourceLocation face = faces.get(r.id());
+        if (face != null) g.blit(face, x + 5, y + 29, 0, 0, 22, 22, 22, 22);
         boolean titled = Language.getInstance().has("vivacore.orders." + r.id());
         g.drawString(font, titled ? Component.translatable("vivacore.orders." + r.id()) : goal(r), x + 33, y + 5, r.done() ? T.dim : T.title);
         Component coins = Component.translatable("vivacore.orders.pay", r.spurs());

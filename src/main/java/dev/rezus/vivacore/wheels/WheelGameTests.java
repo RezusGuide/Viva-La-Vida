@@ -17,10 +17,13 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.AfterBatch;
+import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BubbleColumnBlock;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -37,12 +40,30 @@ public final class WheelGameTests {
     private static final String AREA = "wheels";
     private static final int TIMEOUT = 400;
 
+    /** Лимит по умолчанию выключен (решение Батыра 19.12.2026): эти тесты включают его на свою группу. */
+    private static final String ON = "wheels_limit_on", OFF = "wheels_limit_off";
+
     private WheelGameTests() {}
+
+    @BeforeBatch(batch = ON)
+    public static void limitOn(ServerLevel level) {
+        VivaConfig.WHEELS_ENABLED.set(true);
+    }
+
+    @AfterBatch(batch = ON)
+    public static void limitOffAgain(ServerLevel level) {
+        VivaConfig.WHEELS_ENABLED.set(VivaConfig.WHEELS_ENABLED.getDefault());
+    }
+
+    @BeforeBatch(batch = OFF)
+    public static void limitOff(ServerLevel level) {
+        VivaConfig.WHEELS_ENABLED.set(VivaConfig.WHEELS_ENABLED.getDefault());
+    }
 
     // ------------------------------------------------------------------ тесты
 
     /** 4 малых колеса на одном валу: работают ровно 3; лишнее стабильно; убрали работающее — снова 3. */
-    @GameTest(template = AREA, timeoutTicks = TIMEOUT)
+    @GameTest(template = AREA, timeoutTicks = TIMEOUT, batch = ON)
     public static void fourOnOneShaft(GameTestHelper h) {
         int x = 4, y = 3;
         List<BlockPos> wheels = List.of(new BlockPos(x, y, 1), new BlockPos(x, y, 3), new BlockPos(x, y, 5), new BlockPos(x, y, 7));
@@ -92,8 +113,43 @@ public final class WheelGameTests {
                 .thenSucceed();
     }
 
+    /** Лимит выключен: четвёртое, прежде лишнее, колесо крутит и даёт мощность, как обычно. */
+    @GameTest(template = AREA, timeoutTicks = TIMEOUT, batch = OFF)
+    public static void noLimitByDefault(GameTestHelper h) {
+        List<BlockPos> wheels = List.of(new BlockPos(4, 3, 1), new BlockPos(4, 3, 3), new BlockPos(4, 3, 5), new BlockPos(4, 3, 7));
+        for (BlockPos p : wheels) smallWheel(h, p);
+        for (int z : new int[] {2, 4, 6}) shaft(h, new BlockPos(4, 3, z));
+        h.startSequence()
+                .thenWaitUntil(() -> {
+                    assertOneNetwork(h, wheels);
+                    assertCapacity(h, wheels);
+                })
+                .thenExecuteFor(60, () -> {
+                    assertLimitedCount(h, wheels, 0);
+                    h.assertTrue(working(h, wheels) == 4, "работают все четыре");
+                })
+                .thenSucceed();
+    }
+
+    /** Старый конфиг с «включено» переносится один раз; включили руками после — остаётся включённым. */
+    @GameTest(template = "empty", batch = "wheels_migration")
+    public static void oldConfigTurnsLimitOffOnce(GameTestHelper h) {
+        try {
+            VivaConfig.wheelsMigrationForTests(false);
+            VivaConfig.WHEELS_ENABLED.set(true);
+            h.assertTrue(VivaConfig.migrateForTests() && !VivaConfig.wheelsEnabled(), "старый конфиг: лимит выключен");
+            VivaConfig.WHEELS_ENABLED.set(true);
+            VivaConfig.migrateForTests();
+            h.assertTrue(VivaConfig.wheelsEnabled(), "включили руками — второй раз не выключаем");
+        } finally {
+            VivaConfig.WHEELS_ENABLED.set(VivaConfig.WHEELS_ENABLED.getDefault());
+            VivaConfig.wheelsMigrationForTests(true);
+        }
+        h.succeed();
+    }
+
     /** Два отдельных вала по 2 колеса — работают все 4. */
-    @GameTest(template = AREA, timeoutTicks = TIMEOUT)
+    @GameTest(template = AREA, timeoutTicks = TIMEOUT, batch = ON)
     public static void twoSeparateShafts(GameTestHelper h) {
         List<BlockPos> a = List.of(new BlockPos(2, 3, 1), new BlockPos(2, 3, 3));
         List<BlockPos> b = List.of(new BlockPos(7, 3, 1), new BlockPos(7, 3, 3));
@@ -115,7 +171,7 @@ public final class WheelGameTests {
     }
 
     /** Малые и большое колесо в одной сети считаются вместе: 3 малых + 1 большое → одно лишнее. */
-    @GameTest(template = AREA, timeoutTicks = TIMEOUT)
+    @GameTest(template = AREA, timeoutTicks = TIMEOUT, batch = ON)
     public static void smallAndLargeCountTogether(GameTestHelper h) {
         BlockPos large = new BlockPos(3, 3, 1);
         largeWheel(h, large);
@@ -143,7 +199,7 @@ public final class WheelGameTests {
         h.assertTrue(WheelLimit.working(4, 3) == 3, "4 при лимите 3 → 3");
         h.assertTrue(WheelLimit.working(2, 3) == 2, "2 при лимите 3 → 2");
         h.assertTrue(WheelLimit.working(5, 0) == 0, "лимит 0 → 0");
-        h.assertTrue(VivaConfig.wheelsMaxPerNetwork() == 3 && VivaConfig.wheelsEnabled(), "конфиг по умолчанию: 3, включено");
+        h.assertTrue(VivaConfig.wheelsMaxPerNetwork() == 3 && !VivaConfig.WHEELS_ENABLED.getDefault(), "конфиг по умолчанию: 3, выключено");
         h.succeed();
     }
 

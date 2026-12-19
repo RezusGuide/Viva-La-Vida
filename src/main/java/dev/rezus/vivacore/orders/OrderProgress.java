@@ -47,7 +47,7 @@ public record OrderProgress(int roll, Map<String, Integer> count, Set<String> do
         return new OrderProgress(roll, count, Set.copyOf(d), day, coins + paid, total + 1);
     }
 
-    OrderProgress withTotal(int value) {
+    public OrderProgress withTotal(int value) {
         return new OrderProgress(roll, count, done, day, coins, Math.max(0, value));
     }
 }

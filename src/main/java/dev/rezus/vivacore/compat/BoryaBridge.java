@@ -89,6 +89,8 @@ public final class BoryaBridge {
     private static boolean apiTried;
     @Nullable private static Method apiHasCat;
     @Nullable private static Method apiSay;
+    /** Есть с vlv.4; без него кот просто не ведёт. */
+    @Nullable private static Method apiLead;
 
     /** BoryaApi форка (версия 1+) или null: мода нет или это старый jar для Fabric. */
     private static boolean api() {
@@ -99,6 +101,11 @@ public final class BoryaBridge {
                 Class<?> c = Class.forName("local.borya.BoryaApi", true, BoryaBridge.class.getClassLoader());
                 apiHasCat = c.getMethod("hasCat", net.minecraft.server.level.ServerPlayer.class);
                 apiSay = c.getMethod("say", net.minecraft.server.level.ServerPlayer.class, net.minecraft.network.chat.Component.class);
+                try {
+                    apiLead = c.getMethod("lead", net.minecraft.server.level.ServerPlayer.class, net.minecraft.core.BlockPos.class, double.class, int.class);
+                } catch (NoSuchMethodException old) {
+                    VivaCore.LOGGER.info("Viva Core: кот старше vlv.4 — к деревне не поведёт, останется метка в Летописи");
+                }
             } catch (ReflectiveOperationException | LinkageError ex) {
                 VivaCore.LOGGER.info("Viva Core: у кота нет BoryaApi (не форк сборки) — реакции кота выключены: {}", ex.toString());
                 apiHasCat = null;
@@ -128,6 +135,18 @@ public final class BoryaBridge {
         } catch (ReflectiveOperationException | RuntimeException ex) {
             apiSay = null;
             VivaCore.LOGGER.warn("Viva Core: BoryaApi.say упал, реакции кота выключены: {}", ex.toString());
+            return false;
+        }
+    }
+
+    /** Свой кот ведёт хозяина к точке: впереди него, пока тот не ближе radius или не прошло seconds. false — вести некому. */
+    public static boolean lead(net.minecraft.server.level.ServerPlayer player, net.minecraft.core.BlockPos to, double radius, int seconds) {
+        if (!api() || apiLead == null) return false;
+        try {
+            return (boolean) apiLead.invoke(null, player, to, radius, seconds);
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            apiLead = null;
+            VivaCore.LOGGER.warn("Viva Core: BoryaApi.lead упал, кот к деревне не ведёт: {}", ex.toString());
             return false;
         }
     }

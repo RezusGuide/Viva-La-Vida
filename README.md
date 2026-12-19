@@ -67,7 +67,7 @@ Create: Chromeware — необязательный: Viva Core читает ег
 
 Баланс имплантов Chromeware: [docs/chromeware-balance.md](docs/chromeware-balance.md).
 
-Лимит водяных колёс Create: в одной кинетической сети работают не больше 3 колёс (конфиг `wheels.maxPerNetwork`),
+Лимит водяных колёс Create (с 19.12.2026 по умолчанию выключен, `wheels.enabled`): в одной кинетической сети работают не больше 3 колёс (конфиг `wheels.maxPerNetwork`),
 лишние ведут себя как вал. Конфиг сервера — `config/vivacore-server.toml`.
 
 Правила для разработки — в [CLAUDE.md](CLAUDE.md).

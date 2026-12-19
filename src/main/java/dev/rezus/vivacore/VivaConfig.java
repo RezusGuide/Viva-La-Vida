@@ -65,19 +65,23 @@ public final class VivaConfig {
     // --- wheels: лимит водяных колёс Create (заметка «13 Мир, спавнер, колёса», тест 17) ---
     public static final ModConfigSpec.BooleanValue WHEELS_ENABLED;
     public static final ModConfigSpec.IntValue WHEELS_MAX_PER_NETWORK;
+    private static final ModConfigSpec.BooleanValue WHEELS_OFF_ONCE;
     public static final ModConfigSpec.IntValue WHEELS_CHECK_INTERVAL;
 
     static {
         BUILDER.comment("Лимит водяных колёс Create в одной кинетической сети").push("wheels");
         WHEELS_ENABLED = BUILDER
-                .comment("Включить лимит")
-                .define("enabled", true);
+                .comment("Включить лимит. С 19.12.2026 по умолчанию выключен (попросили игроки)")
+                .define("enabled", false);
         WHEELS_MAX_PER_NETWORK = BUILDER
                 .comment("Сколько водяных колёс (малых и больших, каждое как одно) работает в одной сети")
                 .defineInRange("maxPerNetwork", 3, 0, 1024);
         WHEELS_CHECK_INTERVAL = BUILDER
                 .comment("Как часто (в тиках) каждое колесо перепроверяет лимит")
                 .defineInRange("checkIntervalTicks", 10, 1, 1200);
+        WHEELS_OFF_ONCE = BUILDER
+                .comment("Служебное: старый конфиг уже перенесён (лимит выключен один раз). Не менять")
+                .define("turnedOffOnce", false);
         BUILDER.pop();
     }
 
@@ -901,7 +905,7 @@ public final class VivaConfig {
                         "fairylights=pervye_shagi", "snowyspirit=pervye_shagi", "winteroverhaul=pervye_shagi", "jackpot=pervye_shagi",
                         // стадия 2 — новые моды задачи 19 (боссы, Незер, звери, медь); Край Alex's Mobs и Alex's Caves — 3
                         "block_factorys_bosses=pervye_shagi", "luminous_nether=pervye_shagi", "alexsmobs=pervye_shagi",
-                        "copperoverthrow=pervye_shagi", "alexsmobs:void_worm_beak=samosoznanie",
+                        "copperoverthrow=pervye_shagi", "glyphcast=pervye_shagi", "alexsmobs:void_worm_beak=samosoznanie",
                         "alexsmobs:void_worm_eye=samosoznanie", "alexsmobs:void_worm_mandible=samosoznanie",
                         "alexsmobs:void_worm_effigy=samosoznanie", "alexsmobs:dimensional_carver=samosoznanie",
                         "alexsmobs:shattered_dimensional_carver=samosoznanie", "alexsmobs:mysterious_worm=samosoznanie",
@@ -1336,6 +1340,32 @@ public final class VivaConfig {
     public static int projectBondPerLine() { return i(projectBondPerLine); }
     public static int projectCoinsPerLine() { return i(projectCoinsPerLine); }
     public static int projectDailyCoins() { return i(projectDailyCoins); }
+
+    // --- деревня фелинов, староста, магия (задача 24) ---
+    private static final ModConfigSpec.BooleanValue villageRespawn, villageProtect, villageMagicTome;
+    private static final ModConfigSpec.IntValue villageRadius, villageLeadMinutes, villageMagicStage;
+    /** Открыта для тестов. */
+    public static final ModConfigSpec.IntValue VILLAGE_MAGIC_ORDERS;
+
+    static {
+        BUILDER.comment("Деревня фелинов: точку, коробку и старосту ставит оператор (/viva admin village, /viva admin elder)").push("village");
+        villageRespawn = BUILDER.comment("Игрок без своей кровати возрождается в деревне. Общий спавн мира остаётся у капсулы").define("respawn", true);
+        villageProtect = BUILDER.comment("Коробка деревни под защитой, как постройки (нужна и protection.enabled)").define("protect", true);
+        villageRadius = BUILDER.comment("Ближе стольких блоков к точке игрок «дошёл до деревни»").defineInRange("radius", 24, 4, 256);
+        villageLeadMinutes = BUILDER.comment("Сколько минут за один заход кот ведёт новичка к деревне; 0 — не ведёт, только метка").defineInRange("leadMinutes", 20, 0, 240);
+        VILLAGE_MAGIC_ORDERS = BUILDER.comment("После стольких сданных заказов деревни староста учит «Дружбе — это магия»").defineInRange("magicOrders", 10, 0, 10000);
+        villageMagicStage = BUILDER.comment("…и не раньше этой стадии сервера").defineInRange("magicStage", 2, 1, 5);
+        villageMagicTome = BUILDER.comment("Вместе со знанием дать книгу знаков").define("magicTome", true);
+        BUILDER.pop();
+    }
+
+    public static boolean villageRespawn() { return c(villageRespawn); }
+    public static boolean villageProtect() { return c(villageProtect); }
+    public static int villageRadius() { return i(villageRadius); }
+    public static int villageLeadMinutes() { return i(villageLeadMinutes); }
+    public static int villageMagicOrders() { return i(VILLAGE_MAGIC_ORDERS); }
+    public static int villageMagicStage() { return i(villageMagicStage); }
+    public static boolean villageMagicTome() { return c(villageMagicTome); }
 
     // --- заказы деревни (задача 23, п. 4) ---
     private static final ModConfigSpec.BooleanValue ordersEnabled;
@@ -1834,6 +1864,12 @@ public final class VivaConfig {
             for (ModConfigSpec.IntValue v : java.util.List.of(g.cooldown(), g.burst(), g.burstGap())) v.set(v.getDefault());
             changed = true;
         }
+        if (!WHEELS_OFF_ONCE.get()) {
+            // один раз: прежнее «включено» было значением по умолчанию; включат снова руками — останется включено
+            WHEELS_ENABLED.set(false);
+            WHEELS_OFF_ONCE.set(true);
+            changed = true;
+        }
         Machine titan = MACHINES.get(dev.rezus.vivacore.army.MachineType.MECH_TITAN);
         if (Math.abs(titan.speed().get() - 0.14) < 1e-9) {
             titan.speed().set(titan.speed().getDefault());
@@ -1875,6 +1911,8 @@ public final class VivaConfig {
         }
         // задача 23: монеты и автомат магазина — со стадии 1
         changed |= appendMissing(KNOWLEDGE_ITEM_STAGES, COIN_STAGES);
+        // задача 24: Drawn Magic — стадия 2
+        changed |= appendMissing(KNOWLEDGE_ITEM_STAGES, List.of("glyphcast=pervye_shagi"));
         if (!KNOWLEDGE_NATURAL_ITEMS.get().contains(MODS_22_5_NATURAL.get(0))) {
             List<String> shots = new java.util.ArrayList<>(SHIELD_HOSTILE_PROJECTILES.get());
             for (String i : IAF_CHARGES) if (!shots.contains(i)) shots.add(i);
@@ -1905,6 +1943,11 @@ public final class VivaConfig {
         }
         if (changed && save) SPEC.save();
         return changed;
+    }
+
+    /** Для теста: как будто конфиг ещё не переносили. */
+    public static void wheelsMigrationForTests(boolean done) {
+        WHEELS_OFF_ONCE.set(done);
     }
 
     /** Загрузка серверного конфига — перенос старых значений. */

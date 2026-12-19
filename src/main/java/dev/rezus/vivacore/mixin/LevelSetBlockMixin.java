@@ -1,6 +1,7 @@
 package dev.rezus.vivacore.mixin;
 
 import dev.rezus.vivacore.protection.SporeGuard;
+import dev.rezus.vivacore.village.Magic;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -21,5 +22,7 @@ public abstract class LevelSetBlockMixin {
             at = @At("HEAD"), cancellable = true)
     private void vivacore$sporeGuard(BlockPos pos, BlockState state, int flags, int recursionLeft, CallbackInfoReturnable<Boolean> cir) {
         if (SporeGuard.active() && SporeGuard.denies((Level) (Object) this, pos)) cir.setReturnValue(false);
+        // магия ставит и замораживает блоки без события (задача 24)
+        if (Magic.active() && Magic.denies((Level) (Object) this, pos)) cir.setReturnValue(false);
     }
 }

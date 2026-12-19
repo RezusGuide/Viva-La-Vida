@@ -126,6 +126,7 @@ diesel_engines
 diesel_tools
 diving_gear
 dragonworks_shells
+druzhba_eto_magiya
 dyes
 electricity
 elytra

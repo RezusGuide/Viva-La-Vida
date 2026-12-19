@@ -65,7 +65,8 @@ public final class SiteProtection {
     }
 
     public static boolean isProtected(@Nullable LevelAccessor level, BlockPos pos) {
-        return protectedAt(level, pos) != null;
+        return protectedAt(level, pos) != null || VivaConfig.protectionEnabled() && level instanceof Level l && !l.isClientSide()
+                && l.dimension() == Level.OVERWORLD && l.getServer() != null && dev.rezus.vivacore.village.Village.protects(l.getServer(), pos);
     }
 
     private static boolean inside(BoundingBox b, BlockPos p, int m) {

@@ -11,7 +11,9 @@ import net.minecraft.resources.ResourceLocation;
  */
 public record LearnRule(Type type, @Nullable ResourceLocation target) {
     public enum Type {
-        INGREDIENTS, PICKUP, LOOK, LOOK_PLAYER;
+        INGREDIENTS, PICKUP, LOOK, LOOK_PLAYER,
+        /** Только рассказ старосты деревни (задача 24): ни страницы, ни кристаллы такое знание не дают. */
+        ELDER;
 
         @Nullable
         static Type byName(String s) {

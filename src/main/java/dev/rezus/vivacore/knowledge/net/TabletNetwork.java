@@ -46,11 +46,14 @@ public final class TabletNetwork {
      * @param missing  знания текущей стадии, которых нет ни у кого
      */
     public record State(String page, boolean revealed, boolean unmask, int stage, Map<String, String> notes,
-                        List<Progress> progress, List<String> missing, int required, List<Page> journal) implements CustomPacketPayload {
+                        List<Progress> progress, List<String> missing, int required, List<Page> journal,
+                        java.util.Optional<net.minecraft.core.BlockPos> village) implements CustomPacketPayload {
         public static final Type<State> TYPE = TabletNetwork.type("tablet_state");
         private static final StreamCodec<ByteBuf, Map<String, String>> NOTES = ByteBufCodecs.map(HashMap::new, ID, ID);
         private static final StreamCodec<ByteBuf, List<Progress>> PROGRESS = Progress.CODEC.apply(ByteBufCodecs.list());
         private static final StreamCodec<ByteBuf, List<Page>> PAGES = Page.CODEC.apply(ByteBufCodecs.list());
+        private static final StreamCodec<ByteBuf, java.util.Optional<net.minecraft.core.BlockPos>> VILLAGE =
+                ByteBufCodecs.optional(net.minecraft.core.BlockPos.STREAM_CODEC);
         private static final StreamCodec<ByteBuf, List<String>> IDS = ID.apply(ByteBufCodecs.list());
         public static final StreamCodec<ByteBuf, State> CODEC = StreamCodec.of((buf, s) -> {
             ID.encode(buf, s.page);
@@ -62,8 +65,9 @@ public final class TabletNetwork {
             IDS.encode(buf, s.missing);
             buf.writeShort(s.required);
             PAGES.encode(buf, s.journal);
+            VILLAGE.encode(buf, s.village);
         }, buf -> new State(ID.decode(buf), buf.readBoolean(), buf.readBoolean(), buf.readByte(),
-                NOTES.decode(buf), PROGRESS.decode(buf), IDS.decode(buf), buf.readShort(), PAGES.decode(buf)));
+                NOTES.decode(buf), PROGRESS.decode(buf), IDS.decode(buf), buf.readShort(), PAGES.decode(buf), VILLAGE.decode(buf)));
 
         @Override
         public Type<? extends CustomPacketPayload> type() {

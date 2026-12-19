@@ -170,6 +170,9 @@ public final class KnowledgeAudit {
                     }
                 }
                 case LOOK_PLAYER -> { }
+                case ELDER -> {
+                    if (stage >= VivaConfig.villageMagicStage()) return true;
+                }
             }
         }
         return false;

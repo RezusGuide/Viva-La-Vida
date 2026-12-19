@@ -16,6 +16,10 @@
     "FlowingFluidMixin",
     "LevelSetBlockMixin",
     "GeneratingKineticBlockEntityMixin",
+    "GlyphCastMixin",
+    "GlyphSchedulerMixin",
+    "GlyphTeleportMixin",
+    "GlyphTomeGiftMixin",
     "HostileSkiesRaidSpawnMixin",
     "KnowledgeArmorSlotMixin",
     "KnowledgeMenuMixin",
@@ -27,6 +31,8 @@
     "ZombieMixin"
   ],
   "client": [
+    "GlyphDrawMixin",
+    "GlyphTomeMixin",
     "KnowledgeGuiMixin"
   ],
   "injectors": {

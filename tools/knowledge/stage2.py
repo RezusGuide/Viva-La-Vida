@@ -664,4 +664,9 @@ def build(b, S):
       ("Livestock Yard", "Gender tests, a magnifying glass, mane scissors, saddles and horse armor: a herd grows if you look after it.",
        "The cows are different: one gives more milk, another grows faster. How do you tell them apart?"),
       exclude=(LS + "*netherite_horse_armor",))  # незерит — стадия 3 по рецепту
-
+    # ===== магия: учит только староста деревни (задача 24) — ни рецепт, ни страница, ни кристалл =====
+    k("druzhba_eto_magiya", S, ["glyphcast:spell_tome"], g.ELDER,
+      ("Дружба — это магия", "Знаки, нарисованные в воздухе, отзываются тому, кому доверяют. Рука сама находит линию, а книга подскажет остальное.",
+       "Староста деревни фелинов что-то знает об огнях в воздухе. Сначала помоги его деревне."),
+      ("Friendship Is Magic", "Signs drawn in the air answer those who are trusted. The hand finds the line by itself, and the book will tell you the rest.",
+       "The elder of the Felyne village knows something about the lights in the air. Help his village first."))

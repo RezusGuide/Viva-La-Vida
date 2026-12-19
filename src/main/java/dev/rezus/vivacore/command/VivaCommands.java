@@ -49,6 +49,8 @@ public final class VivaCommands {
                 .then(dev.rezus.vivacore.journal.Journal.admin())
                 .then(dev.rezus.vivacore.orders.OrdersCommands.build())
                 .then(dev.rezus.vivacore.project.ProjectCommands.build())
+                .then(dev.rezus.vivacore.village.VillageCommands.admin())
+                .then(dev.rezus.vivacore.village.VillageCommands.elder())
                 .then(dev.rezus.vivacore.schematic.Schematics.command())
                 .then(dev.rezus.vivacore.events.EventCommands.build(dev.rezus.vivacore.events.EventCommands.EN));
         LiteralArgumentBuilder<CommandSourceStack> test = Commands.literal(TEST)
@@ -66,6 +68,7 @@ public final class VivaCommands {
         dispatcher.register(Commands.literal("viva")
                 .then(dev.rezus.vivacore.knowledge.KnowledgeCommands.build(dev.rezus.vivacore.knowledge.KnowledgeCommands.EN, false))
                 .then(dev.rezus.vivacore.journal.Journal.command())
+                .then(dev.rezus.vivacore.village.VillageCommands.player())
                 .then(ZhivaCommands.build(ZhivaCommands.EN, false))
                 .then(admin)
                 .then(test));

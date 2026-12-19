@@ -445,6 +445,7 @@ public final class TabletScreen extends Screen {
                 g.drawString(font, l, bodyX + (bodyW - font.width(l)) / 2, y, t.dim);
                 y += LINE;
             }
+            village(g, t, y + 6);
             return;
         }
         int x = bodyX + 7, width = bodyW - 18, viewTop = areaY + 4, bottom = areaY + areaH - 4, viewH = bottom - viewTop;
@@ -539,6 +540,7 @@ public final class TabletScreen extends Screen {
                 g.drawString(font, l, bodyX + (bodyW - font.width(l)) / 2, y, t.dim);
                 y += LINE;
             }
+            village(g, t, y + 6);
             return;
         }
         boolean known = knows(selected);
@@ -670,6 +672,26 @@ public final class TabletScreen extends Screen {
             y += LINE;
         }
         return y;
+    }
+
+    /** Метка «Деревня» (задача 24): где она и в какой стороне от игрока. */
+    private void village(GuiGraphics g, TabletTheme t, int y) {
+        if (data.village().isEmpty()) return;
+        var to = data.village().get();
+        Component text;
+        var p = minecraft.player;
+        if (p.level().dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+            text = Component.translatable("vivacore.tablet.village.other", to.getX(), to.getZ());
+        } else {
+            double dx = to.getX() + 0.5 - p.getX(), dz = to.getZ() + 0.5 - p.getZ();
+            int side = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(dx, -dz)) / 45), 8);
+            text = dx * dx + dz * dz < 24 * 24 ? Component.translatable("vivacore.tablet.village.here")
+                    : Component.translatable("vivacore.tablet.village", (int) Math.hypot(dx, dz), Component.translatable("vivacore.tablet.side." + side), to.getX(), to.getZ());
+        }
+        for (FormattedCharSequence l : font.split(text, bodyW - 16)) {
+            g.drawString(font, l, bodyX + (bodyW - font.width(l)) / 2, y, t.accent);
+            y += LINE;
+        }
     }
 
     /** Одна строка, длинная — с многоточием. */

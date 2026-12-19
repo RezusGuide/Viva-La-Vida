@@ -99,7 +99,7 @@ public final class KnowledgeLoader extends SimpleJsonResourceReloadListener {
     private static List<LearnRule> rules(String id, JsonObject o) {
         List<LearnRule> out = new ArrayList<>();
         if (!o.has("learn")) {
-            for (LearnRule.Type t : LearnRule.Type.values()) out.add(new LearnRule(t, null));
+            for (LearnRule.Type t : LearnRule.Type.values()) if (t != LearnRule.Type.ELDER) out.add(new LearnRule(t, null));
             return out;
         }
         for (JsonElement e : GsonHelper.getAsJsonArray(o, "learn")) {

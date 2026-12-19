@@ -55,6 +55,11 @@ public record Knowledge(String id, String name, String text, String hint, int st
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/viva knowledge open " + id)));
     }
 
+    /** Даёт только староста: страницы и кристаллы такое знание не несут. */
+    public boolean elderOnly() {
+        return hasRule(LearnRule.Type.ELDER);
+    }
+
     public boolean hasRule(LearnRule.Type type) {
         for (LearnRule r : learn) if (r.type() == type) return true;
         return false;

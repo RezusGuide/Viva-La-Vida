@@ -60,7 +60,8 @@ public final class Tablet {
         for (var e : dev.rezus.vivacore.journal.Journal.entries()) {
             journal.add(new TabletNetwork.Page(opened.contains(e.id()) ? e.id() : "", e.section().ordinal(), e.stage()));
         }
-        return new TabletNetwork.State(page, revealed, unmask, stage, notes, progress, missing, required, journal);
+        return new TabletNetwork.State(page, revealed, unmask, stage, notes, progress, missing, required, journal,
+                java.util.Optional.ofNullable(dev.rezus.vivacore.village.Village.point(p.server)));
     }
 
     /** Личная заметка — только к изученному. Вернёт, что сохранено, или null, если нельзя. */

@@ -153,3 +153,31 @@ E('zhiva_5', 'zhiva', 'bond', 5,
   'Above the clouds',
   'You look up more often than you look at your feet. I noticed it before you did.\n\nUp there is the thing it all began with. I could ask you to stay. A voice that only protects would do that.\n\nBut I have learned from you. So I will say it differently: check your air supply. I am flying with you.',
   bond=5, truth=True)
+
+# ------------------------------------------------------------------ сказания фелинов (староста, задача 24)
+# Фелины не знают слов «корабль», «имплант», «ОРИОН» и ничего не слышали о Живе: только то, что видели сами.
+E('tale_1', 'village', 'elder', 1,
+  'Ночь, когда упала звезда',
+  'Это было так. Мы сушили рыбу, и стало светло, как днём. Звезда летела низко и рвалась на куски. Один кусок упал за лесом, второй в поле, третий унесло за край земли.\n\nТрава горела до утра. Мы сидели на крышах и считали котят.\n\nУтром старшая сказала: если звезда упала, кому-то внутри больно. И пошла первой.',
+  'The night the star fell',
+  'It was like this. We were drying fish when it became as bright as day. The star flew low and tore into pieces. One piece fell beyond the forest, another in the field, and the third was carried past the edge of the land.\n\nThe grass burned until morning. We sat on the roofs and counted the kittens.\n\nIn the morning the eldest of us said: if a star has fallen, someone inside is hurting. And she went first.')
+E('tale_2', 'village', 'elder', 1,
+  'Спящие',
+  'В поле мы нашли скорлупу, твёрже любого камня. Под прозрачной крышкой спали вы. Мы стучали, звали, грели лапами. Вы не просыпались.\n\nМы приходили каждую весну. Чистили листья с крышек, рассказывали новости. Котята вырастали и приводили своих котят: смотри, это спящие, не буди.\n\nА потом крышки открылись сами.',
+  'The sleepers',
+  'In the field we found a shell, harder than any stone. Under a clear lid, you were asleep. We knocked, we called, we warmed it with our paws. You did not wake.\n\nWe came every spring. We cleared the leaves from the lids and told you the news. Kittens grew up and brought kittens of their own: look, these are the sleepers, do not wake them.\n\nAnd then the lids opened by themselves.')
+E('tale_3', 'village', 'elder', 2,
+  'Почему у каждого свой кот',
+  'Когда вы вышли на свет, вы не знали ничего: ни где вода, ни кто кусается. Совет сидел до ночи. Одни говорили: сами разберутся. Другие: мы сами когда-то были слепыми котятами.\n\nРешили так. У каждого спящего будет свой проводник. Не хозяин и не слуга. Тот, кто идёт рядом.\n\nНикого не заставляли. Желающих оказалось больше, чем спящих.',
+  'Why everyone has a cat of their own',
+  'When you came out into the light, you knew nothing: not where the water was, nor who bites. The council sat until nightfall. Some said: they will manage. Others said: we were blind kittens once, too.\n\nSo it was decided. Every sleeper would have a guide. Not a master, not a servant. Someone who walks beside them.\n\nNobody was forced. There were more volunteers than sleepers.')
+E('tale_4', 'village', 'elder', 3,
+  'Железные звери',
+  'Они пришли через год после звезды, с той стороны, куда унесло третий кусок. Не едят, не спят, следов зубов не оставляют. Идут ровно, как капли с крыши.\n\nМы прятались. Рыбака Мурку они искали три ночи: она подобрала блестящую пластинку и повесила на шею. Когда пластинку бросили в реку, звери ушли.\n\nС тех пор мы не берём блестящего. И ночью не зажигаем огней на холме.',
+  'The iron beasts',
+  'They came a year after the star, from the side where the third piece was carried. They do not eat, do not sleep, and leave no tooth marks. They walk evenly, like drops from a roof.\n\nWe hid. They searched for Murka the fisher for three nights: she had picked up a shiny plate and hung it around her neck. When the plate was thrown into the river, the beasts left.\n\nSince then we take nothing shiny. And we light no fires on the hill at night.')
+E('tale_5', 'village', 'elder', 4,
+  'Почему мы не смотрим вверх',
+  'Раньше фелины любили звёзды. У каждой было имя, и по ним водили лодки. Моя бабушка знала их все.\n\nПотом звёзды начали падать. Одна, другая, ещё. Из первой вышли вы, из остальных выходит только огонь и железо.\n\nТеперь имена помню я один. Если однажды ты окажешься там, наверху, посмотри, целы ли они. Я назову тебе их по порядку.',
+  'Why we do not look up',
+  'Felynes used to love the stars. Each one had a name, and we steered our boats by them. My grandmother knew them all.\n\nThen the stars began to fall. One, another, and more. You came out of the first. From the others comes only fire and iron.\n\nNow I am the only one who remembers the names. If one day you find yourself up there, see whether they are still whole. I will tell them to you in order.')

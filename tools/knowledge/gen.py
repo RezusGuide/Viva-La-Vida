@@ -27,6 +27,7 @@ CRAFT = [{"type": "ingredients"}, {"type": "look_player"}]               # кр�
 BLOCK = [{"type": "ingredients"}, {"type": "look"}]                      # крафтовый блок: ещё и увидеть поставленный
 FIND = [{"type": "pickup"}, {"type": "look"}]                            # природное: подобрать или увидеть блок
 ANY = [{"type": "ingredients"}, {"type": "pickup"}, {"type": "look_player"}]  # и крафт, и находка (сундуки, дроп)
+ELDER = [{"type": "elder"}]                                                # только староста деревни (задача 24)
 MOB = [{"type": "look"}, {"type": "pickup"}]                             # моб: увидеть его или взять его дроп
 
 

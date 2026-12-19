@@ -35,6 +35,10 @@ final class KnowledgeItems {
             p.displayClientMessage(Component.translatable("vivacore.knowledge.missing", id), true);
             return false;
         }
+        if (k.elderOnly()) {
+            p.displayClientMessage(Component.translatable("vivacore.knowledge.elder_only"), true);
+            return false;
+        }
         return switch (Learning.learn(p, k)) {
             case LEARNED -> true;
             case ALREADY -> {

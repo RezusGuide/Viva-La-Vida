@@ -44,3 +44,7 @@ repo/
 
 # Python
 __pycache__/
+
+# портреты жителей деревни — чужие персонажи: репозиторий открытый, картинки только на диске и в jar
+/art/village/private/
+/src/main/resources/assets/vivacore/textures/gui/village/

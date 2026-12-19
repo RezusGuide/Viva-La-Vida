@@ -53,6 +53,8 @@ LINES = [
                                                "enderiophage_rocket", "ender_residue", "cosmic_cod", "cosmic_cod_bucket", "endolocator",
                                                "chorus_on_a_stick", "end_pirate_anchor", "end_pirate_anchor_winch", "end_pirate_door",
                                                "end_pirate_flag", "end_pirate_ship_wheel", "end_pirate_trapdoor")],
+    # стадия 2 — Drawn Magic: книгу и само колдовство закрывает знание «Дружба — это магия» (задача 24)
+    "glyphcast=" + P,
     # стадия 3 — Alex's Caves (подземные миры), кроме токсичных пещер (ниже, стадия 4)
     "alexscaves=samosoznanie",
     # стадия 3 — Create и его дополнения

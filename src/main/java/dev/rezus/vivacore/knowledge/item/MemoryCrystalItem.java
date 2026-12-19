@@ -26,12 +26,13 @@ public final class MemoryCrystalItem extends Item {
         super(p);
     }
 
-    public enum Write { OK, NOT_EMPTY, UNKNOWN }
+    public enum Write { OK, NOT_EMPTY, UNKNOWN, ELDER_ONLY }
 
     /** Записать знание игрока в пустой кристалл. */
     public static Write write(ServerPlayer p, ItemStack crystal, Knowledge k) {
         if (crystal.has(VivaRegistries.MEMORY)) return Write.NOT_EMPTY;
         if (!KnowledgeManager.knows(p.getUUID(), k)) return Write.UNKNOWN;
+        if (k.elderOnly()) return Write.ELDER_ONLY;
         crystal.set(VivaRegistries.MEMORY, new MemoryCrystal(k.id(), p.getGameProfile().getName()));
         p.displayClientMessage(Component.translatable("vivacore.knowledge.crystal.written", k.title()), true);
         return Write.OK;

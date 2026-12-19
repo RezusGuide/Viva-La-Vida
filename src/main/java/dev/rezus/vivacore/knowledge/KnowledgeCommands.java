@@ -156,6 +156,7 @@ public final class KnowledgeCommands {
                     case OK -> null;
                     case NOT_EMPTY -> "vivacore.knowledge.crystal.not_empty";
                     case UNKNOWN -> "vivacore.knowledge.crystal.unknown";
+                    case ELDER_ONLY -> "vivacore.knowledge.elder_only";
                 };
         if (error == null) return 1;
         ctx.getSource().sendFailure(Component.translatable(error));

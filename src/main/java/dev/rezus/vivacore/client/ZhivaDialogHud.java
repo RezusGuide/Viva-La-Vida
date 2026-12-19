@@ -70,23 +70,36 @@ public final class ZhivaDialogHud {
             if (current == null) return;
         }
         Font font = mc.font;
-        int size = VivaClientConfig.dialogPortraitSize(), pad = 6;
-        int boxW = Math.min(g.guiWidth() - 20, 320), textW = boxW - size - pad * 3;
+        int size = VivaClientConfig.dialogPortraitSize(), boxW = Math.min(g.guiWidth() - 20, 320);
         String full = current.text.getString();
         int shown = cps == 0 ? full.length() : (int) Math.min(full.length(), (now - shownAt) * cps / 1000L);
-        List<FormattedCharSequence> lines = font.split(Component.literal(full.substring(0, shown)).withStyle(current.text.getStyle()), textW);
-        int boxH = Math.max(size, 12 + lines.size() * (font.lineHeight + 1)) + pad * 2;
         // сверху: внизу чат, в центре прицел
         int x = (g.guiWidth() - boxW) / 2, y = VivaClientConfig.dialogTop();
         boolean old = mc.player.getData(VivaRegistries.ZHIVA_BOND).oldLook();
         String look = dev.rezus.vivacore.zhiva.ZhivaCloseness.look(mc.player.getData(VivaRegistries.ZHIVA).state(), old);
         int frame = "after".equals(look) ? 0xFF4FD2E0 : 0xFFD8A24A;
+        Component typed = Component.literal(full.substring(0, shown)).withStyle(current.text.getStyle());
+        window(g, font, Component.translatable("vivacore.zhiva.dialog.name"), portrait(look, current.occasion), frame, typed, x, y, boxW,
+                height(font, typed, boxW, size), size);
+    }
+
+    private static final int PAD = 6;
+
+    /** Высота окна под этот текст. */
+    static int height(Font font, Component text, int boxW, int size) {
+        return Math.max(size, 12 + font.split(text, boxW - size - PAD * 3).size() * (font.lineHeight + 1)) + PAD * 2;
+    }
+
+    /** Окно реплики: рамка, портрет, имя и напечатанное. Общее для Живы и старосты деревни. */
+    static void window(GuiGraphics g, Font font, Component name, ResourceLocation portrait, int frame, Component typed,
+                       int x, int y, int boxW, int boxH, int size) {
+        List<FormattedCharSequence> lines = font.split(typed, boxW - size - PAD * 3);
         g.fill(x, y, x + boxW, y + boxH, 0xC0101418);
         g.renderOutline(x, y, boxW, boxH, frame);
-        g.blit(portrait(look, current.occasion), x + pad, y + pad, 0, 0, size, size, size, size);
-        g.renderOutline(x + pad - 1, y + pad - 1, size + 2, size + 2, frame);
-        int tx = x + size + pad * 2, ty = y + pad;
-        g.drawString(font, Component.translatable("vivacore.zhiva.dialog.name"), tx, ty, frame);
+        g.blit(portrait, x + PAD, y + PAD, 0, 0, size, size, size, size);
+        g.renderOutline(x + PAD - 1, y + PAD - 1, size + 2, size + 2, frame);
+        int tx = x + size + PAD * 2, ty = y + PAD;
+        g.drawString(font, name, tx, ty, frame);
         ty += 12;
         for (FormattedCharSequence l : lines) {
             g.drawString(font, l, tx, ty, 0xFFEFEFEF);

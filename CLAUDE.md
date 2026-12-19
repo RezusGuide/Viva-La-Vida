@@ -57,7 +57,7 @@ OneDrive больше не рабочая). Рядом в OneDrive остали�
 - Тесты 31 (`structures/SiteGameTests`), 32 (`zones/ZoneGameTests`), 34 (`protection/ProtectionGameTests`):
   каждый тест — в своей пачке, общее состояние построек/стадии/флагов сбрасывают в конце (`Structures.resetForTests`).
   Постройки в тестах ставятся далеко (x 30 000+), чтобы не задеть площадки других тестов.
-- Тесты по «09 Тесты»: 35 — дома (`home/HomeGameTests`), 17 — лимит водяных колёс (`wheels/WheelGameTests`),
+- Тесты по «09 Тесты»: 35 — дома (`home/HomeGameTests`), 17 — лимит водяных колёс (`wheels/WheelGameTests`; с 19.12 по умолчанию выключен),
   36 — твист с имплантом Живы и 33 (любая из 7 оптик Kiroshi) — `zhiva/ZhivaGameTests`, 24 (первый шаг армии:
   дрон-разведчик) — `army/ArmyGameTests`. Тест 7 (баланс Chromeware) — разведка в `docs/chromeware-balance.md`.
 - Армия (`army/`, тесты 24 и 27): 13 машин в `MachineType` (данные моделей и значения по умолчанию; баланс — конфиг
@@ -327,6 +327,8 @@ OneDrive больше не рабочая). Рядом в OneDrive остали�
   (папка `C:\Users\batyr\OneDrive\Документы\Minecraft Projects\Viva La Vida\Borya Fork`, только локальный git; автор оригинала разрешил форки). Мод ARR: его jar, код и фразы в этот
   репозиторий не кладём. Связь — только `compat/BoryaBridge` (рефлексия; реплики своего кота — через `BoryaApi`
   форка). `completeAttributes` нужен только старому jar через Connector. Реакции на сюжет — `companion/CatReactions`.
+- Деревня, староста, Drawn Magic (`village/`, задача 24) — `docs/village.md`. Портреты жителей — чужие персонажи, в git не кладём
+  (`art/village/private/`, `textures/gui/village/` в .gitignore); jar для игры собирать в `C:\dev\viva-core`, где они есть.
 - Проверка полной сборки в настоящем клиенте: из копии убирать e4mc (при открытии мира для LAN он сразу выдаёт публичный
   адрес) и EuphoriaPatcher (меняет буфер обмена); тестовый сервер — только `server-ip=127.0.0.1`.
 - Серверная сборка (папка `сервер` инстанса «Viva La Vida 2»), отличия клиента и сервера, скины в офлайне (Quick Skin —

@@ -1,0 +1,73 @@
+package dev.rezus.vivacore.village;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.saveddata.SavedData;
+
+/** Деревня: точка, защищённая коробка, староста и кто до деревни уже дошёл. Всё — в обычном мире. */
+public final class VillageData extends SavedData {
+    public static final String ID = "vivacore_village";
+    private static final SavedData.Factory<VillageData> FACTORY = new SavedData.Factory<>(VillageData::new, VillageData::load, null);
+
+    @Nullable
+    BlockPos point;
+    float yaw;
+    @Nullable
+    BoundingBox box;
+    @Nullable
+    UUID elder;
+    /** Дошли до деревни; говорили со старостой. */
+    final Set<UUID> arrived = new HashSet<>(), met = new HashSet<>();
+
+    public static VillageData get(MinecraftServer server) {
+        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, ID);
+    }
+
+    @Nullable
+    public BlockPos point() {
+        return point;
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        if (point != null) {
+            tag.putLong("point", point.asLong());
+            tag.putFloat("yaw", yaw);
+        }
+        if (box != null) tag.putIntArray("box", new int[]{box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()});
+        if (elder != null) tag.putUUID("elder", elder);
+        tag.put("arrived", list(arrived));
+        tag.put("met", list(met));
+        return tag;
+    }
+
+    private static ListTag list(Set<UUID> ids) {
+        ListTag list = new ListTag();
+        for (UUID id : ids) list.add(NbtUtils.createUUID(id));
+        return list;
+    }
+
+    static VillageData load(CompoundTag tag, HolderLookup.Provider registries) {
+        VillageData d = new VillageData();
+        if (tag.contains("point")) {
+            d.point = BlockPos.of(tag.getLong("point"));
+            d.yaw = tag.getFloat("yaw");
+        }
+        int[] b = tag.getIntArray("box");
+        if (b.length == 6) d.box = new BoundingBox(b[0], b[1], b[2], b[3], b[4], b[5]);
+        if (tag.hasUUID("elder")) d.elder = tag.getUUID("elder");
+        for (Tag t : tag.getList("arrived", Tag.TAG_INT_ARRAY)) d.arrived.add(NbtUtils.loadUUID(t));
+        for (Tag t : tag.getList("met", Tag.TAG_INT_ARRAY)) d.met.add(NbtUtils.loadUUID(t));
+        return d;
+    }
+}

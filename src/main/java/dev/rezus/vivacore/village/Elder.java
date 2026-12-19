@@ -1,0 +1,165 @@
+package dev.rezus.vivacore.village;
+
+import dev.rezus.vivacore.companion.CatReactions;
+import dev.rezus.vivacore.journal.Journal;
+import dev.rezus.vivacore.orders.Orders;
+import dev.rezus.vivacore.stage.ServerStage;
+import java.util.ArrayList;
+import java.util.List;
+import javax.annotation.Nullable;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Cat;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityMountEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+
+/**
+ * Староста деревни (задача 24, п. 3): обычный кот с именем — неуязвимый, без ИИ. ПКМ открывает разговор: заказы деревни,
+ * сказания (записи журнала с источником {@code elder}) и знаки (знание «Дружба — это магия», {@link Magic}). О корабле,
+ * импланте и Живе он не знает и не говорит. Староста один: новый отменяет прежнего, даже если тот в незагруженном чанке.
+ */
+public final class Elder {
+    private Elder() {}
+
+    public static final String TAG = "vivacore_elder";
+    private static final double REACH = 8;
+    /** Варианты приветствия: {@code vivacore.elder.hello.<стадия>.1..N}. */
+    static final int HELLOS = 2;
+
+    static void register(IEventBus bus) {
+        bus.addListener((PlayerInteractEvent.EntityInteract e) -> {
+            if (!isElder(e.getTarget())) return;
+            e.setCanceled(true); // рыба, поводок, бирка — не для старосты
+            e.setCancellationResult(InteractionResult.SUCCESS);
+            if (e.getHand() == InteractionHand.MAIN_HAND && e.getEntity() instanceof ServerPlayer p && !p.isSpectator()) talk(p, e.getTarget());
+        });
+        bus.addListener((EntityMountEvent e) -> {
+            if (e.isMounting() && isElder(e.getEntityMounting())) e.setCanceled(true); // лодка или вагонетка не увезёт
+        });
+        bus.addListener((EntityJoinLevelEvent e) -> {
+            if (e.getLevel() instanceof ServerLevel level && isElder(e.getEntity())
+                    && !e.getEntity().getUUID().equals(VillageData.get(level.getServer()).elder)) e.setCanceled(true);
+        });
+    }
+
+    /** Метка хранится в самой сущности; у клиента её нет — решает сервер. */
+    public static boolean isElder(@Nullable Entity e) {
+        return e instanceof Cat && e.getTags().contains(TAG);
+    }
+
+    // ---------------------------------------------------------------- поставить и убрать
+
+    static Cat place(ServerLevel level, Vec3 at, float yaw) {
+        remove(level);
+        Cat cat = EntityType.CAT.create(level);
+        if (cat == null) throw new IllegalStateException("cat");
+        cat.moveTo(at.x, at.y, at.z, yaw, 0);
+        cat.setYHeadRot(yaw);
+        cat.setYBodyRot(yaw);
+        cat.addTag(TAG);
+        cat.setNoAi(true);
+        cat.setInvulnerable(true);
+        cat.setPersistenceRequired();
+        cat.setCustomName(Component.translatable("vivacore.elder.name"));
+        cat.setCustomNameVisible(true);
+        BuiltInRegistries.CAT_VARIANT.getHolder(ResourceKey.create(Registries.CAT_VARIANT, ResourceLocation.withDefaultNamespace("british_shorthair")))
+                .ifPresent(cat::setVariant);
+        VillageData d = VillageData.get(level.getServer());
+        d.elder = cat.getUUID(); // до появления: чужого старосту мир не пустит
+        d.setDirty();
+        level.addFreshEntity(cat);
+        return cat;
+    }
+
+    /** Убрать старосту. Из незагруженного чанка он исчезнет, когда чанк загрузится. */
+    static boolean remove(ServerLevel any) {
+        VillageData d = VillageData.get(any.getServer());
+        if (d.elder == null) return false;
+        for (ServerLevel level : any.getServer().getAllLevels()) {
+            Entity old = level.getEntity(d.elder);
+            if (old != null) old.discard();
+        }
+        d.elder = null;
+        d.setDirty();
+        return true;
+    }
+
+    // ---------------------------------------------------------------- разговор
+
+    static void talk(ServerPlayer p, Entity elder) {
+        Village.arrive(p); // поговорил — значит, дошёл
+        VillageNetwork.send(p, hello(p), options(p));
+    }
+
+    /** Первая фраза: знакомство, «можно учить знакам» или приветствие по стадии. */
+    static Component hello(ServerPlayer p) {
+        VillageData d = VillageData.get(p.server);
+        if (d.met.add(p.getUUID())) {
+            d.setDirty();
+            CatReactions.village(p, "elder");
+            return Component.translatable("vivacore.elder.first", p.getDisplayName());
+        }
+        if (Magic.answer(p) == Magic.Answer.READY) return Component.translatable("vivacore.elder.magic.hint");
+        return Component.translatable("vivacore.elder.hello." + ServerStage.get(p.server) + "." + (1 + p.getRandom().nextInt(HELLOS)), p.getDisplayName());
+    }
+
+    static List<String> options(ServerPlayer p) {
+        List<String> out = new ArrayList<>(List.of("orders", "tale"));
+        if (Magic.answer(p) != null) out.add("magic");
+        return out;
+    }
+
+    /** Выбор игрока в окне. Староста должен быть рядом — окно могли оставить открытым и уйти. */
+    static void ask(ServerPlayer p, String option) {
+        Entity elder = near(p);
+        if (elder == null) return;
+        if (option.equals("orders")) {
+            Orders.open(p, elder.position(), true);
+            return;
+        }
+        Component line = answer(p, option);
+        if (line != null) VillageNetwork.send(p, line, options(p));
+    }
+
+    /** Ответ словами; запись или знание выданы здесь же. null — такого вопроса нет. */
+    @Nullable
+    static Component answer(ServerPlayer p, String option) {
+        if (option.equals("tale")) {
+            Journal.Entry e = Journal.next(p, Journal.ELDER);
+            if (e != null) {
+                Journal.open(p, e);
+                return Component.translatable("vivacore.journal.entry." + e.id() + ".text");
+            }
+            var have = Journal.opened(p);
+            boolean later = Journal.entries().stream().anyMatch(x -> x.source().equals(Journal.ELDER) && !have.contains(x.id()));
+            return Component.translatable(later ? "vivacore.elder.tale.later" : "vivacore.elder.tale.done");
+        }
+        Magic.Answer a = option.equals("magic") ? Magic.answer(p) : null;
+        if (a == null) return null;
+        return switch (a) {
+            case KNOWN -> Component.translatable("vivacore.elder.magic.known");
+            case EARLY -> Component.translatable("vivacore.elder.magic.early");
+            case ORDERS -> Component.translatable("vivacore.elder.magic.orders", Magic.left(p));
+            case READY -> Component.translatable(Magic.grant(p) ? "vivacore.elder.magic.given" : "vivacore.elder.magic.early");
+        };
+    }
+
+    @Nullable
+    private static Entity near(ServerPlayer p) {
+        VillageData d = VillageData.get(p.server);
+        Entity e = d.elder == null ? null : p.serverLevel().getEntity(d.elder);
+        return e != null && e.distanceTo(p) <= REACH ? e : null;
+    }
+}

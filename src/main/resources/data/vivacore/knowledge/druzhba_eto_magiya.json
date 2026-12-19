@@ -1,0 +1,14 @@
+{
+  "name": "vivacore.knowledge.druzhba_eto_magiya",
+  "stage": "pervye_shagi",
+  "items": [
+    "glyphcast:spell_tome"
+  ],
+  "learn": [
+    {
+      "type": "elder"
+    }
+  ],
+  "hint": "vivacore.knowledge.druzhba_eto_magiya.hint",
+  "text": "vivacore.knowledge.druzhba_eto_magiya.text"
+}

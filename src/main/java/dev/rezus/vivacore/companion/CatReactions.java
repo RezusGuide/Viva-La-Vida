@@ -50,6 +50,7 @@ public final class CatReactions {
             Map.entry("event.bloodmoon", 2), Map.entry("event.spring", 2),
             Map.entry("event.nuke", 2), Map.entry("event.outbreak", 2), Map.entry("event.noticed", 2), Map.entry("event.meteor", 2),
             Map.entry("event.fullmoon", 2), Map.entry("event.weather", 2), Map.entry("event.marauders", 2),
+            Map.entry("village.lead", 3), Map.entry("village.arrive", 3), Map.entry("village.elder", 3),
             Map.entry("project.phase", 4), Map.entry("project.start", 2),
             Map.entry("event.won", 3), Map.entry("event.over", 2));
 
@@ -141,6 +142,11 @@ public final class CatReactions {
     /** «Пусковой комплекс»: фаза закончена или пуск (задача 23, п. 6). */
     public static void project(ServerPlayer p, String key) {
         if (enabled()) react(p, key.equals("start") ? "project.start" : "project.phase", true);
+    }
+
+    /** Деревня (задача 24): lead — повёл, arrive — дошли, elder — первый разговор со старостой. */
+    public static void village(ServerPlayer p, String key) {
+        if (enabled()) react(p, "village." + key, true);
     }
 
     /** Реплика кота: не чаще {@code companion.reactionCooldownSeconds}, кроме force. true — кот сказал. */

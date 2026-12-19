@@ -98,7 +98,7 @@ public final class KnowledgePages {
         for (int stage = ServerStage.get(server); stage >= ServerStage.MIN; stage--) {
             List<Knowledge> left = new ArrayList<>();
             for (Knowledge k : index.ofStage(stage)) {
-                if (!except.contains(k.id()) && (player == null || !KnowledgeManager.knows(player, k))) left.add(k);
+                if (!k.elderOnly() && !except.contains(k.id()) && (player == null || !KnowledgeManager.knows(player, k))) left.add(k);
             }
             if (!left.isEmpty()) return left.get(random.nextInt(left.size()));
         }
