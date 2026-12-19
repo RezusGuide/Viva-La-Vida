@@ -18,7 +18,7 @@ public final class Army {
     private Army() {}
 
     public static boolean isActive(MinecraftServer server) {
-        return VivaConfig.armyEnabled() && !Orion.isProgramCancelled(server);
+        return (VivaConfig.armyEnabled() || dev.rezus.vivacore.events.NoticedEvent.wakesArmy(server)) && !Orion.isProgramCancelled(server);
     }
 
     /**

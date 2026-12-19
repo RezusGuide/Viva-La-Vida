@@ -72,7 +72,18 @@ public final class StageTrial {
     }
 
     public static boolean isReady(MinecraftServer server, int stage) {
+        return percentReached(server, stage, VivaConfig.knowledgeTrialPercent(stage));
+    }
+
+    /** Известно ли percent % знаний стадии — пороги событий (задача 23, п. 1). */
+    public static boolean percentReached(MinecraftServer server, int stage, int percent) {
         int total = KnowledgeManager.index(server).ofStage(stage).size();
-        return ready(total - missing(server, stage).size(), total, VivaConfig.knowledgeTrialPercent(stage));
+        return ready(total - missing(server, stage).size(), total, percent);
+    }
+
+    /** Сейчас известно, %. */
+    public static int percent(MinecraftServer server, int stage) {
+        int total = KnowledgeManager.index(server).ofStage(stage).size();
+        return total == 0 ? 0 : (total - missing(server, stage).size()) * 100 / total;
     }
 }

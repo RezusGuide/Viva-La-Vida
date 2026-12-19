@@ -1,75 +1,71 @@
 package dev.rezus.vivacore.events;
 
 import dev.rezus.vivacore.VivaConfig;
-import dev.rezus.vivacore.VivaCore;
 import dev.rezus.vivacore.stage.ServerStage;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
 
 /**
- * Случайный запуск событий (задача 22): по умолчанию ВЫКЛЮЧЕН (events.random.enabled), решает Батыр. Раз в checkMinutes
- * при игроках на сервере и стадии ≥ minStage с шансом chance — одно событие из kinds, которое сейчас не идёт.
- * Босс — только тот, чья стадия (events.boss_stages) не выше стадии сервера. Номера в «09 Тесты» нет —
- * EventGameTests22.randomPicks.
+ * Запуск события без оператора (задачи 22 и 23): цель — случайный игрок, боссы — по стадии. Когда запускать, решает
+ * {@link StoryEvents}. Номера в «09 Тесты» нет — EventGameTests22.commandsAndRandom, StoryGameTests.
  */
 public final class RandomEvents {
     private RandomEvents() {}
 
-    static void tick(MinecraftServer server) {
-        if (!VivaConfig.eventsRandom() || server.getTickCount() % (VivaConfig.eventsRandomMinutes() * 1200) != 0) return;
-        if (server.getPlayerCount() == 0 || ServerStage.get(server) < VivaConfig.eventsRandomMinStage()) return;
-        if (server.overworld().random.nextDouble() >= VivaConfig.eventsRandomChance()) return;
-        EventManager.Started s = roll(server, server.overworld().random);
-        if (s != null && s.event() != null) VivaCore.LOGGER.info("Viva Core: случайное событие — {}", s.event().kind().id);
-    }
-
-    /** Выбрать и запустить. null — подходящего нет. */
+    /** null — некому или нечего. */
     @Nullable
-    static EventManager.Started roll(MinecraftServer server, RandomSource random) {
-        List<EventKind> pool = new ArrayList<>();
-        for (String id : VivaConfig.eventsRandomKinds()) {
-            EventKind k = EventKind.byId(id.trim());
-            if (k != null && !EventManager.isActive(server, k) && EventManager.conflict(server, k, new net.minecraft.nbt.CompoundTag()) == null) pool.add(k);
-        }
-        while (!pool.isEmpty()) {
-            EventKind k = pool.remove(random.nextInt(pool.size()));
-            EventManager.Started s = start(server, k, random);
-            if (s != null && s.event() != null) return s;
-        }
-        return null;
-    }
-
-    @Nullable
-    private static EventManager.Started start(MinecraftServer server, EventKind k, RandomSource random) {
+    static EventManager.Started start(MinecraftServer server, StoryEvents.Spec s, RandomSource random) {
+        EventKind k = EventKind.byId(s.kind());
+        if (k == null) return null;
+        CompoundTag none = new CompoundTag();
         return switch (k) {
-            case ZOMBIE -> EventManager.start(server, k, VivaConfig.zombieDays() * EventText.DAY, new net.minecraft.nbt.CompoundTag());
+            case ZOMBIE -> EventManager.start(server, k, VivaConfig.zombieDays() * EventText.DAY, none);
+            case SPRING -> EventManager.start(server, k, VivaConfig.springDays() * EventText.DAY, none);
             case BLOODMOON -> BloodMoonEvent.start(server, 1);
-            case FULLMOON -> EventManager.start(server, k, VivaConfig.fullMoonNights() * EventText.DAY, new net.minecraft.nbt.CompoundTag());
-            case METEOR -> EventManager.start(server, k, VivaConfig.meteorDays() * EventText.DAY, new net.minecraft.nbt.CompoundTag());
-            case OUTBREAK -> EventManager.start(server, k, VivaConfig.outbreakDays() * EventText.DAY, new net.minecraft.nbt.CompoundTag());
-            case WEATHER -> WeatherEvent.start(server, random.nextBoolean(), VivaConfig.weatherDays());
+            case FULLMOON -> EventManager.start(server, k, VivaConfig.fullMoonNights() * EventText.DAY, none);
+            case METEOR -> EventManager.start(server, k, VivaConfig.meteorDays() * EventText.DAY, none);
+            case OUTBREAK -> EventManager.start(server, k, VivaConfig.outbreakDays() * EventText.DAY, none);
+            case WEATHER -> WeatherEvent.start(server, s.arg().isEmpty() ? random.nextBoolean() : s.arg().equals("snow"), VivaConfig.weatherDays());
             case NOTICED -> {
-                List<ServerPlayer> ps = EventWorld.survivors(server);
-                yield ps.isEmpty() || NoticedEvent.refuse(server) != null ? null
-                        : NoticedEvent.start(server, ps.get(random.nextInt(ps.size())), VivaConfig.noticedMinutes());
+                ServerPlayer p = someone(server, random);
+                yield p == null ? null : NoticedEvent.start(server, p, VivaConfig.noticedMinutes(), true);
             }
             case BOSS -> {
-                List<BossType> types = bossesForStage(ServerStage.get(server));
+                BossType t = BossType.byId(s.arg());
+                List<BossType> types = t != null ? List.of(t) : bossesForStage(ServerStage.get(server));
                 yield types.isEmpty() ? null : BossHuntEvent.start(server, types.get(random.nextInt(types.size())), VivaConfig.bossDays() * EventText.DAY, null);
             }
             case MARAUDERS -> {
-                List<ServerPlayer> ps = EventWorld.survivors(server);
-                if (ps.isEmpty()) yield null;
-                ServerPlayer p = ps.get(random.nextInt(ps.size()));
-                yield MarauderEvent.start(server, p.getScoreboardName(), RaidEvent.target(server, p.getGameProfile(), p), VivaConfig.marauderLevel(),
-                        VivaConfig.marauderDays() * EventText.DAY);
+                ServerPlayer p = someone(server, random);
+                yield p == null ? null : MarauderEvent.start(server, p.getScoreboardName(), RaidEvent.target(server, p.getGameProfile(), p),
+                        VivaConfig.marauderLevel(), VivaConfig.marauderDays() * EventText.DAY);
             }
-            default -> null;
+            case RAID -> {
+                ServerPlayer p = someone(server, random);
+                yield p == null ? null : RaidEvent.start(server, p.getScoreboardName(), RaidEvent.target(server, p.getGameProfile(), p),
+                        VivaConfig.raidLevel(), VivaConfig.raidDays() * EventText.DAY);
+            }
+            case NUKE -> {
+                ServerPlayer p = someone(server, random);
+                GlobalPos at = p == null ? null : RaidEvent.target(server, p.getGameProfile(), p);
+                yield at == null || at.dimension() != Level.OVERWORLD ? null
+                        : NukeEvent.start(server, p.getScoreboardName(), at.pos(), VivaConfig.nukeCountdownDays());
+            }
         };
+    }
+
+    /** Случайный игрок верхнего мира в выживании. */
+    @Nullable
+    private static ServerPlayer someone(MinecraftServer server, RandomSource random) {
+        List<ServerPlayer> ps = EventWorld.survivors(server);
+        return ps.isEmpty() ? null : ps.get(random.nextInt(ps.size()));
     }
 
     /** Боссы, чья стадия (events.boss_stages, без строки — 1) не выше stage. */

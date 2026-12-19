@@ -101,6 +101,9 @@ public final class EventCommands {
                                         .then(Commands.argument("args", StringArgumentType.greedyString())
                                                 .executes(ctx -> delay(ctx, StringArgumentType.getString(ctx, "args")))))))
                 .then(stop)
+                .then(Commands.literal("pause").executes(ctx -> pause(ctx, true)))
+                .then(Commands.literal("resume").executes(ctx -> pause(ctx, false)))
+                .then(Commands.literal("story").executes(EventCommands::story))
                 .then(Commands.literal("list").executes(EventCommands::list));
     }
 
@@ -231,6 +234,33 @@ public final class EventCommands {
         if (n == 0) ctx.getSource().sendFailure(Component.translatable("vivacore.event.command.none"));
         else ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.event.command.stopped", n), true);
         return n;
+    }
+
+    /** События по порогам и случайные: пауза (уже идущие и ручной запуск не трогает). */
+    private static int pause(CommandContext<CommandSourceStack> ctx, boolean on) {
+        boolean changed = StoryEvents.pause(ctx.getSource().getServer(), on);
+        String key = "vivacore.event.command." + (on ? "paused" : "resumed") + (changed ? "" : ".already");
+        ctx.getSource().sendSuccess(() -> Component.translatable(key), changed);
+        return changed ? 1 : 0;
+    }
+
+    /** Таблица порогов: что было, сколько до следующего, что отложено. */
+    private static int story(CommandContext<CommandSourceStack> ctx) {
+        MinecraftServer server = ctx.getSource().getServer();
+        StoryData d = StoryData.get(server);
+        ctx.getSource().sendSuccess(() -> Component.translatable(!VivaConfig.storyEnabled() ? "vivacore.event.command.story.off"
+                : d.paused ? "vivacore.event.command.story.paused" : "vivacore.event.command.story.on"), false);
+        var rows = StoryEvents.table();
+        for (StoryEvents.Row r : rows) {
+            int now = dev.rezus.vivacore.knowledge.StageTrial.percent(server, r.stage());
+            ctx.getSource().sendSuccess(() -> Component.translatable(d.done.contains(r.key()) ? "vivacore.event.command.story.done"
+                    : "vivacore.event.command.story.row", r.stage(), r.percent(), r.first().id(), now), false);
+        }
+        if (d.pending != null) {
+            long left = Math.max(0, d.pendingAt - server.overworld().getGameTime()) / 1200;
+            ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.event.command.story.pending", d.pending, left), false);
+        }
+        return rows.size();
     }
 
     private static int list(CommandContext<CommandSourceStack> ctx) {

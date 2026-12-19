@@ -1129,15 +1129,17 @@ public final class VivaConfig {
     private static ModConfigSpec.DoubleValue missileDistance, missileHeight, missileSpeed, interceptRadius;
     private static ModConfigSpec.IntValue interceptHits;
     private static ModConfigSpec.ConfigValue<java.util.List<? extends String>> interceptorTypes;
-    private static ModConfigSpec.BooleanValue zombieDoors, nukeRealTime, nukeFire, nukeShieldBlocks, nukeOrionCancels, randomOn;
+    private static ModConfigSpec.BooleanValue zombieDoors, nukeRealTime, nukeFire, nukeShieldBlocks, nukeOrionCancels, storyOn;
     private static ModConfigSpec.DoubleValue zombieGrowth, nukePower, nukeRadius, nukeShieldHeat, meteorPower, meteorChance,
-            moonHealth, moonDamage, moonSpeed, moonExtra, randomChance;
+            moonHealth, moonDamage, moonSpeed, moonExtra, storyChance;
     private static ModConfigSpec.IntValue nukeDays, nukeFallout, outbreakDays, outbreakInterval, outbreakCount, outbreakMin, outbreakMax,
             noticedMinutes, noticedAlarm, meteorDays, meteorInterval, meteorMin, meteorMax, meteorAliens, moonNights, weatherDays,
-            weatherThaw, randomMinutes, randomMinStage;
+            weatherThaw, storyWarn, storyGap, storyPlayers;
     private static ModConfigSpec.ConfigValue<String> nukeEffect, weatherSnowMode;
     private static ModConfigSpec.ConfigValue<java.util.List<? extends String>> nukeProtection, outbreakSpore, outbreakMachines,
-            meteorAlienTypes, meteorOres, bossStages, randomKinds;
+            meteorAlienTypes, meteorOres, bossStages, storySmall;
+    /** Открыто для тестов. */
+    public static ModConfigSpec.ConfigValue<java.util.List<? extends String>> STORY_TABLE;
 
     private static void defineEvents22() {
         BUILDER.push("zombie_apocalypse");
@@ -1247,13 +1249,27 @@ public final class VivaConfig {
         marauderCarryStacks = BUILDER.comment("Сколько стопок унесёт один мародёр; с убитого всё падает").defineInRange("carryStacks", 9, 1, 54);
         BUILDER.pop();
 
-        BUILDER.comment("Случайный запуск событий — выключен, решает Батыр").push("random");
-        randomOn = BUILDER.define("enabled", false);
-        randomMinutes = BUILDER.comment("Раз в сколько минут бросать кубик").defineInRange("checkMinutes", 60, 5, 10080);
-        randomChance = BUILDER.defineInRange("chance", 0.1, 0.0, 1.0);
-        randomMinStage = BUILDER.comment("С какой стадии сервера").defineInRange("minStage", 2, 1, 5);
-        randomKinds = BUILDER.comment("Какие события (без набега, мародёров и ядерки — у них цель-игрок; marauders можно добавить)").defineListAllowEmpty("kinds",
-                List.of("zombie", "bloodmoon", "fullmoon", "meteor", "weather", "outbreak", "noticed", "boss"), () -> "zombie", o -> o instanceof String);
+        BUILDER.comment("События по порогам знаний (заметка 20, п. 4). Условия считаются при изучении знания и раз в игровой день").push("story");
+        storyOn = BUILDER.comment("Выключить совсем; на вечер — /viva admin event pause").define("enabled", true);
+        STORY_TABLE = BUILDER.comment("стадия|процент знаний стадии|первый раз|пул случайных через запятую (*вес, по умолчанию 1)",
+                        "Виды: zombie, bloodmoon, fullmoon, meteor, outbreak, noticed, marauders, raid, spring, nuke, boss или boss:<id>,",
+                        "weather:rain, weather:snow; army — включить армию ОРИОНа. 0 % — сразу при открытии стадии")
+                .defineListAllowEmpty("table", List.of(
+                        "1|50|fullmoon|fullmoon",
+                        "2|30|zombie|zombie,bloodmoon",
+                        "2|70|boss:yeti|boss",
+                        "3|40|meteor|meteor,weather:rain",
+                        "3|80|marauders|marauders",
+                        "4|20|noticed|noticed",
+                        "4|50|outbreak|outbreak,weather:snow",
+                        "4|80|army|",
+                        "5|0|nuke|nuke*0.2"), () -> "1|50|fullmoon|fullmoon", o -> o instanceof String);
+        storyWarn = BUILDER.comment("За сколько минут до начала Жива предупреждает близких ей игроков").defineInRange("warnMinutes", 10, 1, 600);
+        storyChance = BUILDER.comment("Шанс случайного события на рассвете").defineInRange("chance", 0.25, 0.0, 1.0);
+        storyGap = BUILDER.comment("Не меньше стольких игровых дней после прошлого события").defineInRange("gapDays", 3, 0, 1000);
+        storyPlayers = BUILDER.comment("Случайное — только если в сети столько игроков («первому разу» хватает одного)").defineInRange("minPlayers", 2, 1, 100);
+        storySmall = BUILDER.comment("Малые события: идут — большому не мешают. Остальные — по одному").defineListAllowEmpty("small",
+                List.of("spring", "weather", "fullmoon"), () -> "spring", o -> o instanceof String);
         BUILDER.pop();
     }
 
@@ -2022,11 +2038,13 @@ public final class VivaConfig {
     public static int weatherDays() { return i(weatherDays); }
     public static String weatherSnowMode() { return SPEC.isLoaded() ? weatherSnowMode.get() : weatherSnowMode.getDefault(); }
     public static int weatherThawDays() { return i(weatherThaw); }
-    public static boolean eventsRandom() { return b(randomOn); }
-    public static int eventsRandomMinutes() { return i(randomMinutes); }
-    public static double eventsRandomChance() { return d(randomChance); }
-    public static int eventsRandomMinStage() { return i(randomMinStage); }
-    public static java.util.List<? extends String> eventsRandomKinds() { return c(randomKinds); }
+    public static boolean storyEnabled() { return b(storyOn); }
+    public static java.util.List<? extends String> storyTable() { return c(STORY_TABLE); }
+    public static int storyWarnMinutes() { return i(storyWarn); }
+    public static double storyChance() { return d(storyChance); }
+    public static int storyGapDays() { return i(storyGap); }
+    public static int storyMinPlayers() { return i(storyPlayers); }
+    public static java.util.List<? extends String> storySmall() { return c(storySmall); }
 
     public static int zombieDays() { return i(ZOMBIE_DAYS); }
     public static dev.rezus.vivacore.events.ZombieEvent.After zombieAfter() { return c(ZOMBIE_AFTER); }

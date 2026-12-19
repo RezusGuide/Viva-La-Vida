@@ -17,7 +17,13 @@ import net.minecraft.server.level.ServerPlayer;
  * (включена и программа не отменена). Номера в «09 Тесты» нет — EventGameTests22.noticed*.
  */
 public final class NoticedEvent extends EventLogic {
-    static final String WHO = "who", NAME = "name";
+    static final String WHO = "who", NAME = "name", WAKE = "wake";
+
+    /** Идёт «Фабрика заметила», начатое без оператора: армия действует, даже если выключена. */
+    public static boolean wakesArmy(MinecraftServer server) {
+        for (ActiveEvent e : EventData.get(server).events()) if (e.kind() == EventKind.NOTICED && e.data().getBoolean(WAKE)) return true;
+        return false;
+    }
 
     @Nullable
     static Component refuse(MinecraftServer server) {
@@ -25,11 +31,17 @@ public final class NoticedEvent extends EventLogic {
     }
 
     static EventManager.Started start(MinecraftServer server, ServerPlayer target, int minutes) {
-        Component no = refuse(server);
+        return start(server, target, minutes, false);
+    }
+
+    /** @param wake армия может быть выключена (порог «Фабрика заметила» раньше порога армии) — на время события она активна */
+    static EventManager.Started start(MinecraftServer server, ServerPlayer target, int minutes, boolean wake) {
+        Component no = wake ? null : refuse(server);
         if (no != null) return EventManager.Started.fail(no);
         CompoundTag data = new CompoundTag();
         data.putUUID(WHO, target.getUUID());
         data.putString(NAME, target.getGameProfile().getName());
+        if (wake) data.putBoolean(WAKE, true);
         EventManager.Started s = EventManager.start(server, EventKind.NOTICED, minutes * 1200, data);
         if (s.event() != null) {
             Alarm.set(target.serverLevel(), target.blockPosition(), VivaConfig.noticedAlarm());

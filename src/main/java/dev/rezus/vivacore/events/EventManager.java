@@ -125,7 +125,7 @@ public final class EventManager {
         EventData data = EventData.get(server);
         runPending(server, data);
         WeatherEvent.tickThaw(server);
-        RandomEvents.tick(server);
+        StoryEvents.tick(server);
         if (data.isEmpty()) return;
         for (ActiveEvent e : data.events()) e.kind().logic.tick(server, e);
         if (!VivaConfig.eventsPauseWhenEmpty() || server.getPlayerCount() > 0) advance(server, 1);

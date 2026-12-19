@@ -1594,5 +1594,17 @@
   "vivacore.knowledge.northstar_planets.hint": "Камень под ногами серый и лёгкий. Что в нём?",
   "vivacore.knowledge.cnbridge": "Корабль за край неба",
   "vivacore.knowledge.cnbridge.text": "Измерительный двигатель переносит целый корабль Aeronautics в космос Northstar и обратно, гироскоп и датчики держат его ровно.",
-  "vivacore.knowledge.cnbridge.hint": "Дирижабль упирается в потолок неба. А если пробить?"
+  "vivacore.knowledge.cnbridge.hint": "Дирижабль упирается в потолок неба. А если пробить?",
+  "vivacore.event.army.awake": "Далеко на горизонте одна за другой загораются красные точки. Машины ОРИОНа получили приказ и больше не спят.",
+  "vivacore.zhiva.event.army": "Слышишь гул? Фабрика проснулась вся. Теперь они будут искать вас сами.",
+  "vivacore.event.command.paused": "События по порогам и случайные — на паузе. Ручной запуск работает.",
+  "vivacore.event.command.paused.already": "Уже на паузе.",
+  "vivacore.event.command.resumed": "Пауза снята: события снова идут сами.",
+  "vivacore.event.command.resumed.already": "Паузы не было.",
+  "vivacore.event.command.story.on": "События по порогам знаний:",
+  "vivacore.event.command.story.paused": "События по порогам знаний — на паузе:",
+  "vivacore.event.command.story.off": "События по порогам знаний выключены в конфиге (events.story.enabled):",
+  "vivacore.event.command.story.row": "Стадия %s, порог %s%% — %s. Сейчас %s%%.",
+  "vivacore.event.command.story.done": "Стадия %s, порог %s%% — %s. Уже было. Сейчас %s%%.",
+  "vivacore.event.command.story.pending": "Скоро начнётся: %s (минут: %s)."
 }

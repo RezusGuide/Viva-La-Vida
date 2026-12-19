@@ -288,9 +288,8 @@ public final class EventGameTests22 {
         }
         h.assertTrue(dispatcher.parse("viva admin event start nuke Steve 3", src).getExceptions().isEmpty(), "nuke <игрок> разбирается");
         h.assertTrue(dispatcher.parse("viva admin event start noticed @p 10", src).getExceptions().isEmpty(), "noticed разбирается");
-        h.assertTrue(!VivaConfig.eventsRandom(), "случайный запуск по умолчанию выключен");
-        EventManager.Started s = RandomEvents.roll(server, h.getLevel().random);
-        h.assertTrue(s != null && s.event() != null && VivaConfig.eventsRandomKinds().contains(s.event().kind().id), "кубик выбрал событие из списка");
+        EventManager.Started s = RandomEvents.start(server, StoryEvents.Spec.parse("weather:snow"), h.getLevel().random);
+        h.assertTrue(s != null && s.event() != null && s.event().data().getBoolean(WeatherEvent.SNOW), "запуск без оператора: вечный снег");
         clean(h);
         h.succeed();
     }

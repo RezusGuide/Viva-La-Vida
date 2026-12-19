@@ -56,7 +56,8 @@ public final class Learning {
         dev.rezus.vivacore.companion.CatReactions.learned(p, k);
         dev.rezus.vivacore.zhiva.ZhivaCloseness.onLearned(p);
         dev.rezus.vivacore.compat.CyberCapacity.sync(p);
-        StageTrial.advanceIfReady(p.server);
+        // стадия сменилась — пороги посчитает tickServer
+        if (!StageTrial.advanceIfReady(p.server)) dev.rezus.vivacore.events.StoryEvents.onKnowledge(p.server);
         return Result.LEARNED;
     }
 
@@ -176,6 +177,7 @@ public final class Learning {
         int stage = ServerStage.get(server);
         if (stage == lastStage) return;
         lastStage = stage;
+        dev.rezus.vivacore.events.StoryEvents.onKnowledge(server);
         for (ServerPlayer p : new ArrayList<>(server.getPlayerList().getPlayers())) recheck(p);
     }
 

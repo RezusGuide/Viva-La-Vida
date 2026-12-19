@@ -1594,5 +1594,17 @@
   "vivacore.knowledge.northstar_planets.hint": "The stone underfoot is grey and light. What is inside it?",
   "vivacore.knowledge.cnbridge": "Ship Past the Sky",
   "vivacore.knowledge.cnbridge.text": "The dimensional drive carries a whole Aeronautics ship into Northstar's space and back; the gyroscope and sensors keep it level.",
-  "vivacore.knowledge.cnbridge.hint": "The airship hits the ceiling of the sky. What if you break through?"
+  "vivacore.knowledge.cnbridge.hint": "The airship hits the ceiling of the sky. What if you break through?",
+  "vivacore.event.army.awake": "Far on the horizon red lights come on, one after another. The machines of ORION have their orders, and they no longer sleep.",
+  "vivacore.zhiva.event.army": "Do you hear that hum? The whole factory is awake. From now on they will come looking for you.",
+  "vivacore.event.command.paused": "Threshold and random events are paused. Manual start still works.",
+  "vivacore.event.command.paused.already": "Already paused.",
+  "vivacore.event.command.resumed": "Pause lifted: events come on their own again.",
+  "vivacore.event.command.resumed.already": "It was not paused.",
+  "vivacore.event.command.story.on": "Events by knowledge thresholds:",
+  "vivacore.event.command.story.paused": "Events by knowledge thresholds — paused:",
+  "vivacore.event.command.story.off": "Events by knowledge thresholds are off in the config (events.story.enabled):",
+  "vivacore.event.command.story.row": "Stage %s, threshold %s%% — %s. Now %s%%.",
+  "vivacore.event.command.story.done": "Stage %s, threshold %s%% — %s. Already happened. Now %s%%.",
+  "vivacore.event.command.story.pending": "Coming soon: %s (minutes: %s)."
 }
