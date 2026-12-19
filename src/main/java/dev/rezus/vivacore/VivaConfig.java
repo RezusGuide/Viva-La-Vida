@@ -1273,6 +1273,34 @@ public final class VivaConfig {
         BUILDER.pop();
     }
 
+    // --- страницы знаний с боссов и из сундуков (задача 23, п. 2) ---
+    /** Открыты для тестов. */
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> PAGE_MOBS, PAGE_CHESTS;
+
+    static {
+        BUILDER.comment("Страницы знаний: случайное знание, которого у игрока ещё нет (текущая стадия, потом прошлые)").push("knowledge_pages");
+        PAGE_MOBS = BUILDER.comment("id моба|шанс|сколько страниц|не меньше здоровья (чтобы детёныши драконов не считались). Ручные не считаются")
+                .defineListAllowEmpty("mobs", List.of(
+                        "block_factorys_bosses:yeti|1|1", "block_factorys_bosses:sandworm|1|1", "block_factorys_bosses:underworld_knight|1|2",
+                        "block_factorys_bosses:infernal_dragon|1|2", "block_factorys_bosses:kraken|1|2", "block_factorys_bosses:pirate_captain|0.5|1",
+                        "iceandfire:fire_dragon|1|1|200", "iceandfire:ice_dragon|1|1|200", "iceandfire:lightning_dragon|1|1|200",
+                        "iceandfire:hydra|1|1", "iceandfire:cyclops|0.5|1", "iceandfire:gorgon|0.5|1",
+                        "vivacore:core_guardian|1|2", "vivacore:mech_titan|1|3",
+                        "aether:slider|1|1", "aether:valkyrie_queen|1|1", "aether:sun_spirit|1|2", "deep_aether:eots_controller|1|2",
+                        "minecraft:elder_guardian|0.5|1", "minecraft:warden|1|1", "minecraft:wither|1|1"),
+                        () -> "minecraft:wither|1|1", o -> o instanceof String);
+        PAGE_CHESTS = BUILDER.comment("начало id таблицы добычи сундука|шанс одной страницы; считается первая подходящая строка")
+                .defineListAllowEmpty("chests", List.of(
+                        "iceandfire:chest/village|0", "iceandfire:chest/|0.35",
+                        "aether:chests/dungeon/|0.3", "deep_aether:chests/dungeon/|0.3",
+                        "alexscaves:chests/|0.3", "block_factorys_bosses:chests/|0.3", "vivacore:chests/supply_crate|0.25"),
+                        () -> "minecraft:chests/simple_dungeon|0.1", o -> o instanceof String);
+        BUILDER.pop();
+    }
+
+    public static java.util.List<? extends String> pageMobs() { return c(PAGE_MOBS); }
+    public static java.util.List<? extends String> pageChests() { return c(PAGE_CHESTS); }
+
     // --- world: правила сервера сборки (задача 19) ---
     public static final ModConfigSpec.BooleanValue WORLD_KEEP_INVENTORY;
 

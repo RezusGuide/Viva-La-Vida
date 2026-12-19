@@ -1606,5 +1606,6 @@
   "vivacore.event.command.story.off": "Events by knowledge thresholds are off in the config (events.story.enabled):",
   "vivacore.event.command.story.row": "Stage %s, threshold %s%% — %s. Now %s%%.",
   "vivacore.event.command.story.done": "Stage %s, threshold %s%% — %s. Already happened. Now %s%%.",
-  "vivacore.event.command.story.pending": "Coming soon: %s (minutes: %s)."
+  "vivacore.event.command.story.pending": "Coming soon: %s (minutes: %s).",
+  "vivacore.knowledge.page.trophy": "%s has fallen. Among the remains lies a page of someone else’s notes."
 }

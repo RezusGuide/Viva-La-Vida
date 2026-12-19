@@ -1606,5 +1606,6 @@
   "vivacore.event.command.story.off": "События по порогам знаний выключены в конфиге (events.story.enabled):",
   "vivacore.event.command.story.row": "Стадия %s, порог %s%% — %s. Сейчас %s%%.",
   "vivacore.event.command.story.done": "Стадия %s, порог %s%% — %s. Уже было. Сейчас %s%%.",
-  "vivacore.event.command.story.pending": "Скоро начнётся: %s (минут: %s)."
+  "vivacore.event.command.story.pending": "Скоро начнётся: %s (минут: %s).",
+  "vivacore.knowledge.page.trophy": "Бой окончен: %s больше не встанет. Среди останков — страница с чужими записями."
 }

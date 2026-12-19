@@ -59,6 +59,7 @@ public final class VivaCore {
                 dev.rezus.vivacore.orion.Orion.forget(e.getEntity().getUUID()));
         // знания и стадии сервера (задача 12; тесты 11–13)
         dev.rezus.vivacore.knowledge.KnowledgeEvents.register(NeoForge.EVENT_BUS);
+        dev.rezus.vivacore.knowledge.KnowledgePages.register(modBus, NeoForge.EVENT_BUS);
         // ивенты по командам (задача 14)
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.EventManager::onServerTick);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.EventManager::onSleepFinished);
