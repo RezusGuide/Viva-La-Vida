@@ -41,6 +41,12 @@ public final class ItemStages {
         return e == null ? config : Math.max(config, e.stage());
     }
 
+    /** С какой стадии предмет можно использовать: самое раннее знание о нём, а без знаний — {@link #stageOf(Item)}. */
+    public static int openFrom(net.minecraft.server.MinecraftServer server, Item item) {
+        var list = KnowledgeManager.index(server).of(item);
+        return list.isEmpty() ? stageOf(item) : list.stream().mapToInt(Knowledge::stage).min().orElse(1);
+    }
+
     /** Блок — по своему предмету (стадия по рецепту есть только у предметов), блок без предмета — по id. */
     public static int stageOf(Block block) {
         Item item = block.asItem();

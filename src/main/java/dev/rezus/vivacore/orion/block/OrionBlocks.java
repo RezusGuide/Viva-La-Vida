@@ -98,6 +98,11 @@ public final class OrionBlocks {
                 ORION_WALL_ITEM, ORION_WALL_HAZARD_ITEM, ORION_FLOOR_ITEM, ORION_DOOR_ITEM, CODE_TERMINAL_ITEM);
     }
 
+    /** Терминал исследований (project) — та же модель. */
+    public static VoxelShape codeTerminalShape() {
+        return OrionShapes.CODE_TERMINAL;
+    }
+
     public static VoxelShape implantDeviceShape() {
         return OrionShapes.IMPLANT_DEVICE;
     }

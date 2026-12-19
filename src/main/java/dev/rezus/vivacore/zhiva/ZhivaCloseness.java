@@ -59,14 +59,18 @@ public final class ZhivaCloseness {
 
     /** Новое знание: очки (всегда), новый уровень и монеты (если Жива на связи). Зовёт {@code Learning.learn}. */
     public static void onLearned(ServerPlayer p) {
+        add(p, VivaConfig.bondPointsPerKnowledge());
+        if (present(p)) coins(p, level(p));
+    }
+
+    /** Очки близости (знание, вклад в проект): новый уровень и воспоминания — если Жива на связи. */
+    public static void add(ServerPlayer p, int points) {
         ZhivaBond b = bond(p);
         int before = level(b.points());
-        b = b.withPoints(b.points() + VivaConfig.bondPointsPerKnowledge());
-        p.setData(VivaRegistries.ZHIVA_BOND, b);
+        p.setData(VivaRegistries.ZHIVA_BOND, b.withPoints(b.points() + points));
         if (!present(p)) return;
-        int after = level(b.points());
+        int after = level(p);
         if (after > before) ZhivaVoice.dialog(p, after >= VivaConfig.bondLevels().size() - 1 ? "warm" : "happy", "vivacore.zhiva.bond.level_up", after);
-        coins(p, after);
         dev.rezus.vivacore.journal.Journal.checkBond(p);
     }
 

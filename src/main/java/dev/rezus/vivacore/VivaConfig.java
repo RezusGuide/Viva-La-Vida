@@ -1302,6 +1302,41 @@ public final class VivaConfig {
     public static java.util.List<? extends String> pageMobs() { return c(PAGE_MOBS); }
     public static java.util.List<? extends String> pageChests() { return c(PAGE_CHESTS); }
 
+    // --- общий проект «Пусковой комплекс» (задача 23, п. 6) ---
+    private static final ModConfigSpec.BooleanValue projectEnabled;
+    private static final ModConfigSpec.IntValue projectBondPerLine, projectCoinsPerLine, projectDailyCoins;
+    /** Открыты для тестов. */
+    public static final ModConfigSpec.EnumValue<dev.rezus.vivacore.project.Project.Mode> PROJECT_MODE;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> PROJECT_NEEDS;
+
+    static {
+        BUILDER.comment("Общий проект стадии 4 «Пусковой комплекс»").push("project");
+        projectEnabled = BUILDER.define("enabled", true);
+        PROJECT_MODE = BUILDER.comment("Что даёт «Пуск»: STAGE — открывает стадию 5; PART — открывает, когда пройден ещё и порог знаний стадии 4; NONE — ничего")
+                .defineEnum("mode", dev.rezus.vivacore.project.Project.Mode.STAGE);
+        PROJECT_NEEDS = BUILDER.comment("фаза|предмет или #тег|сколько. Порядок фаз — по первой строке. Названия — lang vivacore.project.phase.<фаза>.",
+                        "Закрытое на стадии 4 покажет /viva admin project status")
+                .defineListAllowEmpty("needs", List.of(
+                        "foundation|create:brass_casing|256", "foundation|create:andesite_alloy|1024", "foundation|#c:concretes|1024", "foundation|create:iron_sheet|512",
+                        "engine|iceandfire:fire_dragon_heart|1", "engine|iceandfire:ice_dragon_heart|1", "engine|iceandfire:lightning_dragon_heart|1",
+                        "engine|minecraft:blaze_rod|128", "engine|create:precision_mechanism|64",
+                        "navigation|create_radar:radar_bearing|2", "navigation|create_radar:radar_receiver_block|4", "navigation|create_radar:radar_dish_block|16",
+                        "navigation|vivacore:combat_chip|16", "navigation|vivacore:servo|32", "navigation|create:brass_ingot|512",
+                        "defense|vivacore:shield_medium|1", "defense|vivacore:interceptor_round|8", "defense|createbigcannons:he_shell|32",
+                        "defense|createbigcannons:ap_shell|32"), () -> "foundation|minecraft:stone|64", o -> o instanceof String);
+        projectBondPerLine = BUILDER.comment("Очков близости с Живой за целиком сданную строку (за часть — доля)").defineInRange("bondPerLine", 4, 0, 1000);
+        projectCoinsPerLine = BUILDER.comment("Шпор за целиком сданную строку").defineInRange("coinsPerLine", 48, 0, 100000);
+        projectDailyCoins = BUILDER.comment("Не больше стольких шпор за вклад на игрока в день").defineInRange("dailyCoins", 96, 0, 100000);
+        BUILDER.pop();
+    }
+
+    public static boolean projectEnabled() { return c(projectEnabled); }
+    public static dev.rezus.vivacore.project.Project.Mode projectMode() { return c(PROJECT_MODE); }
+    public static java.util.List<? extends String> projectNeeds() { return c(PROJECT_NEEDS); }
+    public static int projectBondPerLine() { return i(projectBondPerLine); }
+    public static int projectCoinsPerLine() { return i(projectCoinsPerLine); }
+    public static int projectDailyCoins() { return i(projectDailyCoins); }
+
     // --- заказы деревни (задача 23, п. 4) ---
     private static final ModConfigSpec.BooleanValue ordersEnabled;
     private static final ModConfigSpec.IntValue ordersPerDay, ordersDeliverRadius;

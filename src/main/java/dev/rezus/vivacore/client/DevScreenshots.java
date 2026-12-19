@@ -62,6 +62,7 @@ public final class DevScreenshots {
         if ("tablet".equals(action)) TabletDevScene.tick(mc, server, ticksInWorld);
         if ("journal".equals(action)) JournalDevScene.tick(mc, server, ticksInWorld);
         if ("orders".equals(action)) OrdersDevScene.tick(mc, server, ticksInWorld);
+        if ("project".equals(action)) ProjectDevScene.tick(mc, server, ticksInWorld);
         if ("events".equals(action)) EventDevScene.tick(mc, server, ticksInWorld);
         if ("zhiva".equals(action)) ZhivaDevScene.tick(mc, server, ticksInWorld);
         if ("shield".equals(action)) ShieldDevScene.tick(mc, server, ticksInWorld);

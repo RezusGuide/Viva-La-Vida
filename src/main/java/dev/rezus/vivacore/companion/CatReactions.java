@@ -50,6 +50,7 @@ public final class CatReactions {
             Map.entry("event.bloodmoon", 2), Map.entry("event.spring", 2),
             Map.entry("event.nuke", 2), Map.entry("event.outbreak", 2), Map.entry("event.noticed", 2), Map.entry("event.meteor", 2),
             Map.entry("event.fullmoon", 2), Map.entry("event.weather", 2), Map.entry("event.marauders", 2),
+            Map.entry("project.phase", 4), Map.entry("project.start", 2),
             Map.entry("event.won", 3), Map.entry("event.over", 2));
 
     /** Что было при прошлой проверке у игрока. */
@@ -135,6 +136,11 @@ public final class CatReactions {
         if (!enabled()) return;
         String key = reason == EventLogic.End.WON ? "event.won" : "event.over";
         for (ServerPlayer p : server.getPlayerList().getPlayers()) react(p, key, true);
+    }
+
+    /** «Пусковой комплекс»: фаза закончена или пуск (задача 23, п. 6). */
+    public static void project(ServerPlayer p, String key) {
+        if (enabled()) react(p, key.equals("start") ? "project.start" : "project.phase", true);
     }
 
     /** Реплика кота: не чаще {@code companion.reactionCooldownSeconds}, кроме force. true — кот сказал. */

@@ -1,0 +1,1 @@
+{"parent": "vivacore:block/code_terminal", "textures": {"0": "vivacore:block/project_terminal", "particle": "vivacore:block/project_terminal", "glow": "vivacore:block/project_terminal_glowmask"}, "render_type": "minecraft:cutout"}

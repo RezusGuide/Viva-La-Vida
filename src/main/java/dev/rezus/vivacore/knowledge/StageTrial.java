@@ -62,6 +62,7 @@ public final class StageTrial {
     public static boolean advanceIfReady(MinecraftServer server) {
         // на сервере тестов игроки прошлых прогонов знают почти всё: стадия прыгала бы посреди чужих тестов
         if (server instanceof net.minecraft.gametest.framework.GameTestServer && !autoInTests) return false;
+        if (dev.rezus.vivacore.project.Project.advanceIfReady(server)) return true;
         int stage = ServerStage.get(server);
         if (stage >= ServerStage.MAX || !VivaConfig.knowledgeAutoAdvance(stage) || !isReady(server, stage)) return false;
         ServerStage.set(server, stage + 1);
