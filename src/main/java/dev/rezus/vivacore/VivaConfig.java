@@ -929,7 +929,8 @@ public final class VivaConfig {
                         "petrochem=ponimanie", "powergrid=ponimanie", "electroenergetics=ponimanie", "createaddition=ponimanie",
                         "createpropulsion=ponimanie", "create_submarine=ponimanie", "create_abyss=ponimanie", "create_high_seas=ponimanie",
                         "createornithopterglider=ponimanie", "createrailwaysnavigator=ponimanie", "create_train_parts=ponimanie",
-                        "drivebywire*=ponimanie", "cgs=ponimanie", "railways=ponimanie", "numismatics=ponimanie",
+                        "drivebywire*=ponimanie", "cgs=ponimanie", "railways=ponimanie", "numismatics=ponimanie", "numismatics:creative_vendor=rozhdenie",
+                        "numismatics:spur=rozhdenie", "numismatics:bevel=rozhdenie", "numismatics:sprocket=rozhdenie", "numismatics:cog=rozhdenie", "numismatics:crown=rozhdenie", "numismatics:sun=rozhdenie",
                         "computercraft=ponimanie", "ccsconnector=ponimanie", "simpleradio=ponimanie", "createbigcannons=ponimanie",
                         "cbc_at=ponimanie", "cbcatfix=ponimanie", "cbc_cryo_cannon=ponimanie", "chromeware=ponimanie", "spore=ponimanie",
                         "sporeinquisition=ponimanie", "sophisticatedairtank=ponimanie", "coastersengineered=ponimanie", "tracks=ponimanie",
@@ -1300,6 +1301,63 @@ public final class VivaConfig {
 
     public static java.util.List<? extends String> pageMobs() { return c(PAGE_MOBS); }
     public static java.util.List<? extends String> pageChests() { return c(PAGE_CHESTS); }
+
+    // --- заказы деревни (задача 23, п. 4) ---
+    private static final ModConfigSpec.BooleanValue ordersEnabled;
+    private static final ModConfigSpec.IntValue ordersPerDay, ordersDeliverRadius;
+    private static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> ORDERS_DAILY_COINS;
+    /** Открыта для тестов. */
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> ORDERS_POOL;
+
+    static {
+        BUILDER.comment("Заказы деревни: доска и староста").push("orders");
+        ordersEnabled = BUILDER.define("enabled", true);
+        ordersPerDay = BUILDER.comment("Заказов на игровой день (одни на всех)").defineInRange("perDay", 4, 1, 12);
+        ORDERS_DAILY_COINS = BUILDER.comment("Шпор за заказы на игрока в день, по стадиям 1–5. Лимит кончился — заказ всё равно засчитан")
+                .defineListAllowEmpty("dailyCoins", List.of(24, 40, 64, 110, 160), () -> 24, o -> o instanceof Integer i && i >= 0);
+        ordersDeliverRadius = BUILDER.comment("Посылка сдаётся ближе стольких блоков к месту").defineInRange("deliverRadius", 24, 4, 512);
+        ORDERS_POOL = BUILDER.comment("id|тип|стадия|цель|сколько|шпор. bring — предмет или #тег, kill — моб или мод:*, deliver — site:crash, site:lab,",
+                        "point:<имя> (/viva admin board point set <имя>). Текст — lang vivacore.orders.<id> и .text; нет текста — видна только цель")
+                .defineListAllowEmpty("pool", List.of(
+                        "fish|bring|1|#minecraft:fishes|12|6",
+                        "bread|bring|1|minecraft:bread|8|6",
+                        "logs|bring|1|#minecraft:logs|32|6",
+                        "coal|bring|1|minecraft:coal|16|6",
+                        "wool|bring|1|#minecraft:wool|8|6",
+                        "zombies|kill|1|minecraft:zombie|6|8",
+                        "spiders|kill|1|minecraft:spider|4|8",
+                        "bowl|deliver|1|site:crash|1|6",
+                        "iron|bring|2|minecraft:iron_ingot|16|12",
+                        "lanterns|bring|2|minecraft:lantern|6|12",
+                        "honey|bring|2|minecraft:honey_bottle|4|14",
+                        "skeletons|kill|2|minecraft:skeleton|10|12",
+                        "creepers|kill|2|minecraft:creeper|4|14",
+                        "witches|kill|2|minecraft:witch|2|16",
+                        "andesite|bring|3|create:andesite_alloy|32|20",
+                        "flour|bring|3|create:wheat_flour|16|20",
+                        "shafts|bring|3|create:shaft|32|18",
+                        "endermen|kill|3|minecraft:enderman|5|22",
+                        "pillagers|kill|3|minecraft:pillager|6|22",
+                        "blanket|deliver|3|site:crash|1|16",
+                        "brass|bring|4|create:brass_ingot|32|30",
+                        "tubes|bring|4|create:electron_tube|8|30",
+                        "machines|kill|4|vivacore:*|4|40",
+                        "sick|kill|4|spore:*|12|40",
+                        "wither_bones|kill|4|minecraft:wither_skeleton|6|32",
+                        "fish_far|deliver|4|site:lab|1|60",
+                        "steel|bring|5|createnuclear:steel_ingot|16|50",
+                        "apples|bring|5|minecraft:golden_apple|2|48",
+                        "phantoms|kill|5|minecraft:phantom|6|48",
+                        "machines_many|kill|5|vivacore:*|10|64",
+                        "sick_many|kill|5|spore:*|25|60"), () -> "fish|bring|1|#minecraft:fishes|12|6", o -> o instanceof String);
+        BUILDER.pop();
+    }
+
+    public static boolean ordersEnabled() { return c(ordersEnabled); }
+    public static int ordersPerDay() { return i(ordersPerDay); }
+    public static int ordersDeliverRadius() { return i(ordersDeliverRadius); }
+    public static java.util.List<? extends Integer> ordersDailyCoins() { return c(ORDERS_DAILY_COINS); }
+    public static java.util.List<? extends String> ordersPool() { return c(ORDERS_POOL); }
 
     // --- журнал Летописи (задача 23, п. 3) ---
     /** Открыта для тестов. */
@@ -1692,6 +1750,9 @@ public final class VivaConfig {
         return SPEC.isLoaded() ? v.get() : v.getDefault();
     }
 
+    private static final List<String> COIN_STAGES = List.of("numismatics:creative_vendor=rozhdenie", "numismatics:spur=rozhdenie", "numismatics:bevel=rozhdenie",
+            "numismatics:sprocket=rozhdenie", "numismatics:cog=rozhdenie", "numismatics:crown=rozhdenie", "numismatics:sun=rozhdenie");
+
     /** Дописать строки, ключа которых (до первого «=») в списке нет. @return что-то дописано */
     private static boolean appendMissing(ModConfigSpec.ConfigValue<java.util.List<? extends String>> value, List<String> lines) {
         List<String> next = new java.util.ArrayList<>(value.get());
@@ -1777,6 +1838,8 @@ public final class VivaConfig {
             changed |= appendMissing(KNOWLEDGE_ORE_MASKS, MODS_22_5_ORE_MASKS);
             changed |= appendMissing(KNOWLEDGE_DIMENSION_STAGES, MODS_22_5_DIMENSIONS);
         }
+        // задача 23: монеты и автомат магазина — со стадии 1
+        changed |= appendMissing(KNOWLEDGE_ITEM_STAGES, COIN_STAGES);
         if (!KNOWLEDGE_NATURAL_ITEMS.get().contains(MODS_22_5_NATURAL.get(0))) {
             List<String> shots = new java.util.ArrayList<>(SHIELD_HOSTILE_PROJECTILES.get());
             for (String i : IAF_CHARGES) if (!shots.contains(i)) shots.add(i);

@@ -26,6 +26,8 @@ LINES = [
     *[f"iceandfire:{i}=rozhdenie" for i in IAF_TERRAIN],
     # стадия 1: открыто сразу, хоть префикс и общий (aero* — стадия 4)
     "aeroclaims=rozhdenie",
+    # монеты платит Жива и деревня, автомат магазина ставит оператор — раньше, чем игроки соберут свой
+    *[f"numismatics:{i}=rozhdenie" for i in ("creative_vendor", "spur", "bevel", "sprocket", "cog", "crown", "sun")],
     # природные блоки, у которых есть ванильный тип рецепта из модов (камнерез Bits 'n' Bobs) — без строки стадия по
     # рецепту подняла бы их до Create
     *[f"minecraft:{i}=rozhdenie" for i in ("calcite", "basalt", "smooth_basalt")],

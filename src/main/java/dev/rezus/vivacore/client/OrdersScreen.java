@@ -1,0 +1,204 @@
+package dev.rezus.vivacore.client;
+
+import dev.rezus.vivacore.orders.Order;
+import dev.rezus.vivacore.orders.OrdersNetwork;
+import dev.rezus.vivacore.orders.OrdersRegistry;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SpawnEggItem;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/** Заказы деревни: доска или староста. Картинки — тёплая тема Летописи: деревня о технике не знает. */
+public final class OrdersScreen extends Screen {
+    private static final TabletTheme T = TabletTheme.WARM;
+    private static final int ROW = 54, LINE = 10, BUTTON_W = 78;
+
+    private OrdersNetwork.State data;
+    private final List<Button> buttons = new ArrayList<>();
+    private int left, top, w, h;
+    private double scroll;
+
+    private OrdersScreen(OrdersNetwork.State data) {
+        super(Component.translatable(data.elder() ? "vivacore.orders.title.elder" : "vivacore.orders.title"));
+        this.data = data;
+    }
+
+    public static void show(OrdersNetwork.State s) {
+        var mc = Minecraft.getInstance();
+        if (mc.screen instanceof OrdersScreen open && open.data.elder() == s.elder()) {
+            open.data = s;
+            open.rebuildWidgets();
+        } else {
+            mc.setScreen(new OrdersScreen(s));
+        }
+    }
+
+    @Override
+    protected void init() {
+        w = Mth.clamp(width - 16, 280, 380);
+        h = Mth.clamp(data.rows().size() * (ROW + 2) + 46, 120, height - 12);
+        left = (width - w) / 2;
+        top = (height - h) / 2 + 2;
+        buttons.clear();
+        for (OrdersNetwork.Row r : data.rows()) {
+            buttons.add(addRenderableWidget(new RowButton(label(r), active(r), b -> PacketDistributor.sendToServer(new OrdersNetwork.Press(r.id())))));
+        }
+        place();
+    }
+
+    private static boolean active(OrdersNetwork.Row r) {
+        return !r.done() && (r.type() == Order.Type.DELIVER.ordinal() || r.have() >= r.count());
+    }
+
+    private static Component label(OrdersNetwork.Row r) {
+        String key = r.done() ? "done" : r.type() == Order.Type.DELIVER.ordinal() ? r.have() > 0 ? "again" : "take" : "give";
+        return Component.translatable("vivacore.orders.button." + key);
+    }
+
+    private int viewY() {
+        return top + 20;
+    }
+
+    private int viewH() {
+        return h - 44;
+    }
+
+    private int content() {
+        return data.rows().size() * (ROW + 2);
+    }
+
+    private void place() {
+        scroll = Mth.clamp(scroll, 0, Math.max(0, content() - viewH()));
+        for (int i = 0; i < buttons.size(); i++) {
+            Button b = buttons.get(i);
+            int y = viewY() + i * (ROW + 2) - (int) scroll + ROW - 22;
+            b.setPosition(left + w - 18 - BUTTON_W, y);
+            b.visible = y >= viewY() && y + 18 <= viewY() + viewH();
+        }
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics g, int mx, int my, float partial) {
+        super.renderBackground(g, mx, my, partial);
+        T.draw(g, "frame", left, top, w, h);
+        int pw = font.width(title) + 44;
+        T.draw(g, "plaque", (width - pw) / 2, top - 3, pw, 21);
+        g.drawCenteredString(font, title, width / 2, top + 4, T.title);
+        g.enableScissor(left + 6, viewY(), left + w - 6, viewY() + viewH());
+        for (int i = 0; i < data.rows().size(); i++) row(g, data.rows().get(i), viewY() + i * (ROW + 2) - (int) scroll);
+        g.disableScissor();
+        g.drawString(font, Component.translatable("vivacore.orders.today", data.coins(), data.cap()), left + 14, top + h - 21, T.dim);
+        Component total = Component.translatable("vivacore.orders.total", data.total());
+        g.drawString(font, total, left + w - 14 - font.width(total), top + h - 21, T.dim);
+    }
+
+    private void row(GuiGraphics g, OrdersNetwork.Row r, int y) {
+        int x = left + 10, wide = w - 20;
+        T.draw(g, "panel", x, y, wide, ROW);
+        T.draw(g, r.done() ? "medal_known" : "medal_open", x + 4, y + 4, 24, 24);
+        g.renderFakeItem(icon(r), x + 8, y + 8);
+        boolean titled = Language.getInstance().has("vivacore.orders." + r.id());
+        g.drawString(font, titled ? Component.translatable("vivacore.orders." + r.id()) : goal(r), x + 33, y + 5, r.done() ? T.dim : T.title);
+        Component coins = Component.translatable("vivacore.orders.pay", r.spurs());
+        g.drawString(font, coins, x + wide - 8 - font.width(coins), y + 5, T.accent);
+        int ty = y + 16;
+        if (titled) {
+            List<FormattedCharSequence> lines = font.split(Component.translatable("vivacore.orders." + r.id() + ".text"), wide - 42);
+            for (int i = 0; i < Math.min(2, lines.size()); i++, ty += LINE) g.drawString(font, lines.get(i), x + 33, ty, T.dim);
+        }
+        int max = wide - BUTTON_W - 46;
+        String goal = goal(r).getString();
+        if (font.width(goal) > max) goal = font.plainSubstrByWidth(goal, max - font.width("…")) + "…";
+        g.drawString(font, goal, x + 33, y + ROW - 14, r.done() || active(r) ? T.accent : T.text);
+    }
+
+    private static Component goal(OrdersNetwork.Row r) {
+        int have = r.done() ? r.count() : Math.min(r.have(), r.count());
+        return switch (Order.Type.values()[r.type()]) {
+            case BRING -> Component.translatable("vivacore.orders.goal.bring", name(r), have, r.count());
+            case KILL -> Component.translatable("vivacore.orders.goal.kill", name(r), have, r.count());
+            case DELIVER -> Component.translatable("vivacore.orders.goal.deliver", r.to().getX(), r.to().getZ());
+        };
+    }
+
+    /** «#мод:тег» и «мод:*» — своё имя из lang, иначе имя предмета или моба. */
+    private static Component name(OrdersNetwork.Row r) {
+        String key = "vivacore.orders.group." + r.target().replace("#", "").replace(":*", "").replace(':', '.').replace('/', '.');
+        if (Language.getInstance().has(key)) return Component.translatable(key);
+        if (r.type() == Order.Type.KILL.ordinal()) {
+            ResourceLocation id = ResourceLocation.tryParse(r.target());
+            return id == null ? Component.literal(r.target()) : BuiltInRegistries.ENTITY_TYPE.get(id).getDescription();
+        }
+        return icon(r).getHoverName();
+    }
+
+    private static ItemStack icon(OrdersNetwork.Row r) {
+        if (r.type() == Order.Type.DELIVER.ordinal()) return new ItemStack(OrdersRegistry.PARCEL.get());
+        ResourceLocation id = ResourceLocation.tryParse(r.target().replace("#", "").replace("*", ""));
+        if (r.type() == Order.Type.KILL.ordinal()) {
+            var egg = id == null || r.target().endsWith("*") ? null : SpawnEggItem.byId(BuiltInRegistries.ENTITY_TYPE.get(id));
+            return new ItemStack(egg == null ? Items.IRON_SWORD : egg);
+        }
+        if (id == null) return ItemStack.EMPTY;
+        if (!r.target().startsWith("#")) return new ItemStack(BuiltInRegistries.ITEM.get(id));
+        List<Item> items = new ArrayList<>();
+        BuiltInRegistries.ITEM.getTagOrEmpty(TagKey.create(Registries.ITEM, id)).forEach(i -> items.add(i.value()));
+        return items.isEmpty() ? ItemStack.EMPTY : new ItemStack(items.get((int) (System.currentTimeMillis() / 1500 % items.size())));
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mx, int my, float partial) {
+        super.render(g, mx, my, partial);
+        if (data.rows().isEmpty()) g.drawCenteredString(font, Component.translatable("vivacore.orders.none"), width / 2, top + h / 2 - 4, T.dim);
+        int i = (int) Math.floor((my - viewY() + scroll) / (ROW + 2));
+        if (mx < left + 10 || mx > left + w - 20 - BUTTON_W || my < viewY() || my > viewY() + viewH() || i < 0 || i >= data.rows().size()) return;
+        var r = data.rows().get(i); // подсказка — только если текст не поместился в две строки
+        Component text = Component.translatable("vivacore.orders." + r.id() + ".text");
+        if (!Language.getInstance().has("vivacore.orders." + r.id() + ".text") || font.split(text, w - 62).size() <= 2) return;
+        List<FormattedCharSequence> tip = new ArrayList<>(font.split(text, 200));
+        tip.addAll(font.split(goal(r).copy().withStyle(ChatFormatting.GRAY), 200));
+        g.renderTooltip(font, tip, mx, my);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+        scroll -= dy * 18;
+        place();
+        return true;
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    /** Кнопка в тёплой теме. */
+    private final class RowButton extends Button {
+        RowButton(Component text, boolean on, OnPress press) {
+            super(0, 0, BUTTON_W, 18, text, press, DEFAULT_NARRATION);
+            active = on;
+        }
+
+        @Override
+        protected void renderWidget(GuiGraphics g, int mx, int my, float partial) {
+            T.draw(g, !active ? "button_disabled" : isHoveredOrFocused() ? "button_hover" : "button", getX(), getY(), getWidth(), getHeight());
+            renderString(g, font, !active ? T.dim : isHoveredOrFocused() ? T.title : T.text);
+        }
+    }
+}

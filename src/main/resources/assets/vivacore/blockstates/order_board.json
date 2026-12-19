@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "vivacore:block/order_board"
+    },
+    "facing=east": {
+      "model": "vivacore:block/order_board",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "vivacore:block/order_board",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "vivacore:block/order_board",
+      "y": 270
+    }
+  }
+}

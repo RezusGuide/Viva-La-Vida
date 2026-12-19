@@ -378,9 +378,10 @@ def build(b, S):
       ("Computers", "A computer, a monitor, a modem and a turtle robot: a program runs the factory.", "There are too many signals now. Who counts them?"),
       exclude=("computercraft:computer_command", "computercraft:*creative*"))
     k("numismatics", S, ["numismatics:*"], CRAFT,
-      ("Монеты и банк", "Шпоры, шестерни и короны: торговый автомат, банкомат и карта игрока.", "Обмен вещь на вещь неудобен."),
-      ("Coins and Bank", "Spurs, cogs and crowns: a vending machine, a bank terminal and a player card.", "Trading thing for thing is awkward."),
-      exclude=("numismatics:creative_*",))
+      ("Монеты и банк", "Торговый автомат, банкомат и карта игрока: монеты работают без тебя.", "Обмен вещь на вещь неудобен."),
+      ("Coins and Bank", "A vending machine, a bank terminal and a player card: coins work without you.", "Trading thing for thing is awkward."),
+      exclude=("numismatics:creative_*", "numismatics:spur", "numismatics:bevel", "numismatics:sprocket", "numismatics:cog",
+               "numismatics:crown", "numismatics:sun"))
     k("radios", S, ["simpleradio:*"], CRAFT,
       ("Рация", "Голос по радио: рация в руке, приёмник с динамиком на базе.", "Друг далеко, а кричать бесполезно."),
       ("Radio", "Voice over radio: a walkie-talkie in hand, a receiver with a speaker at the base.", "Your friend is far away and shouting is useless."))

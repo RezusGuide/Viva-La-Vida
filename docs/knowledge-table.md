@@ -343,7 +343,7 @@
 | cbc_advanced | Пушки нового поколения | 254 |  | ingredients, look_player | Снаряд летит медленно, и враг успевает уйти. |
 | cryo_cannon | Криопушка | 6 |  | ingredients, look_player | Огонь заражение не берёт. А холод? |
 | computers | Компьютеры | 25 |  | ingredients, look_player | Сигналов стало слишком много. Кто их считает? |
-| numismatics | Монеты и банк | 61 |  | ingredients, look_player | Обмен вещь на вещь неудобен. |
+| numismatics | Монеты и банк | 55 |  | ingredients, look_player | Обмен вещь на вещь неудобен. |
 | radios | Рация | 21 |  | ingredients, look_player | Друг далеко, а кричать бесполезно. |
 | mob_spawners | Механический спавнер | 3 |  | ingredients, look | Мобов мало, а кости нужны. |
 | cyber_surgery | Кушетка имплантов | 15 | surgery_seat | ingredients, look | У тебя в голове уже есть один имплант. Можно ли поставить ещё? |

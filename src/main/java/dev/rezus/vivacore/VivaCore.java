@@ -61,6 +61,8 @@ public final class VivaCore {
         dev.rezus.vivacore.knowledge.KnowledgeEvents.register(NeoForge.EVENT_BUS);
         dev.rezus.vivacore.knowledge.KnowledgePages.register(modBus, NeoForge.EVENT_BUS);
         dev.rezus.vivacore.journal.Journal.register(NeoForge.EVENT_BUS);
+        dev.rezus.vivacore.orders.Orders.register(NeoForge.EVENT_BUS);
+        modBus.addListener(dev.rezus.vivacore.orders.OrdersNetwork::register);
         // ивенты по командам (задача 14)
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.EventManager::onServerTick);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.EventManager::onSleepFinished);

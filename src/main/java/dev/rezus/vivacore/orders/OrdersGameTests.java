@@ -1,0 +1,171 @@
+package dev.rezus.vivacore.orders;
+
+import dev.rezus.vivacore.VivaConfig;
+import dev.rezus.vivacore.VivaCore;
+import dev.rezus.vivacore.gametest.TestPlayers;
+import dev.rezus.vivacore.knowledge.ItemStages;
+import dev.rezus.vivacore.stage.ServerStage;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** Заказы деревни (задача 23, п. 4; номеров в «09 Тесты» нет). */
+@GameTestHolder(VivaCore.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class OrdersGameTests {
+    private OrdersGameTests() {}
+
+    private static final String BATCH = "orders";
+
+    /** Свой пул, свой день и стадия; потом всё как было. */
+    private static void with(GameTestHelper h, int stage, List<String> pool, Runnable body) {
+        MinecraftServer server = h.getLevel().getServer();
+        int was = ServerStage.get(server);
+        List<? extends String> before = VivaConfig.ordersPool();
+        ServerStage.set(server, stage);
+        if (pool != null) VivaConfig.ORDERS_POOL.set(pool);
+        Orders.testDay = OrdersData.get(server).day + 1000;
+        try {
+            body.run();
+        } finally {
+            Orders.testDay = null;
+            VivaConfig.ORDERS_POOL.set(before);
+            ServerStage.set(server, was);
+            OrdersData.get(server).day = -1;
+        }
+        h.succeed();
+    }
+
+    /** Пул по умолчанию: строки разобраны, тексты есть, на каждой стадии не меньше пяти; набор — по стадии, через день — другой. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void dailyRoll(GameTestHelper h) {
+        with(h, 3, null, () -> {
+            MinecraftServer server = h.getLevel().getServer();
+            var lang = net.minecraft.locale.Language.getInstance();
+            for (String line : VivaConfig.ORDERS_POOL.getDefault()) {
+                Order o = Order.parse(line);
+                h.assertTrue(o != null && lang.has("vivacore.orders." + o.id()) && lang.has("vivacore.orders." + o.id() + ".text"), line);
+            }
+            for (int s = 1; s <= 5; s++) {
+                int stage = s;
+                h.assertTrue(Orders.pool().values().stream().filter(o -> o.stage() == stage).count() >= 5, "заказов стадии " + s);
+            }
+            List<Order> a = Orders.today(server);
+            h.assertTrue(a.size() == VivaConfig.ordersPerDay() && a.stream().allMatch(o -> o.stage() <= 3) && a.stream().anyMatch(o -> o.stage() == 3),
+                    "набор стадии 3: " + a);
+            h.assertTrue(Orders.today(server).equals(a), "в тот же день набор тот же");
+            var saved = OrdersData.load(OrdersData.get(server).save(new CompoundTag(), server.registryAccess()), server.registryAccess());
+            h.assertTrue(saved.today.equals(OrdersData.get(server).today) && saved.roll == OrdersData.get(server).roll, "перезапуск набор не меняет");
+            Orders.testDay++;
+            List<Order> b = Orders.today(server);
+            h.assertTrue(b.stream().noneMatch(a::contains), "на следующий день — другие: " + b);
+        });
+    }
+
+    /** Принести: предметы забираются один раз, счёт и лимит монет — у игрока; новый день — снова. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void bringOncePerDay(GameTestHelper h) {
+        with(h, 1, List.of("a|bring|1|minecraft:bread|8|20", "b|bring|1|#minecraft:logs|4|20"), () -> {
+            ServerPlayer p = TestPlayers.player(h), other = TestPlayers.player(h);
+            p.getInventory().add(new ItemStack(Items.BREAD, 20));
+            p.getInventory().add(new ItemStack(Items.OAK_LOG, 2));
+            Orders.press(p, "a");
+            Orders.press(p, "a");
+            h.assertTrue(p.getInventory().countItem(Items.BREAD) == 12 && Orders.total(p) == 1, "сдан один раз");
+            Orders.press(p, "b");
+            h.assertTrue(Orders.total(p) == 1 && p.getInventory().countItem(Items.OAK_LOG) == 2, "двух брёвен мало");
+            p.getInventory().add(new ItemStack(Items.BIRCH_LOG, 3));
+            Orders.press(p, "b");
+            h.assertTrue(Orders.total(p) == 2 && p.getInventory().countItem(Items.OAK_LOG) + p.getInventory().countItem(Items.BIRCH_LOG) == 1, "брёвна по тегу");
+            boolean coins = ModList.get().isLoaded("numismatics");
+            int cap = VivaConfig.ordersDailyCoins().getFirst();
+            h.assertTrue(Orders.progress(p).coins() == (coins ? Math.min(cap, 40) : 0), "лимит монет: " + Orders.progress(p).coins());
+            h.assertTrue(Orders.total(other) == 0 && Orders.progress(other).done().isEmpty(), "у другого игрока — свой счёт");
+            var saved = OrderProgress.CODEC.encodeStart(NbtOps.INSTANCE, p.getData(OrdersRegistry.PROGRESS)).getOrThrow();
+            h.assertTrue(OrderProgress.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow().equals(p.getData(OrdersRegistry.PROGRESS)), "хранение");
+            Orders.testDay++;
+            Orders.press(p, "a");
+            h.assertTrue(Orders.total(p) == 3 && Orders.progress(p).done().size() == 1, "новый день — снова, счёт растёт");
+        });
+    }
+
+    /** Охота: считаются только мобы из заказа и только убитые игроком. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void huntCounts(GameTestHelper h) {
+        with(h, 1, List.of("k|kill|1|minecraft:zombie|2|8"), () -> {
+            ServerPlayer p = TestPlayers.player(h);
+            Orders.press(p, "k");
+            kill(h, p, EntityType.ZOMBIE);
+            kill(h, p, EntityType.SPIDER);
+            h.assertTrue(Orders.progress(p).count().get("k") == 1, "зомби — да, паук — нет");
+            Orders.press(p, "k");
+            h.assertTrue(Orders.total(p) == 0, "рано");
+            kill(h, p, EntityType.ZOMBIE);
+            kill(h, p, EntityType.ZOMBIE);
+            Orders.press(p, "k");
+            h.assertTrue(Orders.total(p) == 1 && Orders.progress(p).count().get("k") == 2, "сдано");
+        });
+    }
+
+    private static void kill(GameTestHelper h, ServerPlayer p, EntityType<? extends LivingEntity> type) {
+        LivingEntity e = type.create(h.getLevel());
+        e.setPos(p.position());
+        h.getLevel().addFreshEntity(e);
+        e.hurt(h.getLevel().damageSources().playerAttack(p), 1000);
+        e.discard();
+    }
+
+    /** Посылка: одна на руках, далеко — не сдать, на месте — сдана; вчерашняя пропадает. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void parcelDelivered(GameTestHelper h) {
+        with(h, 1, List.of("d|deliver|1|point:test|1|6", "x|deliver|1|point:nowhere|1|6"), () -> {
+            MinecraftServer server = h.getLevel().getServer();
+            ServerPlayer p = TestPlayers.player(h);
+            BlockPos far = p.blockPosition().offset(500, 0, 0);
+            OrdersData.get(server).points.put("test", far);
+            h.assertTrue(Orders.today(server).size() == 1, "точки нет — заказа нет");
+            Orders.press(p, "d");
+            Orders.press(p, "d");
+            h.assertTrue(p.getInventory().countItem(OrdersRegistry.PARCEL.get()) == 1, "вторую не дают");
+            ItemStack parcel = p.getInventory().items.stream().filter(s -> s.is(OrdersRegistry.PARCEL.get())).findFirst().orElseThrow();
+            p.getInventory().clearContent();
+            p.setItemInHand(InteractionHand.MAIN_HAND, parcel);
+            p.gameMode.useItem(p, p.serverLevel(), p.getMainHandItem(), InteractionHand.MAIN_HAND);
+            h.assertTrue(!p.getMainHandItem().isEmpty() && Orders.total(p) == 0, "далеко");
+            OrdersData.get(server).points.put("test", p.blockPosition().offset(10, 0, 0));
+            p.gameMode.useItem(p, p.serverLevel(), p.getMainHandItem(), InteractionHand.MAIN_HAND);
+            h.assertTrue(p.getInventory().countItem(OrdersRegistry.PARCEL.get()) == 0 && Orders.total(p) == 1, "доставлена");
+            Orders.testDay++;
+            Orders.press(p, "d");
+            Orders.testDay++;
+            ItemStack old = p.getInventory().items.stream().filter(s -> s.is(OrdersRegistry.PARCEL.get())).findFirst().orElseThrow();
+            Orders.deliver(p, old);
+            h.assertTrue(old.isEmpty() && Orders.total(p) == 1, "вчерашняя — пропала");
+            OrdersData.get(server).points.remove("test");
+        });
+    }
+
+    /** Монеты и автомат магазина открыты с первой стадии, свой автомат игрока — нет (номер «09 Тесты» — магазин, задача 19). */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void coinsFromStageOne(GameTestHelper h) {
+        for (String i : List.of("spur", "bevel", "sprocket", "cog", "crown", "sun", "creative_vendor")) {
+            h.assertTrue(ItemStages.configStage(ResourceLocation.parse("numismatics:" + i)) == 1, i);
+        }
+        h.assertTrue(VivaConfig.KNOWLEDGE_ITEM_STAGES.getDefault().contains("numismatics=ponimanie"), "свой автомат — стадия 4");
+        h.succeed();
+    }
+}

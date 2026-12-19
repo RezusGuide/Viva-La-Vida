@@ -1,0 +1,55 @@
+package dev.rezus.vivacore.orders;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.saveddata.SavedData;
+
+/** Заказы на сегодня (одни на весь сервер) и точки доставки, поставленные оператором. */
+public final class OrdersData extends SavedData {
+    public static final String ID = "vivacore_orders";
+    private static final SavedData.Factory<OrdersData> FACTORY = new SavedData.Factory<>(OrdersData::new, OrdersData::load, null);
+
+    long day = -1;
+    /** Растёт с каждым новым набором: прогресс игрока относится к одному набору. */
+    int roll;
+    List<String> today = List.of();
+    final Map<String, BlockPos> points = new HashMap<>();
+
+    public static OrdersData get(MinecraftServer server) {
+        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, ID);
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putLong("day", day);
+        tag.putInt("roll", roll);
+        ListTag list = new ListTag();
+        today.forEach(s -> list.add(StringTag.valueOf(s)));
+        tag.put("today", list);
+        CompoundTag p = new CompoundTag();
+        points.forEach((name, pos) -> p.putLong(name, pos.asLong()));
+        tag.put("points", p);
+        return tag;
+    }
+
+    static OrdersData load(CompoundTag tag, HolderLookup.Provider registries) {
+        OrdersData d = new OrdersData();
+        d.day = tag.getLong("day");
+        d.roll = tag.getInt("roll");
+        List<String> list = new ArrayList<>();
+        for (Tag t : tag.getList("today", Tag.TAG_STRING)) list.add(t.getAsString());
+        d.today = List.copyOf(list);
+        CompoundTag p = tag.getCompound("points");
+        for (String k : p.getAllKeys()) d.points.put(k, BlockPos.of(p.getLong(k)));
+        return d;
+    }
+}
