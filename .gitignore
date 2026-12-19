@@ -48,3 +48,6 @@ __pycache__/
 # портреты жителей деревни — чужие персонажи: репозиторий открытый, картинки только на диске и в jar
 /art/village/private/
 /src/main/resources/assets/vivacore/textures/gui/village/
+
+# личные настройки Claude Code
+/.claude/settings.local.json
