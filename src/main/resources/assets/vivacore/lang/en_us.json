@@ -1784,5 +1784,11 @@
   "vivacore.knowledge.northstar_planets.hint": "The stone underfoot is grey and light. What is inside it?",
   "vivacore.knowledge.cnbridge": "Ship Past the Sky",
   "vivacore.knowledge.cnbridge.text": "The dimensional drive carries a whole Aeronautics ship into Northstar's space and back; the gyroscope and sensors keep it level.",
-  "vivacore.knowledge.cnbridge.hint": "The airship hits the ceiling of the sky. What if you break through?"
+  "vivacore.knowledge.cnbridge.hint": "The airship hits the ceiling of the sky. What if you break through?",
+  "vivacore.schematic.vlv_shelter": "Schematic: Roadside Shelter",
+  "vivacore.schematic.no_file": "No schematic %s (the file name must start with vlv_: lowercase letters, digits, _)",
+  "vivacore.schematic.list": "Schematics: %s, folder %s",
+  "vivacore.schematic.row": "%s — all blocks are open from stage %s",
+  "vivacore.schematic.broken": "%s — the file cannot be read",
+  "vivacore.schematic.given": "Schematic %s given to players: %s"
 }

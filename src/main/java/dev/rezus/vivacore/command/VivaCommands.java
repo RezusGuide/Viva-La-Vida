@@ -48,6 +48,7 @@ public final class VivaCommands {
                 .then(dev.rezus.vivacore.shop.ShopCommands.build())
                 .then(dev.rezus.vivacore.journal.Journal.admin())
                 .then(dev.rezus.vivacore.orders.OrdersCommands.build())
+                .then(dev.rezus.vivacore.schematic.Schematics.command())
                 .then(dev.rezus.vivacore.events.EventCommands.build(dev.rezus.vivacore.events.EventCommands.EN));
         LiteralArgumentBuilder<CommandSourceStack> test = Commands.literal(TEST)
                 .requires(src -> src.hasPermission(VivaConfig.homeCommandPermission()))

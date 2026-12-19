@@ -1784,5 +1784,11 @@
   "vivacore.knowledge.northstar_planets.hint": "Камень под ногами серый и лёгкий. Что в нём?",
   "vivacore.knowledge.cnbridge": "Корабль за край неба",
   "vivacore.knowledge.cnbridge.text": "Измерительный двигатель переносит целый корабль Aeronautics в космос Northstar и обратно, гироскоп и датчики держат его ровно.",
-  "vivacore.knowledge.cnbridge.hint": "Дирижабль упирается в потолок неба. А если пробить?"
+  "vivacore.knowledge.cnbridge.hint": "Дирижабль упирается в потолок неба. А если пробить?",
+  "vivacore.schematic.vlv_shelter": "Чертёж: навес у дороги",
+  "vivacore.schematic.no_file": "Нет чертежа %s (имя файла должно начинаться с vlv_: латиница, цифры, _)",
+  "vivacore.schematic.list": "Чертежей: %s, папка %s",
+  "vivacore.schematic.row": "%s — все блоки открыты со стадии %s",
+  "vivacore.schematic.broken": "%s — файл не читается",
+  "vivacore.schematic.given": "Чертёж %s выдан игрокам: %s"
 }
