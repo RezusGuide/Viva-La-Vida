@@ -5,6 +5,8 @@ import dev.rezus.vivacore.VivaClientConfig;
 import dev.rezus.vivacore.VivaConfig;
 import dev.rezus.vivacore.VivaCore;
 import dev.rezus.vivacore.VivaRegistries;
+import dev.rezus.vivacore.journal.Journal;
+import dev.rezus.vivacore.journal.JournalItems;
 import dev.rezus.vivacore.knowledge.ClientKnowledge;
 import dev.rezus.vivacore.knowledge.Knowledge;
 import dev.rezus.vivacore.knowledge.Tablet;
@@ -50,10 +52,13 @@ public final class TabletScreen extends Screen {
     private static final int MIN_W = 304, MAX_W = 460, MIN_H = 228, MAX_H = 290;
     private static final int PAD = 18, LINE = 10, MEDAL = 24, SLOT = 18;
 
-    private enum Tab { KNOWLEDGE, TRIAL, ZHIVA }
+    private enum Tab { KNOWLEDGE, TRIAL, JOURNAL, ZHIVA }
 
     /** Строка списка: заголовок стадии (k = null) или знание. */
     private record Row(int stage, @Nullable Knowledge k, int height) {}
+
+    /** Строка журнала: заголовок раздела (page = null) или открытая запись. */
+    private record JournalRow(Journal.Section section, @Nullable TabletNetwork.Page page, int height) {}
 
     /** Ячейка состава на экране: подсказка и щелчок. */
     private record Spot(int x, int y, List<Component> tooltip, @Nullable ItemStack stack) {
@@ -86,6 +91,10 @@ public final class TabletScreen extends Screen {
     private Boolean dragging;
 
     private final List<Row> rows = new ArrayList<>();
+    private final List<JournalRow> pages = new ArrayList<>();
+    private final Set<Journal.Section> foldedPages = new HashSet<>();
+    @Nullable
+    private TabletNetwork.Page opened;
     private final List<Spot> spots = new ArrayList<>();
     @Nullable
     private EditBox search, note;
@@ -100,7 +109,15 @@ public final class TabletScreen extends Screen {
         switch (data.page()) {
             case Tablet.PAGE_TRIAL -> tab = Tab.TRIAL;
             case Tablet.PAGE_ZHIVA -> tab = data.revealed() ? Tab.ZHIVA : Tab.KNOWLEDGE;
-            default -> select(ClientKnowledge.index().get(data.page()));
+            default -> {
+                if (data.page().startsWith(Tablet.PAGE_JOURNAL)) {
+                    tab = Tab.JOURNAL;
+                    String id = data.page().substring(Math.min(data.page().length(), Tablet.PAGE_JOURNAL.length() + 1));
+                    for (TabletNetwork.Page p : data.journal()) if (!p.id().isEmpty() && p.id().equals(id)) opened = p;
+                } else {
+                    select(ClientKnowledge.index().get(data.page()));
+                }
+            }
         }
     }
 
@@ -138,7 +155,23 @@ public final class TabletScreen extends Screen {
         PacketDistributor.sendToServer(new TabletNetwork.SetNote(selected.id(), text));
     }
 
+    private void buildPages() {
+        pages.clear();
+        for (Journal.Section s : Journal.Section.values()) {
+            List<TabletNetwork.Page> all = data.journal().stream().filter(p -> p.section() == s.ordinal()).toList();
+            if (all.isEmpty()) continue;
+            pages.add(new JournalRow(s, null, 24));
+            if (foldedPages.contains(s)) continue;
+            for (TabletNetwork.Page p : all) if (!p.id().isEmpty()) pages.add(new JournalRow(s, p, MEDAL + 1));
+        }
+        listHeight = pages.stream().mapToInt(JournalRow::height).sum();
+    }
+
     private void buildRows() {
+        if (tab == Tab.JOURNAL) {
+            buildPages();
+            return;
+        }
         rows.clear();
         String q = query.strip().toLowerCase(Locale.ROOT);
         for (int s = 1; s <= Stages.NAMES.size(); s++) {
@@ -224,6 +257,7 @@ public final class TabletScreen extends Screen {
                 saveNote();
                 tab = t;
                 bodyScroll = 0;
+                listScroll = 0;
                 rebuildWidgets();
             }));
             x += tw + 2;
@@ -322,6 +356,10 @@ public final class TabletScreen extends Screen {
                 renderDetails(g, t);
             }
             case TRIAL -> renderTrial(g, t);
+            case JOURNAL -> {
+                renderPages(g, t, mx, my);
+                renderPage(g, t);
+            }
             case ZHIVA -> renderZhiva(g, t);
         }
     }
@@ -335,12 +373,96 @@ public final class TabletScreen extends Screen {
         g.drawCenteredString(font, name, width / 2, top + 4, t.title);
     }
 
+    /** Над списком знаний — поиск, журналу он не нужен. */
     private int listY() {
-        return areaY + 20;
+        return tab == Tab.JOURNAL ? areaY : areaY + 20;
     }
 
     private int listH() {
-        return areaH - 20;
+        return tab == Tab.JOURNAL ? areaH : areaH - 20;
+    }
+
+    private static ItemStack icon(Journal.Section s) {
+        return new ItemStack(switch (s) {
+            case ORION -> JournalItems.MEMORY_MODULE.get();
+            case CREW -> JournalItems.CREW_DIARY.get();
+            case INFECTED -> JournalItems.INFECTED_DIARY.get();
+            case ZHIVA -> VivaRegistries.MEMORY_CRYSTAL.get();
+            case VILLAGE -> Items.COD;
+        });
+    }
+
+    private static Component pageTitle(TabletNetwork.Page p) {
+        return Component.translatable("vivacore.journal.entry." + p.id());
+    }
+
+    /** Журнал: слева — разделы и открытые записи. */
+    private void renderPages(GuiGraphics g, TabletTheme t, int mx, int my) {
+        int x = left + PAD, inner = listW - 15;
+        t.draw(g, "panel", x, listY(), listW, listH());
+        g.enableScissor(x + 3, listY() + 3, x + listW - 3, listY() + listH() - 3);
+        int y = listY() + 4 - (int) listScroll;
+        for (JournalRow r : pages) {
+            if (y + r.height > listY() && y < listY() + listH()) {
+                boolean hover = inList(mx, my) && my >= y && my < y + r.height;
+                if (r.page == null) {
+                    int total = 0, have = 0;
+                    for (TabletNetwork.Page p : data.journal()) {
+                        if (p.section() != r.section.ordinal()) continue;
+                        total++;
+                        if (!p.id().isEmpty()) have++;
+                    }
+                    t.draw(g, hover ? "tab_hover" : "tab", x + 4, y, inner, 23);
+                    g.renderFakeItem(icon(r.section), x + 7, y + 3);
+                    line(g, Component.translatable("vivacore.journal.section." + r.section.id()), x + 28, y + 3, inner - 28, t.title);
+                    line(g, Component.translatable("vivacore.tablet.stage_count", have, total), x + 28, y + 12, inner - 28, t.dim);
+                } else {
+                    boolean chosen = r.page == opened;
+                    t.draw(g, "stage_" + r.page.stage(), x + 8, y + 4, 16, 16);
+                    if (chosen) t.draw(g, "medal_selected", x + 4, y, MEDAL, MEDAL);
+                    List<FormattedCharSequence> lines = font.split(pageTitle(r.page), inner - MEDAL - 4);
+                    int ty = y + (lines.size() > 1 ? 3 : 8);
+                    for (int i = 0; i < Math.min(2, lines.size()); i++) {
+                        g.drawString(font, lines.get(i), x + MEDAL + 8, ty + i * LINE, chosen ? t.title : hover ? t.accent : t.text);
+                    }
+                }
+            }
+            y += r.height;
+        }
+        g.disableScissor();
+        scrollbar(g, t, x + listW - 10, listY() + 4, listH() - 8, listScroll, listHeight, listH() - 8);
+    }
+
+    /** Журнал: справа — текст записи. */
+    private void renderPage(GuiGraphics g, TabletTheme t) {
+        t.draw(g, "panel", bodyX, areaY, bodyW, areaH);
+        if (opened == null) {
+            int y = areaY + Math.max(8, (areaH - 64 - 40) / 2);
+            t.draw(g, "scene", bodyX + (bodyW - 72) / 2, y, 72, 64);
+            y += 70;
+            boolean any = data.journal().stream().anyMatch(p -> !p.id().isEmpty());
+            for (FormattedCharSequence l : font.split(Component.translatable(any ? "vivacore.journal.pick" : "vivacore.journal.empty"), bodyW - 16)) {
+                g.drawString(font, l, bodyX + (bodyW - font.width(l)) / 2, y, t.dim);
+                y += LINE;
+            }
+            return;
+        }
+        int x = bodyX + 7, width = bodyW - 18, viewTop = areaY + 4, bottom = areaY + areaH - 4, viewH = bottom - viewTop;
+        bodyScroll = Mth.clamp(bodyScroll, 0, Math.max(0, bodyHeight - viewH));
+        g.enableScissor(bodyX + 3, viewTop, bodyX + bodyW - 3, bottom);
+        int y = viewTop + 3 - (int) bodyScroll, start = y;
+        t.draw(g, "medal_known", x, y, MEDAL, MEDAL);
+        Journal.Section section = Journal.Section.values()[opened.section()];
+        g.renderFakeItem(icon(section), x + 4, y + 4);
+        int ty = text(g, pageTitle(opened), x + MEDAL + 5, y + 3, width - MEDAL - 5, t.title);
+        g.drawString(font, Component.translatable("vivacore.journal.section." + section.id()), x + MEDAL + 5, ty, t.dim);
+        y = Math.max(y + MEDAL, ty + LINE) + 3;
+        t.draw(g, "line", x, y + 3, width, 3);
+        t.draw(g, "gem", x + width / 2 - 4, y, 9, 9);
+        y = text(g, Component.translatable("vivacore.journal.entry." + opened.id() + ".text"), x, y + 13, width, t.text);
+        g.disableScissor();
+        bodyHeight = y - start + 4;
+        scrollbar(g, t, bodyX + bodyW - 10, viewTop + 1, viewH - 2, bodyScroll, bodyHeight, viewH);
     }
 
     private void renderList(GuiGraphics g, TabletTheme t, int mx, int my) {
@@ -597,7 +719,7 @@ public final class TabletScreen extends Screen {
     // --- ввод ---
 
     private boolean inList(double mx, double my) {
-        return tab == Tab.KNOWLEDGE && mx >= left + PAD && mx < left + PAD + listW && my >= listY() + 3 && my < listY() + listH() - 3;
+        return (tab == Tab.KNOWLEDGE || tab == Tab.JOURNAL) && mx >= left + PAD && mx < left + PAD + listW && my >= listY() + 3 && my < listY() + listH() - 3;
     }
 
     private void showSelected() {
@@ -640,6 +762,23 @@ public final class TabletScreen extends Screen {
 
     private boolean clickRow(double my) {
         int y = listY() + 4 - (int) listScroll;
+        if (tab == Tab.JOURNAL) {
+            for (JournalRow r : pages) {
+                if (my >= y && my < y + r.height) {
+                    click();
+                    if (r.page != null) {
+                        opened = r.page;
+                        bodyScroll = 0;
+                    } else if (!foldedPages.remove(r.section)) {
+                        foldedPages.add(r.section);
+                    }
+                    rebuildWidgets();
+                    return true;
+                }
+                y += r.height;
+            }
+            return false;
+        }
         for (Row r : rows) {
             if (my >= y && my < y + r.height) {
                 click();

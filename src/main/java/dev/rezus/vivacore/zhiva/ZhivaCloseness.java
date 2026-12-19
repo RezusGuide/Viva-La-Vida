@@ -67,6 +67,7 @@ public final class ZhivaCloseness {
         int after = level(b.points());
         if (after > before) ZhivaVoice.dialog(p, after >= VivaConfig.bondLevels().size() - 1 ? "warm" : "happy", "vivacore.zhiva.bond.level_up", after);
         coins(p, after);
+        dev.rezus.vivacore.journal.Journal.checkBond(p);
     }
 
     /** Монеты за знание с учётом дневного лимита. @return сколько выдано */

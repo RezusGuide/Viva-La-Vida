@@ -92,6 +92,13 @@ public final class VivaRegistries {
                     .copyOnDeath()
                     .build());
 
+    /** Открытые записи журнала (задача 23, п. 3). */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<dev.rezus.vivacore.journal.JournalData>> JOURNAL =
+            ATTACHMENTS.register("journal", () -> AttachmentType.builder(() -> dev.rezus.vivacore.journal.JournalData.EMPTY)
+                    .serialize(dev.rezus.vivacore.journal.JournalData.CODEC)
+                    .copyOnDeath()
+                    .build());
+
     public static final DeferredItem<dev.rezus.vivacore.knowledge.item.TabletItem> TABLET = ITEMS.register("tablet",
             () -> new dev.rezus.vivacore.knowledge.item.TabletItem(new Item.Properties().stacksTo(1)));
 
@@ -151,6 +158,7 @@ public final class VivaRegistries {
                         out.accept(TABLET.get());
                         out.accept(KNOWLEDGE_PAGE.get());
                         out.accept(MEMORY_CRYSTAL.get());
+                        dev.rezus.vivacore.journal.JournalItems.all().forEach(i -> out.accept(i.get()));
                     })
                     .build());
 
@@ -160,6 +168,7 @@ public final class VivaRegistries {
         dev.rezus.vivacore.army.ArmyEntities.init();
         dev.rezus.vivacore.shield.ShieldRegistry.init();
         dev.rezus.vivacore.missile.MissileRegistry.init();
+        dev.rezus.vivacore.journal.JournalItems.init();
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         DATA_COMPONENTS.register(modBus);

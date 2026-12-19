@@ -121,17 +121,17 @@ public final class KnowledgePages {
 
     private static void onDeath(LivingDeathEvent e) {
         if (!(e.getEntity().level() instanceof ServerLevel level) || e.getEntity() instanceof net.minecraft.world.entity.player.Player) return;
-        drop(level, e.getEntity(), killer(e));
+        drop(level, e.getEntity(), killer(e.getEntity(), e.getSource()));
     }
 
     /** Кто победил: игрок, хозяин его питомца, последний ударивший, иначе ближайший в 48 блоках. */
     @Nullable
-    private static ServerPlayer killer(LivingDeathEvent e) {
-        var by = e.getSource().getEntity();
+    public static ServerPlayer killer(LivingEntity dead, net.minecraft.world.damagesource.DamageSource source) {
+        var by = source.getEntity();
         if (by instanceof OwnableEntity pet && pet.getOwner() != null) by = pet.getOwner();
-        if (!(by instanceof ServerPlayer)) by = e.getEntity().getKillCredit();
+        if (!(by instanceof ServerPlayer)) by = dead.getKillCredit();
         if (by instanceof ServerPlayer p && !(p instanceof FakePlayer)) return p;
-        return e.getEntity().level().getNearestPlayer(e.getEntity(), 48) instanceof ServerPlayer near && !(near instanceof FakePlayer) ? near : null;
+        return dead.level().getNearestPlayer(dead, 48) instanceof ServerPlayer near && !(near instanceof FakePlayer) ? near : null;
     }
 
     /** @return сколько страниц выпало */

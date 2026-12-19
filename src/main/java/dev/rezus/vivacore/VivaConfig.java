@@ -1293,13 +1293,34 @@ public final class VivaConfig {
                 .defineListAllowEmpty("chests", List.of(
                         "iceandfire:chest/village|0", "iceandfire:chest/|0.35",
                         "aether:chests/dungeon/|0.3", "deep_aether:chests/dungeon/|0.3",
-                        "alexscaves:chests/|0.3", "block_factorys_bosses:chests/|0.3", "vivacore:chests/supply_crate|0.25"),
+                        "alexscaves:chests/|0.3", "block_factorys_bosses:chests/|0.3", "vivacore:chests/|0.25"),
                         () -> "minecraft:chests/simple_dungeon|0.1", o -> o instanceof String);
         BUILDER.pop();
     }
 
     public static java.util.List<? extends String> pageMobs() { return c(PAGE_MOBS); }
     public static java.util.List<? extends String> pageChests() { return c(PAGE_CHESTS); }
+
+    // --- журнал Летописи (задача 23, п. 3) ---
+    /** Открыта для тестов. */
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> JOURNAL_MOBS;
+    private static final ModConfigSpec.DoubleValue journalNexusFactor, journalNexusRadius;
+
+    static {
+        BUILDER.comment("Журнал Летописи: записи ОРИОНа, экипажа, заражённых и Живы").push("journal");
+        JOURNAL_MOBS = BUILDER.comment("моб|предмет|шанс: id или «мод:*», первая подходящая строка. Только если победил игрок (или его питомец)")
+                .defineListAllowEmpty("mobs", List.of(
+                        "vivacore:core_guardian|vivacore:memory_module|1", "vivacore:mech_titan|vivacore:memory_module|1",
+                        "vivacore:swarm_unit|vivacore:memory_module|0", "vivacore:*|vivacore:memory_module|0.03",
+                        "spore:*|vivacore:infected_diary|0.005"), () -> "vivacore:*|vivacore:memory_module|0.03", o -> o instanceof String);
+        journalNexusRadius = BUILDER.comment("Ближе стольких блоков к Нексусу дневник заражённого падает чаще").defineInRange("nexusRadius", 1000.0, 0.0, 100000.0);
+        journalNexusFactor = BUILDER.comment("Во сколько раз чаще").defineInRange("nexusFactor", 6.0, 1.0, 1000.0);
+        BUILDER.pop();
+    }
+
+    public static java.util.List<? extends String> journalMobs() { return c(JOURNAL_MOBS); }
+    public static double journalNexusFactor() { return d(journalNexusFactor); }
+    public static double journalNexusRadius() { return d(journalNexusRadius); }
 
     // --- world: правила сервера сборки (задача 19) ---
     public static final ModConfigSpec.BooleanValue WORLD_KEEP_INVENTORY;

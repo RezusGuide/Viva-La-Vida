@@ -60,6 +60,7 @@ public final class DevScreenshots {
         java.util.UUID id = mc.player.getUUID();
         if ("knowledge".equals(action)) KnowledgeDevScene.tick(mc, server, ticksInWorld);
         if ("tablet".equals(action)) TabletDevScene.tick(mc, server, ticksInWorld);
+        if ("journal".equals(action)) JournalDevScene.tick(mc, server, ticksInWorld);
         if ("events".equals(action)) EventDevScene.tick(mc, server, ticksInWorld);
         if ("zhiva".equals(action)) ZhivaDevScene.tick(mc, server, ticksInWorld);
         if ("shield".equals(action)) ShieldDevScene.tick(mc, server, ticksInWorld);

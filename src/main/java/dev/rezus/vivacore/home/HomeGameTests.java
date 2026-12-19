@@ -129,7 +129,7 @@ public final class HomeGameTests {
             h.fail("команда не выполнилась: " + e.getMessage());
         }
         List<String> top = suggest(dispatcher, src, "viva ");
-        h.assertTrue(top.containsAll(List.of("admin", "test", "knowledge", "zhiva")) && top.size() == 4, "категории: " + top);
+        h.assertTrue(top.containsAll(List.of("admin", "test", "knowledge", "journal", "zhiva")) && top.size() == 5, "категории: " + top);
         List<String> admin = suggest(dispatcher, src, "viva admin ");
         h.assertTrue(admin.containsAll(List.of("home", "zhiva", "orion", "army", "stage", "knowledge", "event", "shop")), "модерация: " + admin);
         List<String> test = suggest(dispatcher, src, "viva test ");

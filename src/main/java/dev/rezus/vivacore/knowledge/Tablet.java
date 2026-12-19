@@ -21,7 +21,7 @@ public final class Tablet {
     private Tablet() {}
 
     /** Страницы, кроме id знания. «@» в id знания быть не может. */
-    public static final String PAGE_MAIN = "", PAGE_TRIAL = "@trial", PAGE_ZHIVA = "@zhiva";
+    public static final String PAGE_MAIN = "", PAGE_TRIAL = "@trial", PAGE_ZHIVA = "@zhiva", PAGE_JOURNAL = "@journal";
 
     /** Открыть экран у игрока. false — у клиента нет нашего канала. */
     public static boolean open(ServerPlayer p, String page) {
@@ -53,7 +53,14 @@ public final class Tablet {
         }
         List<String> missing = StageTrial.missing(p.server, stage).stream().map(Knowledge::id).toList();
         int required = StageTrial.requiredFor(index.ofStage(stage).size(), stage);
-        return new TabletNetwork.State(page, revealed, unmask, stage, notes, progress, missing, required);
+        dev.rezus.vivacore.journal.Journal.checkBond(p);
+        var opened = dev.rezus.vivacore.journal.Journal.opened(p);
+        List<TabletNetwork.Page> journal = new ArrayList<>();
+        // закрытые записи экрану не отправляем, только сколько их всего в разделе
+        for (var e : dev.rezus.vivacore.journal.Journal.entries()) {
+            journal.add(new TabletNetwork.Page(opened.contains(e.id()) ? e.id() : "", e.section().ordinal(), e.stage()));
+        }
+        return new TabletNetwork.State(page, revealed, unmask, stage, notes, progress, missing, required, journal);
     }
 
     /** Личная заметка — только к изученному. Вернёт, что сохранено, или null, если нельзя. */

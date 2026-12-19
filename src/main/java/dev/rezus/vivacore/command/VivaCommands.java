@@ -46,6 +46,7 @@ public final class VivaCommands {
                 .then(dev.rezus.vivacore.orion.OrionCommands.build(dev.rezus.vivacore.orion.OrionCommands.EN))
                 .then(ZhivaCommands.build(ZhivaCommands.EN, true))
                 .then(dev.rezus.vivacore.shop.ShopCommands.build())
+                .then(dev.rezus.vivacore.journal.Journal.admin())
                 .then(dev.rezus.vivacore.events.EventCommands.build(dev.rezus.vivacore.events.EventCommands.EN));
         LiteralArgumentBuilder<CommandSourceStack> test = Commands.literal(TEST)
                 .requires(src -> src.hasPermission(VivaConfig.homeCommandPermission()))
@@ -61,6 +62,7 @@ public final class VivaCommands {
         }
         dispatcher.register(Commands.literal("viva")
                 .then(dev.rezus.vivacore.knowledge.KnowledgeCommands.build(dev.rezus.vivacore.knowledge.KnowledgeCommands.EN, false))
+                .then(dev.rezus.vivacore.journal.Journal.command())
                 .then(ZhivaCommands.build(ZhivaCommands.EN, false))
                 .then(admin)
                 .then(test));

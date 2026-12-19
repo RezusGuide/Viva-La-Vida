@@ -31,6 +31,12 @@ public final class TabletNetwork {
                 ID, Progress::id, ByteBufCodecs.VAR_INT, Progress::found, ByteBufCodecs.VAR_INT, Progress::total, Progress::new);
     }
 
+    /** Запись журнала: пустой id — ещё не открыта. */
+    public record Page(String id, int section, int stage) {
+        static final StreamCodec<ByteBuf, Page> CODEC = StreamCodec.composite(
+                ID, Page::id, ByteBufCodecs.VAR_INT, Page::section, ByteBufCodecs.VAR_INT, Page::stage, Page::new);
+    }
+
     /**
      * Сервер → клиент: открыть планшет.
      *
@@ -40,10 +46,11 @@ public final class TabletNetwork {
      * @param missing  знания текущей стадии, которых нет ни у кого
      */
     public record State(String page, boolean revealed, boolean unmask, int stage, Map<String, String> notes,
-                        List<Progress> progress, List<String> missing, int required) implements CustomPacketPayload {
+                        List<Progress> progress, List<String> missing, int required, List<Page> journal) implements CustomPacketPayload {
         public static final Type<State> TYPE = TabletNetwork.type("tablet_state");
         private static final StreamCodec<ByteBuf, Map<String, String>> NOTES = ByteBufCodecs.map(HashMap::new, ID, ID);
         private static final StreamCodec<ByteBuf, List<Progress>> PROGRESS = Progress.CODEC.apply(ByteBufCodecs.list());
+        private static final StreamCodec<ByteBuf, List<Page>> PAGES = Page.CODEC.apply(ByteBufCodecs.list());
         private static final StreamCodec<ByteBuf, List<String>> IDS = ID.apply(ByteBufCodecs.list());
         public static final StreamCodec<ByteBuf, State> CODEC = StreamCodec.of((buf, s) -> {
             ID.encode(buf, s.page);
@@ -54,8 +61,9 @@ public final class TabletNetwork {
             PROGRESS.encode(buf, s.progress);
             IDS.encode(buf, s.missing);
             buf.writeShort(s.required);
+            PAGES.encode(buf, s.journal);
         }, buf -> new State(ID.decode(buf), buf.readBoolean(), buf.readBoolean(), buf.readByte(),
-                NOTES.decode(buf), PROGRESS.decode(buf), IDS.decode(buf), buf.readShort()));
+                NOTES.decode(buf), PROGRESS.decode(buf), IDS.decode(buf), buf.readShort(), PAGES.decode(buf)));
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
