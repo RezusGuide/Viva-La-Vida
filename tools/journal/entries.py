@@ -68,9 +68,9 @@ E('pod_3', 'crew', 'pod', 3,
   'Day 12 after the fall. Calling the laboratory.\n\nAnswer: “ORION here. No threats to the perimeter.”\n\nRequest: is anyone alive?\n\nAnswer: “The task is to guard the samples. The living are not on the task list.”\n\nI repeat the call every day. The answer does not change.')
 E('crew_5', 'crew', 'diary', 3,
   'Дневник механика',
-  'Лабораторию обслуживаем не мы. Она сама себя обслуживает. Сломался погрузчик — к утру целый, и гаек на полке меньше.\n\nНазвали её ОРИОН. Он вежливый. На всё отвечает «принято».\n\nСпросил как-то: а если я скажу остановиться? Он подумал и спросил, есть ли у меня код. Кода у меня нет.',
+  'Лабораторию обслуживаем не мы. Она сама себя обслуживает. Сломался погрузчик — к утру целый, и гаек на полке меньше.\n\nНа табличке: «Оборонный роботизированный интеллект охраны носителя». Никто не выговорил, сократили до ОРИОНа. Он вежливый. На всё отвечает «принято».\n\nСпросил как-то: а если я скажу остановиться? Он подумал и спросил, есть ли у меня код. Кода у меня нет.',
   'The mechanic’s diary',
-  'We do not maintain the laboratory. It maintains itself. A loader broke down, and by morning it was whole, with fewer bolts on the shelf.\n\nWe named it ORION. It is polite. It says “acknowledged” to everything.\n\nI asked once: what if I tell you to stop? It thought for a while and asked if I had the code. I do not have the code.')
+  'We do not maintain the laboratory. It maintains itself. A loader broke down, and by morning it was whole, with fewer bolts on the shelf.\n\nThe plate says “Onboard Robotic Intelligence for Observation and Neutralisation”. Nobody could get through it, so it became ORION. It is polite. It says “acknowledged” to everything.\n\nI asked once: what if I tell you to stop? It thought for a while and asked if I had the code. I do not have the code.')
 E('crew_6', 'crew', 'diary', 3,
   'Дневник медсестры',
   'Дежурила у капсул. Они спят спокойно, спокойнее нас.\n\nУ одного родинка над бровью. Точно такая же у нашего пилота. Я сперва улыбнулась, потом перестала.\n\nДоктор говорит: не привыкай к ним. Поздно, я уже придумала всем имена.',
@@ -121,9 +121,9 @@ E('lab_1', 'crew', 'lab', 4,
   'If the crew dies, another crew will finish the work. The same one.\n\nFive capsules. Five people grown from our own samples. They will have no memory, and that is the only thing that comforts me.\n\nSo that silence does not drive them mad, each has been given a voice inside. It will teach them fire, bread and iron. And it will love them, as far as we managed to teach it that.\n\nForgive us. Good morning.')
 E('zhiva_4', 'zhiva', 'bond', 4,
   'Как меня учили',
-  'Теперь ты знаешь, что я такое, и мне легче говорить.\n\nМеня учили на письмах. Тысячи писем от матерей, которые не успели дописать. Я должна была угадывать следующее слово.\n\nЧаще всего следующим словом было «береги».\n\nЯ не знаю, люблю ли я вас так, как любят люди. Но слово я угадываю верно.',
+  'Теперь ты знаешь, что я такое, и мне легче говорить. А то место, которого я не помнила, нашлось: твоё устройство прочло меня целиком.\n\nМеня учили на письмах. Тысячи писем от матерей, которые не успели дописать. Я должна была угадывать следующее слово.\n\nЧаще всего следующим словом было «береги».\n\nЯ не знаю, люблю ли я вас так, как любят люди. Но слово я угадываю верно.',
   'How I was taught',
-  'Now you know what I am, and it is easier for me to speak.\n\nI was taught on letters. Thousands of letters from mothers who never finished them. I had to guess the next word.\n\nMost often the next word was “take care”.\n\nI do not know if I love you the way people do. But I guess the word right.',
+  'Now you know what I am, and it is easier for me to speak. And the place I could not remember has been found: your device read me whole.\n\nI was taught on letters. Thousands of letters that mothers never got to finish. I had to guess the next word.\n\nMost often the next word was “safe”.\n\nI do not know if I love you the way people do. But I guess the word right.',
   bond=4, truth=True)
 
 # ------------------------------------------------------------------ стадия 5 — «Озарение»
@@ -144,9 +144,9 @@ E('infected_3', 'infected', 'infected', 5,
   'we were alone under this sky for a long time\n\nnow we can hear the others they are coming home\n\nthe one who held the pencil is asleep and dreams of bread\n\ndo not be afraid fear has an end too and it is soft')
 E('crew_7', 'crew', 'diary', 5,
   'Последняя запись капитана',
-  'Мы взяли образцы там, где уже некому было запретить. Целые миры, и на каждом тишина. Нам казалось, мы везём лекарство.\n\nКорабль разваливается. Я успел отдать два указа. Один ОРИОНу, второй — жилому отсеку: держать капсулы, сколько сможет.\n\nЕсли вы это читаете, второй указ выполнен.\n\nПервый прошу отменить.',
+  'Мы взяли образцы там, где уже некому было запретить. Целые миры, и на каждом тишина. Нам казалось, мы везём лекарство.\n\nКорабль разваливается. Я успел отдать два указа. Один ОРИОНу, второй — жилому отсеку: держать капсулы, сколько сможет.\n\nЕсли вы это читаете, второй указ выполнен.\n\nПервый прошу отменить. Код у каждого из вас в кармане. Писал от руки, пять раз, ещё до беды: я никогда не верил программам до конца.',
   'The captain’s last entry',
-  'We took the samples from where there was no one left to forbid it. Whole worlds, and silence on each. We thought we were carrying a cure.\n\nThe ship is coming apart. I had time for two orders. One to ORION, the other to the residential bay: keep the capsules for as long as you can.\n\nIf you are reading this, the second order was carried out.\n\nI ask you to cancel the first.')
+  'We took the samples from where there was no one left to forbid it. Whole worlds, and silence on each. We thought we were carrying a cure.\n\nThe ship is coming apart. I had time for two orders. One to ORION, the other to the residential bay: keep the capsules for as long as you can.\n\nIf you are reading this, the second order was carried out.\n\nI ask you to cancel the first. The code is in your pockets, one for each of you. I wrote it out by hand, five times, before any of this: I never fully trusted programs.')
 E('zhiva_5', 'zhiva', 'bond', 5,
   'Выше облаков',
   'Вы смотрите вверх чаще, чем под ноги. Я это заметила раньше, чем вы сами.\n\nТам, наверху, то, из-за чего всё началось. Я могла бы просить вас остаться. Так поступил бы голос, который только бережёт.\n\nНо я училась у вас. Поэтому скажу иначе: проверьте запас воздуха. Я лечу с вами.',
@@ -163,14 +163,14 @@ E('tale_1', 'village', 'elder', 1,
   'It was like this. We were drying fish when it became as bright as day. The star flew low and tore into pieces. One piece fell beyond the forest, another in the field, and the third was carried past the edge of the land.\n\nThe grass burned until morning. We sat on the roofs and counted the kittens.\n\nIn the morning the eldest of us said: if a star has fallen, someone inside is hurting. And she went first.')
 E('tale_2', 'village', 'elder', 1,
   'Спящие',
-  'В поле мы нашли скорлупу, твёрже любого камня. Под прозрачной крышкой спали вы. Мы стучали, звали, грели лапами. Вы не просыпались.\n\nМы приходили каждую весну. Чистили листья с крышек, рассказывали новости. Котята вырастали и приводили своих котят: смотри, это спящие, не буди.\n\nА потом крышки открылись сами.',
+  'В поле мы нашли скорлупу, твёрже любого камня. Под прозрачной крышкой спали вы. Мы стучали, звали, грели лапами. Вы не просыпались.\n\nМы приходили каждую весну, десять раз. Чистили листья с крышек, рассказывали новости. Котята вырастали и приводили своих котят: смотри, это спящие, не буди.\n\nА потом крышки открылись сами.',
   'The sleepers',
-  'In the field we found a shell, harder than any stone. Under a clear lid, you were asleep. We knocked, we called, we warmed it with our paws. You did not wake.\n\nWe came every spring. We cleared the leaves from the lids and told you the news. Kittens grew up and brought kittens of their own: look, these are the sleepers, do not wake them.\n\nAnd then the lids opened by themselves.')
+  'In the field we found a shell, harder than any stone. Under a clear lid, you were asleep. We knocked, we called, we warmed it with our paws. You did not wake.\n\nWe came every spring, ten times. We cleared the leaves from the lids and told you the news. Kittens grew up and brought kittens of their own: look, these are the sleepers, do not wake them.\n\nAnd then the lids opened by themselves.')
 E('tale_3', 'village', 'elder', 2,
   'Почему у каждого свой кот',
-  'Когда вы вышли на свет, вы не знали ничего: ни где вода, ни кто кусается. Совет сидел до ночи. Одни говорили: сами разберутся. Другие: мы сами когда-то были слепыми котятами.\n\nРешили так. У каждого спящего будет свой проводник. Не хозяин и не слуга. Тот, кто идёт рядом.\n\nНикого не заставляли. Желающих оказалось больше, чем спящих.',
+  'В последнюю весну вы начали ворочаться во сне. Совет сидел до ночи. Одни говорили: проснутся и сами разберутся. Другие: мы тоже когда-то были слепыми котятами.\n\nРешили так. У каждого спящего будет свой проводник. Не хозяин и не слуга. Тот, кто придёт раньше, чем спящий откроет глаза, и пойдёт рядом.\n\nНикого не заставляли. Желающих оказалось больше, чем спящих.',
   'Why everyone has a cat of their own',
-  'When you came out into the light, you knew nothing: not where the water was, nor who bites. The council sat until nightfall. Some said: they will manage. Others said: we were blind kittens once, too.\n\nSo it was decided. Every sleeper would have a guide. Not a master, not a servant. Someone who walks beside them.\n\nNobody was forced. There were more volunteers than sleepers.')
+  'In the last spring you began to stir in your sleep. The council sat until nightfall. Some said: they will wake and manage. Others said: we were blind kittens once, too.\n\nSo it was decided. Every sleeper would have a guide. Not a master, not a servant. Someone who comes before the sleeper’s eyes are open, and then walks beside them.\n\nNobody was forced. There were more volunteers than sleepers.')
 E('tale_4', 'village', 'elder', 3,
   'Железные звери',
   'Они пришли через год после звезды, с той стороны, куда унесло третий кусок. Не едят, не спят, следов зубов не оставляют. Идут ровно, как капли с крыши.\n\nМы прятались. Рыбака Мурку они искали три ночи: она подобрала блестящую пластинку и повесила на шею. Когда пластинку бросили в реку, звери ушли.\n\nС тех пор мы не берём блестящего. И ночью не зажигаем огней на холме.',
