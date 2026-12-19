@@ -2,8 +2,8 @@
 #
 #   python -I tools/knowledge/gen.py [путь к registry.json]
 #
-# registry.json — предметы и теги полной сборки «Viva La Vida 2» (run/tmp-task18/registry.json, собирает
-# run/tmp-task18/extract.py из jar инстанса). Нужен для шаблонов «мод:*_knife» и для проверки id.
+# registry.json — предметы и теги полной сборки «Viva La Vida 2» (лежит рядом, 19.12.2026; появились новые моды —
+# обновляет кодер). Нужен для шаблонов «мод:*_knife» и для проверки id.
 # Пишет: src/main/resources/data/vivacore/knowledge/<id>.json (свои файлы — только из списка, чужие не трогает,
 # старые свои с пометкой в manifest.txt удаляет), ключи vivacore.knowledge.* в lang (ru_ru, en_us),
 # docs/knowledge-table.md — таблица всех знаний по стадиям.
@@ -143,7 +143,7 @@ def load_stage(book, n):
 
 
 def main():
-    reg = Registry(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "run", "tmp-task18", "registry.json"))
+    reg = Registry(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "registry.json"))
     book = Book(reg)
     for n in range(1, 6):
         if os.path.exists(os.path.join(HERE, f"stage{n}.py")):
@@ -220,7 +220,7 @@ def check_recipes(book):
     Предмет знания, который по рецепту позже знания, — в run/tmp-task18/late-items.txt (не тупик, но несостыковка)."""
     pack = os.path.join(ROOT, "run", "tmp-task18", "pack.json")
     if not os.path.exists(pack):
-        warn("нет pack.json — рецепты не проверены")
+        warn("нет run/tmp-task18/pack.json — рецепты здесь не проверены, проверяет /viva admin knowledge audit")
         return
     sys.path.insert(0, HERE)
     import derive
