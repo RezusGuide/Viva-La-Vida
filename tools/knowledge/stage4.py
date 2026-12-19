@@ -587,3 +587,11 @@ def build(b, S):
        "Кровь дракона обжигает даже в склянке. А если зарядить её в ствол?"),
       ("Dragon Shells", "Rounds and shells with dragon blood and scales: fire, ice and lightning fly where you aim.",
        "Dragon blood burns even in a flask. What if you load it into a barrel?"))
+    # ===== задача 22, продолжение, п. A: ракету ОРИОНа сбивает только перехватчик. Стадия 4 — как автопушки и радары (19.12) =====
+    k("interceptor", S, ["vivacore:interceptor_round"], CRAFT,
+      ("Перехватчик", "Снаряд для автопушки с аметистом в носу: чует ракету и рвётся рядом с ней. Обычные снаряды её не остановят. "
+       "Сбитая ракета не взрывается, а втыкается в землю — не подавай на неё сигнал.",
+       "Ракета летит быстрее стрелы. Чем её достать?"),
+      ("Interceptor", "An autocannon round with amethyst in its nose: it senses a missile and bursts beside it. Ordinary shells will not stop one. "
+       "A downed missile does not explode, it sticks in the ground — do not power it.",
+       "A missile flies faster than an arrow. What can reach it?"))

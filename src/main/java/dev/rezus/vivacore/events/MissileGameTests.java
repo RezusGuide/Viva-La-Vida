@@ -143,6 +143,42 @@ public final class MissileGameTests {
         });
     }
 
+    /**
+     * Перезапуск сервера во время полёта: событие — туда и обратно через NBT, сущность пропала (не сохраняется), карта ракет
+     * пуста. Ракета продолжает с того же места, она одна, удар один.
+     */
+    @GameTest(template = "empty", batch = "missile_restart", timeoutTicks = 20000)
+    public static void restartKeepsFlight(GameTestHelper h) {
+        MinecraftServer server = clean(h);
+        ServerLevel level = h.getLevel();
+        config(true);
+        BlockPos target = h.absolutePos(BlockPos.ZERO).offset(-6000, 0, 0);
+        ActiveEvent e = NukeEvent.start(server, "viva_test", target, 1, 270).event();
+        launchWhenLoaded(h, e, () -> h.runAfterDelay(60, () -> {
+            BallisticMissile m = NukeEvent.missileOf(e);
+            h.assertTrue(m != null, "ракета в мире");
+            h.assertTrue(!m.getType().canSerialize(), "сущность в чанк не пишется — после загрузки не будет двойника");
+            int flown = e.data().getInt(NukeEvent.FLOWN);
+            EventData loaded = EventData.load(EventData.get(server).save(new net.minecraft.nbt.CompoundTag(), level.registryAccess()), level.registryAccess());
+            ActiveEvent same = loaded.byId(e.id());
+            h.assertTrue(same != null && NukeEvent.phase(same) == NukeEvent.FLIGHT && same.data().getInt(NukeEvent.FLOWN) == flown
+                    && NukeEvent.path(same).equals(NukeEvent.path(e)), "событие, фаза, пройденный путь и маршрут сохранены");
+            m.discard();
+            NukeEvent.onServerStopped();
+            h.runAfterDelay(3, () -> {
+                var near = level.getEntitiesOfClass(BallisticMissile.class, m.getBoundingBox().inflate(40));
+                h.assertTrue(near.size() == 1 && near.getFirst() != m, "после запуска одна новая ракета: " + near.size());
+                h.assertTrue(near.getFirst().position().distanceTo(NukeEvent.path(e).at(e.data().getInt(NukeEvent.FLOWN))) < 3, "на своём месте пути");
+                when(h, () -> NukeEvent.phase(e) == NukeEvent.FALLOUT, () -> {
+                    h.assertTrue(near.getFirst().isRemoved() && EventData.get(server).events().size() == 1, "удар один, ракеты нет, событие одно");
+                    config(false);
+                    clean(h);
+                    h.succeed();
+                });
+            });
+        }));
+    }
+
     private record CompoundPos(BlockPos pos) {
         CompoundPos(ActiveEvent e) {
             this(new BlockPos(e.data().getInt(NukeEvent.X), e.data().getInt(NukeEvent.Y), e.data().getInt(NukeEvent.Z)));

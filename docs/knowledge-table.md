@@ -183,7 +183,7 @@
 | jackpot | Казино | 68 |  | ingredients, look | Монеты есть, а потратить негде. Может, рискнуть? |
 | livestock_tools | Скотный двор | 179 |  | ingredients, look_player | Коровы разные: одна даёт больше молока, другая быстрее растёт. Как их различить? |
 
-## Стадия 3 «Самосознание» — 90
+## Стадия 3 «Самосознание» — 89
 
 | id | Название | Предметов | Мобы | Как изучить | Подсказка |
 |---|---|---|---|---|---|
@@ -276,9 +276,8 @@
 | aether_creatures | Жители облаков | 11 | moa, flying_cow, phyg, sheepuff, aerbunny, aerwhale, blue_swet, golden_swet, zephyr, cockatrice, whirlwind | look, pickup | В облаке кто-то хрюкает. |
 | deep_aether | Глубины Эфира | 193 |  | ingredients, pickup, look_player | Под островом виден ещё один, ниже. |
 | deep_aether_storm | Буревые подземелья | 26 |  | ingredients, pickup, look_player | Над нижними островами всегда гремит. Почему? |
-| interceptor | Перехватчик | 1 |  | ingredients, look_player | Ракета летит быстрее стрелы. Чем её достать? |
 
-## Стадия 4 «Понимание» — 91
+## Стадия 4 «Понимание» — 92
 
 | id | Название | Предметов | Мобы | Как изучить | Подсказка |
 |---|---|---|---|---|---|
@@ -373,6 +372,7 @@
 | cgs_explosives | Гранаты и ракеты | 6 |  | ingredients, look_player | Если порох запереть в железо и бросить? |
 | viva_shield_heavy | Большие щиты | 2 |  | ingredients, look | Малый щит уже не накрывает весь дом. |
 | dragonworks_shells | Драконьи снаряды | 9 |  | ingredients, look_player | Кровь дракона обжигает даже в склянке. А если зарядить её в ствол? |
+| interceptor | Перехватчик | 1 |  | ingredients, look_player | Ракета летит быстрее стрелы. Чем её достать? |
 
 ## Стадия 5 «Озарение» — 18
 
