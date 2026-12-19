@@ -48,7 +48,11 @@ public final class ZhivaDialogHud {
         QUEUE.add(new Line(occasion, text));
     }
 
+    /** Одна картинка на все поводы и оба облика (временная, от Батыра); файла нет — портреты по поводам. */
+    private static final ResourceLocation ALL = ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "textures/gui/zhiva/all.png");
+
     static ResourceLocation portrait(String look, String occasion) {
+        if (Minecraft.getInstance().getResourceManager().getResource(ALL).isPresent()) return ALL;
         ResourceLocation rl = ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "textures/gui/zhiva/" + look + "/" + occasion + ".png");
         if (Minecraft.getInstance().getResourceManager().getResource(rl).isPresent()) return rl;
         return ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "textures/gui/zhiva/" + look + "/neutral.png");

@@ -290,6 +290,8 @@ OneDrive больше не рабочая). Рядом в OneDrive остали�
 - Окно реплик Живы (визуальная новелла): пакет `ZhivaNetwork.Dialog(повод, текст)`, клиент `client/ZhivaDialogHud`
   (сверху экрана, печать по буквам, не ловит ввод; клиентский конфиг `zhivaDialog.*`). Портреты
   `textures/gui/zhiva/<before|after>/<повод>.png` (сейчас заглушки `art/zhiva/make_portraits.py`), нет повода → neutral.
+  С 19.12 все поводы и оба облика закрывает одна картинка Батыра `textures/gui/zhiva/all.png` (в git нет, готовит `art/zhiva/make_all.ps1`);
+  убрать файл — вернутся портреты по поводам.
   Сцена: `-PvivaDevAction=zhiva -PvivaDevShots=150,250,350`.
 - Магазин (`shop/`, задача 19, п. 5): `/viva shop place [<x y z> <сторона>] | remove | list` — ряд
   `numismatics:creative_vendor` (бесконечный запас). Товары — конфиг `shop.entries` (`sell|buy|предмет|штук|шпор|сделок в
