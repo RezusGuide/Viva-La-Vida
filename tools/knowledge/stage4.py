@@ -24,15 +24,15 @@ def build(b, S):
                    "create:brass_ladder", "create:brass_scaffolding", "create:brass_door", "create:brass_table_cloth", "create:brass_casing",
                    "create:brass_encased_*", "createcasing:*brass*", "createdeco:*brass*", "dndecor:*brass*", "createmoregirder:brass_*",
                    "bellsandwhistles:brass_*", "bits_n_bobs:brass_*", "suppsquared:brass_lantern", "create:brass_hand"], ANY,
-      ("Латунь", "Медь и цинк, сплавленные жаром горелки ифрита. Из латуни — всё точное: механизмы, трубы, датчики.",
+      ("Латунь", "Медь и цинк, сплавленные жаром горелки всполоха. Из латуни — всё точное: механизмы, трубы, датчики.",
        "Медь и цинк в чаше. Но обычного огня мало."),
       ("Brass", "Copper and zinc fused by the heat of a blaze burner. Everything precise is made of brass: mechanisms, tubes, sensors.",
        "Copper and zinc in a basin. But ordinary fire is not enough."))
     k("blaze_burner", S, ["create:blaze_burner", "create:empty_blaze_burner", "create:blaze_cake", "create:blaze_cake_base"], ANY,
-      ("Горелка ифрита", "Пойманный ифрит греет чашу. Покорми его тортом — пламя станет синим и жарче.",
-       "Двадцать стержней ифрита. А если поймать живого?"),
-      ("Blaze Burner", "A captured blaze heats the basin. Feed it cake and the flame turns blue and hotter.",
-       "Twenty blaze rods. What if you catch a living one?"))
+      ("Горелка всполоха", "Пойманный всполох греет чашу. Покорми его тортом, и пламя станет синим и жарче.",
+       "Огненный стержень ещё тёплый. А если поймать живого?"),
+      ("Blaze Burner", "A captured blaze heats the basin. Feed it cake, and the flame turns blue and hotter.",
+       "The blaze rod is still warm. What if you catch a living one?"))
     k("steam_engine", S, ["create:steam_engine", "create:steam_whistle", "create:flywheel", "dndecor:*_flywheel",
                           "bits_n_bobs:flywheel_bearing"], BLOCK,
       ("Паровой двигатель", "Бак над горелкой кипит, пар толкает поршень — силы как у десятка колёс.",
@@ -101,7 +101,7 @@ def build(b, S):
       ("Brass Gadgets", "An extendo grip, a wand of symmetry, a remote, a potato cannon and the creator's sword.",
        "Your hand cannot reach the top shelf. What if you lengthen it?"))
     k("liquid_enchanting", S, ["create_enchantment_industry:*"], BLOCK,
-      ("Зачарование машиной", "Горелка ифрита с книгой зачаровывает вещи на ленте, принтер копирует книги.",
+      ("Зачарование машиной", "Горелка всполоха с книгой зачаровывает вещи на ленте, принтер копирует книги.",
        "Опыт в баке есть. Может ли машина сама вложить его в меч?"),
       ("Machine Enchanting", "A blaze burner with a book enchants items on a belt, a printer copies books.",
        "There is experience in the tank. Can a machine put it into a sword by itself?"),
@@ -131,8 +131,10 @@ def build(b, S):
       ("Conductor", "A copper toy in a cap drives the train and opens doors when you blow the whistle.", "You have a train, but no driver."),
       entities=["railways:conductor"])
     k("hypertube", S, ["create_hypertube:*"], BLOCK,
-      ("Гипертруба", "Прозрачная труба несёт игрока по базе быстрее любой вагонетки.", "От склада до мастерской идти слишком долго."),
-      ("Hypertube", "A clear tube carries a player across the base faster than any minecart.", "Walking from the store to the workshop takes too long."))
+      ("Гипертруба", "Прозрачная труба несёт тебя по базе быстрее любой вагонетки. Шапку лучше придержать.",
+       "От склада до мастерской идти слишком долго."),
+      ("Hypertube", "A clear tube carries you across the base faster than any minecart. Better hold on to your hat.",
+       "Walking from the store to the workshop takes too long."))
     # ===== в воздух: Aeronautics и Simulated =====
     k("levitite", S, ["aeronautics:levitite", "aeronautics:pearlescent_levitite", "aeronautics:levitite_blend_bucket",
                       "aeronautics:end_stone_powder", "hotstuff:redstone_levitite", "create_dragons_plus:levitite_fragile_fluid_tank"], ANY,
@@ -231,10 +233,10 @@ def build(b, S):
       ("Platinum", "A heat-proof metal from the depths: it makes tanks and engines that withstand the heat.",
        "Deep underground — a dull white ore."))
     k("propulsion", S, ["createpropulsion:*"], CRAFT,
-      ("Create: Propulsion", "Жидкостные и твердотопливные двигатели, крылья, лидар и клей для целых машин.",
-       "Нужен двигатель, который не боится жара."),
-      ("Create: Propulsion", "Liquid and solid fuel thrusters, wings, a lidar and glue for whole machines.",
-       "You need an engine that does not fear heat."),
+      ("Реактивная тяга", "Двигатели на твёрдом и жидком топливе, крылья и лидар. Корабль больше не спрашивает разрешения у ветра.",
+       "Винт шумит и еле тянет. Кораблю нужна сила побольше."),
+      ("Jet Thrust", "Engines on solid and liquid fuel, wings and a lidar. The ship no longer asks the wind for permission.",
+       "The propeller is loud and barely pulls. The ship needs more force."),
       exclude=("createpropulsion:creative_*", "createpropulsion:ion_thruster", "createpropulsion:vector_thruster",
                # устаревшие адаптеры наклона: в 2.1 без текстуры (чёрно-фиолетовые), их заменили новые — решение 16.12
                "createpropulsion:tilt_adapter", "createpropulsion:advanced_tilt_adapter"))
@@ -263,8 +265,10 @@ def build(b, S):
       ("Cables and Hoses", "Cable buses, hoses and chains between ships: signal, items and fluid on the move.",
        "Two ships side by side, but each lives on its own."))
     k("synaxis", S, ["synaxis:*"], CRAFT,
-      ("Схемы Synaxis", "Логика без красной пыли: блоки-функции, ПИД-регулятор, моторы суставов.", "Сигнал нужен умнее, чем «вкл/выкл»."),
-      ("Synaxis Circuits", "Logic without redstone dust: function blocks, a PID controller, joint motors.", "You need a smarter signal than on/off."))
+      ("Думающие схемы", "Машина получает рассудок: сама считает, сравнивает и держит равновесие, и всё это без красной пыли.",
+       "Сигнал знает только «да» и «нет». А машине нужно «чуть-чуть»."),
+      ("Thinking Circuits", "The machine gets a mind: it counts, compares and keeps its balance, all without red dust.",
+       "A signal knows only “yes” and “no”. The machine needs “a little”."))
     k("structure_tools", S, ["create_aeronautics_toolgun:*", "buildinggadgets2:*"], CRAFT,
       ("Строительные гаджеты", "Магнитная пушка носит постройки, гаджеты строят, копируют и разбирают по шаблону.",
        "Палочка ставит ряд. А если нужен целый этаж?"),
@@ -309,9 +313,10 @@ def build(b, S):
       ("Engineer's Gear", "Copper, zinc and brass tools, an exoskeleton and a jetpack.", "An ordinary pack does not fly."),
       exclude=("create_sa:netherite_*",))
     k("sa_machines", S, ["create_sa:*"], CRAFT,
-      ("Create: Stuff & Additions", "Дрон, огнемёт, тепловой и гидравлический двигатели, баки и магниты.", "Не хватает мелочей, которые сделают жизнь проще."),
-      ("Create: Stuff & Additions", "A drone, a flamethrower, heat and hydraulic engines, tanks and magnets.",
-       "You lack the small things that make life easier."),
+      ("Механика в дорогу", "Дрон, ручной бур, огнемёт, крюк из венчика. То, что стояло в мастерской, теперь помещается в руках.",
+       "Машина хороша, только с места не сдвинется. А если сделать её поменьше?"),
+      ("Machines to Go", "A drone, a hand drill, a flamethrower, a hook made from a whisk. What used to fill the workshop now fits in your hands.",
+       "The machine is good, but it will not budge. What if you made it smaller?"),
       exclude=("create_sa:creative_*", "create_sa:netherite_*"))
     k("air_tank", S, ["sophisticatedairtank:*"], CRAFT,
       ("Баллон за спиной", "Рюкзак со сжатым воздухом для ранца и водолазного шлема.", "Воздуха в баллоне хватает ненадолго."),
@@ -378,8 +383,10 @@ def build(b, S):
       ("Computers", "A computer, a monitor, a modem and a turtle robot: a program runs the factory.", "There are too many signals now. Who counts them?"),
       exclude=("computercraft:computer_command", "computercraft:*creative*"))
     k("numismatics", S, ["numismatics:*"], CRAFT,
-      ("Монеты и банк", "Торговый автомат, банкомат и карта игрока: монеты работают без тебя.", "Обмен вещь на вещь неудобен."),
-      ("Coins and Bank", "A vending machine, a bank terminal and a player card: coins work without you.", "Trading thing for thing is awkward."),
+      ("Своя лавка и банк", "Автомат торгует, банкомат хранит, карта помнит счёт. Монеты работают, пока ты спишь.",
+       "Чтобы продать одну вещь, приходится весь день стоять рядом."),
+      ("Your Own Shop and Bank", "The vendor sells, the bank terminal keeps, the card remembers the balance. Your coins work while you sleep.",
+       "To sell a single thing you have to stand beside it all day."),
       exclude=("numismatics:creative_*", "numismatics:spur", "numismatics:bevel", "numismatics:sprocket", "numismatics:cog",
                "numismatics:crown", "numismatics:sun"))
     k("radios", S, ["simpleradio:*"], CRAFT,
@@ -394,16 +401,16 @@ def build(b, S):
                            "chromeware:blood_syringe", "chromeware:*immunosuppressant*", "chromeware:neofiber", "chromeware:chitin",
                            "chromeware:mechatronic_core", "chromeware:bioconductor", "chromeware:severed_limb", "chromeware:body"], BLOCK,
       ("Кушетка имплантов", "Кушетка рипердока и подавители отторжения: тело принимает металл.",
-       "У тебя в голове уже есть один имплант. Можно ли поставить ещё?"),
+       "Кресло, лампа, тонкие лезвия. Кому-то здесь уже меняли глаза."),
       ("Implant Chair", "A ripperdoc's chair and rejection suppressants: the body accepts metal.",
-       "You already have one implant in your head. Can you install another?"),
+       "A chair, a lamp, thin blades. Someone has had their eyes changed here."),
       entities=["chromeware:surgery_seat"])
     k("cyber_optics", S, ["chromeware:kiroshi_*", "chromeware:clairvoyant", "chromeware:deep_field_visual_interface",
                           "chromeware:visual_cortex_support", "chromeware:trajectory_analysis", "chromeware:threat_evac",
                           "chromeware:atomic_sensors", "chromeware:biomonitor"], CRAFT,
-      ("Оптика", "Глаза Kiroshi приближают, подсвечивают врагов и видят сквозь дым. Жива тоже смотрит через них.",
+      ("Оптика", "Глаза Kiroshi приближают, подсвечивают врагов и видят сквозь дым. Иногда кажется, что через них смотришь не только ты.",
        "Глаз видит не всё. А если заменить его?"),
-      ("Optics", "Kiroshi eyes zoom, highlight enemies and see through smoke. Zhiva looks through them too.",
+      ("Optics", "Kiroshi eyes zoom, highlight enemies and see through smoke. Sometimes it feels as if you are not the only one looking through them.",
        "The eye does not see everything. What if you replace it?"))
     k("cyber_limbs", S, ["chromeware:cyber_*", "chromeware:mantis_*", "chromeware:gorilla_*", "chromeware:lynx_*", "chromeware:monowire*",
                          "chromeware:projectile_launch_system", "chromeware:pls_shotgun", "chromeware:chest_machine_gun",
@@ -456,9 +463,9 @@ def build(b, S):
     # ===== заражение (Spore) =====
     k("infection", S, ["spore:remains", "spore:wall_remains", "spore:rotten_scraps", "spore:mutated_fiber", "spore:decayed_limbs",
                        "spore:decayed_torso", "spore:cooked_torso"], MOB,
-      ("Заражение", "Грибница забирает людей и зверей, и они встают снова — уже не собой. Огонь её не берёт.",
+      ("Заражение", "Грибница забирает людей и зверей, и они встают снова, уже не собой. Они не злятся. Они зовут к себе.",
        "Человек вдалеке идёт неровно, будто его ведут."),
-      ("Infection", "The mycelium takes people and beasts, and they rise again — no longer themselves. Fire does not stop it.",
+      ("Infection", "The mycelium takes people and beasts, and they rise again, no longer themselves. They are not angry. They are calling you in.",
        "A person in the distance walks unevenly, as if being led."),
       entities=[f"spore:{e}" for e in SPORE_MOBS])
     k("evolved", S, ["spore:claw", "spore:claw_fragment", "spore:fang", "spore:spine", "spore:spine_fragment", "spore:tendons",

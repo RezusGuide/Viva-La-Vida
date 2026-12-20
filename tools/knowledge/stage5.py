@@ -89,9 +89,9 @@ def build(b, S):
     k("northstar_life_support", S, [N + "*space_suit*", N + "oxygen_*", N + "temperature_regulator", N + "atmospheric_concentrator",
                                     N + "electrolysis_machine", N + "*_bucket", N + "solar_panel", N + "combustion_engine", N + "ice_box",
                                     N + "large_fan", N + "fan_blade", N + "durable_fabric"], BLOCK,
-      ("Жизнь вне Земли", "Скафандр, кислород и тепло. Без них на Луне не прожить и минуты: там нет воздуха, а холод режет.",
+      ("Жизнь за краем неба", "Скафандр, кислород и тепло. Без них на Луне не прожить и минуты: там нет воздуха, а холод режет.",
        "За краем неба нечем дышать. Как взять воздух с собой?"),
-      ("Life Beyond Earth", "A space suit, oxygen and warmth. Without them you cannot last a minute on the Moon: there is no air, and the cold cuts.",
+      ("Life Past the Sky", "A space suit, oxygen and warmth. Without them you cannot last a minute on the Moon: there is no air, and the cold cuts.",
        "Past the edge of the sky there is nothing to breathe. How do you take air with you?"))
     k("northstar_planets", S, [N + "titanium_*", N + "tungsten_*", N + "martian_steel_*", N + "raw_*", N + "*_ore", N + "martian_*",
                                N + "lunar_sapphire_*", N + "polished_*", N + "moon_*", N + "mars_*", N + "venus_*", N + "mercury_*",
@@ -104,7 +104,7 @@ def build(b, S):
       exclude=(N + "*_spawn_egg", N + "*_bucket", N + "martian_steel_space_suit_*"))
     k("cnbridge", S, ["cnbridge:dimensional_drive", "cnbridge:telemetry_reader", "cnbridge:altitude_sensor", "cnbridge:gyroscope",
                       "cnbridge:thruster"], BLOCK,
-      ("Корабль за край неба", "Измерительный двигатель переносит целый корабль Aeronautics в космос Northstar и обратно, "
-       "гироскоп и датчики держат его ровно.", "Дирижабль упирается в потолок неба. А если пробить?"),
-      ("Ship Past the Sky", "The dimensional drive carries a whole Aeronautics ship into Northstar's space and back; "
-       "the gyroscope and sensors keep it level.", "The airship hits the ceiling of the sky. What if you break through?"))
+      ("Корабль за край неба", "Привод переносит за край неба весь корабль, с палубой, печкой и теми, кто на борту. Гироскоп держит его ровно.",
+       "Дирижабль упирается в потолок неба. А если пробить?"),
+      ("Ship Past the Sky", "The drive carries the whole ship past the edge of the sky, with its deck, its furnace and everyone aboard. A gyroscope keeps it level.",
+       "The airship hits the ceiling of the sky. What if you break through?"))

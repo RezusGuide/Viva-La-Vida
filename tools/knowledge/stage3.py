@@ -146,7 +146,7 @@ def build(b, S):
     # ===== Create: красный камень и упаковка =====
     k("rose_quartz", S, ["create:rose_quartz", "create:polished_rose_quartz", "create:rose_quartz_block", "create:rose_quartz_lamp",
                          "create:rose_quartz_tiles", "extra_gauges:rose_quartz_port"], CRAFT,
-      ("Розовый кварц", "Кварц, пропитанный красным камнем: проводит сигнал без пыли.",
+      ("Розовый кварц", "Кварц, пропитанный красной пылью: проводит сигнал сам.",
        "Кварц и много красной пыли. Что, если соединить?"),
       ("Rose Quartz", "Quartz soaked in redstone: it carries a signal without dust.", "Quartz and a lot of red dust. What if you combine them?"))
     k("create_redstone", S, ["create:redstone_link", "create:analog_lever", "create:powered_latch", "create:powered_toggle_latch",
@@ -244,9 +244,10 @@ def build(b, S):
       ("Copycat Blocks", "Place one, put any block into it, and it takes on that block's look.", "You need a copper slab, and there is no such thing."),
       exclude=("copycats:copycat_shaft", "copycats:copycat_cogwheel", "copycats:copycat_large_cogwheel", "copycats:copycat_fluid_pipe"))
     k("connected_extras", S, ["create_connected:*"], CRAFT,
-      ("Create: Connected", "Батарея вращения, тормоз, перекрёстный вал и мелкие механизмы, которых не хватало.",
-       "Механизму не хватает одной детали."),
-      ("Create: Connected", "A kinetic battery, a brake, a cross connector and small machines that were missing.", "The machine lacks one part."),
+      ("Запас вращения", "Батарея копит вращение впрок, муфты пускают его, когда нужно, а коробка раздаёт сразу на шесть сторон.",
+       "Колесо встало, и всё встало. Вот бы отложить немного вращения."),
+      ("Stored Rotation", "A battery saves rotation for later, clutches let it through when needed, and a gearbox sends it six ways at once.",
+       "The wheel stopped, and everything stopped. If only you could put some rotation aside."),
       exclude=("create_connected:*fan*catalyst", "create_connected:fan_*_catalyst*", "create_connected:brass_*", "create_connected:control_chip", "create_connected:dashboard",
                "create_connected:creative_*", "create_connected:inventory_access_port", "create_connected:kinetic_bridge",
                "create_connected:overstress_clutch", "create_connected:vertical_brass_gearbox", "create_connected:inventory_bridge", "create_connected:redstone_link_wildcard", "create_connected:sequenced_pulse_generator"))
@@ -298,14 +299,14 @@ def build(b, S):
       ("The Ender Dragon", "The mistress of the End, fed by crystals on the towers. Her breath is bottled.", "A huge shadow circles over the island."),
       entities=["ender_dragon"])
     k("wither", S, ["nether_star"], ANY,
-      ("Иссушитель", "Три черепа на песке душ будят чудовище, которое ломает всё вокруг. Его звезда горит вечно.",
+      ("Визер", "Три черепа на песке душ будят чудовище, которое ломает всё вокруг. Его звезда горит вечно.",
        "Три чёрных черепа. Что будет, если их сложить?"),
       ("The Wither", "Three skulls on soul sand wake a monster that breaks everything around. Its star burns forever.",
        "Three black skulls. What happens if you put them together?"),
       entities=["wither"])
     k("beacon", S, ["beacon"], BLOCK,
-      ("Маяк", "Звезда Незера над пирамидой из металла: сила для всех рядом.", "Звезда иссушителя ещё светится. Что она может?"),
-      ("Beacon", "A Nether star above a metal pyramid: power for everyone nearby.", "The wither's star still glows. What can it do?"))
+      ("Маяк", "Звезда Незера над пирамидой из металла: сила для всех рядом.", "Звезда Незера ещё светится. Что она может?"),
+      ("Beacon", "A Nether star above a metal pyramid: power for everyone nearby.", "The Nether star still glows. What can it do?"))
     k("conduit", S, ["conduit", "heart_of_the_sea", "nautilus_shell"], ANY,
       ("Морской проводник", "Сердце моря в раковинах: под водой дышится и видится, а стражи слабеют.",
        "В сундуке на дне — сердце, которое бьётся."),
@@ -343,9 +344,9 @@ def build(b, S):
       entities=[AM + "void_worm", AM + "void_portal"])
     k("am_end", S, [AM + "enderiophage_rocket", AM + "ender_residue", AM + "cosmic_cod", AM + "endolocator",
                     AM + "chorus_on_a_stick"], MOB,
-      ("Жизнь Края", "Призрачный скат, фаг Края, космический треска, космозев и мимикуб, копирующий твоё оружие.",
+      ("Жизнь Края", "Здесь тоже живут: прозрачный скат, космическая треска, космозев. А мимикуб покажет тебе твоё же оружие.",
        "Над островами Края проплыл прозрачный скат."),
-      ("Life of the End", "A spectre ray, the enderiophage, cosmic cod, the cosmaw and a mimicube that copies your weapon.",
+      ("Life of the End", "Something lives here too: a see-through ray, cosmic cod, the cosmaw. And the mimicube will show you your own weapon.",
        "A transparent ray swam over the End islands."),
       entities=[AM + "spectre", AM + "enderiophage", AM + "cosmic_cod", AM + "cosmaw", AM + "endergrade", AM + "mimicube"])
     # --- Alex's Caves: пять подземных миров (токсичные пещеры — стадия 4) ---

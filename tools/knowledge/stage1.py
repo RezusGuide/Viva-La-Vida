@@ -93,9 +93,9 @@ def build(b, S):
       ("Leather Armor", "It protects a little and can be dyed any color.", "Leather protected the cow. Will it protect you?"))
     k("archery", S, ["bow", "arrow"],
       recipe("minecraft:bow") + take("minecraft:bow") + [{"type": "look_player"}],
-      ("Лук и стрелы", "Нить, палки, кремень и перо: бить издалека, пока враг не подошёл.",
+      ("Лук и стрелы", "Нить, палка, кремень и перо. Теперь страшное может и не дойти до тебя.",
        "Зачем подпускать врага, если можно ударить издалека?"),
-      ("Bow and Arrows", "String, sticks, flint and a feather: strike from afar before the enemy comes close.",
+      ("Bow and Arrows", "String, a stick, flint and a feather. Now the frightening thing may never reach you.",
        "Why let the enemy close in if you can strike from afar?"))
     k("fishing", S, ["fishing_rod"],
       recipe("minecraft:fishing_rod") + take("minecraft:fishing_rod") + [{"type": "look_player"}],
@@ -104,18 +104,18 @@ def build(b, S):
     k("writing", S, ["paper", "book", "writable_book"]
       + ["bookshelf", "chiseled_bookshelf", "lectern"],
       recipe("minecraft:paper") + take("minecraft:paper", "minecraft:book", "minecraft:writable_book") + [{"type": "look_player"}],
-      ("Письмо", "Бумага из тростника, книга, перо и чернила: память, которая не забывает. Полки и аналой держат книги на виду.",
-       "Тростник у воды тонкий и ровный. Что из него можно разгладить?"),
-      ("Writing", "Paper from cane, a book, a quill and ink: a memory that does not forget. Shelves and a lectern keep books in sight.",
-       "The cane by the water is thin and even. What could you flatten from it?"))
+      ("Письмо", "Бумага, перо, чернила. Что узнал один, прочтут остальные. А полка помнит и то, что забудете вы.",
+       "Тростник у воды тонкий и ровный. Что выйдет, если его разгладить?"),
+      ("Writing", "Paper, a quill, ink. What one of you learns, the rest can read. And a shelf remembers what you forget.",
+       "The cane by the water is thin and even. What comes of it if you press it flat?"))
     k("lead", S, ["lead"], ANY,
       ("Поводок", "Нить и слизь: зверь пойдёт за тобой куда угодно.", "Как привести овцу домой, если она не хочет идти?"),
       ("Lead", "String and slime: an animal will follow you anywhere.", "How do you bring a sheep home if it does not want to come?"))
     k("village_crafts", S, ["loom", "fletching_table", "cartography_table"],
       recipe("minecraft:loom", "minecraft:cartography_table") + [{"type": "look"}],
-      ("Ремёсла деревни", "Ткацкий станок, стол лучника и стол картографа: так работают жители.",
+      ("Ремёсла деревни", "Ткацкий станок, стол лучника, стол картографа. Посмотри, кто за каким стоит, и поймёшь деревню.",
        "В деревнях у каждого своё дело. Чем они работают?"),
-      ("Village Crafts", "The loom, fletching table and cartography table: this is how villagers work.",
+      ("Village Crafts", "A loom, a fletching table, a cartography table. See who stands at which, and you will understand the village.",
        "In villages everyone has a trade. What do they work with?"))
     # --- еда ---
     k("bread", S, ["bread", "cookie", "pumpkin_pie"],
@@ -154,8 +154,10 @@ def build(b, S):
       ("Spider", "It climbs walls and sees in the dark. Its thread is for bows and rods.", "Something rustles on the wall, eyes glowing."),
       entities=["spider", "cave_spider"])
     k("creeper", S, ["gunpowder"], MOB,
-      ("Крипер", "Тихо подходит и взрывается. Из него — порох.", "Шипение за спиной. Беги."),
-      ("Creeper", "It sneaks up and explodes. Gunpowder comes from it.", "A hiss behind you. Run."), entities=["creeper"])
+      ("Крипер", "Подходит тихо, уходит громко. После него остаётся порох.",
+       "Шипение за спиной. Беги."),
+      ("Creeper", "It comes quietly and leaves loudly. What it leaves behind is gunpowder.",
+       "A hiss behind you. Run."), entities=["creeper"])
     k("enderman", S, ["ender_pearl"], MOB,
       ("Эндермен", "Высокий, тёмный, переносит блоки. Не смотри ему в глаза. Жемчужина переносит того, кто её бросил.",
        "Высокая тень на краю леса. Почему так тревожно на неё смотреть?"),
@@ -168,7 +170,7 @@ def build(b, S):
     # --- ты здесь не случайно ---
     k("crash_site", S, ["vivacore:cryo_capsule", "vivacore:dead_console", "vivacore:hull_panel", "vivacore:cable_bundle",
                         "vivacore:emergency_light", "vivacore:emergency_light_red"], FIND,
-      ("Отсек", "Обломки корабля, в котором ты очнулся. На панелях — знак ОРИОНа. Капсула держала тебя во сне, пока корабль падал.",
-       "Ты очнулся среди обломков. Осмотрись внимательнее."),
-      ("The Compartment", "The wreck of the ship you woke up in. ORION's sign is on every panel. The capsule kept you asleep while the ship fell.",
-       "You woke up among the wreckage. Look around more carefully."))
+      ("Отсек", "Обломки, в которых открылись капсулы. На каждой панели один и тот же знак: семь точек, как созвездие. Снаружи тихо.",
+       "Вокруг обломки. Осмотрись, прежде чем уйти."),
+      ("The Bay", "The wreckage where the capsules opened. Every panel bears the same sign: seven dots, like a constellation. It is quiet outside.",
+       "There is wreckage all around. Look about before you leave."))

@@ -80,3 +80,4 @@
   - 3: «Знаешь… я стала узнавать тебя по шагам. Раньше я их просто считала.» / “You know… I have come to know you by your steps. I used to only count them.”
   - 4: «Когда тебе страшно, ты напеваешь. Не переставай, мне помогает.» / “You hum when you are scared. Do not stop. It helps me.”
   - 5: «Если однажды ты узнаешь обо мне что-то плохое, вспомни сперва, как мы разжигали первый костёр.» / “If one day you learn something bad about me, first remember how we lit that first fire.” (до правды)
+- `zhiva.bond.level_up.5.after` (уровень 5 взят уже после правды, сейчас Жива молчит): «Самое плохое обо мне ты уже знаешь. И всё равно отвечаешь, когда я говорю.» / “You already know the worst about me. And still you answer when I speak.”

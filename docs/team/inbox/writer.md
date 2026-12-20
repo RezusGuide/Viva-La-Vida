@@ -12,7 +12,7 @@
 - [x] 2026-12-19 от Кодера: `vivacore.elder.magic.early|orders|hint|given|known` — окно старосты — староста — 1 / 2+ — о знаках рано / помоги ещё (`%s` — сколько просьб) / подойди, научу / обучение / уже умеешь.
 - [x] 2026-12-19 от Кодера: `vivacore.magic.silent` — над хотбаром — рассказчик — любая — без знания колдовать нельзя, учит староста.
 - [x] 2026-12-19 от Кодера: `vivacore.knowledge.elder_only` — над хотбаром — рассказчик — 2+ — это знание не записать в кристалл и не прочесть.
-- [ ] 2026-12-19 от Кодера: `vivacore.knowledge.druzhba_eto_magiya`, `….text`, `….hint` — Летопись — 2 — «Дружба — это магия»; название задал Батыр. Источник — `tools/knowledge/stage2.py`.
+- [x] 2026-12-19 от Кодера: `vivacore.knowledge.druzhba_eto_magiya`, `….text`, `….hint` — Летопись — 2 — «Дружба — это магия»; название задал Батыр. Источник — `tools/knowledge/stage2.py`.
 - [x] 2026-12-19 от Кодера: `vivacore.journal.entry.tale_1…5` и `….text` — журнал и окно старосты — староста — стадии 1, 1, 2, 3, 4 — звезда упала; спящие; почему у каждого свой кот; железные звери; почему не смотрим вверх. Источник — `tools/journal/entries.py`.
 - [x] 2026-12-19 от Кодера: `vivacore.companion.react.village.lead|arrive|elder.<1–3>` — пузырь кота — кот игрока — 1 — веду в деревню / пришли / староста заговорил с тобой.
 - [x] 2026-12-19 от Кодера: `vivacore.village.mark|arrived|unknown|where`, `vivacore.tablet.village*`, `vivacore.tablet.side.*` — чат и первая страница Летописи — рассказчик — 1 — метка «Деревня», где она, дошёл. `%1$s`…`%4$s` — расстояние, сторона, координаты.
@@ -30,15 +30,15 @@
 - [x] 2026-12-19 от Кодера: `vivacore.project.zhiva.*` — окно Живы — Жива — 4 — её слова после каждой фазы; `start` — прощание с землёй.
 - [x] 2026-12-19 от Кодера: `vivacore.companion.react.project.*` — пузырь кота — кот — 4 — фазы и пуск глазами кота.
 - [x] 2026-12-19 от Кодера: `vivacore.schematic.vlv_shelter` — название чертежа-награды — рассказчик — 1 — навес у дороги. Остальные `vivacore.schematic.*`, `vivacore.event.command.*`, `vivacore.orders.command.*`, `vivacore.project.command.*`, `vivacore.journal.command.*` — ответы оператору, низкий приоритет.
-- [ ] 2026-12-19 от Кодера: `vivacore.knowledge.numismatics.text` — Летопись — 4 — изменён смысл: монеты и магазин теперь открыты с 1-й стадии, знание даёт свой автомат, банкомат и карту.
+- [x] 2026-12-19 от Кодера: `vivacore.knowledge.numismatics.text` — Летопись — 4 — изменён смысл: монеты и магазин теперь открыты с 1-й стадии, знание даёт свой автомат, банкомат и карту.
 
 ## Г1, часть А: новая система знаний стадий 1–2 в main
 
-- [ ] 2026-12-20 от Геймдизайнера: `vivacore.knowledge.<id>`, `.text`, `.hint` — Летопись — рассказчик — стадия 1 (`writing`) и 2 (`iron_tools`, `iron_armor`, `golden_gear`, `diamond_tools`, `blast_furnace`, `navigation`, `mechanisms`, `explosives`, `nether_quartz`, `backpack`, `backpack_upgrades`, `storage_upgrades`, `sup_containers`, `storage_basic`, `cutting_board`, `skillet`, `cooking_pot`, `fd_crops`, `co_gear`, `sleeping_bags`, `livestock_tools`) — знания вобрали соседей, название и описание написаны заново, это черновики. Что вошло в каждое: `docs/knowledge/a-list.md`. Подсказка должна вести к главному предмету группы, остальное придёт с ним
-- [ ] 2026-12-20 от Геймдизайнера: тексты остальных знаний стадий 1–2 можно править (`docs/lore/audit.md`, «Знания»): список стадий больше не меняется. «На Земле» из `diamond_tools` убрано. **Править в `tools/knowledge/stage1.py` и `stage2.py`, потом `python -I tools/knowledge/gen.py`**: правку прямо в lang генератор сотрёт. Стадии 3–5 ещё будут меняться (`docs/knowledge/balance-by-mod.md`)
+- [x] 2026-12-20 от Геймдизайнера: `vivacore.knowledge.<id>`, `.text`, `.hint` — Летопись — рассказчик — стадия 1 (`writing`) и 2 (`iron_tools`, `iron_armor`, `golden_gear`, `diamond_tools`, `blast_furnace`, `navigation`, `mechanisms`, `explosives`, `nether_quartz`, `backpack`, `backpack_upgrades`, `storage_upgrades`, `sup_containers`, `storage_basic`, `cutting_board`, `skillet`, `cooking_pot`, `fd_crops`, `co_gear`, `sleeping_bags`, `livestock_tools`) — знания вобрали соседей, название и описание написаны заново, это черновики. Что вошло в каждое: `docs/knowledge/a-list.md`. Подсказка должна вести к главному предмету группы, остальное придёт с ним
+- [x] 2026-12-20 от Геймдизайнера: тексты остальных знаний стадий 1–2 можно править (`docs/lore/audit.md`, «Знания»): список стадий больше не меняется. «На Земле» из `diamond_tools` убрано. **Править в `tools/knowledge/stage1.py` и `stage2.py`, потом `python -I tools/knowledge/gen.py`**: правку прямо в lang генератор сотрёт. Стадии 3–5 ещё будут меняться (`docs/knowledge/balance-by-mod.md`)
 
 ## 20.12: тексты П1 вошли в игру (0ea295c)
 
-- [ ] 2026-12-20 от Кодера: `vivacore.zhiva.bond.level_up.1` и `.6` — окно Живы — Жива — уровень близости 1 (первые знания) и 6 (последний, может быть и до, и после правды) — мой черновик: в списке Д были только уровни 2–5.
-- [ ] 2026-12-20 от Кодера: `vivacore.zhiva.bond.level` — над хотбаром — рассказчик — любая — число нового уровня, `%s` (раньше стояло в хвосте реплики).
-- [ ] 2026-12-20 от Кодера: `vivacore.event.error.village` — ответ команды оператору — служебная — цель в деревне или рядом, туда ни рейд, ни ракета не идут.
+- [x] 2026-12-20 от Кодера: `vivacore.zhiva.bond.level_up.1` и `.6` — окно Живы — Жива — уровень близости 1 (первые знания) и 6 (последний, может быть и до, и после правды) — мой черновик: в списке Д были только уровни 2–5.
+- [x] 2026-12-20 от Кодера: `vivacore.zhiva.bond.level` — над хотбаром — рассказчик — любая — число нового уровня, `%s` (раньше стояло в хвосте реплики).
+- [x] 2026-12-20 от Кодера: `vivacore.event.error.village` — ответ команды оператору — служебная — цель в деревне или рядом, туда ни рейд, ни ракета не идут.

@@ -25,54 +25,58 @@ def build(b, S):
                            "~minecraft:hanging_signs", "supplementaries:iron_gate", "suppsquared:metal_*", "suppsquared:iron_plaque"]
       + ["simplest_paxels:*_paxel"],
       recipe("minecraft:iron_pickaxe") + take("minecraft:iron_pickaxe", "minecraft:iron_axe", "minecraft:iron_shovel", "minecraft:iron_hoe", "minecraft:iron_sword") + [{"type": "look_player"}],
-      ("Железо", "Кирка берёт золото и алмазы, ножницы стригут овцу без вреда. Решётки, цепи и фонари не горят.",
-       "Слиток и пара палок. Что, если сделать как из камня?"),
-      ("Iron", "The pickaxe takes gold and diamonds, shears spare the sheep. Bars, chains and lanterns do not burn.",
-       "An ingot and a couple of sticks. What if you shape it like stone?"),
+      ("Железо", "С этого дня первым сдаётся камень: кирка берёт золото и алмаз. Ножницы стригут овцу без крови, а решётки и цепи не горят.",
+       "Слиток и пара палок. Форму ты уже знаешь по камню."),
+      ("Iron", "From today the stone gives in first: the pickaxe takes gold and diamond. Shears spare the sheep, and bars and chains never burn.",
+       "An ingot and a couple of sticks. You already know the shape from stone."),
       exclude=("simplest_paxels:netherite_paxel",))
     k("iron_armor", S, ["iron_helmet", "iron_chestplate", "iron_leggings", "iron_boots"]
       + ["shield"],
       recipe("minecraft:iron_chestplate", "minecraft:shield") + take("minecraft:iron_helmet", "minecraft:iron_chestplate", "minecraft:iron_leggings", "minecraft:iron_boots", "minecraft:shield") + [{"type": "look_player"}],
-      ("Железная броня и щит", "Тяжело носить, зато стрела уже не страшна. Щит держит удар, если успеть его поднять.",
-       "Железо можно носить на себе. И закрываться им тоже."),
-      ("Iron Armor and Shield", "Heavy to wear, but an arrow is no longer scary. A shield stops a blow if you raise it in time.",
-       "Iron can be worn. You can hide behind it, too."))
+      ("Железная броня и щит", "Тяжело, зато от стрелы остаётся вмятина, а не дыра. Щит держит удар, если успеть его поднять.",
+       "Железо рубит и копает. А если спрятаться за ним?"),
+      ("Iron Armor and Shield", "Heavy, but an arrow leaves a dent instead of a hole. A shield stops a blow if you raise it in time.",
+       "Iron cuts and digs. What if you hide behind it?"))
     k("bucket", S, ["bucket", "water_bucket", "lava_bucket", "milk_bucket", "powder_snow_bucket", "cod_bucket", "salmon_bucket",
                     "pufferfish_bucket", "tropical_fish_bucket", "axolotl_bucket", "tadpole_bucket"],
       recipe("minecraft:bucket") + take("minecraft:bucket", "minecraft:water_bucket", "minecraft:lava_bucket") + [{"type": "look_player"}],
       ("Ведро", "Три слитка — и вода, лава или молоко едут с тобой.", "Как унести воду, если в ладонях она утекает?"),
       ("Bucket", "Three ingots, and water, lava or milk travel with you.", "How do you carry water if it runs through your fingers?"))
     k("flint_and_steel", S, ["flint_and_steel"], CRAFT,
-      ("Огниво", "Железо и кремень высекают искру. Обращаться осторожно.", "Кремень и железо. Что будет, если ударить одним о другое?"),
-      ("Flint and Steel", "Iron and flint strike a spark. Handle with care.", "Flint and iron. What happens if you strike one against the other?"))
+      ("Огниво", "Железо и кремень высекают искру. Огонь теперь в кармане, и отвечаешь за него ты.",
+       "Кремень и железо. Что будет, если ударить одним о другое?"),
+      ("Flint and Steel", "Iron and flint strike a spark. Now the fire is in your pocket, and you answer for it.",
+       "Flint and iron. What happens if you strike one against the other?"))
     k("golden_gear", S, ["golden_pickaxe", "golden_axe", "golden_shovel", "golden_hoe", "golden_sword", "golden_helmet",
                          "golden_chestplate", "golden_leggings", "golden_boots", "light_weighted_pressure_plate", "clock"]
       + ["supplementaries:gold_door", "supplementaries:gold_trapdoor", "supplementaries:gold_bars", "supplementaries:gold_gate"],
       recipe("minecraft:golden_pickaxe") + take("minecraft:golden_pickaxe", "minecraft:golden_axe", "minecraft:golden_shovel", "minecraft:golden_hoe", "minecraft:golden_sword", "minecraft:golden_helmet", "minecraft:golden_chestplate", "minecraft:golden_leggings", "minecraft:golden_boots") + [{"type": "look_player"}],
-      ("Золото", "Мягкий металл: быстро копает, блестит, показывает время, но недолговечен. Золотые двери слушаются только сигнала.",
-       "Золото блестит. Годится ли оно в дело?"),
-      ("Gold", "A soft metal: it digs fast, shines and tells the time, but does not last. Golden doors obey only a signal.",
-       "Gold shines. Is it good for work?"))
+      ("Золото", "Копает быстрее всех и стирается раньше всех. Зато его уважают пиглины, по нему сверяют время, а золотая дверь слушает только сигнал.",
+       "Мягкое, яркое, тяжёлое. Годится ли оно в дело?"),
+      ("Gold", "It digs the fastest and wears out the first. But piglins respect it, clocks are made of it, and a golden door obeys only a signal.",
+       "Soft, bright, heavy. Is it any good for work?"))
     k("golden_food", S, ["golden_apple", "golden_carrot", "glistering_melon_slice"], CRAFT,
       ("Золотая еда", "Золото в еде: лечит, насыщает и нужно для зелий.", "Золото не съешь. Или всё-таки можно?"),
       ("Golden Food", "Gold in food: it heals, fills you up and is needed for potions.", "You cannot eat gold. Or can you?"))
     k("diamond_tools", S, ["diamond_pickaxe", "diamond_axe", "diamond_shovel", "diamond_hoe", "diamond_sword"]
       + ["diamond_helmet", "diamond_chestplate", "diamond_leggings", "diamond_boots"],
       recipe("minecraft:diamond_pickaxe") + take("minecraft:diamond_pickaxe", "minecraft:diamond_axe", "minecraft:diamond_shovel", "minecraft:diamond_hoe", "minecraft:diamond_sword", "minecraft:diamond_helmet", "minecraft:diamond_chestplate", "minecraft:diamond_leggings", "minecraft:diamond_boots") + [{"type": "look_player"}],
-      ("Алмаз", "Самая твёрдая кромка под этим небом: только она берёт обсидиан. Из алмаза выходит и лучшая броня.",
-       "Прозрачный камень из глубины твёрже железа."),
-      ("Diamond", "The hardest edge under this sky: only it can take obsidian. Diamond makes the best armor too.",
-       "The clear stone from the depths is harder than iron."))
+      ("Алмаз", "Самая твёрдая кромка под этим небом. Обсидиан сдаётся только ей, а в такой броне страшное становится просто неприятным.",
+       "Прозрачный камень из глубины оставляет на железе царапину."),
+      ("Diamond", "The hardest edge under this sky. Obsidian gives in only to it, and in such armor the frightening becomes merely unpleasant.",
+       "The clear stone from the depths leaves a scratch on iron."))
     k("anvil", S, ["anvil", "chipped_anvil", "damaged_anvil", "smithing_table", "grindstone"], BLOCK,
-      ("Наковальня и кузница", "Чинить, точить, переименовывать, соединять чары и улучшать снаряжение.", "Инструмент сломался. Неужели выбрасывать?"),
-      ("Anvil and Smithing", "Repair, grind, rename, combine enchantments and upgrade your gear.", "Your tool is broken. Must you throw it away?"))
+      ("Наковальня и кузница", "Чинить, точить, давать имена. Вещь, которая тебя выручила, можно не менять, а сделать лучше.",
+       "Инструмент сломался. Неужели выбрасывать?"),
+      ("Anvil and Smithing", "Repair, sharpen, give names. A thing that saved you need not be replaced: it can be made better.",
+       "Your tool is broken. Must you throw it away?"))
     k("blast_furnace", S, ["blast_furnace"]
       + ["stonecutter"],
       recipe("minecraft:blast_furnace") + [{"type": "look"}],
-      ("Плавильная печь и камнерез", "Гладкий камень и железо: руда плавится вдвое быстрее, а лезвие режет камень на ступени и плиты.",
-       "Руды много, а печь медленная."),
-      ("Blast Furnace and Stonecutter", "Smooth stone and iron: ore smelts twice as fast, and a blade cuts stone into stairs and slabs.",
-       "Lots of ore, and the furnace is slow."))
+      ("Плавильная печь и камнерез", "Жар вдвое сильнее, и руда больше не ждёт очереди. А камнерез делает из блока ступень или плиту без обломков.",
+       "Руды целая гора, а печь одна и никуда не торопится."),
+      ("Blast Furnace and Stonecutter", "Twice the heat, and ore no longer waits in line. A stonecutter turns a block into stairs or slabs with nothing wasted.",
+       "A mountain of ore, one furnace, and it is in no hurry."))
     k("crossbow", S, ["crossbow"],
       recipe("minecraft:crossbow") + take("minecraft:crossbow") + [{"type": "look_player"}],
       ("Арбалет", "Бьёт дальше и сильнее лука, а заряжается заранее.", "Лук хорош, но натягивать его в бою некогда."),
@@ -82,8 +86,10 @@ def build(b, S):
                              "target", "lever", "redstone_block", "copper_bulb", "exposed_copper_bulb", "weathered_copper_bulb",
                              "oxidized_copper_bulb", "waxed_*copper_bulb"],
       recipe("minecraft:redstone_torch") + [{"type": "look_player"}],
-      ("Красный камень", "Пыль, которая несёт сигнал: факелы, повторители, лампы, датчики.", "Красная пыль из глубины слегка светится. Что она передаёт?"),
-      ("Redstone", "A dust that carries a signal: torches, repeaters, lamps, sensors.", "The red dust from the depths glows faintly. What does it carry?"))
+      ("Редстоун", "Красная пыль передаёт сигнал. Факелы, повторители и датчики учат дом понимать тебя без рук.",
+       "Красная пыль из глубины слегка светится. Что она передаёт?"),
+      ("Redstone", "Red dust carries a signal. Torches, repeaters and sensors teach the house to understand you without hands.",
+       "The red dust from the depths glows faintly. What does it carry?"))
     k("mechanisms", S, ["piston", "sticky_piston", "observer", "dispenser", "dropper", "hopper", "tripwire_hook", "trapped_chest", "crafter"]
       + ["supplementaries:bellows", "supplementaries:pulley_block", "supplementaries:spring_launcher",
                           "supplementaries:crank", "supplementaries:cog_block", "supplementaries:relayer", "supplementaries:turn_table",
@@ -92,27 +98,29 @@ def build(b, S):
                           "supplementaries:sconce_lever", "supplementaries:slidy_block",
                           "supplementaries:wind_vane", "supplementaries:dispenser_minecart"],
       recipe("minecraft:piston", "minecraft:dispenser", "minecraft:hopper") + [{"type": "look_player"}],
-      ("Механизмы", "Поршни, раздатчики, воронки, вороты и краны: дом работает сам, стоит подать сигнал.",
+      ("Механизмы", "Поршень толкает, воронка носит, раздатчик бросает. Подай сигнал, и дом возьмётся за дела сам.",
        "Сигнал есть. Что он может толкнуть?"),
-      ("Mechanisms", "Pistons, dispensers, hoppers, cranks and faucets: the house works by itself once you give a signal.",
+      ("Mechanisms", "A piston pushes, a hopper carries, a dispenser throws. Give a signal, and the house gets to work by itself.",
        "You have a signal. What could it push?"),
       exclude=("supplementaries:dispenser_minecart",))
     k("rails", S, ["minecart", "rail", "powered_rail", "detector_rail", "activator_rail", "chest_minecart", "hopper_minecart",
                    "furnace_minecart", "supplementaries:dispenser_minecart"],
       recipe("minecraft:rail", "minecraft:powered_rail") + [{"type": "look_player"}],
-      ("Рельсы и вагонетки", "Железная дорога: люди и грузы едут сами.", "Шахта длинная, а руда тяжёлая. Как её возить?"),
-      ("Rails and Minecarts", "An iron road: people and cargo ride on their own.", "The mine is long and ore is heavy. How do you haul it?"))
+      ("Рельсы и вагонетки", "Железная дорога: руда и люди едут сами, а ноги отдыхают.",
+       "Шахта длинная, а руда тяжёлая. Как её возить?"),
+      ("Rails and Minecarts", "An iron road: ore and people ride by themselves while your legs rest.",
+       "The mine is long and ore is heavy. How do you haul it?"))
     k("explosives", S, ["tnt", "tnt_minecart"]
       + ["supplementaries:slingshot", "supplementaries:bomb", "supplementaries:bomb_blue",
                             "supplementaries:rope_arrow", "supplementaries:confetti_popper", "supplementaries:quiver"]
       + ["supplementaries:bamboo_spikes", "supplementaries:bamboo_spikes_tipped"],
       recipe("minecraft:tnt") + [{"type": "look_player"}],
-      ("Взрывчатка и ловушки", "Порох и песок разносят камень. Бомбу можно бросить, колья поставить у стены, стрелы носить в колчане.",
+      ("Взрывчатка и ловушки", "Порох открывает гору быстрее кирки. Бомбу бросают, колья ставят у стены, а фитиль проверяют дважды.",
        "Порох шипит в огне. А если его много?"),
-      ("Explosives and Traps", "Gunpowder and sand shatter stone. Throw a bomb, set spikes by the wall, carry arrows in a quiver.",
+      ("Explosives and Traps", "Gunpowder opens a mountain faster than a pickaxe. Bombs are thrown, spikes are set by the wall, and a fuse is checked twice.",
        "Gunpowder hisses in fire. What if there is a lot of it?"))
     k("tiny_redstone", S, ["tinyredstone:*"], CRAFT,
-      ("Малый красный камень", "Целая схема на одной панели: крошечные повторители, поршни и лампы.",
+      ("Малый редстоун", "Целая схема на одной панели: крошечные повторители, поршни и лампы.",
        "Схема заняла полкомнаты. Нельзя ли её сжать?"),
       ("Tiny Redstone", "A whole circuit on one panel: tiny repeaters, pistons and lamps.", "The circuit takes half a room. Can it be made smaller?"))
     # ===== путь и знание мира =====
@@ -121,9 +129,9 @@ def build(b, S):
       + ["supplementaries:altimeter", "supplementaries:globe", "supplementaries:globe_sepia",
                             "supplementaries:slice_map", "supplementaries:way_sign_*"],
       recipe("minecraft:compass") + take("minecraft:compass", "minecraft:map", "minecraft:filled_map") + [{"type": "look_player"}],
-      ("Компас и карта", "Стрелка помнит, где началась дорога, карта рисует пройденное. Есть компасы, которые ищут постройки и края.",
+      ("Компас и карта", "Стрелка помнит место, где всё началось, карта рисует пройденное. А есть компасы, которые ищут то, чего ещё никто из вас не видел.",
        "Как найти дорогу назад, если солнце скрылось?"),
-      ("Compass and Map", "The needle remembers where the road began, the map draws the way. Some compasses search for structures and lands.",
+      ("Compass and Map", "The needle remembers the place where it all began, the map draws the road behind you. And some compasses look for what none of you has seen yet.",
        "How do you find your way back if the sun is hidden?"))
     k("fireworks", S, ["firework_rocket", "firework_star"], CRAFT,
       ("Фейерверк", "Порох и бумага в небо. На празднике — огни, в полёте — толчок.", "Порох в бумажной трубке. Куда он полетит?"),
@@ -137,8 +145,10 @@ def build(b, S):
       entities=["horse", "donkey", "mule", "camel", "llama"])
     k("music", S, ["jukebox", "music_disc_*", "disc_fragment_5"],
       recipe("minecraft:jukebox") + [{"type": "pickup"}],
-      ("Музыка", "Пластинки из старых сундуков и проигрыватель: дом звучит.", "Круглая пластинка в сундуке. Как её услышать?"),
-      ("Music", "Records from old chests and a jukebox: the house plays music.", "A round disc in a chest. How do you hear it?"))
+      ("Музыка", "Старая пластинка и проигрыватель. В доме впервые звучит что-то, кроме шагов и печки.",
+       "Круглая пластинка в сундуке. Как её услышать?"),
+      ("Music", "An old record and a jukebox. For the first time the house hears something besides footsteps and the furnace.",
+       "A round disc in a chest. How do you hear it?"))
     # ===== чары и зелья =====
     k("enchanting", S, ["enchanting_table"], BLOCK,
       ("Чары", "Алмазы, обсидиан и книга: слова, вложенные в вещь, делают её сильнее. Полки вокруг стола дают силы больше.",
@@ -147,8 +157,10 @@ def build(b, S):
        "There is power in books. What if you put it into a sword?"))
     k("brewing", S, ["brewing_stand", "cauldron"],
       recipe("minecraft:brewing_stand") + [{"type": "look"}],
-      ("Зельеварение", "Котёл и стойка: огненный порошок, адская бородавка и вода становятся зельями.", "Колбы и огонь. Что сварится, если смешать странное?"),
-      ("Brewing", "A cauldron and a stand: blaze powder, nether wart and water become potions.", "Bottles and fire. What brews when you mix strange things?"))
+      ("Зельеварение", "Огненный порошок, незерский нарост и вода. Варится долго, а спасает за секунду.",
+       "Колбы и огонь. Что сварится, если смешать странное?"),
+      ("Brewing", "Blaze powder, nether wart and water. It brews for a long time and saves you in a second.",
+       "Bottles and fire. What brews when you mix strange things?"))
     # ===== дом и хозяйство =====
     k("beekeeping", S, ["beehive", "honey_bottle", "honeycomb", "honey_block", "honeycomb_block", "candle", "*_candle"],
       take("minecraft:honeycomb", "minecraft:honey_bottle") + [{"type": "look", "entity": "minecraft:bee"}, {"type": "look", "block": "minecraft:beehive"}],
@@ -165,26 +177,26 @@ def build(b, S):
                            "constructionwand:core_angel", "constructionwand:core_destruction", "simple_trowel:trowel",
                            "measurements:tape_measure"],
       recipe("constructionwand:iron_wand") + [{"type": "look_player"}],
-      ("Инструменты строителя", "Палочка ставит ряд блоков разом, мастерок кладёт случайный блок из пояса, рулетка меряет.",
+      ("Инструменты строителя", "Палочка ставит целый ряд, мастерок кладёт блоки вразнобой, рулетка меряет. Стена за минуту, а не за вечер.",
        "Ставить блоки по одному долго. Можно ли сразу ряд?"),
-      ("Builder's Tools", "A wand places a row of blocks at once, a trowel lays a random block from your hotbar, a tape measures.",
+      ("Builder's Tools", "A wand places a whole row, a trowel mixes the blocks, a tape measures. A wall in a minute instead of an evening.",
        "Placing blocks one at a time is slow. Can you place a whole row?"))
     # ===== удобный ночлег =====
     k("sleeping_bags", S, ["comforts:sleeping_bag_*"]
       + ["comforts:hammock_*", "comforts:rope_and_nail"],
       [{"type": "ingredients"}, {"type": "look_player"}],
-      ("Спальник и гамак", "В спальнике можно переночевать в походе, точка возрождения останется дома. В гамаке спят днём, до самой ночи.",
+      ("Спальник и гамак", "Спальник спасает в дороге: ночь пройдёт, а кровать дома по-прежнему ждёт тебя. В гамаке спят днём, до самой темноты.",
        "До дома далеко, а ночь близко."),
-      ("Sleeping Bag and Hammock", "A sleeping bag is for nights on the road; your respawn point stays home. A hammock is for sleeping by day.",
+      ("Sleeping Bag and Hammock", "A sleeping bag saves you on the road: the night passes, and your bed at home still waits for you. A hammock is for sleeping through the day.",
        "Home is far and night is near."))
     # ===== рюкзаки и хранилища =====
     k("backpack", S, ["sophisticatedbackpacks:backpack"]
       + ["sophisticatedbackpacks:copper_backpack", "sophisticatedbackpacks:iron_backpack",
                             "sophisticatedbackpacks:gold_backpack", "sophisticatedbackpacks:diamond_backpack"],
       recipe("sophisticatedbackpacks:backpack") + take("sophisticatedbackpacks:backpack") + [{"type": "look_player"}],
-      ("Рюкзак", "Кожа и сундук за спиной: вещи всегда с тобой. Медь, железо, золото и алмаз делают его просторнее.",
+      ("Рюкзак", "Кусочек дома, который идёт с тобой. Медь, железо, золото и алмаз делают его просторнее, а вещи внутри остаются на местах.",
        "Сундук не унесёшь. А если пришить к нему лямки?"),
-      ("Backpack", "Leather and a chest on your back: your things are always with you. Copper, iron, gold and diamond make it roomier.",
+      ("Backpack", "A small piece of home that walks with you. Copper, iron, gold and diamond make it roomier, and everything inside stays put.",
        "You cannot carry a chest. What if you sew straps on it?"))
     k("backpack_upgrades", S, ["sophisticatedbackpacks:upgrade_base", "sophisticatedbackpacks:pickup_upgrade",
                                "sophisticatedbackpacks:filter_upgrade", "sophisticatedbackpacks:magnet_upgrade",
@@ -203,9 +215,9 @@ def build(b, S):
                                         "sophisticatedbackpacks:battery_upgrade",
                                         "sophisticatedbackpacks:mob_catcher_upgrade", "sophisticatedbackpacks:stack_upgrade_*_conversion"],
       recipe("sophisticatedbackpacks:upgrade_base") + [{"type": "look_player"}],
-      ("Улучшения рюкзака", "Рюкзак сам подбирает, сортирует, кормит хозяина и плавит руду. Сложным улучшениям можно задать правила.",
+      ("Улучшения рюкзака", "Рюкзак учится: сам подбирает, раскладывает, плавит руду и кормит тебя в дороге. Самым умным можно задать правила.",
        "Рюкзак просто носит. А мог бы помогать?"),
-      ("Backpack Upgrades", "The backpack picks up, sorts, feeds its owner and smelts ore. Advanced upgrades can be given rules.",
+      ("Backpack Upgrades", "The backpack learns: it picks things up, sorts them, smelts ore and feeds you on the road. The smartest ones follow your rules.",
        "The backpack just carries. Could it help?"),
       exclude=("sophisticatedbackpacks:stack_upgrade_tier_3*", "sophisticatedbackpacks:stack_upgrade_tier_4*",
                "sophisticatedbackpacks:stack_upgrade_*_to_tier_3_conversion", "sophisticatedbackpacks:stack_upgrade_*_to_tier_4_conversion",
@@ -216,10 +228,10 @@ def build(b, S):
                            "sophisticatedstorage:paintbrush", "sophisticatedstorage:storage_tool", "sophisticatedstorage:decoration_table"]
       + ["trashcans:item_trash_can", "trashcans:liquid_trash_can"],
       recipe("sophisticatedstorage:oak_chest") + [{"type": "look"}],
-      ("Умные хранилища", "Сундуки и бочки, которые можно укреплять, красить и переносить с вещами. Урна забирает лишнее навсегда.",
-       "Сундуков много, и всё равно тесно. Нельзя ли их сделать больше?"),
-      ("Smart Storage", "Chests and barrels you can reinforce, paint and move with the things inside. A trash can takes the rest for good.",
-       "Many chests, and still cramped. Can they be made bigger?"),
+      ("Умные хранилища", "Сундук, который можно укрепить, покрасить и унести вместе с вещами. Лишнее забирает урна, и забирает навсегда.",
+       "Сундуков уже целый ряд, а места всё нет."),
+      ("Smart Storage", "A chest you can reinforce, paint and carry off with everything inside. The trash can takes the rest, and takes it for good.",
+       "A whole row of chests, and still no room."),
       exclude=("sophisticatedstorage:*shulker_box", "sophisticatedstorage:*_to_netherite_tier_upgrade", "sophisticatedstorage:limited_netherite_*",
                "sophisticatedstorage:*_to_*_tier_upgrade"))
     k("storage_network", S, ["sophisticatedstorage:controller", "sophisticatedstorage:*_storage_connector", "sophisticatedstorage:storage_link",
@@ -230,9 +242,9 @@ def build(b, S):
     k("storage_upgrades", S, ["sophisticatedstorage:*_upgrade"]
       + ["sophisticatedstorage:basic_tier_upgrade", "sophisticatedstorage:*_to_*_tier_upgrade"],
       [{"type": "ingredients"}, {"type": "look_player"}],
-      ("Улучшения хранилищ", "Сундук становится медным, железным, алмазным, и вещи остаются внутри. А ещё он сам сортирует и плавит.",
+      ("Улучшения хранилищ", "Сундук растёт вместе с домом: медный, железный, алмазный, и вещи всё это время лежат внутри. Потом он учится сортировать и плавить.",
        "Сундук полон. Неужели всё перекладывать?"),
-      ("Storage Upgrades", "A chest turns copper, iron, diamond with the things still inside. It can also sort and smelt by itself.",
+      ("Storage Upgrades", "A chest grows with the house: copper, iron, diamond, and your things stay inside all the while. Later it learns to sort and smelt.",
        "The chest is full. Must you move everything?"),
       exclude=("sophisticatedstorage:*_to_netherite_tier_upgrade", "sophisticatedstorage:infinity_upgrade",
                "sophisticatedstorage:stack_upgrade_tier_3*", "sophisticatedstorage:stack_upgrade_tier_4*",
@@ -241,30 +253,30 @@ def build(b, S):
     k("cutting_board", S, ["farmersdelight:cutting_board"]
       + ["farmersdelight:flint_knife", "farmersdelight:iron_knife", "farmersdelight:golden_knife", "farmersdelight:diamond_knife"],
       recipe("farmersdelight:cutting_board", "farmersdelight:iron_knife") + [{"type": "look"}],
-      ("Нож и доска", "Нож режет траву на солому. Положи продукт на доску и ударь ножом: кусков выйдет больше.",
-       "Топор слишком груб для кухни. И резать на весу неудобно."),
-      ("Knife and Board", "A knife cuts grass into straw. Put food on the board and strike it with a knife: you get more pieces.",
-       "An axe is too crude for the kitchen. And cutting in mid-air is awkward."))
+      ("Нож и доска", "Нож снимает с травы солому, а на доске из одного куска часто выходит два. Кухня начинается с аккуратности.",
+       "Топор слишком груб для кухни. Нужно лезвие потоньше и ровная доска."),
+      ("Knife and Board", "A knife turns grass into straw, and on a board one piece often becomes two. A kitchen begins with neatness.",
+       "An axe is too crude for a kitchen. You need a thinner blade and a flat board."))
     k("cooking_pot", S, ["farmersdelight:cooking_pot"]
       + ["farmersdelight:*_block", "farmersdelight:pie_crust", "farmersdelight:apple_pie", "farmersdelight:chocolate_pie",
                        "farmersdelight:sweet_berry_cheesecake"]
       + ["cake", "farmersdelight:cake_slice"]
       + ["pantry:*"],
       recipe("farmersdelight:cooking_pot") + [{"type": "look"}],
-      ("Котелок и застолье", "Над огнём варятся супы и рагу, сытнее любой жарки. А пироги и торт лучше делить на всех.",
-       "Сварить бы что-то сразу из пяти продуктов."),
-      ("Cooking Pot and Feasts", "Over a fire it makes soups and stews, more filling than any roast. Pies and cake are best shared.",
-       "If only you could cook five ingredients at once."))
+      ("Котелок и застолье", "Суп из котелка сытнее любой жарки. Пироги и торт ставят на стол целиком: пусть спорят, кому последний кусок.",
+       "Пять продуктов порознь просто лежат. А если вместе и на огонь?"),
+      ("Cooking Pot and Feasts", "Soup from the pot fills you better than any roast. Pies and cake go on the table whole: let them argue over the last piece.",
+       "Five ingredients apart just lie there. What if you put them together, over a fire?"))
     k("skillet", S, ["farmersdelight:skillet"]
       + ["farmersdelight:stove"]
       + ["rusticdelight:cooking_oil", "rusticdelight:batter", "rusticdelight:fried_*", "rusticdelight:calamari*",
                     "rusticdelight:cooked_calamari*", "rusticdelight:potato_slices", "rusticdelight:baked_potato_slices", "rusticdelight:potato_salad"]
       + ["rusticdelight:*pancake*"],
       recipe("farmersdelight:skillet") + [{"type": "look_player"}],
-      ("Сковорода и плита", "Сковорода жарит прямо в руке и бьёт неплохо. На плите выходят блины, кальмары и всё, что любит масло.",
-       "Жарить на костре по куску — долго."),
-      ("Skillet and Stove", "A skillet fries in your hand and hits quite hard. The stove is for pancakes, calamari and all that loves oil.",
-       "Roasting one piece at a time on a fire takes long."))
+      ("Сковорода и плита", "Жарит прямо в руке, а в беде сойдёт за оружие. На плите просторнее: блины, кальмары, картошка в масле.",
+       "На костре мясо то сырое, то уголь. Нужно железо с ручкой."),
+      ("Skillet and Stove", "It fries right in your hand, and passes for a weapon in trouble. A stove has more room: pancakes, calamari, potatoes in oil.",
+       "On a campfire meat is either raw or charcoal. You need iron with a handle."))
     k("fd_crops", S, ["farmersdelight:cabbage", "farmersdelight:cabbage_seeds", "farmersdelight:cabbage_leaf", "farmersdelight:tomato",
                       "farmersdelight:tomato_seeds", "farmersdelight:onion", "farmersdelight:rice", "farmersdelight:rice_panicle",
                       "farmersdelight:wild_*", "farmersdelight:*_colony", "farmersdelight:sandy_shrub"]
@@ -275,18 +287,18 @@ def build(b, S):
       + ["farmersdelight:organic_compost", "farmersdelight:rich_soil", "farmersdelight:rich_soil_farmland"]
       + ["supplementaries:flax", "supplementaries:flax_seeds", "supplementaries:flax_block", "supplementaries:rope"],
       [{"type": "pickup"}, {"type": "look"}],
-      ("Огород", "Капуста, помидоры, рис, перец, кофе, хлопок и лён растут дикими. Посади их у дома, на перегное растёт быстрее.",
+      ("Огород", "Капуста, рис, помидоры, кофе, хлопок, лён. Всё это росло здесь и без вас. Посади у дома, а жирная земля поторопит.",
        "В траве растёт что-то съедобное, но не пшеница."),
-      ("Vegetable Garden", "Cabbage, tomatoes, rice, peppers, coffee, cotton and flax grow wild. Plant them at home; rich soil speeds them up.",
+      ("Vegetable Garden", "Cabbage, rice, tomatoes, coffee, cotton, flax. It all grew here without you. Plant it by the house, and rich soil will hurry it along.",
        "Something edible grows in the grass, and it is not wheat."))
     # ===== Supplementaries =====
     k("sup_containers", S, ["supplementaries:sack", "supplementaries:safe", "supplementaries:jar", "supplementaries:lunch_basket",
                             "supplementaries:item_shelf", "suppsquared:sack_*"]
       + ["supplementaries:key", "supplementaries:lock_block"],
       [{"type": "ingredients"}, {"type": "look"}],
-      ("Мешки, банки, сейф", "Мешок для мелочей, банка для светлячков, корзинка с обедом. Сейф и замок откроет только свой ключ.",
+      ("Мешки, банки, сейф", "У каждой мелочи своё место: мешок, банка со светлячком, корзинка с обедом. А сейф откроет только тот, у кого ключ.",
        "Сундук велик для мелочей. А что поменьше?"),
-      ("Sacks, Jars, Safe", "A sack for small things, a jar for fireflies, a lunch basket. Only the right key opens a safe or a lock.",
+      ("Sacks, Jars, Safe", "Every small thing gets its place: a sack, a jar with a firefly, a lunch basket. And a safe opens only for whoever holds the key.",
        "A chest is too big for small things. Anything smaller?"))
     k("sup_cannon", S, ["supplementaries:cannon", "supplementaries:cannonball", "supplementaries:cannon_boat_*",
                         "supplementaries:cannon_raft_bamboo"],
@@ -315,9 +327,10 @@ def build(b, S):
       entities=["sniffer"])
     k("enderman_kin", S, ["endermanoverhaul:*_pearl", "endermanoverhaul:*_hood", "endermanoverhaul:enderman_tooth",
                           "endermanoverhaul:corrupted_blade", "endermanoverhaul:corrupted_shield", "endermanoverhaul:tiny_skull"], ANY,
-      ("Родня эндерменов", "В каждом краю свой эндермен, и жемчуг у них разный: ледяной, пузырчатый, адский.",
+      ("Родня эндерменов", "В каждом краю свой эндермен, и жемчуг у них разный: ледяной, пузырчатый, незерский.",
        "Этот эндермен не похож на прочих."),
-      ("Enderman Kin", "Every land has its own enderman, and their pearls differ: icy, bubbly, hellish.", "This enderman is unlike the others."))
+      ("Enderman Kin", "Every land has its own enderman, and their pearls differ: icy, bubbly, Nether-born.",
+       "This enderman is unlike the others."))
     # ===== глубины и испытания =====
     k("deep_dark", S, ["sculk_sensor", "calibrated_sculk_sensor", "sculk_catalyst", "sculk_shrieker", "echo_shard", "recovery_compass"],
       [{"type": "look"}, {"type": "pickup"}],
@@ -328,9 +341,9 @@ def build(b, S):
       entities=["warden"])
     k("trials", S, ["trial_key", "ominous_trial_key", "breeze_rod", "wind_charge", "heavy_core", "mace", "ominous_bottle"],
       [{"type": "look"}, {"type": "pickup"}],
-      ("Испытания", "Медные залы под землёй: вихри, ключи, сокровищницы. Из тяжёлого ядра — булава.",
+      ("Испытания", "Медные залы под землёй: вихри, ключи, сокровищницы. Дойдёшь до последней, и найдётся навершие для булавы.",
        "Под землёй медные коридоры и чей-то свист."),
-      ("Trials", "Copper halls underground: breezes, keys, vaults. A heavy core makes a mace.",
+      ("Trials", "Copper halls underground: breezes, keys, vaults. Reach the last one, and there may be a heavy core for a mace.",
        "Copper corridors underground and someone whistling."),
       entities=["breeze"])
     # ===== Незер =====
@@ -341,9 +354,10 @@ def build(b, S):
        "Black stone from water and lava. What if you build a frame of it?"),
       blocks=["nether_portal"])
     k("blaze", S, ["blaze_rod", "blaze_powder", "fire_charge"], MOB,
-      ("Ифрит", "Живой огонь в крепостях Незера. Его стержень горит вечно — для зелий и не только.",
-       "В адской крепости кружит что-то огненное."),
-      ("Blaze", "Living fire in Nether fortresses. Its rod burns forever — for potions and more.", "Something fiery circles in a Nether fortress."),
+      ("Всполох", "Живой огонь незерских крепостей. Его стержень пригодится и в зелье, и в горне.",
+       "В незерской крепости кружит что-то огненное."),
+      ("Blaze", "The living fire of Nether fortresses. Its rod is useful in a potion and in a forge.",
+       "Something fiery circles in a Nether fortress."),
       entities=["blaze"])
     k("ghast", S, ["ghast_tear"], MOB,
       ("Гаст", "Огромная плачущая медуза плюётся огнём. Её слеза лечит.", "Кто-то плачет высоко над лавой."),
@@ -352,9 +366,9 @@ def build(b, S):
       ("Магмовый куб", "Слизень из лавы. Его сливки защищают от огня.", "Что-то горячее скачет по камню Незера."),
       ("Magma Cube", "A slime made of lava. Its cream protects from fire.", "Something hot bounces on the Nether stone."), entities=["magma_cube"])
     k("wither_skeleton", S, ["wither_skeleton_skull", "wither_rose"], MOB,
-      ("Скелет-иссушитель", "Чёрный скелет крепости. Его удар иссушает. Три черепа — и можно разбудить Иссушителя.",
+      ("Визер-скелет", "Чёрный страж крепости. От его меча жизнь чернеет и уходит. Три черепа, и можно разбудить Визера.",
        "В крепости ходит высокий чёрный скелет с мечом."),
-      ("Wither Skeleton", "The fortress's black skeleton. Its blow withers. Three skulls — and the Wither can be woken.",
+      ("Wither Skeleton", "The black guard of the fortress. Under its sword life darkens and drains away. Three skulls, and the Wither can be woken.",
        "A tall black skeleton with a sword walks the fortress."), entities=["wither_skeleton"])
     k("piglins", S, [], MOB,
       ("Пиглины", "Любят золото и меняют вещи на слитки. Без золотой брони — нападут.", "Кто-то в Незере жадно смотрит на твоё золото."),
@@ -370,16 +384,16 @@ def build(b, S):
       + ["glowstone_dust", "glowstone"]
       + ["soul_torch", "soul_lantern", "soul_campfire", "supplementaries:sconce_soul"],
       take("minecraft:quartz", "minecraft:glowstone_dust", "minecraft:glowstone"),
-      ("Камни и огонь Незера", "Кварц для датчиков, светокамень для ламп и зелий, синий огонь душ, которого боятся пиглины.",
-       "Белые прожилки в красном камне, жёлтый свет на потолке."),
-      ("Stones and Fire of the Nether", "Quartz for sensors, glowstone for lamps and potions, and blue soul fire that piglins fear.",
-       "White veins in the red stone, yellow light on the ceiling."),
+      ("Камни и огонь Незера", "Кварц чувствует свет, светокамень его хранит. А синего огня душ боятся даже пиглины.",
+       "Белые прожилки в красном камне, жёлтый свет под потолком."),
+      ("Stones and Fire of the Nether", "Quartz feels the light, glowstone keeps it. And blue soul fire scares even piglins.",
+       "White veins in the red stone, yellow light under the ceiling."),
       exclude=("supplementaries:sconce_soul",))
     k("nether_wart", S, ["nether_wart", "nether_wart_block", "nether_brick", "nether_bricks", "nether_brick_*", "chiseled_nether_bricks",
                          "cracked_nether_bricks", "red_nether_brick*"], ANY,
-      ("Адский нарост и кирпич", "Нарост растёт только на песке душ — без него не сварить ни одного зелья. Из адского кирпича строят крепости.",
+      ("Незерский нарост и кирпич", "Растёт только на песке душ, и без него зелья остаются водой. А из незерского кирпича сложены сами крепости.",
        "У стен крепости растёт что-то красное."),
-      ("Nether Wart and Brick", "Wart grows only on soul sand — no potion without it. Fortresses are built of nether brick.",
+      ("Nether Wart and Brick", "It grows only on soul sand, and without it potions stay water. The fortresses themselves are built of nether brick.",
        "Something red grows by the fortress walls."))
     k("respawn_anchor", S, ["respawn_anchor"], BLOCK,
       ("Якорь возрождения", "Вернуться к жизни прямо в Незере, где кровать взрывается.", "В Незере кровать взрывается. Как здесь вернуться к жизни?"),
@@ -390,9 +404,9 @@ def build(b, S):
     BF = "block_factorys_bosses:"
     k("bf_pirates", S, [BF + "pirate_saber", BF + "ship_lantern", BF + "ship_steering_wheel", BF + "rope_roll", BF + "cannonball",
                         BF + "coin_pile", BF + "net"], MOB,
-      ("Пираты", "Капитан, арбалетчики и громила — команда разбитого корабля. Саблю капитана стоит забрать.",
+      ("Пираты", "Капитан, арбалетчики и громила. Их корабль разбился, а привычка брать чужое осталась. Сабля у капитана хорошая.",
        "На берегу кричат и стреляют из арбалетов. Это не разбойники."),
-      ("Pirates", "A captain, crossbowmen and a brute — the crew of a wrecked ship. The captain's saber is worth taking.",
+      ("Pirates", "A captain, crossbowmen and a brute. Their ship is wrecked, but the habit of taking what is not theirs remains. The captain has a good saber.",
        "Someone on the shore shouts and fires crossbows. These are not raiders."),
       entities=[BF + "pirate_captain", BF + "crossbow_pirate", BF + "pirate_rook"])
     k("bf_kraken", S, [BF + "kraken_tooth", BF + "kraken_trident", BF + "undying_tentacle", BF + "kraken_cannon_item"], MOB,
@@ -421,9 +435,9 @@ def build(b, S):
                 BF + "flaming_skeleton_guard_fireball"])
     k("bf_helvar", S, [BF + "knight_helmet", BF + "knight_chestplate", BF + "knight_leggings", BF + "knight_boots", BF + "knight_sword",
                        BF + "underworld_arena_key", BF + "warrior_sword", BF + "large_sword"], MOB,
-      ("Хельвар, рыцарь подземья", "Рыцарь, открывающий разломы. С ним — иссушенные рыцари и души скелетов.",
+      ("Хельвар, рыцарь подземья", "Рыцарь, который открывает разломы. Оттуда к нему выходят иссушенные рыцари и души скелетов.",
        "За ржавой решёткой арены горят синие свечи."),
-      ("Helvar, the Underworld Knight", "A knight who opens rifts. With him — wither knights and skeleton souls.",
+      ("Helvar, the Underworld Knight", "A knight who opens rifts. Withered knights and skeleton souls come to him from beyond.",
        "Behind the rusty arena bars, blue candles burn."),
       entities=[BF + "underworld_knight", BF + "soul_knight_wither_skeleton", BF + "soul_skeleton", BF + "ghost_tentacle", BF + "rift"])
     # --- LUMINOUS: NETHER — культисты, палачи, печи, грибы, призраки ---
@@ -455,9 +469,9 @@ def build(b, S):
       entities=[LN + "mushlin_king", LN + "warped_mushlin_king", LN + "mushlin_bumper"])
     k("ln_ghosts", S, [LN + "ectoplasm_ball", LN + "ghostly_essence", LN + "soul_bone", LN + "soul_bone_block", LN + "ghost_lantern",
                        LN + "torn_rag"], MOB,
-      ("Призраки Незера", "Духи пиглинов, обжора-призрак, полтергейст в горшках, ходячие багряные туши и мёртвые всадники.",
+      ("Призраки Незера", "Здесь умирают не до конца. Духи пиглинов, призрак-обжора, полтергейст в горшке, всадники, забывшие дорогу.",
        "Горшок сам упал с полки. Тут кто-то есть."),
-      ("Nether Ghosts", "Piglin spirits, a greedy ghost, a poltergeist in pots, walking crimson carcasses and revenants.",
+      ("Nether Ghosts", "Here no one dies all the way. Piglin spirits, a greedy ghost, a poltergeist in a pot, riders who forgot the road.",
        "A pot fell off the shelf by itself. Someone is here."),
       entities=[LN + "piglin_ghost", LN + "guzzleghast", LN + "spirit", LN + "pottergeist", LN + "revenant_skeleton", LN + "glider",
                 LN + "crimson_walker"])
@@ -465,41 +479,41 @@ def build(b, S):
     AM = "alexsmobs:"
     k("am_predators", S, [AM + "bear_fur", AM + "bear_dust", AM + "crocodile_scute", AM + "crocodile_chestplate", AM + "rattlesnake_rattle",
                           AM + "komodo_spit", AM + "komodo_spit_bottle", AM + "shed_snake_skin", AM + "dropbear_claw"], MOB,
-      ("Хищники дальних земель", "Медведь, тигр, комодский варан, гремучник, анаконда, крокодилы — и сумчатый дьявол.",
+      ("Хищники дальних земель", "Медведь, тигр, анаконда, крокодил. Они не злые, они голодные. Издалека на них смотреть приятнее.",
        "В высокой траве что-то крупное смотрит на тебя."),
-      ("Predators of Far Lands", "Bear, tiger, Komodo dragon, rattlesnake, anaconda, crocodiles — and a Tasmanian devil.",
+      ("Predators of Far Lands", "Bear, tiger, anaconda, crocodile. They are not evil, they are hungry. They look nicer from a distance.",
        "Something big in the tall grass is watching you."),
       entities=[AM + "grizzly_bear", AM + "tiger", AM + "komodo_dragon", AM + "rattlesnake", AM + "anaconda", AM + "crocodile", AM + "caiman",
                 AM + "snow_leopard", AM + "gorilla", AM + "rhinoceros", AM + "tasmanian_devil", AM + "dropbear", AM + "froststalker"])
     k("am_sea", S, [AM + "shark_tooth", AM + "serrated_shark_tooth", AM + "shark_tooth_arrow", AM + "ambergris", AM + "cachalot_whale_tooth",
                     AM + "lost_tentacle", AM + "squid_grapple", AM + "skelewag_sword", AM + "echolocator"], MOB,
-      ("Хищники моря", "Акулы, косатка, гигантский кальмар, кашалот, рак-богомол — и скелеты-пираты на рыбьих костях.",
+      ("Хищники моря", "Акула, косатка, кашалот, гигантский кальмар. В море ты не хозяин, а гость, и гостя заметили.",
        "Над водой мелькнул плавник."),
-      ("Sea Hunters", "Sharks, an orca, the giant squid, a sperm whale, a mantis shrimp — and skeletal fish pirates.",
+      ("Sea Hunters", "Shark, orca, sperm whale, giant squid. At sea you are not the master but a guest, and the guest has been noticed.",
        "A fin flashed above the water."),
       entities=[AM + "hammerhead_shark", AM + "frilled_shark", AM + "orca", AM + "giant_squid", AM + "cachalot_whale", AM + "mantis_shrimp",
                 AM + "alligator_snapping_turtle", AM + "skelewag"])
     k("am_caves", S, [AM + "centipede_leg", AM + "centipede_leggings", AM + "cockroach_wing", AM + "cockroach_ootheca", AM + "skreecher_soul",
                       AM + "elastic_tendon", AM + "tendon_whip", AM + "ghostly_pickaxe", AM + "sculk_boomer"], MOB,
-      ("Твари подземелий", "Пещерная сороконожка, тараканы, призрак-шахтёр, крикун у скалка и многоглавый Мурмур.",
+      ("Твари подземелий", "У пещер своя жизнь: сороконожка длиннее тебя, мёртвый шахтёр всё копает, а шея Мурмура достанет и из-за угла.",
        "В темноте кто-то ползёт на сотне ног."),
-      ("Cave Horrors", "The cave centipede, cockroaches, a ghostly miner, a sculk screecher and the Murmur.",
+      ("Cave Horrors", "Caves have a life of their own: a centipede longer than you, a dead miner still digging, and a Murmur whose neck reaches around corners.",
        "Something crawls in the dark on a hundred legs."),
       entities=[AM + "centipede_head", AM + "cockroach", AM + "underminer", AM + "murmur", AM + "skreecher"])
     k("am_nether", S, [AM + "blood_sac", AM + "mosquito_proboscis", AM + "blood_sprayer", AM + "soul_heart", AM + "straddlite",
                        AM + "straddlite_block", AM + "straddle_helmet", AM + "straddle_saddle", AM + "bone_serpent_tooth",
                        AM + "warped_muscle", AM + "warped_mixture", AM + "hemolymph_sac", AM + "hemolymph_blaster"], MOB,
-      ("Звери Незера", "Кровавый комар, гриф душ, лавовый левиафан, костяной змей, ходулочник и тусклин.",
+      ("Звери Незера", "Комар размером с собаку, костяной змей, левиафан, который купается в лаве. Всё живое здесь привыкло к огню.",
        "Над лавой звенит огромный комар."),
-      ("Nether Beasts", "A crimson mosquito, a soul vulture, the laviathan, a bone serpent, the straddler and the tusklin.",
+      ("Nether Beasts", "A mosquito the size of a dog, a bone serpent, a leviathan bathing in lava. Everything alive here is used to fire.",
        "A huge mosquito whines above the lava."),
       entities=[AM + "crimson_mosquito", AM + "warped_mosco", AM + "soul_vulture", AM + "straddler", AM + "stradpole", AM + "laviathan",
                 AM + "bone_serpent", AM + "warped_toad", AM + "tusklin"])
     k("am_sky", S, [AM + "guster_eye", AM + "gustmaker", AM + "pocket_sand", AM + "tarantula_hawk_wing",
                     AM + "farseer_arm", AM + "falconry_glove", AM + "falconry_hood"], MOB,
-      ("Ветра и небо", "Песчаный вихрь, оса-охотница на тарантулов, белоголовый орлан и чужак-провидец из другого мира.",
+      ("Ветра и небо", "Вихрь поднимает песок и тебя вместе с ним, орла можно приучить к перчатке. А Провидец пришёл не отсюда.",
        "Песок вдруг закрутился столбом и пошёл на тебя."),
-      ("Winds and Sky", "A sand whirlwind, a tarantula hawk, a bald eagle and the Farseer from another world.",
+      ("Winds and Sky", "The whirlwind lifts the sand and you with it, and an eagle can be taught to take the glove. As for the Farseer, it is not from here.",
        "The sand suddenly twisted into a pillar and came at you."),
       entities=[AM + "guster", AM + "tarantula_hawk", AM + "bald_eagle", AM + "farseer"])
     k("am_animals", S, [AM + "moose_antler", AM + "moose_ribs", AM + "cooked_moose_ribs", AM + "bison_fur", AM + "kangaroo_meat",
@@ -507,9 +521,9 @@ def build(b, S):
                         AM + "gazelle_horn", AM + "roadrunner_feather", AM + "lobster_tail", AM + "cooked_lobster_tail",
                         AM + "raw_catfish", AM + "cooked_catfish", AM + "animal_dictionary"],
       [{"type": "look"}, {"type": "pickup"}],
-      ("Звери дальних земель", "Лось, бизон, слон, кенгуру, эму, обезьяны и сотни других. Словарь зверей расскажет о каждом.",
+      ("Звери дальних земель", "Лось, слон, кенгуру, эму, и это только те, кто не спрятался. Словарь зверей расскажет о каждом.",
        "Это не корова. Что это за зверь?"),
-      ("Animals of Far Lands", "Moose, bison, elephant, kangaroo, emu, monkeys and many more. The animal dictionary tells about each.",
+      ("Animals of Far Lands", "Moose, elephant, kangaroo, emu, and those are only the ones that did not hide. The animal dictionary tells about each.",
        "That is not a cow. What animal is it?"),
       entities=[AM + "moose", AM + "bison", AM + "elephant", AM + "kangaroo", AM + "emu", AM + "gazelle", AM + "capuchin_monkey",
                 AM + "gelada_monkey", AM + "raccoon", AM + "seal", AM + "lobster", AM + "catfish", AM + "roadrunner"])
@@ -522,16 +536,16 @@ def build(b, S):
                       CO + "copper_nugget"]
       + [CO + "*"],
       recipe("copperoverthrow:copper_chisel") + take("copperoverthrow:copper_chisel", "copperoverthrow:copper_exoskeleton") + [{"type": "look_player"}],
-      ("Медная мастерская", "Зубило, молоток и ножовка, экзоскелет и шагоходы, цепи, фонари и гонг: медь годится почти на всё.",
-       "Меди много, а инструментов из неё нет. Почему?"),
-      ("Copper Workshop", "Chisel, hammer and handsaw, an exoskeleton and steppers, chains, lanterns and a gong: copper does almost anything.",
-       "There is plenty of copper and no tools from it. Why?"))
+      ("Медная мастерская", "Зубило, молоток, ножовка, цепи, фонари: мастерская целиком из меди. А надень экзоскелет, и ты тоже немного механизм.",
+       "Меди целый сундук, а в руках всё ещё камень."),
+      ("Copper Workshop", "Chisel, hammer, handsaw, chains, lanterns: a whole workshop made of copper. Put on the exoskeleton, and you are a bit of a machine too.",
+       "A whole chest of copper, and still stone in your hands."))
     # ===== моды уюта Батыра (17.12, задача 22 п. 4): еда, вино, праздники, зима =====
     k("vinery", S, ["vinery:*"],
       [{"type": "pickup"}, {"type": "look_player"}],
-      ("Виноделие", "Дикий виноград, лозы на шпалерах, давильня и бочки: вино зреет, пока ты занят другим.",
+      ("Виноделие", "Дикий виноград, лозы на шпалерах, давильня и бочки. Вино зреет, пока вы заняты другим.",
        "У дороги растёт кислый виноград. Что, если дать ему постоять?"),
-      ("Winemaking", "Wild grapes, vines on trellises, a press and barrels: wine ripens while you are busy with other things.",
+      ("Winemaking", "Wild grapes, vines on trellises, a press and barrels. The wine ripens while you are busy with other things.",
        "Sour grapes grow by the road. What if you let them sit?"),
       exclude=("vinery:chorus_wine",))
     k("vinery_chorus", "samosoznanie", ["vinery:chorus_wine"], CRAFT,
@@ -539,9 +553,9 @@ def build(b, S):
       ("Chorus Wine", "Fruit of the End in a barrel: a wine that makes your step slip aside.", "Can chorus ferment too?"))
     k("herbal_brews", S, ["herbalbrews:*"],
       recipe("herbalbrews:tea_kettle") + [{"type": "look_player"}, {"type": "pickup"}],
-      ("Травяные отвары", "Чай, кофе и настои: сушить, заваривать, пить — у каждого свой эффект.",
+      ("Травяные отвары", "Чай, кофе, настои. Травы сушат, заваривают и пьют не спеша: у каждой своё действие.",
        "В поле растут травы с сильным запахом. Их можно заварить?"),
-      ("Herbal Brews", "Tea, coffee and infusions: dry, brew, drink — each has its own effect.",
+      ("Herbal Brews", "Tea, coffee, infusions. Herbs are dried, brewed and drunk slowly: each has its own effect.",
        "Herbs with a strong smell grow in the field. Can they be brewed?"))
     k("jackpot", S, ["jackpot:*"], BLOCK,
       ("Казино", "Игровые автоматы, плинко, бильярд и карты: фишки приходят и уходят.",
@@ -560,9 +574,9 @@ def build(b, S):
       + [LS + "*_horse_armor", LS + "*saddle*"]
       + ["supplementaries:cage"],
       recipe("dragnlivestock:spindle", "dragnlivestock:vara") + [{"type": "look_player"}],
-      ("Скотный двор", "Лупа, ножницы для гривы, сёдла и конская броня: стадо растёт, если за ним смотреть. Малого зверя унесёт клетка.",
+      ("Скотный двор", "Под лупой видно, чем одна корова лучше другой. Малого зверя унесёшь в клетке, коню подберёшь броню по росту.",
        "Одна корова даёт больше молока, другая быстрее растёт. Как их различить?"),
-      ("Livestock Yard", "A magnifying glass, mane scissors, saddles and horse armor: a herd grows with care. A cage carries a small animal.",
+      ("Livestock Yard", "Under a magnifying glass you see why one cow is better than another. Carry a small animal in a crate, fit a horse with armor.",
        "One cow gives more milk, another grows faster. How do you tell them apart?"),
       exclude=(LS + "*netherite_horse_armor",))
     # ===== магия: учит только староста деревни (задача 24) — ни рецепт, ни страница, ни кристалл =====
