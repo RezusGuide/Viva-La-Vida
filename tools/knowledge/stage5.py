@@ -20,9 +20,9 @@ def build(b, S):
                      "createnuclear:raw_uranium_block", "createnuclear:uranium_powder", "create:crushed_raw_uranium",
                      "createnuclear:uranium_bucket"],
       take("createnuclear:raw_uranium", "createnuclear:uranium_ore", "createnuclear:deepslate_uranium_ore", "createnuclear:uranium_powder"),
-      ("Уран", "Зеленоватая руда, от которой теплеет в руке. Сила звезды — и яд для того, кто рядом.",
+      ("Уран", "Зеленоватый камень, от которого теплеет в руке. В нём сила звезды и яд для того, кто рядом.",
        "В глубине светится камень, и рядом с ним першит в горле."),
-      ("Uranium", "A greenish ore that warms the hand. The power of a star — and poison for whoever is near.",
+      ("Uranium", "A greenish stone that warms the hand. It holds the power of a star and poison for whoever stands near.",
        "Deep down a stone glows, and your throat itches near it."))
     k("lead_metal", S, ["createnuclear:lead_*", "create:crushed_raw_lead", "createnuclear:deepslate_lead_ore", "createnuclear:raw_lead", "createnuclear:raw_lead_block"],
       take("createnuclear:raw_lead", "createnuclear:lead_ore", "createnuclear:deepslate_lead_ore", "createnuclear:lead_ingot"),
@@ -53,19 +53,22 @@ def build(b, S):
     k("anti_radiation", S, ["createnuclear:*_cloth", "createnuclear:*anti_radiation*"],
       recipe("createnuclear:crafting/items/armors/default_anti_radiation_chestplate", "createnuclear:crafting/items/armors/default_anti_radiation_helmet")
       + [{"type": "look_player"}],
-      ("Защитный костюм", "Свинцовая ткань с головы до ног. Без него к реактору не подходи.", "Рядом с ураном кожа горит."),
-      ("Hazmat Suit", "Lead cloth from head to toe. Without it, stay away from the reactor.", "Near uranium your skin burns."))
+      ("Защитный костюм", "Свинец с головы до ног. То, от чего он бережёт, не видно, и в этом вся беда.",
+       "Рядом с ураном кожа горит."),
+      ("Hazmat Suit", "Lead from head to toe. What it guards against cannot be seen, and that is the trouble.",
+       "Near uranium your skin burns."))
     k("enrichment", S, ["createnuclear:enriching_campfire", "createnuclear:enriched_soul_soil", "createnuclear:yellowcake",
                         "createnuclear:enriched_yellowcake"], BLOCK,
-      ("Обогащение", "Жёлтый кек из урана, прожаренный в обогащающем огне, — топливо для стержней.",
+      ("Обогащение", "Уран превращают в жёлтый кек и прожаривают, пока он не согласится гореть. Из него и набивают стержни.",
        "Урана много, но горит он плохо."),
-      ("Enrichment", "Yellowcake from uranium, baked in an enriching fire — fuel for the rods.", "Plenty of uranium, but it burns poorly."))
+      ("Enrichment", "Uranium is turned into yellowcake and roasted until it agrees to burn. That is what fills the fuel rods.",
+       "Plenty of uranium, but it burns poorly."))
     k("reactor", S, ["createnuclear:reactor_*", "createnuclear:uranium_rod", "createnuclear:thorium_rod"],
       recipe("createnuclear:mechanical_crafting/reactor_frame", "createnuclear:mechanical_crafting/reactor_core")
       + [{"type": "look"}],
-      ("Реактор", "Каркас, корпус, ядро и стержни: столько силы, сколько не даст ни пар, ни дизель. Ошибёшься — останется кратер.",
+      ("Реактор", "Столько силы не даст ни пар, ни дизель. Ошибёшься, и на месте базы останется кратер.",
        "Обогащённый уран греет сам. Если собрать его много…"),
-      ("Reactor", "Frame, casing, core and rods: more power than steam or diesel can give. Get it wrong and a crater remains.",
+      ("Reactor", "Neither steam nor diesel gives this much power. Make a mistake, and a crater is left where the base was.",
        "Enriched uranium heats by itself. If you gather a lot of it…"),
       entities=["createnuclear:nuclear_explosion"],
       exclude=["createnuclear:reactor_casing"])
@@ -77,9 +80,9 @@ def build(b, S):
                 "createnuclear:irradiated_cat"])
     k("ion_thrusters", S, ["createpropulsion:ion_thruster", "createpropulsion:vector_thruster", "create_flight_control:smart_vector_ion_thruster*"],
       CRAFT,
-      ("Ионный двигатель", "Тяга без топлива — только ток. Слабая, но бесконечная: двигатель для пути за небо.",
+      ("Ионный двигатель", "Толкает слабо, зато топлива не просит, хватит тока. Для долгой дороги это лучший попутчик.",
        "Топливо кончается. А путь, который ты задумал, длинный."),
-      ("Ion Thruster", "Thrust without fuel — only current. Weak, but endless: an engine for the way beyond the sky.",
+      ("Ion Thruster", "It pushes weakly but asks for no fuel, only current. For a long road there is no better companion.",
        "Fuel runs out. And the journey you have in mind is long."))
     k("nethersteel", S, ["createbigcannons:*nethersteel*", "cbc_at:*nethersteel*"], CRAFT,
       ("Нетерсталь", "Сталь с незеритом: стволы, которые выдерживают самый тяжёлый заряд.", "Стальной ствол треснул от заряда."),
@@ -93,35 +96,35 @@ def build(b, S):
     k("northstar_telescope", S, ["northstar:telescope", "northstar:astronomy_table", "northstar:space_atlas", "northstar:astronomical_reading"],
       recipe("northstar:crafting/telescope")
       + [{"type": "look"}],
-      ("Телескоп", "Направь его ночью на светлую точку и запиши увиденное. Из записей складывается атлас, а в атласе — дорога.",
+      ("Телескоп", "Направь его ночью на светлую точку и запиши, что видишь. Из записей сложится атлас, а в атласе найдётся дорога.",
        "Одни огни на небе мигают. Другие светят ровно."),
-      ("Telescope", "Point it at a bright dot at night and write down what you see. The notes make an atlas, and in the atlas there is a road.",
+      ("Telescope", "Point it at a bright dot at night and write down what you see. The notes become an atlas, and in the atlas you will find a road.",
        "Some lights in the sky flicker. Others shine steadily."))
     k("northstar_circuits", S, ["northstar:*circuit", "northstar:circuit_engraver", "northstar:computer_rack", "northstar:targeting_computer",
         "northstar:unfinished_targeting_computer", "northstar:hardened_precision_mechanism", "northstar:incomplete_hardened_precision_mechanism"],
       recipe("northstar:mechanical_crafting/circuit_engraver")
       + take("northstar:circuit", "northstar:advanced_circuit", "northstar:hardened_precision_mechanism")
       + [{"type": "look"}],
-      ("Машина, которая считает", "Гравёр режет узор на кристалле, и выходит схема. Из схем — вычислитель, который доведёт ракету туда, куда не дотянется глаз.",
-       "До Луны не дойти на глаз. Кто посчитает дорогу?"),
-      ("A Machine That Counts", "An engraver cuts a pattern into crystal, and you get a circuit. Circuits make a computer that guides a rocket farther than the eye can see.",
-       "You cannot reach the Moon by eye. Who will work out the way?"))
+      ("Машина, которая считает", "Гравёр режет на кристалле узор, и камень начинает считать. Он доведёт ракету туда, куда не дотянется глаз.",
+       "До Луны не долететь на глаз. Кто посчитает дорогу?"),
+      ("A Machine That Counts", "An engraver cuts a pattern into crystal, and the stone begins to count. It will guide a rocket farther than the eye can see.",
+       "You cannot fly to the Moon by eye. Who will work out the way?"))
     # урановая отделка chisel_chipped_integration — у её блоков нет рецепта без Chisel (его в сборке нет): знания нет
     # ===== задача 22, п. 5: космос — Create: Northstar Redux и CN Bridge (решение Батыра 18.12: космос — Northstar) =====
     N = "northstar:"
     k("northstar_rocketry", S, ["northstar:rocket_*", "northstar:auto_lander", "northstar:interplanetary_navigator", "northstar:return_ticket", "northstar:combustion_engine"],
       recipe("northstar:crafting/rocket_combustion_chamber", "northstar:mechanical_crafting/rocket_station")
       + [{"type": "look"}],
-      ("Ракета", "Камера сгорания, двигатели, пульт и станция сборки. Ракета складывается из блоков, как любая машина, и летит туда, куда смотрел телескоп.",
+      ("Ракета", "Её собирают из блоков, как любую машину. Только эта не вернётся сама: обратную дорогу продумай до взлёта.",
        "Луна видна каждую ночь. Как до неё долететь?"),
-      ("Rocket", "A combustion chamber, engines, controls and a station. A rocket is built from blocks like any machine, and it flies where the telescope was pointing.",
+      ("Rocket", "It is built from blocks like any machine. But this one will not come back by itself: plan the way home before takeoff.",
        "The Moon is there every night. How do you fly to it?"))
     k("northstar_life_support", S, ["northstar:*space_suit*"],
       recipe("northstar:crafting/iron_space_suit_chestpiece", "northstar:crafting/iron_space_suit_leggings")
       + [{"type": "look_player"}],
-      ("Скафандр", "Прочная ткань, железо и баллон за спиной. Без него за краем неба не прожить и минуты: там нет воздуха, а холод режет.",
+      ("Скафандр", "Плотная ткань, железо и баллон за спиной. За краем неба это и есть твой дом, пока не построишь другой.",
        "За краем неба нечем дышать. Как взять воздух с собой?"),
-      ("Space Suit", "Durable fabric, iron and a tank on your back. Without it you cannot last a minute past the edge of the sky: there is no air, and the cold cuts.",
+      ("Space Suit", "Thick fabric, iron and a tank on your back. Past the edge of the sky this is your home until you build another.",
        "There is nothing to breathe past the edge of the sky. How do you bring air along?"))
     k("northstar_air", S, ["northstar:oxygen_sealer", "northstar:oxygen_filler", "northstar:oxygen_detector", "northstar:temperature_regulator",
         "northstar:atmospheric_concentrator", "northstar:electrolysis_machine", "northstar:solar_panel", "northstar:ice_box",
@@ -130,9 +133,9 @@ def build(b, S):
       recipe("northstar:mechanical_crafting/oxygen_sealer", "northstar:mechanical_crafting/electrolysis_machine",
              "northstar:mechanical_crafting/solar_panel")
       + [{"type": "look"}],
-      ("Дом без неба", "Машина наполняет комнату воздухом и держит тепло, солнечная панель её питает. Дверь закрывай за собой.",
+      ("Дом без неба", "Машина держит в комнате воздух и тепло, а питает её солнце. Здесь можно снять шлем. Дверь закрывай за собой.",
        "В скафандре можно ходить. А снять его и выспаться?"),
-      ("A Home Without Sky", "A machine fills the room with air and keeps it warm, a solar panel feeds it. Close the door behind you.",
+      ("A Home Without Sky", "A machine keeps air and warmth in the room, and the sun feeds it. Here you can take the helmet off. Close the door behind you.",
        "You can walk in a space suit. How about taking it off to sleep?"))
     k("northstar_metals", S, ["northstar:titanium_ingot", "northstar:titanium_nugget", "northstar:titanium_block", "northstar:titanium_sheet",
         "northstar:incomplete_titanium_ingot", "northstar:rutile_concentrate", "northstar:titanium_tetrachloride_bucket",
@@ -143,9 +146,9 @@ def build(b, S):
         "northstar:martian_shovel", "northstar:martian_hoe", "northstar:martian_sword", "northstar:lunar_sapphire_*",
         "northstar:polished_lunar_sapphire"],
       take("northstar:titanium_ingot", "northstar:tungsten_ingot", "northstar:martian_steel_ingot", "northstar:rutile_concentrate"),
-      ("Титан и вольфрам", "Титан лёгкий и держит давление, вольфрам не плавится в пламени двигателя. А марсианская сталь твёрже всего, что есть внизу.",
+      ("Титан и вольфрам", "Титан держит пустоту снаружи, вольфрам терпит пламя двигателя. А марсианская сталь твёрже всего, что есть внизу.",
        "Железный корпус сомнёт ещё на взлёте."),
-      ("Titanium and Tungsten", "Titanium is light and holds pressure, tungsten does not melt in an engine's flame. And Martian steel is harder than anything below.",
+      ("Titanium and Tungsten", "Titanium keeps the emptiness outside, tungsten endures the engine's flame. And Martian steel is harder than anything down below.",
        "An iron hull would crumple at takeoff."))
     k("northstar_planets", S, ["northstar:raw_*", "northstar:*_ore", "northstar:moon_stone", "northstar:moon_deep_stone", "northstar:moon_sand", "northstar:mars_stone",
         "northstar:mars_deep_stone", "northstar:mars_sand", "northstar:mars_soil", "northstar:mars_gravel", "northstar:venus_stone",
@@ -154,9 +157,9 @@ def build(b, S):
       take("northstar:moon_stone", "northstar:moon_sand", "northstar:mars_stone", "northstar:mars_soil", "northstar:venus_stone",
            "northstar:mercury_stone")
       + [{"type": "look"}],
-      ("Другие миры", "Луна, Марс, Венера, Меркурий: у каждого свой камень, свои руды и свои жители. Не все они рады гостям.",
+      ("Другие миры", "Луна, Марс, Венера, Меркурий. У каждого свой камень и свои жители, и гостей там не ждали.",
        "Камень под ногами серый и лёгкий. Что в нём?"),
-      ("Other Worlds", "The Moon, Mars, Venus, Mercury: each has its own stone, its own ores and its own dwellers. Not all of them like guests.",
+      ("Other Worlds", "The Moon, Mars, Venus, Mercury. Each has its own stone and its own dwellers, and none of them were expecting guests.",
        "The stone underfoot is grey and light. What is in it?"),
       entities=["northstar:frozen_zombie", "northstar:mars_cobra", "northstar:mars_moth", "northstar:mars_toad", "northstar:mars_worm", "northstar:mercury_raptor", "northstar:mercury_roach", "northstar:mercury_tortoise", "northstar:moon_eel", "northstar:moon_lunargrade", "northstar:moon_snail", "northstar:venus_mimic", "northstar:venus_scorpion", "northstar:venus_stone_bull", "northstar:venus_vulture"],
       exclude=["northstar:raw_ice_cream_cone"])

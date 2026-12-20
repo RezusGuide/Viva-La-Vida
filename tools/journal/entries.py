@@ -27,9 +27,9 @@ E('crew_1', 'crew', 'diary', 1,
   'We baked bread today. The real kind, not from a tube. It came out crooked, but it was gone in a minute.\n\nI asked everyone what they would do first once we are home. Nearly all of them said: lie down on the grass.\n\nSo would I. Ten months with iron overhead is a long time.')
 E('crew_2', 'crew', 'diary', 1,
   'Дневник кладовщика',
-  'Третий трюм опять просят не открывать. Я и не открываю. Только прохожу мимо.\n\nВчера за дверью скреблось. Сказал дежурному, он засмеялся: крысы. Откуда у нас крысы?\n\nПовесил на дверь второй замок. Свой, из дома.',
+  'Третий трюм опять просят не открывать. Я и не открываю. Только прохожу мимо.\n\nВчера за дверью скреблось. Дежурный засмеялся: крысы. Откуда у нас крысы?\n\nВ карантине не смеялись. Мы зовём их Инквизицией, они каждого у трюма допрашивают. Велели прибавить холода.\n\nПовесил на дверь второй замок. Свой, из дома.',
   'The storekeeper’s diary',
-  'They ask us again not to open hold three. I do not. I only walk past it.\n\nYesterday something scratched behind the door. I told the officer on duty, and he laughed: rats. Since when do we have rats?\n\nI put a second lock on that door. My own, from home.')
+  'They ask us again not to open hold three. I do not. I only walk past it.\n\nYesterday something scratched behind the door. The officer on duty laughed: rats. Since when do we have rats?\n\nQuarantine did not laugh. We call them the Inquisition, they question everyone who comes near that hold. They told me to turn the cold up.\n\nI put a second lock on that door. My own, from home.')
 E('zhiva_1', 'zhiva', 'bond', 1,
   'Пять дыханий',
   'Ты спрашиваешь, что было раньше. Раньше была темнота и пять дыханий в ней.\n\nЯ считала их. Одно сбивалось, и я звала его тише, чем остальные, чтобы не напугать.\n\nПотом темнота открылась, и вы вышли на свет. Я никогда так не радовалась солнцу.',
