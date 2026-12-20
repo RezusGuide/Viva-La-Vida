@@ -47,7 +47,7 @@
 
 Править в `tools/knowledge/stage3–5.py`, потом `python -I tools/knowledge/gen.py`. Списки стадий 3–5 больше не меняются, можно чистить всё. Подсказка — до 90 знаков.
 
-- [ ] 2026-12-21 от Геймдизайнера: **новые** `vivacore.knowledge.<id>`, `.text`, `.hint` — Летопись — рассказчик — мои черновики, ru и en: rubber (3); ship_blueprints, air_freight, bee_couriers, coasters (4); northstar_telescope, northstar_circuits, northstar_air, northstar_metals (5)
-- [ ] 2026-12-21 от Геймдизайнера: **изменился состав** (знания слиты), текст дополнен, те же ключи: andesite_alloy, bearings_and_pistons, cannon_basics, cbc_advanced, cgs_guns, chocolate, create_redstone, crushing_wheels, cyberdecks, gearbox, ia_firearms, iaf_creature_gear, iaf_dragonforge, iaf_silver, inquisition, millstone, minecart_contraptions, netherite, northstar_life_support, northstar_planets, northstar_rocketry, octo_rig, oil, packaging, sa_gear, shafts_and_cogs, ship_controls, toolbox, viva_shield_heavy
-- [ ] 2026-12-21 от Геймдизайнера: «Инквизиция» остаётся, но не четвёртая сила: охотники, пришедшие извне, без своей линии в сюжете. Черновик — в `inquisition`
-- [ ] 2026-12-21 от Геймдизайнера: число 20 в подсказке `blaze_burner` не нужно: испытание стадии 3 — доля знаний
+- [x] 2026-12-21 от Геймдизайнера: **новые** `vivacore.knowledge.<id>`, `.text`, `.hint` — Летопись — рассказчик — мои черновики, ru и en: rubber (3); ship_blueprints, air_freight, bee_couriers, coasters (4); northstar_telescope, northstar_circuits, northstar_air, northstar_metals (5)
+- [x] 2026-12-21 от Геймдизайнера: **изменился состав** (знания слиты), текст дополнен, те же ключи: andesite_alloy, bearings_and_pistons, cannon_basics, cbc_advanced, cgs_guns, chocolate, create_redstone, crushing_wheels, cyberdecks, gearbox, ia_firearms, iaf_creature_gear, iaf_dragonforge, iaf_silver, inquisition, millstone, minecart_contraptions, netherite, northstar_life_support, northstar_planets, northstar_rocketry, octo_rig, oil, packaging, sa_gear, shafts_and_cogs, ship_controls, toolbox, viva_shield_heavy
+- [x] 2026-12-21 от Геймдизайнера: «Инквизиция» остаётся, но не четвёртая сила: охотники, пришедшие извне, без своей линии в сюжете. Черновик — в `inquisition`
+- [x] 2026-12-21 от Геймдизайнера: число 20 в подсказке `blaze_burner` не нужно: испытание стадии 3 — доля знаний

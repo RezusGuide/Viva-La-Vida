@@ -100,7 +100,7 @@
 | bf_kraken | Неракисс, кракен | 4 | kraken, kraken_tentacle, kraken_cannon | look, pickup | Вода под лодкой вдруг потемнела. |
 | bf_sandworm | Сирок, песчаный червь | 1 | sandworm, sand_column | look, pickup | Песок в пустыне дрожит, хотя ветра нет. |
 | bf_yeti | Скор, йети | 1 | yeti, frozen_skeleton, ice_spike, glacial_shove | look, pickup | В снегу следы шире человеческих. |
-| bf_ashlord | Эшлорд, адский дракон | 9 | infernal_dragon, dragon_guard_sword, flaming_skeleton_guard_sword, flaming_skeleton_guard_fireball | look, pickup | Над лавой кружит тень с огненными крыльями. |
+| bf_ashlord | Эшлорд, огненный дракон | 9 | infernal_dragon, dragon_guard_sword, flaming_skeleton_guard_sword, flaming_skeleton_guard_fireball | look, pickup | Над лавой кружит тень с огненными крыльями. |
 | bf_helvar | Хельвар, рыцарь подземья | 8 | underworld_knight, soul_knight_wither_skeleton, soul_skeleton, ghost_tentacle, rift | look, pickup | За ржавой решёткой арены горят синие свечи. |
 | ln_cultists | Культ пиглинов | 6 | piglin_cultist, piglin_cultist_leader, cultist_rider, gilded_cultist, zombie_piglin_cultist, zombie_piglin_cultist_leader, zombie_cultist_rider | look, pickup | В Незере пиглины поют у костра. Это не похоже на торговлю. |
 | ln_executioners | Палачи | 3 | piglin_executioner, basalt_executioner | look, pickup | Где-то в дельтах базальта стучит топор. |
@@ -125,7 +125,7 @@
 | id | Название | Предметов | Мобы | Как изучить | Подсказка |
 |---|---|---|---|---|---|
 | vinery_chorus | Вино из хоруса | 1 |  | ingredients, look_player | Хорус тоже можно забродить? |
-| andesite_alloy | Андезитовый сплав | 4 |  | ingredients, ingredients, look_player | Серый андезит и немного металла. Что, если смешать? |
+| andesite_alloy | Андезитовый сплав | 4 |  | ingredients, ingredients, look_player | Серый камень и немного металла. Что, если смешать? |
 | shafts_and_cogs | Валы и шестерни | 27 |  | ingredients, ingredients, look_player | Колесо крутится. Как донести это вращение до другой стены? |
 | water_wheel | Водяное колесо | 2 |  | ingredients, look | Река течёт сама. Нельзя ли заставить её работать? |
 | windmill | Ветряк | 3 |  | ingredients, look | Ветер гнёт деревья. Можно ли взять его силу? |
@@ -270,7 +270,7 @@
 | spore_lab | Лаборатория заражения | 39 |  | ingredients, ingredients, pickup, pickup, look | В заброшенной лаборатории остались записи и пробирки. |
 | spore_weapons | Оружие из плоти | 26 |  | ingredients, look_player | Кость заражённого острее стали. |
 | spore_armor | Живая броня | 32 |  | ingredients, ingredients, ingredients, ingredients, look_player | Панцирь развитого не пробила даже стрела. |
-| inquisition | Инквизиция | 24 |  | ingredients, pickup | Люди в чёрных доспехах жгут заражённое поле. |
+| inquisition | Инквизиция | 24 |  | ingredients, pickup | На снегу заражённому явно хуже. А если принести холод с собой? |
 | orion_machines | Машины ОРИОНа | 9 | scout_drone, infantry_light, infantry_heavy, sniper, tank, helicopter, mech_walker, swarm_unit, core_guardian | look, pickup | Над лесом жужжит дрон. На нём тот же знак, что на обломках. |
 | ac_toxic | Токсичные пещеры | 32 | nucleeper, radgill, brainiac, gammaroach, raycat, nuclear_bomb | pickup, pickup, pickup, pickup, look | Под землёй светится зелёным, и в горле першит. |
 | ac_tremorzilla | Тремордзилла | 1 | tremorzilla | look, pickup | В токсичных пещерах лежит огромное яйцо, и оно тёплое. |
@@ -299,7 +299,7 @@
 | nethersteel | Нетерсталь | 33 |  | ingredients, look_player | Стальной ствол треснул от заряда. |
 | apogee | За Чёрным заслоном | 20 |  | ingredients, look_player | Импланты врага открыты, как книга. Как далеко ты готов зайти? |
 | northstar_telescope | Телескоп | 4 |  | ingredients, look | Одни огни на небе мигают. Другие светят ровно. |
-| northstar_circuits | Машина, которая считает | 10 |  | ingredients, pickup, pickup, pickup, look | До Луны не дойти на глаз. Кто посчитает дорогу? |
+| northstar_circuits | Машина, которая считает | 10 |  | ingredients, pickup, pickup, pickup, look | До Луны не долететь на глаз. Кто посчитает дорогу? |
 | northstar_rocketry | Ракета | 9 |  | ingredients, ingredients, look | Луна видна каждую ночь. Как до неё долететь? |
 | northstar_life_support | Скафандр | 12 |  | ingredients, ingredients, look_player | За краем неба нечем дышать. Как взять воздух с собой? |
 | northstar_air | Дом без неба | 15 |  | ingredients, ingredients, ingredients, look | В скафандре можно ходить. А снять его и выспаться? |

@@ -427,7 +427,7 @@ def build(b, S):
       entities=[BF + "yeti", BF + "frozen_skeleton", BF + "ice_spike", BF + "glacial_shove"])
     k("bf_ashlord", S, [BF + "dragon_bone", BF + "dragon_bones_*", BF + "dragon_skull", BF + "dragon_shank", BF + "dragon_guard_shield",
                         BF + "dragon_banner", BF + "enhanced_shield"], MOB,
-      ("Эшлорд, адский дракон", "Дракон из пепла и его горящая стража. Из его костей выходит броня, которую не берёт огонь.",
+      ("Эшлорд, огненный дракон", "Дракон из пепла и его горящая стража. Из его костей выходит броня, которую не берёт огонь.",
        "Над лавой кружит тень с огненными крыльями."),
       ("Ashlord, the Infernal Dragon", "A dragon of ash and its burning guard. Its bones make armor that fire cannot touch.",
        "A shadow with fiery wings circles over the lava."),
