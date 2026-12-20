@@ -7,36 +7,32 @@
     "createdieselgenerators:pumpjack_head",
     "createdieselgenerators:pumpjack_hole",
     "createdieselgenerators:oil_scanner",
+    "createdieselgenerators:biodiesel_bucket",
     "createdieselgenerators:crude_oil_bucket",
+    "createdieselgenerators:diesel_bucket",
+    "createdieselgenerators:ethanol_bucket",
+    "createdieselgenerators:gasoline_bucket",
+    "createdieselgenerators:plant_oil_bucket",
     "createdieselgenerators:distillation_controller",
     "createdieselgenerators:bulk_fermenter",
     "createdieselgenerators:canister",
     "createdieselgenerators:oil_barrel",
-    "createdieselgenerators:biodiesel_bucket",
-    "createdieselgenerators:black_cement_bucket",
-    "createdieselgenerators:blue_cement_bucket",
-    "createdieselgenerators:brown_cement_bucket",
-    "createdieselgenerators:cyan_cement_bucket",
-    "createdieselgenerators:diesel_bucket",
-    "createdieselgenerators:ethanol_bucket",
-    "createdieselgenerators:gasoline_bucket",
-    "createdieselgenerators:gray_cement_bucket",
-    "createdieselgenerators:green_cement_bucket",
-    "createdieselgenerators:light_blue_cement_bucket",
-    "createdieselgenerators:light_gray_cement_bucket",
-    "createdieselgenerators:lime_cement_bucket",
-    "createdieselgenerators:magenta_cement_bucket",
-    "createdieselgenerators:orange_cement_bucket",
-    "createdieselgenerators:pink_cement_bucket",
-    "createdieselgenerators:plant_oil_bucket",
-    "createdieselgenerators:purple_cement_bucket",
-    "createdieselgenerators:red_cement_bucket",
-    "createdieselgenerators:white_cement_bucket",
-    "createdieselgenerators:yellow_cement_bucket"
+    "createdieselgenerators:basin_lid",
+    "createdieselgenerators:mold",
+    "createdieselgenerators:chemical_sprayer",
+    "createdieselgenerators:chemical_sprayer_lighter",
+    "createdieselgenerators:chemical_turret",
+    "createdieselgenerators:lighter",
+    "createdieselgenerators:entity_filter"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "createdieselgenerators:crafting/oil_scanner"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "createdieselgenerators:crafting/distillation_controller"
     },
     {
       "type": "look"

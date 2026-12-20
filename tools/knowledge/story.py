@@ -20,20 +20,22 @@ TRIAL = {1: 80, 2: 50, 3: 60, 4: 60}
 WAS = [(1, 50, "fullmoon"), (2, 30, "zombie"), (2, 70, "boss:yeti"), (3, 40, "meteor"), (3, 80, "marauders"),
        (4, 20, "noticed"), (4, 50, "outbreak"), (4, 80, "army")]
 NEW = [(1, 50, "fullmoon"), (2, 37, "zombie"), (2, 48, "boss:yeti"), (3, 50, "meteor"), (3, 60, "marauders"),
-       (4, 58, "noticed"), (4, 62, "outbreak"), (4, 68, "army")]
+       (4, 40, "noticed"), (4, 49, "outbreak"), (4, 57, "army")]
 HOME = "приятный дом"
 # шаг → после каких шагов он возможен
 AFTER = {"дерево": ["очнулись в отсеке, дорога за котом"], "инструменты, камень, уголь": ["дерево"], "шахта без железа": ["инструменты, камень, уголь"],
          "глубина, алмазы": ["железо"], "чары": ["глубина, алмазы"], "Незер": ["глубина, алмазы"], HOME: ["железо"], "быт": ["Незер"],
          "красный камень и рельсы": ["глубина, алмазы"], "рюкзаки и склад": ["железо"], "обработка": ["андезит и вращение"], "автодобыча": ["обработка"],
          "трубы, склад, посылки": ["андезит и вращение"], "ветряк и отделка": ["андезит и вращение"], "ружья и малый щит": ["обработка"],
-         "Край": ["Незер"], "Незер всерьёз": ["Незер"], "двадцать стержней ифрита": ["Незер"], "корабль": ["латунь"], "оборона": ["латунь"],
-         "пусковой комплекс": ["латунь"], "поезда": ["латунь"], "топливо и ток": ["латунь"]}
+         "глубокие пещеры": ["железо"], "Край": ["Незер"], "Незер всерьёз": ["Незер"], "двадцать стержней Всполоха": ["Незер"], "корабль": ["латунь"], "оборона": ["латунь"],
+         "пусковой комплекс": ["латунь"], "поезда": ["латунь"], "нефть и ток": ["латунь", "дробилка"], "дробилка": ["латунь"], "импланты": ["латунь"], "ранец мастера": ["латунь"], "компьютер на базе": ["латунь"],
+         "кухня с горелкой": ["латунь"], "колёса и руль": ["корабль"]}
 # эти дела начинаются с самих событий; что событие показывает — GIVES
 SKIP = {"йети (сюжетное событие)", "армия ОРИОНа и заражение", "атом и ракета"}
 GIVES = {"noticed": "!vivacore:scout_drone !vivacore:infantry_light", "outbreak": "!spore:inf_human !spore:knight spore:mutated_fiber"}
 HAVE = {2: {"меч": "minecraft:iron_sword", "щит": "minecraft:shield", "нагрудник": "minecraft:iron_chestplate", "алмаз": "minecraft:diamond"},
-        3: {"пресс": "create:mechanical_press", "бур": "create:mechanical_drill"}, 4: {"латунь": "create:brass_ingot"}}
+        3: {"пресс": "create:mechanical_press", "бур": "create:mechanical_drill"}, 4: {"латунь": "create:brass_ingot", "точный механизм": "create:precision_mechanism", "физический сборщик": "simulated:physics_assembler",
+        "чугун": "createbigcannons:cast_iron_ingot", "средний щит": "vivacore:shield_medium"}}
 
 
 def need(total, percent):
@@ -45,7 +47,7 @@ def play(rng, table, skip, know, steps, gives, total):
     must = {s: {t for t in steps if steps[t][0] == s and steps[t][1] == "must"} for s in total}
     done, pos, cur = set(), {}, []
     seen, looked, learned, count = set(), set(), set(), collections.Counter()
-    stage, events, marks, width = 1, {}, {}, rng.choice([1, 2, 3, 4])
+    stage, events, marks, when, width = 1, {}, {}, {}, rng.choice([1, 2, 3, 4])
 
     def sweep():
         nonlocal stage
@@ -58,6 +60,7 @@ def play(rng, table, skip, know, steps, gives, total):
             fired = [e for s, pc, e in table if e not in events and stage >= s and count[s] >= need(total[s], pc)]
             for e in fired:
                 events[e] = (stage, frozenset(seen))
+                when[e] = count[stage]
                 seen.update(gives.get(e, (set(), set()))[0])
                 looked.update(gives.get(e, (set(), set()))[1])
             if fired:
@@ -76,8 +79,8 @@ def play(rng, table, skip, know, steps, gives, total):
         if not cur:
             # знаний на испытание не хватило — команда берётся за пропущенное
             rest = [t for t in steps if t not in todo and steps[t][0] <= stage]
-            if stage == 4 or not rest:
-                return stage, events, marks
+            if not rest or stage == 4 and count[4] >= need(total[4], TRIAL[4]):
+                return stage, events, marks, when
             todo.append(rng.choice(rest))
             continue
         t = rng.choice(cur)
@@ -114,6 +117,8 @@ def main():
             have = ", ".join(f"{k} {100 * sum(i in g[1] for g in got) // len(got)} %" for k, i in HAVE.get(s, {}).items())
             late = 100 * sum(g[0] > s for g in got) // len(got)
             print(f"{s}|{pc} ({need(total[s], pc)} из {total[s]}) {e}: приходит {100 * len(got) // n} %; к этому времени есть: {have or '—'}; уже на следующей стадии {late} %")
+            at = sorted(r[3][e] for r in runs if e in r[3])
+            print(f"      знаний стадии в этот миг: {at[0]}–{at[-1]}, обычно {at[len(at) // 2]}")
         if title == "стало":
             for m, s in (("открылась стадия 2", 2), ("перед железом", 2), ("открылась стадия 3", 3), ("открылась стадия 4", 4)):
                 v = sorted(r[2][m] for r in runs if m in r[2])

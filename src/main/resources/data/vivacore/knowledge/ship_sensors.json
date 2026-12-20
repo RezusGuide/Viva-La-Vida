@@ -12,7 +12,16 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "simulated:gimbal_sensor"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "simulated:optical_sensor"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "simulated:navigation_table"
     },
     {
       "type": "look_player"

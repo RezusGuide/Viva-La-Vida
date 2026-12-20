@@ -3,27 +3,15 @@
   "stage": "samosoznanie",
   "items": [
     "alexscaves:galena",
-    "alexscaves:galena_brick_slab",
-    "alexscaves:galena_brick_stairs",
-    "alexscaves:galena_brick_wall",
-    "alexscaves:galena_bricks",
     "alexscaves:galena_gauntlet",
-    "alexscaves:galena_iron_ore",
-    "alexscaves:galena_pillar",
-    "alexscaves:galena_slab",
-    "alexscaves:galena_spire",
-    "alexscaves:galena_stairs",
-    "alexscaves:galena_wall",
-    "alexscaves:azure_neodymium_ingot",
-    "alexscaves:azure_neodymium_node",
-    "alexscaves:azure_neodymium_pillar",
-    "alexscaves:block_of_azure_neodymium",
-    "alexscaves:block_of_scarlet_neodymium",
     "alexscaves:raw_azure_neodymium",
     "alexscaves:raw_scarlet_neodymium",
+    "alexscaves:azure_neodymium_ingot",
     "alexscaves:scarlet_neodymium_ingot",
+    "alexscaves:azure_neodymium_node",
     "alexscaves:scarlet_neodymium_node",
-    "alexscaves:scarlet_neodymium_pillar",
+    "alexscaves:azure_magnet",
+    "alexscaves:scarlet_magnet",
     "alexscaves:magnetic_activator",
     "alexscaves:magnetic_levitation_rail",
     "alexscaves:magnetic_light",
@@ -34,14 +22,10 @@
     "alexscaves:holocoder",
     "alexscaves:hologram_projector",
     "alexscaves:heart_of_iron",
-    "alexscaves:energized_galena_azure",
-    "alexscaves:energized_galena_neutral",
-    "alexscaves:energized_galena_scarlet",
-    "alexscaves:packed_galena",
-    "alexscaves:metal_barrel",
-    "alexscaves:metal_rebar",
-    "alexscaves:metal_scaffolding",
-    "alexscaves:metal_swarf",
+    "alexscaves:resistor_shield",
+    "alexscaves:telecore",
+    "alexscaves:tesla_bulb",
+    "alexscaves:seeking_arrow",
     "alexscaves:polarity_armor_trim_smithing_template"
   ],
   "entities": [
@@ -53,13 +37,19 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "alexscaves:raw_azure_neodymium"
     },
     {
-      "type": "pickup"
+      "type": "pickup",
+      "item": "alexscaves:raw_scarlet_neodymium"
     },
     {
-      "type": "look_player"
+      "type": "pickup",
+      "item": "alexscaves:ferrouslime_ball"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.ac_magnetic.hint",

@@ -39,9 +39,7 @@
     "iceandfire:dragonegg_sapphire",
     "iceandfire:dragonegg_silver",
     "iceandfire:dragonegg_white",
-    "iceandfire:dragon_horn",
-    "iceandfire:witherbone",
-    "iceandfire:wither_shard"
+    "iceandfire:dragon_horn"
   ],
   "entities": [
     "iceandfire:fire_dragon",
@@ -50,10 +48,10 @@
   ],
   "learn": [
     {
-      "type": "look"
+      "type": "pickup"
     },
     {
-      "type": "pickup"
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.iaf_dragons.hint",

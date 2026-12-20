@@ -5,17 +5,21 @@
     "create:fluid_pipe",
     "create:mechanical_pump",
     "create:fluid_valve",
-    "copycats:copycat_fluid_pipe",
     "dndesires:fluid_gauge",
     "dndesires:fluid_hatch",
     "create_dragons_plus:fluid_hatch"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/fluid_pipe"
     },
     {
-      "type": "look_player"
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/fluid_pipe_vertical"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.pipes_and_pumps.hint",

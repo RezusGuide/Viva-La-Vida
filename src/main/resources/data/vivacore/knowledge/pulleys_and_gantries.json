@@ -10,10 +10,15 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/rope_pulley"
     },
     {
-      "type": "look_player"
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/gantry_shaft"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.pulleys_and_gantries.hint",

@@ -3,17 +3,18 @@
   "stage": "samosoznanie",
   "items": [
     "create_enchantment_industry:mechanical_grindstone",
-    "create_enchantment_industry:experience_bucket",
-    "create_enchantment_industry:experience_cake",
-    "create_enchantment_industry:experience_cake_base",
-    "create_enchantment_industry:experience_cake_slice",
+    "create_enchantment_industry:grindstone_drain",
+    "create_enchantment_industry:enchanting_template",
     "create_enchantment_industry:experience_hatch",
     "create_enchantment_industry:experience_lantern",
-    "create_enchantment_industry:enchanting_template"
+    "create_enchantment_industry:experience_bucket",
+    "create:experience_nugget",
+    "create:experience_block"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create_enchantment_industry:crafting/mechanical_grindstone"
     },
     {
       "type": "look"

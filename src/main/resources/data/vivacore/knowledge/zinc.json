@@ -12,13 +12,20 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "create:raw_zinc"
     },
     {
-      "type": "pickup"
+      "type": "pickup",
+      "item": "create:zinc_ingot"
     },
     {
-      "type": "look_player"
+      "type": "pickup",
+      "item": "create:zinc_ore"
+    },
+    {
+      "type": "pickup",
+      "item": "create:deepslate_zinc_ore"
     }
   ],
   "hint": "vivacore.knowledge.zinc.hint",

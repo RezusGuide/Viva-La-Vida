@@ -11,7 +11,8 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/mechanical_press"
     },
     {
       "type": "look"

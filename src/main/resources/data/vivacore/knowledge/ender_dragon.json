@@ -13,13 +13,19 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "minecraft:dragon_breath"
     },
     {
-      "type": "pickup"
+      "type": "pickup",
+      "item": "minecraft:dragon_egg"
     },
     {
-      "type": "look_player"
+      "type": "pickup",
+      "item": "minecraft:dragon_head"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.ender_dragon.hint",

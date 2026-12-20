@@ -37,7 +37,20 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "spore:dense_muscle_from_biomass"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "spore:dense_muscle"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "create:compacting/armor_plate"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "spore:armor_plate_recipe_surgery"
     },
     {
       "type": "look_player"

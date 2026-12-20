@@ -9,13 +9,11 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "minecraft:nether_star"
     },
     {
-      "type": "pickup"
-    },
-    {
-      "type": "look_player"
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.wither.hint",

@@ -12,13 +12,20 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "createnuclear:raw_uranium"
     },
     {
-      "type": "pickup"
+      "type": "pickup",
+      "item": "createnuclear:uranium_ore"
     },
     {
-      "type": "look_player"
+      "type": "pickup",
+      "item": "createnuclear:deepslate_uranium_ore"
+    },
+    {
+      "type": "pickup",
+      "item": "createnuclear:uranium_powder"
     }
   ],
   "hint": "vivacore.knowledge.uranium.hint",

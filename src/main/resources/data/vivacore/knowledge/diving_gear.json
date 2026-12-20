@@ -8,7 +8,12 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create:crafting/appliances/copper_backtank"
+    },
+    {
+      "type": "pickup",
+      "item": "create:copper_backtank"
     },
     {
       "type": "look_player"

@@ -2,22 +2,11 @@
   "name": "vivacore.knowledge.ac_forlorn",
   "stage": "samosoznanie",
   "items": [
-    "alexscaves:guano",
-    "alexscaves:guano_block",
-    "alexscaves:guano_layer",
     "alexscaves:guanostone",
-    "alexscaves:guanostone_brick_slab",
-    "alexscaves:guanostone_brick_stairs",
-    "alexscaves:guanostone_brick_wall",
-    "alexscaves:guanostone_bricks",
-    "alexscaves:guanostone_chiseled",
-    "alexscaves:guanostone_redstone_ore",
-    "alexscaves:guanostone_slab",
-    "alexscaves:guanostone_stairs",
-    "alexscaves:guanostone_tiles",
-    "alexscaves:guanostone_wall",
+    "alexscaves:guano",
     "alexscaves:dark_tatters",
     "alexscaves:dreadbow",
+    "alexscaves:burrowing_arrow",
     "alexscaves:desolate_dagger",
     "alexscaves:pure_darkness",
     "alexscaves:occult_gem",
@@ -25,28 +14,14 @@
     "alexscaves:hood_of_darkness",
     "alexscaves:cloak_of_darkness",
     "alexscaves:beholder",
-    "alexscaves:moth_ball",
     "alexscaves:moth_dust",
-    "alexscaves:thornwood_boat",
-    "alexscaves:thornwood_branch",
-    "alexscaves:thornwood_button",
-    "alexscaves:thornwood_chest_boat",
-    "alexscaves:thornwood_door",
-    "alexscaves:thornwood_fence",
-    "alexscaves:thornwood_fence_gate",
-    "alexscaves:thornwood_hanging_sign",
-    "alexscaves:thornwood_log",
-    "alexscaves:thornwood_planks",
-    "alexscaves:thornwood_pressure_plate",
-    "alexscaves:thornwood_sapling",
-    "alexscaves:thornwood_sign",
-    "alexscaves:thornwood_slab",
-    "alexscaves:thornwood_stairs",
-    "alexscaves:thornwood_trapdoor",
-    "alexscaves:thornwood_wood",
-    "alexscaves:peering_coprolith",
+    "alexscaves:moth_ball",
     "alexscaves:gazing_pearl",
-    "alexscaves:totem_of_possession"
+    "alexscaves:totem_of_possession",
+    "alexscaves:corrodent_teeth",
+    "alexscaves:vesper_wing",
+    "alexscaves:vesper_stew",
+    "alexscaves:shadow_silk"
   ],
   "entities": [
     "alexscaves:underzealot",
@@ -58,13 +33,27 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "alexscaves:guano"
     },
     {
-      "type": "pickup"
+      "type": "pickup",
+      "item": "alexscaves:dark_tatters"
     },
     {
-      "type": "look_player"
+      "type": "pickup",
+      "item": "alexscaves:moth_dust"
+    },
+    {
+      "type": "pickup",
+      "item": "alexscaves:vesper_wing"
+    },
+    {
+      "type": "pickup",
+      "item": "alexscaves:corrodent_teeth"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.ac_forlorn.hint",

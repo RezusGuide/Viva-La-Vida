@@ -23,7 +23,12 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "chromeware:surgery_chair"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "chromeware:augment_table"
     },
     {
       "type": "look"

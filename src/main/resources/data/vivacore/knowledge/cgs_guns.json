@@ -20,29 +20,48 @@
     "cgs:blazegun",
     "cgs:ballistazooka",
     "cgs:scope",
-    "cgs:stock",
     "cgs:blunderbuss_barrel",
     "cgs:blunderbuss_barrel_long",
-    "cgs:long_barrel",
-    "cgs:hammer",
-    "cgs:hammer_chamber",
-    "cgs:hammer_diamond",
-    "cgs:hammer_iron",
-    "cgs:hammer_netherite",
-    "cgs:hammer_stone",
     "cgs:auto_fire",
-    "cgs:bayonet",
     "cgs:big_bayonet",
-    "cgs:steam_engine",
     "cgs:spear",
-    "cgs:axe_diamond",
-    "cgs:axe_iron",
-    "cgs:axe_netherite",
-    "cgs:axe_stone"
+    "cgs:round_belt",
+    "cgs:round_gatling",
+    "cgs:round_gatling_blank",
+    "cgs:round_gatling_piercing",
+    "cgs:round_revolver",
+    "cgs:round_revolver_blank",
+    "cgs:round_revolver_piercing",
+    "cgs:round_shotgun",
+    "cgs:round_shotgun_blank",
+    "cgs:round_shotgun_flechette",
+    "cgs:round_shotgun_flechette_steel",
+    "cgs:round_shotgun_incendiary",
+    "cgs:shell_gatling",
+    "cgs:shell_revolver",
+    "cgs:shell_shotgun",
+    "cgs:paper_cartridge",
+    "cgs:paper_shot",
+    "cgs:press_form_gatling",
+    "cgs:press_form_revolver",
+    "cgs:press_form_shotgun"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "cgs:mechanical_crafting/revolver"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "cgs:mechanical_crafting/shotgun"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "cgs:mechanical_crafting/nailgun"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "cgs:mechanical_crafting/gatling"
     },
     {
       "type": "look_player"

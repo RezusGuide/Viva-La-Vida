@@ -6,12 +6,15 @@
     "create_enchantment_industry:blaze_forger",
     "create_enchantment_industry:blazes_enchanting_handbook",
     "create_enchantment_industry:classic_blaze_enchanter",
-    "create_enchantment_industry:grindstone_drain",
+    "create_enchantment_industry:experience_cake",
+    "create_enchantment_industry:experience_cake_base",
+    "create_enchantment_industry:experience_cake_slice",
     "create_enchantment_industry:printer"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create_enchantment_industry:crafting/printer"
     },
     {
       "type": "look"

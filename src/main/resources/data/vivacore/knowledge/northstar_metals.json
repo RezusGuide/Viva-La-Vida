@@ -1,0 +1,56 @@
+{
+  "name": "vivacore.knowledge.northstar_metals",
+  "stage": "ozarenie",
+  "items": [
+    "northstar:titanium_ingot",
+    "northstar:titanium_nugget",
+    "northstar:titanium_block",
+    "northstar:titanium_sheet",
+    "northstar:incomplete_titanium_ingot",
+    "northstar:rutile_concentrate",
+    "northstar:titanium_tetrachloride_bucket",
+    "northstar:sodium_catalyst",
+    "northstar:tungsten_ingot",
+    "northstar:tungsten_nugget",
+    "northstar:tungsten_block",
+    "northstar:tungsten_sheet",
+    "northstar:crushed_raw_tungsten",
+    "northstar:martian_steel_ingot",
+    "northstar:martian_steel_block",
+    "northstar:martian_steel_sheet",
+    "northstar:martian_steel_helmet",
+    "northstar:martian_steel_chestplate",
+    "northstar:martian_steel_leggings",
+    "northstar:martian_steel_boots",
+    "northstar:martian_pickaxe",
+    "northstar:martian_axe",
+    "northstar:martian_shovel",
+    "northstar:martian_hoe",
+    "northstar:martian_sword",
+    "northstar:lunar_sapphire_block",
+    "northstar:lunar_sapphire_cluster",
+    "northstar:lunar_sapphire_crystal",
+    "northstar:lunar_sapphire_shard",
+    "northstar:polished_lunar_sapphire"
+  ],
+  "learn": [
+    {
+      "type": "pickup",
+      "item": "northstar:titanium_ingot"
+    },
+    {
+      "type": "pickup",
+      "item": "northstar:tungsten_ingot"
+    },
+    {
+      "type": "pickup",
+      "item": "northstar:martian_steel_ingot"
+    },
+    {
+      "type": "pickup",
+      "item": "northstar:rutile_concentrate"
+    }
+  ],
+  "hint": "vivacore.knowledge.northstar_metals.hint",
+  "text": "vivacore.knowledge.northstar_metals.text"
+}

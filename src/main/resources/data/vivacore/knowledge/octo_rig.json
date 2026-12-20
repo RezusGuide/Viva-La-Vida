@@ -2,14 +2,21 @@
   "name": "vivacore.knowledge.octo_rig",
   "stage": "ponimanie",
   "items": [
+    "sophisticatedairtank:create_jetpack_upgrade",
+    "sophisticatedairtank:pressurized_air_upgrade",
     "tentaworks:copper_tentacle_rig",
-    "tentaworks:copper_tentacle_rig_placeable",
     "tentaworks:netherite_tentacle_rig",
+    "tentaworks:copper_tentacle_rig_placeable",
     "tentaworks:netherite_tentacle_rig_placeable"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "tentaworks:mechanical_crafting/copper_tentacle_rig"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "tentaworks:mechanical_crafting/fitted_copper_tentacle_rig"
     },
     {
       "type": "look_player"

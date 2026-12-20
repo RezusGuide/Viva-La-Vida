@@ -49,18 +49,8 @@
     "aether:golden_dart_shooter",
     "aether:poison_dart",
     "aether:poison_dart_shooter",
-    "aether:golden_ring",
     "aether:ice_ring",
-    "aether:iron_ring",
-    "aether:golden_pendant",
     "aether:ice_pendant",
-    "aether:iron_pendant",
-    "aether:chainmail_gloves",
-    "aether:diamond_gloves",
-    "aether:golden_gloves",
-    "aether:iron_gloves",
-    "aether:leather_gloves",
-    "aether:netherite_gloves",
     "aether:agility_cape",
     "aether:blue_cape",
     "aether:red_cape",
@@ -89,13 +79,23 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "aether:bronze_dungeon_key"
     },
     {
-      "type": "pickup"
+      "type": "pickup",
+      "item": "aether:silver_dungeon_key"
     },
     {
-      "type": "look_player"
+      "type": "pickup",
+      "item": "aether:gold_dungeon_key"
+    },
+    {
+      "type": "pickup",
+      "item": "aether:victory_medal"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.aether_dungeons.hint",

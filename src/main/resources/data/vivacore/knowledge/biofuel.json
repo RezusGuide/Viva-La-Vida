@@ -2,25 +2,29 @@
   "name": "vivacore.knowledge.biofuel",
   "stage": "ponimanie",
   "items": [
-    "createaddition:bioethanol_bucket",
     "createaddition:biomass",
     "createaddition:biomass_pellet",
     "createaddition:biomass_pellet_block",
+    "createaddition:bioethanol_bucket",
+    "createaddition:seed_oil_bucket",
     "createaddition:cake_base",
     "createaddition:cake_base_baked",
     "createaddition:chocolate_cake",
-    "createaddition:diamond_grit",
-    "createaddition:diamond_grit_sandpaper",
     "createaddition:honey_cake",
-    "createaddition:seed_oil_bucket",
     "createaddition:straw"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "createaddition:biomass"
     },
     {
-      "type": "look_player"
+      "type": "pickup",
+      "item": "createaddition:seed_oil_bucket"
+    },
+    {
+      "type": "pickup",
+      "item": "createaddition:bioethanol_bucket"
     }
   ],
   "hint": "vivacore.knowledge.biofuel.hint",

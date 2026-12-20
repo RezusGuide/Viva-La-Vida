@@ -59,7 +59,28 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "chromeware:amplifier"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "chromeware:heatsink"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "chromeware:microgenerator"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "chromeware:tendons_extra_reserve"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "chromeware:cox_2_cybersomatic_optimizer"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "chromeware:identity_scrambler"
     },
     {
       "type": "look_player"

@@ -60,10 +60,15 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "numismatics:crafting/vendor"
     },
     {
-      "type": "look_player"
+      "type": "ingredients",
+      "recipe": "numismatics:crafting/bank_terminal"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.numismatics.hint",

@@ -2,7 +2,6 @@
   "name": "vivacore.knowledge.graphene",
   "stage": "ozarenie",
   "items": [
-    "createnuclear:coal_dust",
     "createnuclear:graphene",
     "createnuclear:graphite_rod",
     "createnuclear:reinforced_glass",
@@ -10,10 +9,12 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "createnuclear:pressing/graphene"
     },
     {
-      "type": "look_player"
+      "type": "pickup",
+      "item": "createnuclear:graphene"
     }
   ],
   "hint": "vivacore.knowledge.graphene.hint",

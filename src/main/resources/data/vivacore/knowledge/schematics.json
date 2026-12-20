@@ -12,7 +12,8 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create:crafting/appliances/clipboard"
     },
     {
       "type": "look"

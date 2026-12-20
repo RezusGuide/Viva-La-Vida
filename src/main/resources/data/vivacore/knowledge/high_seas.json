@@ -5,19 +5,18 @@
     "create_high_seas:anchor",
     "create_high_seas:boat_engine",
     "create_high_seas:buoy",
-    "create_high_seas:music_disc_hidden_between_fluent_waters",
     "create_high_seas:oar_of_boat",
     "create_high_seas:rudder",
     "create_high_seas:seaglide",
-    "create_high_seas:white_sail",
     "create_high_seas:wind_vane"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create_high_seas:rudder"
     },
     {
-      "type": "look_player"
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.high_seas.hint",

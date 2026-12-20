@@ -40,13 +40,10 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
-    },
-    {
       "type": "pickup"
     },
     {
-      "type": "look_player"
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.conductor.hint",

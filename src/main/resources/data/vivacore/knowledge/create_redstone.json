@@ -7,17 +7,30 @@
     "create:powered_latch",
     "create:powered_toggle_latch",
     "create:redstone_contact",
+    "create:rose_quartz",
+    "create:polished_rose_quartz",
+    "create_connected:linked_transmitter",
     "extra_gauges:integer_selector",
     "extra_gauges:linked_button",
     "extra_gauges:linked_lever",
-    "extra_gauges:redstone_port"
+    "extra_gauges:redstone_port",
+    "extra_gauges:rose_quartz_port"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create:crafting/logistics/redstone_link"
     },
     {
-      "type": "look_player"
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/analog_lever"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "create:crafting/logistics/redstone_contact"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.create_redstone.hint",

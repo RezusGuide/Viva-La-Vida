@@ -29,10 +29,19 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create_submarine:oxygen_diffuser"
     },
     {
-      "type": "look_player"
+      "type": "ingredients",
+      "recipe": "create_submarine:electrolyzer"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "create_submarine:sonar"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.submarines.hint",

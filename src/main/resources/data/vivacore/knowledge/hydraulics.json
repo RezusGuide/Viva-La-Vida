@@ -23,10 +23,31 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "aeronautics_utility_objects:damping_stress_bearing"
     },
     {
-      "type": "look_player"
+      "type": "ingredients",
+      "recipe": "aeronautics_utility_objects:hydraulic_hinge_head"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "aeronautics_utility_objects:hydraulic_rod"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "aeronautics_utility_objects:universal_joint_rod2"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "kineticgrip:grip_handle"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "linearbearing:magnetic_port"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.hydraulics.hint",

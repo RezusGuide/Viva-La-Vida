@@ -9,25 +9,17 @@
     "northstar:rocket_waypoint",
     "northstar:auto_lander",
     "northstar:interplanetary_navigator",
-    "northstar:computer_rack",
-    "northstar:targeting_computer",
-    "northstar:unfinished_targeting_computer",
-    "northstar:advanced_circuit",
-    "northstar:circuit",
-    "northstar:unfinished_advanced_circuit",
-    "northstar:unfinished_circuit",
-    "northstar:circuit_engraver",
-    "northstar:hardened_precision_mechanism",
-    "northstar:incomplete_hardened_precision_mechanism",
     "northstar:return_ticket",
-    "northstar:space_atlas",
-    "northstar:astronomical_reading",
-    "northstar:telescope",
-    "northstar:astronomy_table"
+    "northstar:combustion_engine"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "northstar:crafting/rocket_combustion_chamber"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "northstar:mechanical_crafting/rocket_station"
     },
     {
       "type": "look"

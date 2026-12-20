@@ -11,13 +11,19 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "aeronautics:levitite"
     },
     {
-      "type": "pickup"
+      "type": "pickup",
+      "item": "aeronautics:end_stone_powder"
     },
     {
-      "type": "look_player"
+      "type": "pickup",
+      "item": "aeronautics:pearlescent_levitite"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.levitite.hint",

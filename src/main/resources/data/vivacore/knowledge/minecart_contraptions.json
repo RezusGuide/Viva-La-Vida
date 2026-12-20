@@ -3,14 +3,21 @@
   "stage": "samosoznanie",
   "items": [
     "create:cart_assembler",
-    "create:minecart_coupling"
+    "create:minecart_coupling",
+    "create:portable_storage_interface",
+    "create:portable_fluid_interface"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/cart_assembler"
     },
     {
-      "type": "look_player"
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/portable_storage_interface"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.minecart_contraptions.hint",

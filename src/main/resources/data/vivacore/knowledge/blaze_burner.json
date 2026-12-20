@@ -9,13 +9,15 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/empty_blaze_burner"
     },
     {
-      "type": "pickup"
+      "type": "pickup",
+      "item": "create:blaze_burner"
     },
     {
-      "type": "look_player"
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.blaze_burner.hint",

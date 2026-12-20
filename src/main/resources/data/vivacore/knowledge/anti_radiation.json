@@ -25,7 +25,12 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "createnuclear:crafting/items/armors/default_anti_radiation_chestplate"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "createnuclear:crafting/items/armors/default_anti_radiation_helmet"
     },
     {
       "type": "look_player"

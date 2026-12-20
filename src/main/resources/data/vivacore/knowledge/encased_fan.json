@@ -3,7 +3,6 @@
   "stage": "samosoznanie",
   "items": [
     "create:encased_fan",
-    "create:propeller",
     "dndesires:industrial_fan",
     "dndesires:blasting_sail",
     "dndesires:dragon_breathing_sail",
@@ -11,28 +10,12 @@
     "dndesires:haunting_sail",
     "dndesires:sanding_sail",
     "dndesires:smoking_sail",
-    "dndesires:splashing_sail",
-    "dndecor:black_large_fan",
-    "dndecor:blue_large_fan",
-    "dndecor:brown_large_fan",
-    "dndecor:cyan_large_fan",
-    "dndecor:gray_large_fan",
-    "dndecor:green_large_fan",
-    "dndecor:large_fan",
-    "dndecor:light_blue_large_fan",
-    "dndecor:light_gray_large_fan",
-    "dndecor:lime_large_fan",
-    "dndecor:magenta_large_fan",
-    "dndecor:orange_large_fan",
-    "dndecor:pink_large_fan",
-    "dndecor:purple_large_fan",
-    "dndecor:red_large_fan",
-    "dndecor:white_large_fan",
-    "dndecor:yellow_large_fan"
+    "dndesires:splashing_sail"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/encased_fan"
     },
     {
       "type": "look"

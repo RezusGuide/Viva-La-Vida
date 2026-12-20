@@ -8,20 +8,11 @@
     "railways:knuckle_coupler",
     "railways:screwlink_coupler",
     "railways:split_knuckle_coupler",
-    "railways:wooden_headstock_knuckle_coupler",
-    "railways:wooden_headstock_screwlink_coupler",
-    "railways:wooden_headstock_split_knuckle_coupler",
+    "railways:track_coupler",
     "railways:big_buffer",
     "railways:buffer",
     "railways:copycat_headstock_buffer",
     "railways:small_buffer",
-    "railways:wooden_headstock_buffer",
-    "railways:copycat_headstock",
-    "railways:copycat_headstock_link_and_pin",
-    "railways:copycat_headstock_link_and_pin_linkless",
-    "railways:wooden_headstock",
-    "railways:wooden_headstock_link_and_pin",
-    "railways:wooden_headstock_link_and_pin_linkless",
     "railways:link_and_pin",
     "railways:link_and_pin_linkless",
     "railways:semaphore",
@@ -36,7 +27,19 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "railways:crafting/semaphore"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "railways:crafting/conductor_whistle"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "railways:crafting/handcar"
+    },
+    {
+      "type": "look"
     },
     {
       "type": "look_player"

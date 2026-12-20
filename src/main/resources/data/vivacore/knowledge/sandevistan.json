@@ -19,7 +19,28 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "chromeware:berserk_biodyne"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "chromeware:sandevistan_warp_dancer"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "chromeware:sandevistan_zetatech"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "chromeware:berserk_adrenaline"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "chromeware:berserk_open_arms"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "chromeware:overclock"
     },
     {
       "type": "look_player"

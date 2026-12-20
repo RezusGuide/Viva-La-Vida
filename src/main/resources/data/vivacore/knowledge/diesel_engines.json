@@ -3,9 +3,8 @@
   "stage": "ponimanie",
   "items": [
     "createdieselgenerators:diesel_engine",
-    "createdieselgenerators:huge_diesel_engine",
     "createdieselgenerators:large_diesel_engine",
-    "createdieselgenerators:engine_piston",
+    "createdieselgenerators:huge_diesel_engine",
     "createdieselgenerators:engine_silencer",
     "createdieselgenerators:engine_turbocharger",
     "createdieselgenerators:burner",
@@ -13,7 +12,8 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "createdieselgenerators:crafting/diesel_engine"
     },
     {
       "type": "look"

@@ -3,26 +3,18 @@
   "stage": "samosoznanie",
   "items": [
     "alexscaves:abyssmarine",
-    "alexscaves:abyssmarine_brick_slab",
-    "alexscaves:abyssmarine_brick_stairs",
-    "alexscaves:abyssmarine_brick_wall",
-    "alexscaves:abyssmarine_bricks",
-    "alexscaves:abyssmarine_pillar",
-    "alexscaves:abyssmarine_slab",
-    "alexscaves:abyssmarine_stairs",
-    "alexscaves:abyssmarine_tiles",
-    "alexscaves:abyssmarine_wall",
+    "alexscaves:abyssal_altar",
     "alexscaves:diving_boots",
     "alexscaves:diving_chestplate",
     "alexscaves:diving_helmet",
     "alexscaves:diving_leggings",
     "alexscaves:depth_charge",
+    "alexscaves:depth_glass",
     "alexscaves:ink_bomb",
     "alexscaves:glow_ink_bomb",
     "alexscaves:mussel",
     "alexscaves:cooked_mussel",
     "alexscaves:pearl",
-    "alexscaves:block_of_pearl",
     "alexscaves:lanternfish",
     "alexscaves:cooked_lanternfish",
     "alexscaves:tripodfish",
@@ -48,13 +40,23 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "alexscaves:marine_snow"
     },
     {
-      "type": "pickup"
+      "type": "pickup",
+      "item": "alexscaves:pearl"
     },
     {
-      "type": "look_player"
+      "type": "pickup",
+      "item": "alexscaves:lanternfish"
+    },
+    {
+      "type": "pickup",
+      "item": "alexscaves:tripodfish"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.ac_abyssal.hint",

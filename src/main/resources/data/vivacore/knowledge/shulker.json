@@ -31,10 +31,12 @@
   ],
   "learn": [
     {
-      "type": "look"
+      "type": "pickup",
+      "item": "minecraft:shulker_shell"
     },
     {
-      "type": "pickup"
+      "type": "look",
+      "entity": "minecraft:shulker"
     }
   ],
   "hint": "vivacore.knowledge.shulker.hint",

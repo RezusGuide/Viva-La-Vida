@@ -7,11 +7,17 @@
     "create:spout",
     "create:hose_pulley",
     "create:nozzle",
+    "create_connected:fluid_vessel",
     "create_dragons_plus:fragile_fluid_tank"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/fluid_tank"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/spout"
     },
     {
       "type": "look"

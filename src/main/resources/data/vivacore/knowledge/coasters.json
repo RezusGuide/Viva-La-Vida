@@ -1,0 +1,28 @@
+{
+  "name": "vivacore.knowledge.coasters",
+  "stage": "ponimanie",
+  "items": [
+    "simulatedcoasters:coaster_anchorpoint",
+    "simulatedcoasters:coaster_cart",
+    "simulatedcoasters:coaster_track",
+    "coastersengineered:coaster_observer",
+    "coastersengineered:linear_motor",
+    "coastersengineered:linear_motor_controller",
+    "coastersengineered:splashdown_scoop"
+  ],
+  "learn": [
+    {
+      "type": "ingredients",
+      "recipe": "coastersengineered:linear_motor_controller"
+    },
+    {
+      "type": "pickup",
+      "item": "simulatedcoasters:coaster_track"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.coasters.hint",
+  "text": "vivacore.knowledge.coasters.text"
+}

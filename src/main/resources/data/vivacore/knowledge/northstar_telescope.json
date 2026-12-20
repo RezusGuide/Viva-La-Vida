@@ -1,0 +1,21 @@
+{
+  "name": "vivacore.knowledge.northstar_telescope",
+  "stage": "ozarenie",
+  "items": [
+    "northstar:telescope",
+    "northstar:astronomy_table",
+    "northstar:space_atlas",
+    "northstar:astronomical_reading"
+  ],
+  "learn": [
+    {
+      "type": "ingredients",
+      "recipe": "northstar:crafting/telescope"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.northstar_telescope.hint",
+  "text": "vivacore.knowledge.northstar_telescope.text"
+}

@@ -34,7 +34,16 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create_flight_control:flight_control_redstone_proxy"
+    },
+    {
+      "type": "pickup",
+      "item": "create_flight_control:flight_control_computer"
+    },
+    {
+      "type": "pickup",
+      "item": "create_flight_control:control_unit"
     },
     {
       "type": "look_player"

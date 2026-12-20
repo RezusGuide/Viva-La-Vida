@@ -3,8 +3,7 @@
   "stage": "samosoznanie",
   "items": [
     "minecraft:conduit",
-    "minecraft:heart_of_the_sea",
-    "minecraft:nautilus_shell"
+    "minecraft:heart_of_the_sea"
   ],
   "entities": [
     "minecraft:elder_guardian",
@@ -12,13 +11,11 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "minecraft:heart_of_the_sea"
     },
     {
-      "type": "pickup"
-    },
-    {
-      "type": "look_player"
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.conduit.hint",

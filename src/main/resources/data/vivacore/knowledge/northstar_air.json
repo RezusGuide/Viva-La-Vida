@@ -1,0 +1,40 @@
+{
+  "name": "vivacore.knowledge.northstar_air",
+  "stage": "ozarenie",
+  "items": [
+    "northstar:oxygen_sealer",
+    "northstar:oxygen_filler",
+    "northstar:oxygen_detector",
+    "northstar:temperature_regulator",
+    "northstar:atmospheric_concentrator",
+    "northstar:electrolysis_machine",
+    "northstar:solar_panel",
+    "northstar:ice_box",
+    "northstar:large_fan",
+    "northstar:liquid_oxygen_bucket",
+    "northstar:oxygen_bucket",
+    "northstar:hydrogen_bucket",
+    "northstar:liquid_hydrogen_bucket",
+    "northstar:methane_bucket",
+    "northstar:titanium_space_door"
+  ],
+  "learn": [
+    {
+      "type": "ingredients",
+      "recipe": "northstar:mechanical_crafting/oxygen_sealer"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "northstar:mechanical_crafting/electrolysis_machine"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "northstar:mechanical_crafting/solar_panel"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.northstar_air.hint",
+  "text": "vivacore.knowledge.northstar_air.text"
+}

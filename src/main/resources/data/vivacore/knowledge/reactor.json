@@ -4,7 +4,6 @@
   "items": [
     "createnuclear:reactor_alarm",
     "createnuclear:reactor_blueprint_item",
-    "createnuclear:reactor_casing",
     "createnuclear:reactor_controller",
     "createnuclear:reactor_cooler",
     "createnuclear:reactor_core",
@@ -20,7 +19,12 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "createnuclear:mechanical_crafting/reactor_frame"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "createnuclear:mechanical_crafting/reactor_core"
     },
     {
       "type": "look"

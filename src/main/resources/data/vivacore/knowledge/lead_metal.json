@@ -13,13 +13,20 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "createnuclear:raw_lead"
     },
     {
-      "type": "pickup"
+      "type": "pickup",
+      "item": "createnuclear:lead_ore"
     },
     {
-      "type": "look_player"
+      "type": "pickup",
+      "item": "createnuclear:deepslate_lead_ore"
+    },
+    {
+      "type": "pickup",
+      "item": "createnuclear:lead_ingot"
     }
   ],
   "hint": "vivacore.knowledge.lead_metal.hint",

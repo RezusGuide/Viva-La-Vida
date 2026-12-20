@@ -6,13 +6,8 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
-    },
-    {
-      "type": "pickup"
-    },
-    {
-      "type": "look_player"
+      "type": "pickup",
+      "item": "minecraft:elytra"
     }
   ],
   "hint": "vivacore.knowledge.elytra.hint",

@@ -60,7 +60,15 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "createthrusters:thruster_bearing"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "createthrusters:fuel_oxidizer"
+    },
+    {
+      "type": "look"
     },
     {
       "type": "look_player"

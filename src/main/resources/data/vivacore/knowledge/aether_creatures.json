@@ -29,10 +29,10 @@
   ],
   "learn": [
     {
-      "type": "look"
+      "type": "pickup"
     },
     {
-      "type": "pickup"
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.aether_creatures.hint",

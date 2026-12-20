@@ -12,10 +12,15 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create:crafting/logistics/andesite_funnel"
     },
     {
-      "type": "look_player"
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/chute"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.belts.hint",

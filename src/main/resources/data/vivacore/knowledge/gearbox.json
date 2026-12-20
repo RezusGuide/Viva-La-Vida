@@ -7,43 +7,36 @@
     "create:clutch",
     "create:gearshift",
     "create:encased_chain_drive",
-    "createcasing:andesite_configurable_gearbox",
-    "createcasing:copper_configurable_gearbox",
-    "createcasing:copper_gearbox",
-    "createcasing:creative_configurable_gearbox",
-    "createcasing:creative_gearbox",
-    "createcasing:industrial_iron_configurable_gearbox",
-    "createcasing:industrial_iron_gearbox",
-    "createcasing:railway_configurable_gearbox",
-    "createcasing:railway_gearbox",
-    "createcasing:refined_radiance_configurable_gearbox",
-    "createcasing:refined_radiance_gearbox",
-    "createcasing:shadow_steel_configurable_gearbox",
-    "createcasing:shadow_steel_gearbox",
-    "createcasing:vertical_copper_gearbox",
-    "createcasing:vertical_creative_gearbox",
-    "createcasing:vertical_industrial_iron_gearbox",
-    "createcasing:vertical_railway_gearbox",
-    "createcasing:vertical_refined_radiance_gearbox",
-    "createcasing:vertical_shadow_steel_gearbox",
-    "createcasing:vertical_weathered_iron_gearbox",
-    "createcasing:vertical_zinc_gearbox",
-    "createcasing:weathered_iron_configurable_gearbox",
-    "createcasing:weathered_iron_gearbox",
-    "createcasing:zinc_configurable_gearbox",
-    "createcasing:zinc_gearbox",
     "create_connected:brake",
     "create_connected:centrifugal_clutch",
+    "create_connected:freewheel_clutch",
+    "create_connected:inverted_clutch",
+    "create_connected:inverted_gearshift",
+    "create_connected:shear_pin",
     "create_connected:cross_connector",
     "create_connected:encased_chain_cogwheel",
-    "create_connected:crank_wheel",
-    "dndesires:inverse_gearshift",
-    "dndesires:cog_crank",
-    "dndesires:large_cog_crank"
+    "create_connected:parallel_gearbox",
+    "create_connected:vertical_parallel_gearbox",
+    "create_connected:six_way_gearbox",
+    "create_connected:vertical_six_way_gearbox",
+    "dndesires:inverse_gearshift"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/gearbox"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/clutch"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/encased_chain_drive"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/encased_chain_drive_from_zinc"
     },
     {
       "type": "look_player"

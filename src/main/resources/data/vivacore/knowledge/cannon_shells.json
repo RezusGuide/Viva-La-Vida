@@ -9,18 +9,18 @@
     "createbigcannons:shrapnel_shell",
     "createbigcannons:smoke_shell",
     "createbigcannons:ap_shot",
-    "createbigcannons:guncotton",
-    "createbigcannons:packed_guncotton",
-    "createbigcannons:nitropowder",
-    "createbigcannons:congealed_nitro",
-    "createbigcannons:hardened_nitro",
     "createbigcannons:big_cartridge",
     "createbigcannons:big_cartridge_sheet",
     "createbigcannons:tracer_tip"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "createbigcannons:he_shell"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "createbigcannons:ap_shell"
     },
     {
       "type": "look_player"

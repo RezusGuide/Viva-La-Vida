@@ -13,7 +13,8 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create_hypertube:hypertube"
     },
     {
       "type": "look"

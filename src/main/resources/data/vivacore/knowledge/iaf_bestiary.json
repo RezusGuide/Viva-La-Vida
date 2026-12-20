@@ -5,12 +5,6 @@
     "iceandfire:bestiary",
     "iceandfire:manuscript",
     "iceandfire:lectern",
-    "iceandfire:podium_acacia",
-    "iceandfire:podium_birch",
-    "iceandfire:podium_dark_oak",
-    "iceandfire:podium_jungle",
-    "iceandfire:podium_oak",
-    "iceandfire:podium_spruce",
     "iceandfire:dragon_seeker",
     "iceandfire:epic_dragon_seeker",
     "iceandfire:legendary_dragon_seeker",
@@ -18,10 +12,12 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "iceandfire:manuscript"
     },
     {
-      "type": "look_player"
+      "type": "pickup",
+      "item": "iceandfire:bestiary"
     }
   ],
   "hint": "vivacore.knowledge.iaf_bestiary.hint",

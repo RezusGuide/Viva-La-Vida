@@ -8,7 +8,8 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/windmill_bearing"
     },
     {
       "type": "look"

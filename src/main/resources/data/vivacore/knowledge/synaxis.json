@@ -43,10 +43,23 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "synaxis:camera"
     },
     {
-      "type": "look_player"
+      "type": "ingredients",
+      "recipe": "synaxis:kinetic_resistor"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "synaxis:compact_flap"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "synaxis:hydraulic"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.synaxis.hint",

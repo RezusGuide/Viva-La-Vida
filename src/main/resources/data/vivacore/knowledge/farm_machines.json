@@ -10,7 +10,12 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/mechanical_harvester"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/mechanical_plough"
     },
     {
       "type": "look"

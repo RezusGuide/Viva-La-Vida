@@ -5,14 +5,73 @@
     "create:bar_of_chocolate",
     "create:chocolate_glazed_berries",
     "create:chocolate_bucket",
-    "create:builders_tea"
+    "create:builders_tea",
+    "create_confectionery:bar_of_black_chocolate",
+    "create_confectionery:bar_of_caramel",
+    "create_confectionery:bar_of_ruby_chocolate",
+    "create_confectionery:bar_of_white_chocolate",
+    "create_confectionery:full_black_chocolate_bar",
+    "create_confectionery:full_chocolate_bar",
+    "create_confectionery:full_ruby_chocolate_bar",
+    "create_confectionery:full_white_chocolate_bar",
+    "create_confectionery:black_chocolate_candy",
+    "create_confectionery:chocolate_candy",
+    "create_confectionery:honey_candy",
+    "create_confectionery:ruby_chocolate_candy",
+    "create_confectionery:white_chocolate_candy",
+    "create_confectionery:black_chocolate_glazed_marshmallow",
+    "create_confectionery:caramelized_marshmellow_on_a_stick",
+    "create_confectionery:chocolate_glazed_marshmallow",
+    "create_confectionery:marshmallow",
+    "create_confectionery:marshmallow_on_a_stick",
+    "create_confectionery:ruby_chocolate_glazed_marshmallow",
+    "create_confectionery:white_chocolate_glazed_marshmallow",
+    "create_confectionery:caramel_bucket",
+    "create_confectionery:black_chocolate_bucket",
+    "create_confectionery:ruby_chocolate_bucket",
+    "create_confectionery:white_chocolate_bucket",
+    "create_confectionery:hot_chocolate_bottle",
+    "create_confectionery:soothing_hot_chocolate",
+    "create_confectionery:the_bright_side",
+    "create_confectionery:gingerbread_man",
+    "create_confectionery:candy_cane",
+    "create_confectionery:black_chocolate_glazed_berries",
+    "create_confectionery:caramel_glazed_berries",
+    "create_confectionery:ruby_chocolate_glazed_berries",
+    "create_confectionery:white_chocolate_glazed_berries"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "create:bar_of_chocolate"
     },
     {
-      "type": "look_player"
+      "type": "pickup",
+      "item": "create:chocolate_bucket"
+    },
+    {
+      "type": "pickup",
+      "item": "create:builders_tea"
+    },
+    {
+      "type": "pickup",
+      "item": "create:chocolate_glazed_berries"
+    },
+    {
+      "type": "pickup",
+      "item": "create_confectionery:bar_of_caramel"
+    },
+    {
+      "type": "pickup",
+      "item": "create_confectionery:bar_of_white_chocolate"
+    },
+    {
+      "type": "pickup",
+      "item": "create_confectionery:bar_of_black_chocolate"
+    },
+    {
+      "type": "pickup",
+      "item": "create_confectionery:bar_of_ruby_chocolate"
     }
   ],
   "hint": "vivacore.knowledge.chocolate.hint",

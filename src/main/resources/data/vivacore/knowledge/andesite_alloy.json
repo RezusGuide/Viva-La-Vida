@@ -3,11 +3,18 @@
   "stage": "samosoznanie",
   "items": [
     "create:andesite_alloy",
-    "create:andesite_alloy_block"
+    "create:andesite_alloy_block",
+    "create:andesite_casing",
+    "create:copper_casing"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create:crafting/materials/andesite_alloy"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "create:mixing/andesite_alloy"
     },
     {
       "type": "look_player"

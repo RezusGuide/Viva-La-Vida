@@ -2,39 +2,36 @@
   "name": "vivacore.knowledge.sa_machines",
   "stage": "ponimanie",
   "items": [
-    "create_sa:block_picker",
-    "create_sa:brass_cube",
-    "create_sa:brass_drill_head",
     "create_sa:brass_drone_item",
-    "create_sa:chains",
-    "create_sa:copper_magnet",
-    "create_sa:curios_jetpack",
     "create_sa:drone_controller",
-    "create_sa:fan_component",
+    "create_sa:portable_drill",
+    "create_sa:block_picker",
     "create_sa:flamethrower",
     "create_sa:grapplin_whisk",
-    "create_sa:heap_of_experience",
-    "create_sa:heat_engine",
-    "create_sa:hydraulic_engine",
-    "create_sa:incomplete_book",
-    "create_sa:incomplete_curios_jetpack",
-    "create_sa:incomplete_heat_engine",
-    "create_sa:incomplete_hydraulic_engine",
-    "create_sa:incomplete_steam_engine",
-    "create_sa:incomplete_web",
-    "create_sa:large_filling_tank",
-    "create_sa:large_fueling_tank",
-    "create_sa:medium_filling_tank",
-    "create_sa:medium_fueling_tank",
-    "create_sa:portable_drill",
+    "create_sa:copper_magnet",
     "create_sa:small_filling_tank",
     "create_sa:small_fueling_tank",
-    "create_sa:steam_engine",
-    "create_sa:vault_component"
+    "create_sa:medium_filling_tank",
+    "create_sa:medium_fueling_tank",
+    "create_sa:large_filling_tank",
+    "create_sa:large_fueling_tank"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create_sa:brass_drone_recipe"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "create_sa:portable_drill_recipe"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "create_sa:flamethrower_recipe"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "create_sa:grapplin_whisk_recipe"
     },
     {
       "type": "look_player"

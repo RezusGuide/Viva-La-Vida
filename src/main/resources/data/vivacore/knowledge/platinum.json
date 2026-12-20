@@ -23,13 +23,20 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "createpropulsion:raw_platinum"
     },
     {
-      "type": "pickup"
+      "type": "pickup",
+      "item": "createpropulsion:platinum_ore"
     },
     {
-      "type": "look_player"
+      "type": "pickup",
+      "item": "createpropulsion:deepslate_platinum_ore"
+    },
+    {
+      "type": "pickup",
+      "item": "createpropulsion:platinum_ingot"
     }
   ],
   "hint": "vivacore.knowledge.platinum.hint",

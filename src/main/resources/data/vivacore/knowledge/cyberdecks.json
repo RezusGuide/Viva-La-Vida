@@ -17,19 +17,70 @@
     "chromeware:camillo_ram_manager",
     "chromeware:os_automatic_activation",
     "chromeware:os_chargeback",
-    "chromeware:netrunning_shard",
-    "chromeware:data_shard",
     "chromeware:ex_disk",
     "chromeware:ice_black",
     "chromeware:ice_blue",
     "chromeware:ice_green",
     "chromeware:ice_purple",
     "chromeware:ice_traceback",
-    "chromeware:ice_yellow"
+    "chromeware:ice_yellow",
+    "chromeware:quickhack_bait",
+    "chromeware:quickhack_bait_t2",
+    "chromeware:quickhack_bait_t3",
+    "chromeware:quickhack_bait_t4",
+    "chromeware:quickhack_component_t2",
+    "chromeware:quickhack_component_t3",
+    "chromeware:quickhack_component_t4",
+    "chromeware:quickhack_contagion",
+    "chromeware:quickhack_contagion_t3",
+    "chromeware:quickhack_contagion_t4",
+    "chromeware:quickhack_cripple_movement",
+    "chromeware:quickhack_cripple_movement_t3",
+    "chromeware:quickhack_cripple_movement_t4",
+    "chromeware:quickhack_cyberware_malfunction",
+    "chromeware:quickhack_cyberware_malfunction_t3",
+    "chromeware:quickhack_cyberware_malfunction_t4",
+    "chromeware:quickhack_detonate_grenade",
+    "chromeware:quickhack_memory_wipe",
+    "chromeware:quickhack_memory_wipe_t4",
+    "chromeware:quickhack_overheat",
+    "chromeware:quickhack_overheat_t2",
+    "chromeware:quickhack_overheat_t3",
+    "chromeware:quickhack_overheat_t4",
+    "chromeware:quickhack_reboot_optics",
+    "chromeware:quickhack_reboot_optics_t2",
+    "chromeware:quickhack_reboot_optics_t3",
+    "chromeware:quickhack_reboot_optics_t4",
+    "chromeware:quickhack_request_backup",
+    "chromeware:quickhack_request_backup_t3",
+    "chromeware:quickhack_request_backup_t4",
+    "chromeware:quickhack_shard_ejector",
+    "chromeware:quickhack_short_circuit",
+    "chromeware:quickhack_short_circuit_t2",
+    "chromeware:quickhack_short_circuit_t3",
+    "chromeware:quickhack_short_circuit_t4",
+    "chromeware:quickhack_synapse_burnout",
+    "chromeware:quickhack_synapse_burnout_t4",
+    "chromeware:quickhack_weapon_glitch",
+    "chromeware:quickhack_weapon_glitch_t3",
+    "chromeware:quickhack_weapon_glitch_t4"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "chromeware:cyberdeck"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "chromeware:cyberdeck_arasaka"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "chromeware:cyberdeck_biotech"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "chromeware:cyberdeck_microcyber"
     },
     {
       "type": "look_player"

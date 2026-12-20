@@ -15,31 +15,33 @@
     "create_connected:overstress_clutch",
     "create_connected:kinetic_bridge",
     "create_connected:redstone_link_wildcard",
+    "create_connected:kinetic_battery",
+    "create_connected:charged_kinetic_battery",
     "extra_gauges:comparator_gauge",
     "extra_gauges:counter_gauge",
-    "extra_gauges:display_collector",
     "extra_gauges:expression_gauge",
     "extra_gauges:filter_gauge",
     "extra_gauges:integer_gauge",
     "extra_gauges:logic_gauge",
     "extra_gauges:passive_gauge",
     "extra_gauges:string_gauge",
+    "extra_gauges:display_collector",
     "dndesires:omni_gearbox",
     "dndesires:omni_speed_controller",
-    "createcasing:andesite_automatic_clutch",
-    "createcasing:copper_automatic_clutch",
-    "createcasing:creative_automatic_clutch",
-    "createcasing:industrial_iron_automatic_clutch",
-    "createcasing:railway_automatic_clutch",
-    "createcasing:refined_radiance_automatic_clutch",
-    "createcasing:shadow_steel_automatic_clutch",
-    "createcasing:weathered_iron_automatic_clutch",
-    "createcasing:zinc_automatic_clutch",
-    "dndecor:stepped_lever"
+    "createtransmission:transmission_chain"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/sequenced_gearshift"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/rotation_speed_controller"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/elevator_pulley"
     },
     {
       "type": "look_player"

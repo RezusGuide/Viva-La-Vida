@@ -1,0 +1,25 @@
+{
+  "name": "vivacore.knowledge.air_freight",
+  "stage": "ponimanie",
+  "items": [
+    "create_aeronautics_automated_logistics:airship_station",
+    "create_aeronautics_automated_logistics:logistics_terminal",
+    "create_aeronautics_automated_logistics:ship_transponder",
+    "create_aeronautics_automated_logistics:train_station"
+  ],
+  "learn": [
+    {
+      "type": "ingredients",
+      "recipe": "create_aeronautics_automated_logistics:airship_station"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "create_aeronautics_automated_logistics:ship_transponder"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.air_freight.hint",
+  "text": "vivacore.knowledge.air_freight.text"
+}

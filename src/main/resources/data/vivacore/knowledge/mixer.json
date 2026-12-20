@@ -3,12 +3,12 @@
   "stage": "samosoznanie",
   "items": [
     "create:mechanical_mixer",
-    "create:whisk",
     "dndesires:gold_whisk"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/mechanical_mixer"
     },
     {
       "type": "look"

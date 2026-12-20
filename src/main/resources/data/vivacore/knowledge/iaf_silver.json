@@ -9,7 +9,6 @@
     "iceandfire:deepslate_silver_ore",
     "iceandfire:silver_block",
     "iceandfire:raw_silver_block",
-    "iceandfire:silver_pile",
     "iceandfire:silver_sword",
     "iceandfire:silver_shovel",
     "iceandfire:silver_pickaxe",
@@ -18,17 +17,31 @@
     "iceandfire:armor_silver_metal_boots",
     "iceandfire:armor_silver_metal_chestplate",
     "iceandfire:armor_silver_metal_helmet",
-    "iceandfire:armor_silver_metal_leggings"
+    "iceandfire:armor_silver_metal_leggings",
+    "iceandfire:sapphire_gem",
+    "iceandfire:sapphire_ore",
+    "iceandfire:sapphire_block"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "iceandfire:raw_silver"
     },
     {
-      "type": "pickup"
+      "type": "pickup",
+      "item": "iceandfire:silver_ore"
     },
     {
-      "type": "look_player"
+      "type": "pickup",
+      "item": "iceandfire:deepslate_silver_ore"
+    },
+    {
+      "type": "pickup",
+      "item": "iceandfire:silver_ingot"
+    },
+    {
+      "type": "pickup",
+      "item": "iceandfire:sapphire_gem"
     }
   ],
   "hint": "vivacore.knowledge.iaf_silver.hint",

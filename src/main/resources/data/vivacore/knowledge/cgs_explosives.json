@@ -7,11 +7,13 @@
     "cgs:rocket_small",
     "cgs:tank_empty",
     "cgs:tank_lava",
-    "cgs:tank_water"
+    "cgs:tank_water",
+    "cmpackagepipebomb:pipebomb"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "cgs:frag_grenade"
     },
     {
       "type": "look_player"

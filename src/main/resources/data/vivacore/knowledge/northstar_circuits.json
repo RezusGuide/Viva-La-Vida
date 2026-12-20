@@ -1,0 +1,39 @@
+{
+  "name": "vivacore.knowledge.northstar_circuits",
+  "stage": "ozarenie",
+  "items": [
+    "northstar:advanced_circuit",
+    "northstar:circuit",
+    "northstar:unfinished_advanced_circuit",
+    "northstar:unfinished_circuit",
+    "northstar:circuit_engraver",
+    "northstar:computer_rack",
+    "northstar:targeting_computer",
+    "northstar:unfinished_targeting_computer",
+    "northstar:hardened_precision_mechanism",
+    "northstar:incomplete_hardened_precision_mechanism"
+  ],
+  "learn": [
+    {
+      "type": "ingredients",
+      "recipe": "northstar:mechanical_crafting/circuit_engraver"
+    },
+    {
+      "type": "pickup",
+      "item": "northstar:circuit"
+    },
+    {
+      "type": "pickup",
+      "item": "northstar:advanced_circuit"
+    },
+    {
+      "type": "pickup",
+      "item": "northstar:hardened_precision_mechanism"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.northstar_circuits.hint",
+  "text": "vivacore.knowledge.northstar_circuits.text"
+}

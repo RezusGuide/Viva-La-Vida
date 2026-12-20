@@ -14,13 +14,20 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "createnuclear:raw_thorium"
     },
     {
-      "type": "pickup"
+      "type": "pickup",
+      "item": "createnuclear:thorium_ingot"
     },
     {
-      "type": "look_player"
+      "type": "pickup",
+      "item": "createnuclear:thorium_ore"
+    },
+    {
+      "type": "pickup",
+      "item": "createnuclear:deepslate_thorium_ore"
     }
   ],
   "hint": "vivacore.knowledge.thorium.hint",

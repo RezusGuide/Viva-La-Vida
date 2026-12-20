@@ -29,15 +29,25 @@
     "deep_aether:combiner",
     "deep_aether:chaos_emerald"
   ],
+  "entities": [
+    "deep_aether:eots_controller",
+    "deep_aether:eots_segment"
+  ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "deep_aether:brass_dungeon_key"
     },
     {
-      "type": "pickup"
+      "type": "pickup",
+      "item": "deep_aether:sun_core"
     },
     {
-      "type": "look_player"
+      "type": "pickup",
+      "item": "deep_aether:medal_of_honor"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.deep_aether_storm.hint",

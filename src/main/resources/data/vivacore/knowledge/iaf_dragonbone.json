@@ -11,13 +11,20 @@
     "iceandfire:dragonbone_sword",
     "iceandfire:dragonbone_sword_fire",
     "iceandfire:dragonbone_sword_ice",
-    "iceandfire:dragonbone_sword_lightning",
-    "iceandfire:dragon_bone_block",
-    "iceandfire:dragon_bone_wall"
+    "iceandfire:dragonbone_sword_lightning"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "iceandfire:dragonbone_sword"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "iceandfire:dragonbone_bow"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "iceandfire:dragonbone_pickaxe"
     },
     {
       "type": "look_player"

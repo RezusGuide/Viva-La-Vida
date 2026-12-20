@@ -1,0 +1,24 @@
+{
+  "name": "vivacore.knowledge.bee_couriers",
+  "stage": "ponimanie",
+  "items": [
+    "create_mobile_packages:bee_port",
+    "create_mobile_packages:mobile_packager",
+    "create_mobile_packages:portable_stock_ticker",
+    "create_mobile_packages:robo_bee"
+  ],
+  "entities": [
+    "create_mobile_packages:robo_bee"
+  ],
+  "learn": [
+    {
+      "type": "ingredients",
+      "recipe": "create_mobile_packages:mobile_packager"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.bee_couriers.hint",
+  "text": "vivacore.knowledge.bee_couriers.text"
+}

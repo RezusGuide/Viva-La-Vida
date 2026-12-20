@@ -36,47 +36,31 @@
     "spore:ice_canister",
     "spore:documents",
     "spore:circuit_board",
-    "spore:lab_block",
-    "spore:lab_block1",
-    "spore:lab_block2",
-    "spore:lab_block3",
-    "spore:lab_slab",
-    "spore:lab_slab1",
-    "spore:lab_slab2",
-    "spore:lab_slab3",
-    "spore:lab_stair",
-    "spore:laboratory_bed",
-    "spore:halogen_light",
-    "spore:broken_halogen_light",
-    "spore:cabinet",
-    "spore:container",
-    "spore:frozen_reinforced_door",
-    "spore:reinforced_door",
-    "spore:rusted_reinforced_door",
-    "spore:vent_door",
-    "spore:vent_plate",
-    "spore:rusted_vent_plate",
-    "spore:iron_ladder",
-    "spore:outpost_watcher",
     "spore:gas_mask",
     "spore:respirator",
     "spore:fungal_bonemeal",
     "spore:zoaholic",
-    "spore:bile",
-    "spore:acid",
-    "spore:bucket_of_bile",
-    "spore:crusted_bile",
-    "spore:amethyst_dust"
+    "spore:bucket_of_bile"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "spore:surgery_table"
     },
     {
-      "type": "pickup"
+      "type": "ingredients",
+      "recipe": "spore:cdu"
     },
     {
-      "type": "look_player"
+      "type": "pickup",
+      "item": "spore:documents"
+    },
+    {
+      "type": "pickup",
+      "item": "spore:circuit_board"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.spore_lab.hint",

@@ -17,40 +17,53 @@ SPORE_GIANTS = ["proto", "hindenburg", "howitzer", "sieger", "gazenbreacher", "h
                 "hevoker", "claw"]
 
 
+def recipe(*ids):  # узнаётся по ингредиентам именно этих рецептов — ключ группы, а не любая мелочь из неё
+    return [{"type": "ingredients", "recipe": r} for r in ids]
+
+
+def take(*ids):  # подобрать именно эти предметы
+    return [{"type": "pickup", "item": i} for i in ids]
+
+
 def build(b, S):
     k = b.k
     # ===== латунь =====
-    k("brass", S, ["create:brass_ingot", "create:brass_nugget", "create:brass_sheet", "create:brass_block", "create:brass_bars",
-                   "create:brass_ladder", "create:brass_scaffolding", "create:brass_door", "create:brass_table_cloth", "create:brass_casing",
-                   "create:brass_encased_*", "createcasing:*brass*", "createdeco:*brass*", "dndecor:*brass*", "createmoregirder:brass_*",
-                   "bellsandwhistles:brass_*", "bits_n_bobs:brass_*", "suppsquared:brass_lantern", "create:brass_hand"], ANY,
+    k("brass", S, ["create:brass_ingot", "create:brass_nugget", "create:brass_sheet", "create:brass_block", "create:brass_casing", "create:brass_hand"],
+      take("create:brass_ingot"),
       ("Латунь", "Медь и цинк, сплавленные жаром горелки всполоха. Из латуни — всё точное: механизмы, трубы, датчики.",
        "Медь и цинк в чаше. Но обычного огня мало."),
       ("Brass", "Copper and zinc fused by the heat of a blaze burner. Everything precise is made of brass: mechanisms, tubes, sensors.",
        "Copper and zinc in a basin. But ordinary fire is not enough."))
-    k("blaze_burner", S, ["create:blaze_burner", "create:empty_blaze_burner", "create:blaze_cake", "create:blaze_cake_base"], ANY,
+    k("blaze_burner", S, ["create:blaze_burner", "create:empty_blaze_burner", "create:blaze_cake", "create:blaze_cake_base"],
+      recipe("create:crafting/kinetics/empty_blaze_burner")
+      + take("create:blaze_burner")
+      + [{"type": "look"}],
       ("Горелка всполоха", "Пойманный всполох греет чашу. Покорми его тортом, и пламя станет синим и жарче.",
        "Огненный стержень ещё тёплый. А если поймать живого?"),
       ("Blaze Burner", "A captured blaze heats the basin. Feed it cake, and the flame turns blue and hotter.",
        "The blaze rod is still warm. What if you catch a living one?"))
-    k("steam_engine", S, ["create:steam_engine", "create:steam_whistle", "create:flywheel", "dndecor:*_flywheel",
-                          "bits_n_bobs:flywheel_bearing"], BLOCK,
+    k("steam_engine", S, ["create:steam_engine", "create:steam_whistle", "create:flywheel", "bits_n_bobs:flywheel_bearing"],
+      recipe("create:crafting/kinetics/steam_engine")
+      + [{"type": "look"}],
       ("Паровой двигатель", "Бак над горелкой кипит, пар толкает поршень — силы как у десятка колёс.",
        "Вода над огнём кипит и рвётся наружу. Куда девать эту силу?"),
       ("Steam Engine", "A tank over a burner boils, steam pushes the piston — the power of a dozen wheels.",
        "Water over fire boils and wants out. Where can that force go?"))
-    k("precision_parts", S, ["create:precision_mechanism", "create:electron_tube"], CRAFT,
+    k("precision_parts", S, ["create:precision_mechanism", "create:electron_tube"],
+      recipe("create:crafting/materials/electron_tube")
+      + take("create:precision_mechanism")
+      + [{"type": "look_player"}],
       ("Точная механика", "Механизм из латуни и шестерёнок и электронная лампа: без них не собрать ничего сложного.",
        "Латуни много. Что из неё собрать тонкое?"),
       ("Precision Parts", "A mechanism of brass and cogs, and an electron tube: nothing complex can be built without them.",
        "Plenty of brass. What fine thing can you build from it?"))
-    k("brass_logistics", S, ["create:brass_funnel", "create:brass_tunnel", "create:smart_chute", "create:smart_fluid_pipe",
-                             "create:content_observer", "create:stockpile_switch", "create:filter", "create:attribute_filter",
-                             "create:factory_gauge", "create:display_link", "create:display_board", "create:nixie_tube", "create:placard",
-                             "dndecor:*_display_board", "createdeco:*_placard", "create_connected:brass_chute",
-                             "create_connected:brass_gearbox", "create_connected:vertical_brass_gearbox", "create_connected:control_chip", "create_connected:inventory_access_port",
-                             "create_connected:inventory_bridge", "bits_n_bobs:large_nixie_tube", "bits_n_bobs:nixie_board",
-                             "createshufflefilter:*", "create_pattern_schematics:*", "dndesires:smart_hopper"], CRAFT,
+    k("brass_logistics", S, ["create:brass_funnel", "create:brass_tunnel", "create:smart_chute", "create:smart_fluid_pipe", "create:content_observer",
+        "create:stockpile_switch", "create:filter", "create:attribute_filter", "create:factory_gauge", "create:display_link",
+        "create:display_board", "create:nixie_tube", "create_connected:brass_chute", "create_connected:brass_gearbox",
+        "create_connected:vertical_brass_gearbox", "create_connected:control_chip", "create_connected:inventory_access_port",
+        "create_connected:inventory_bridge", "createshufflefilter:*", "create_pattern_schematics:*", "dndesires:smart_hopper"],
+      recipe("create:crafting/logistics/brass_funnel", "create:crafting/kinetics/smart_chute", "create:crafting/logistics/content_observer")
+      + [{"type": "look_player"}],
       ("Умная логистика", "Латунные воронки с фильтром, табло, датчики запасов: завод сам знает, что ему нужно.",
        "Лента везёт всё подряд. Как отобрать только нужное?"),
       ("Smart Logistics", "Brass funnels with filters, display boards, stock sensors: the factory knows what it needs.",
@@ -65,140 +78,179 @@ def build(b, S):
        "Дорога через холмы — сотни блоков вручную."),
       ("Mechanical Roller", "It rides on a structure and levels the ground beneath: paves a road, fills the pits.",
        "A road through the hills — hundreds of blocks by hand."))
-    k("chocolate", S, ["create:bar_of_chocolate", "create:chocolate_glazed_berries", "create:chocolate_bucket", "create:builders_tea"], CRAFT,
-      ("Шоколад и чай", "Какао, сахар и молоко в чаше над горелкой — шоколад; листья в горячей воде — чай строителя, с ним работается быстрее.",
+    k("chocolate", S, ["create:bar_of_chocolate", "create:chocolate_glazed_berries", "create:chocolate_bucket", "create:builders_tea", "create_confectionery:bar_of_*",
+        "create_confectionery:full_*", "create_confectionery:*_candy", "create_confectionery:*marshm*", "create_confectionery:caramel_bucket",
+        "create_confectionery:*chocolate_bucket", "create_confectionery:hot_chocolate_bottle", "create_confectionery:soothing_hot_chocolate",
+        "create_confectionery:the_bright_side", "create_confectionery:gingerbread_man", "create_confectionery:candy_cane",
+        "create_confectionery:*glazed_berries"],
+      take("create:bar_of_chocolate", "create:chocolate_bucket", "create:builders_tea", "create:chocolate_glazed_berries",
+           "create_confectionery:bar_of_caramel", "create_confectionery:bar_of_white_chocolate", "create_confectionery:bar_of_black_chocolate",
+           "create_confectionery:bar_of_ruby_chocolate"),
+      ("Шоколад, карамель и чай", "Какао, сахар и молоко в чаше над горелкой — шоколад, тёмный, белый и рубиновый. Листья в горячей воде — чай строителя.",
        "Какао в чаше не тает. Огня мало."),
-      ("Chocolate and Tea", "Cocoa, sugar and milk in a basin over a burner make chocolate; leaves in hot water make builder's tea, which speeds up work.",
-       "The cocoa in the basin will not melt. Not enough fire."))
-    k("confectionery", S, ["create_confectionery:*"], CRAFT,
-      ("Кондитерская", "Карамель, белый и рубиновый шоколад, имбирные пряники, зефир.", "Шоколад бывает не только тёмным."),
-      ("Confectionery", "Caramel, white and ruby chocolate, gingerbread, marshmallows.", "Chocolate is not only dark."))
+      ("Chocolate, Caramel and Tea", "Cocoa, sugar and milk in a basin over a burner make chocolate, dark, white and ruby. Leaves in hot water make builder's tea.",
+       "Cocoa will not melt in the basin. There is not enough fire."))
     k("deployer", S, ["create:deployer"], BLOCK,
       ("Манипулятор", "Механическая рука с предметом: ставит, бьёт, жмёт кнопки и собирает детали за тебя.",
        "Машина умеет крутить. А нажать на кнопку?"),
       ("Deployer", "A mechanical hand holding an item: it places, hits, presses buttons and assembles parts for you.",
        "The machine can turn. But can it press a button?"))
-    k("mechanical_crafter", S, ["create:mechanical_crafter", "create:crafter_slot_cover"], BLOCK,
+    k("mechanical_crafter", S, ["create:mechanical_crafter", "create:crafter_slot_cover"],
+      recipe("create:crafting/kinetics/mechanical_crafter")
+      + [{"type": "look"}],
       ("Механический верстак", "Решётка верстаков, которые крафтят большие вещи и делают это сами.",
        "Некоторые вещи не помещаются на обычный верстак."),
       ("Mechanical Crafter", "A grid of crafters that make big things, and do it on their own.", "Some things do not fit on an ordinary crafting table."))
-    k("sequenced_kinetics", S, ["create:sequenced_gearshift", "create:rotation_speed_controller", "create:adjustable_chain_gearshift",
-                                "create:clockwork_bearing", "create:elevator_pulley", "create:elevator_contact", "create:pulse_repeater",
-                                "create:pulse_extender", "create:pulse_timer", "create_connected:sequenced_pulse_generator",
-                                "create_connected:overstress_clutch", "create_connected:kinetic_bridge",
-                                "create_connected:redstone_link_wildcard", "extra_gauges:*", "dndesires:omni_*", "createcasing:*automatic_clutch",
-                                "dndecor:stepped_lever"], CRAFT,
+    k("crushing_wheels", S, ["create:crushing_wheel", "dndecor:*_crushing_wheel", "create:crushed_raw_iron", "create:crushed_raw_gold", "create:crushed_raw_copper",
+        "create:crushed_raw_zinc", "create:crushed_raw_tin", "create:crushed_raw_silver", "create:crushed_raw_nickel",
+        "create:crushed_raw_aluminum", "create:cinder_flour", "create:powdered_obsidian"],
+      take("create:crushing_wheel")
+      + [{"type": "look"}],
+      ("Дробильные колёса", "Пара колёс дробит руду: крошку промоешь, переплавишь — металла выходит больше. Колесо велико, собрать его может только механический верстак.",
+       "Руду можно не только плавить. А если раздавить?"),
+      ("Crushing Wheels", "A pair of wheels crushes ore: wash the grit, smelt it, and you get more metal. The wheel is big, so only mechanical crafters can build it.",
+       "Ore can be more than smelted. What if you crush it?"),
+      exclude=["dndecor:basalt_crushing_wheel"])
+    k("sequenced_kinetics", S, ["create:sequenced_gearshift", "create:rotation_speed_controller", "create:adjustable_chain_gearshift", "create:clockwork_bearing",
+        "create:elevator_pulley", "create:elevator_contact", "create:pulse_repeater", "create:pulse_extender", "create:pulse_timer",
+        "create_connected:sequenced_pulse_generator", "create_connected:overstress_clutch", "create_connected:kinetic_bridge",
+        "create_connected:redstone_link_wildcard", "create_connected:kinetic_battery", "create_connected:charged_kinetic_battery",
+        "extra_gauges:*_gauge", "extra_gauges:display_collector", "dndesires:omni_*", "createtransmission:transmission_chain"],
+      recipe("create:crafting/kinetics/sequenced_gearshift", "create:crafting/kinetics/rotation_speed_controller",
+             "create:crafting/kinetics/elevator_pulley")
+      + [{"type": "look_player"}],
       ("Тонкая настройка", "Программируемый переключатель, регулятор скорости, лифт, часы на подшипнике и счётчики сигналов.",
        "Машина работает, но всегда одинаково. Как сказать ей, что делать по шагам?"),
       ("Fine Tuning", "A programmable gearshift, a speed controller, an elevator, a clockwork bearing and signal counters.",
        "The machine works, but always the same way. How do you tell it what to do step by step?"))
-    k("brass_gadgets", S, ["create:extendo_grip", "create:wand_of_symmetry", "create:linked_controller", "create:potato_cannon",
-                           "dndesires:handheld_drill", "dndesires:gatling_breaker", "dndesires:spud_sentry", "dndesires:stirling_engine",
-                           "creatorsword:creator_sword", "creatorsword:flywheel_mace", "creatorsword:brass_sword_pedestal",
-                           "creatorsword:precision_*"], CRAFT,
+    k("brass_gadgets", S, ["create:extendo_grip", "create:wand_of_symmetry", "create:linked_controller", "create:potato_cannon", "dndesires:handheld_drill",
+        "dndesires:gatling_breaker", "dndesires:spud_sentry", "dndesires:stirling_engine", "creatorsword:creator_sword",
+        "creatorsword:flywheel_mace", "creatorsword:precision_*", "create_tweaked_controllers:tweaked_linked_controller",
+        "createcobblestone:mechanical_generator"],
+      recipe("create:mechanical_crafting/extendo_grip", "create:mechanical_crafting/potato_cannon", "create:mechanical_crafting/wand_of_symmetry")
+      + [{"type": "look_player"}],
       ("Латунные приспособления", "Длинная рука, жезл симметрии, пульт, картофельная пушка и меч создателя.",
        "Рука не достаёт до верхней полки. А если её удлинить?"),
       ("Brass Gadgets", "An extendo grip, a wand of symmetry, a remote, a potato cannon and the creator's sword.",
        "Your hand cannot reach the top shelf. What if you lengthen it?"))
-    k("liquid_enchanting", S, ["create_enchantment_industry:*"], BLOCK,
+    k("liquid_enchanting", S, ["create_enchantment_industry:*"],
+      recipe("create_enchantment_industry:crafting/printer")
+      + [{"type": "look"}],
       ("Зачарование машиной", "Горелка всполоха с книгой зачаровывает вещи на ленте, принтер копирует книги.",
        "Опыт в баке есть. Может ли машина сама вложить его в меч?"),
       ("Machine Enchanting", "A blaze burner with a book enchants items on a belt, a printer copies books.",
        "There is experience in the tank. Can a machine put it into a sword by itself?"),
-      exclude=("create_enchantment_industry:creative_*", "create_enchantment_industry:*super*"))
+      exclude=["create_enchantment_industry:creative_*", "create_enchantment_industry:*super*"])
     # ===== поезда =====
-    k("trains", S, ["create:track", "create:track_station", "create:track_signal", "create:track_observer", "create:controls",
-                    "create:schedule", "create:train_door", "create:train_trapdoor", "create:railway_casing", "create:contraption_controls"], CRAFT,
+    k("trains", S, ["create:track", "create:track_station", "create:track_signal", "create:track_observer", "create:controls", "create:schedule", "create:train_door",
+        "create:train_trapdoor", "create:contraption_controls"],
+      recipe("create:crafting/kinetics/track_station", "create:crafting/kinetics/controls")
+      + take("create:track")
+      + [{"type": "look"}],
       ("Поезда", "Путь, станция, сигнал и пульт: собери вагон из блоков — он поедет по расписанию.",
        "Вагонетки малы. А если целый дом поставить на рельсы?"),
       ("Trains", "Track, station, signal and controls: build a carriage of blocks and it runs on a schedule.",
        "Minecarts are small. What if you put a whole house on rails?"))
-    k("railway_tracks", S, ["railways:track_*"], CRAFT,
-      ("Пути Steam 'n' Rails", "Пути из любой древесины, узкие и широкие, монорельс.", "Все пути одинаковые. А бывают другие?"),
-      ("Steam 'n' Rails Tracks", "Track of any wood, narrow and wide, monorail.", "All tracks look the same. Are there others?"))
-    k("locometal", S, ["railways:*locometal*", "railways:*hazard_stripes*", "railways:*paint_pitcher", "railways:smokestack_*"], CRAFT,
-      ("Паровоз", "Локометалл, котлы, дымовые трубы и покраска: поезд, который выглядит как поезд.",
-       "Вагон из досок выглядит смешно."),
-      ("Locomotive", "Locometal, boilers, smokestacks and paint: a train that looks like a train.", "A carriage of planks looks funny."))
-    k("couplers", S, ["railways:*coupler", "railways:*buffer", "railways:*headstock*", "railways:link_and_pin*", "railways:semaphore",
-                      "railways:conductor_whistle", "railways:conductor_vent", "railways:handcar", "railways:fuel_tank",
-                      "railways:portable_fuel_interface", "railways:remote_lens", "railways:benchcart", "railways:jukeboxcart"], CRAFT,
+    k("couplers", S, ["railways:*coupler", "railways:*buffer", "railways:link_and_pin*", "railways:semaphore", "railways:conductor_whistle", "railways:conductor_vent",
+        "railways:handcar", "railways:fuel_tank", "railways:portable_fuel_interface", "railways:remote_lens", "railways:benchcart",
+        "railways:jukeboxcart"],
+      recipe("railways:crafting/semaphore", "railways:crafting/conductor_whistle", "railways:crafting/handcar")
+      + [{"type": "look"}, {"type": "look_player"}],
       ("Сцепки и семафоры", "Сцепки, буферы, семафор, дрезина и свисток кондуктора.", "Вагоны едут, но связать их нечем."),
-      ("Couplers and Semaphores", "Couplers, buffers, a semaphore, a handcar and the conductor's whistle.", "The carriages run, but nothing links them."))
-    k("conductor", S, ["railways:*conductor_cap"], ANY,
+      ("Couplers and Semaphores", "Couplers, buffers, a semaphore, a handcar and the conductor's whistle.", "The carriages run, but nothing links them."),
+      exclude=["railways:wooden_headstock*"])
+    k("conductor", S, ["railways:*conductor_cap"],
+      [{"type": "pickup"}, {"type": "look"}],
       ("Кондуктор", "Медная игрушка в фуражке водит поезд и открывает двери по сигналу свистка.",
        "Поезд есть, а машиниста нет."),
       ("Conductor", "A copper toy in a cap drives the train and opens doors when you blow the whistle.", "You have a train, but no driver."),
       entities=["railways:conductor"])
-    k("hypertube", S, ["create_hypertube:*"], BLOCK,
+    k("hypertube", S, ["create_hypertube:*"],
+      recipe("create_hypertube:hypertube")
+      + [{"type": "look"}],
       ("Гипертруба", "Прозрачная труба несёт тебя по базе быстрее любой вагонетки. Шапку лучше придержать.",
        "От склада до мастерской идти слишком долго."),
       ("Hypertube", "A clear tube carries you across the base faster than any minecart. Better hold on to your hat.",
        "Walking from the store to the workshop takes too long."))
     # ===== в воздух: Aeronautics и Simulated =====
     k("levitite", S, ["aeronautics:levitite", "aeronautics:pearlescent_levitite", "aeronautics:levitite_blend_bucket",
-                      "aeronautics:end_stone_powder", "hotstuff:redstone_levitite", "create_dragons_plus:levitite_fragile_fluid_tank"], ANY,
+                      "aeronautics:end_stone_powder", "hotstuff:redstone_levitite", "create_dragons_plus:levitite_fragile_fluid_tank"],
+      take("aeronautics:levitite", "aeronautics:end_stone_powder", "aeronautics:pearlescent_levitite")
+      + [{"type": "look"}],
       ("Левитит", "Сплав, который тянет вверх. Сколько левитита — столько тонн держит корабль.",
        "Камень Края лёгкий. Что, если сделать его ещё легче?"),
       ("Levitite", "An alloy that pulls upward. As much levitite as you have — that many tons the ship holds up.",
        "End stone is light. What if you made it lighter still?"))
-    k("physics_assembly", S, ["simulated:physics_assembler", "simulated:contraption_diagram", "simulated:honey_glue",
-                              "simulated:docking_connector", "simulated:*_nameplate", "simulated:engine_assembly"], BLOCK,
+    k("physics_assembly", S, ["simulated:physics_assembler", "simulated:contraption_diagram", "simulated:honey_glue", "simulated:docking_connector", "simulated:engine_assembly"],
+      recipe("simulated:physics_assembler")
+      + [{"type": "look"}],
       ("Сборщик физики", "Превращает постройку в живое тело: у неё есть вес, инерция и центр тяжести.",
        "Постройка стоит как приклеенная. А если она будет падать и плыть?"),
       ("Physics Assembler", "It turns a structure into a living body: it has weight, inertia and a centre of mass.",
        "The structure stands as if glued. What if it could fall and float?"))
-    k("envelopes", S, ["aeronautics:*envelope*", "aeronautics:adjustable_burner", "aeronautics:steam_vent"], BLOCK,
+    k("envelopes", S, ["aeronautics:*envelope*", "aeronautics:adjustable_burner", "aeronautics:steam_vent"],
+      recipe("aeronautics:adjustable_burner", "aeronautics:steam_vent")
+      + [{"type": "look"}],
       ("Оболочка аэростата", "Горячий воздух или пар в оболочке поднимают корабль. Горелкой — регулируешь высоту.",
        "Дым от костра поднимается. Можно ли его поймать в мешок?"),
       ("Balloon Envelope", "Hot air or steam in an envelope lifts the ship. A burner sets the height.",
        "Smoke from a fire rises. Can you catch it in a bag?"))
     k("propellers", S, ["aeronautics:propeller_bearing", "aeronautics:gyroscopic_propeller_bearing", "aeronautics:smart_propeller",
                         "aeronautics:wooden_propeller", "aeronautics:andesite_propeller", "aeronautics:aviators_goggles",
-                        "aeronautics:mounted_potato_cannon", "synaxis:propeller", "synaxis:propeller_blade"], CRAFT,
+                        "aeronautics:mounted_potato_cannon", "synaxis:propeller", "synaxis:propeller_blade"],
+      recipe("aeronautics:propeller_bearing")
+      + [{"type": "look"}, {"type": "look_player"}],
       ("Пропеллеры", "Подшипник пропеллера с лопастями тянет корабль вперёд, гироскоп держит его ровно.",
        "Корабль висит в воздухе. Как его толкнуть?"),
       ("Propellers", "A propeller bearing with blades pulls the ship forward, a gyroscope keeps it level.", "The ship hangs in the air. How do you push it?"))
     k("ship_sensors", S, ["simulated:altitude_sensor", "simulated:gimbal_sensor", "simulated:optical_sensor", "simulated:laser_sensor",
-                          "simulated:laser_pointer", "simulated:velocity_sensor", "simulated:navigation_table"], CRAFT,
+                          "simulated:laser_pointer", "simulated:velocity_sensor", "simulated:navigation_table"],
+      recipe("simulated:gimbal_sensor", "simulated:optical_sensor", "simulated:navigation_table")
+      + [{"type": "look_player"}],
       ("Датчики корабля", "Высотомер, гироскоп, лазер и штурманский стол: корабль знает, где он и куда летит.",
        "Корабль летит вслепую."),
       ("Ship Sensors", "Altimeter, gimbal, laser and a navigation table: the ship knows where it is and where it goes.", "The ship flies blind."))
-    k("ship_controls", S, ["simulated:steering_wheel", "simulated:throttle_lever", "simulated:*_handle", "simulated:copper_handle",
-                           "simulated:iron_handle", "simulated:linked_typewriter", "simulated:directional_linked_receiver",
-                           "simulated:modulating_linked_receiver", "simulated:redstone_accumulator", "simulated:redstone_inductor"], CRAFT,
-      ("Штурвал и рычаги", "Штурвал, рычаг газа, клавиатура-передатчик: управлять кораблём с мостика.",
+    k("ship_controls", S, ["simulated:steering_wheel", "simulated:throttle_lever", "simulated:*_handle", "simulated:linked_typewriter",
+        "simulated:directional_linked_receiver", "simulated:modulating_linked_receiver", "simulated:redstone_accumulator",
+        "simulated:redstone_inductor", "aeroworks:*", "dashpanels:*"],
+      recipe("simulated:throttle_lever")
+      + [{"type": "look"}, {"type": "look_player"}],
+      ("Мостик корабля", "Штурвал, рычаг газа, джойстики, педали и приборная панель: корабль слушается того, кто сидит за пультом.",
        "Пропеллеры есть. Как ими править?"),
-      ("Wheel and Levers", "A steering wheel, a throttle, a typewriter transmitter: steer the ship from the bridge.",
-       "You have propellers. How do you steer with them?"))
+      ("The Ship's Bridge", "A wheel, a throttle, joysticks, pedals and a dashboard: the ship obeys whoever sits at the controls.",
+       "You have propellers. How do you steer them?"))
     k("ship_mechanics", S, ["simulated:swivel_bearing", "simulated:torsion_spring", "simulated:spring", "simulated:rope_winch",
                             "simulated:rope_connector", "simulated:rope_coupling", "simulated:auger_shaft", "simulated:auger_cog",
                             "simulated:analog_transmission", "simulated:directional_gearshift", "simulated:*_portable_engine",
                             "simulated:plunger_launcher", "simulated:redstone_magnet", "simulated:gyroscopic_mechanism",
-                            "simulated:*_symmetric_sail", "hotstuff:*", "compactflap:*"], CRAFT,
+                            "simulated:*_symmetric_sail", "hotstuff:*", "compactflap:*"],
+      recipe("simulated:analog_transmission")
+      + take("simulated:gyroscopic_mechanism")
+      + [{"type": "look"}, {"type": "look_player"}],
       ("Механика кораблей", "Поворотный подшипник, пружины, лебёдка, магнит и переносной двигатель.",
        "Корабль собран, но ничего в нём не двигается."),
       ("Ship Mechanics", "A swivel bearing, springs, a winch, a magnet and a portable engine.", "The ship is built, but nothing on it moves."))
-    k("aeroworks", S, ["aeroworks:*"], CRAFT,
-      ("Пульты Aeroworks", "Штурвальные колонки, джойстики, педали и сервоприводы для кабины.", "Мостик пустой."),
-      ("Aeroworks Panels", "Control columns, joysticks, pedals and servos for the cockpit.", "The bridge is empty."))
-    k("dash_panels", S, ["dashpanels:*"], CRAFT,
-      ("Приборная панель", "Кнопки, тумблеры, лампочки и навшар на одной панели.", "Рычагов слишком много, и все разные."),
-      ("Dash Panels", "Buttons, switches, bulbs and a navball on one panel.", "Too many levers, and all different."))
-    k("hydraulics", S, ["aeronautics_utility_objects:*", "linearbearing:*", "kineticgrip:*"], CRAFT,
+    k("hydraulics", S, ["aeronautics_utility_objects:*", "linearbearing:*", "kineticgrip:*"],
+      recipe("aeronautics_utility_objects:damping_stress_bearing", "aeronautics_utility_objects:hydraulic_hinge_head",
+             "aeronautics_utility_objects:hydraulic_rod", "aeronautics_utility_objects:universal_joint_rod2", "kineticgrip:grip_handle",
+             "linearbearing:magnetic_port")
+      + [{"type": "look"}],
       ("Гидравлика", "Цилиндры, шарниры и линейный подшипник: сложить крыло, выдвинуть шасси.",
        "Вращение есть. А как толкать по прямой?"),
       ("Hydraulics", "Cylinders, hinges and a linear bearing: fold a wing, extend the landing gear.", "You have rotation. How do you push in a straight line?"),
-      exclude=("aeronautics_utility_objects:creative_*",))
-    k("jet_engines", S, ["aeroengineering:engine_*", "aeroengineering:large_engine_fan", "aeroengineering:airflow_*",
-                         "aeroengineering:aviation_*", "aeroengineering:compressor_component", "aeroengineering:gas_turbine_gearbox",
-                         "aeroengineering:copycat_engine_*", "aeroengineering:folding_landing_gear_bearing",
-                         "aeroengineering:adjustable_copycat_*", "aeroengineering:netherite_powder", "aeroengineering:prop*"], CRAFT,
+      exclude=["aeronautics_utility_objects:creative_*"])
+    k("jet_engines", S, ["aeroengineering:engine_*", "aeroengineering:large_engine_fan", "aeroengineering:airflow_*", "aeroengineering:aviation_kerosene_bucket",
+        "aeroengineering:gas_turbine_gearbox", "aeroengineering:copycat_engine_*", "aeroengineering:folding_landing_gear_bearing",
+        "aeroengineering:turboshaft_gearbox", "aeroengineering:vector_bearing", "aeroengineering:propeller_pitch_controller"],
+      recipe("aeroengineering:engine_compressor", "aeroengineering:engine_combustor", "aeroengineering:engine_fan")
+      + [{"type": "look"}],
       ("Реактивный двигатель", "Компрессор, камера сгорания, турбина и форсаж на авиационном керосине.",
        "Пропеллер быстр, но этого мало."),
       ("Jet Engine", "A compressor, a combustor, a turbine and an afterburner on aviation kerosene.", "A propeller is fast, but not fast enough."))
     k("missiles", S, ["aeroengineering:*missile*", "aeroengineering:airborne_radar", "aeroengineering:hud_display",
-                      "aeroengineering:coordinate_form"], CRAFT,
+                      "aeroengineering:coordinate_form"],
+      recipe("aeroengineering:missile_assembly_station")
+      + [{"type": "look"}],
       ("Ракеты", "Сборочный стол ракет, тяга и бортовой радар: ракета сама найдёт цель.", "Пушка бьёт прямо. А цель уходит."),
       ("Missiles", "A missile assembly station, thrusters and an airborne radar: the missile finds its own target.",
        "A cannon fires straight. And the target dodges."))
@@ -208,18 +260,25 @@ def build(b, S):
                        "createthrusters:*ratchet_cogwheel", "createthrusters:*gearbox", "createthrusters:*gearshift",
                        "createthrusters:*variable_transmission", "createthrusters:scissor_*", "createthrusters:physics_gantry_*",
                        "createthrusters:powered_zipline", "createthrusters:rope_knot", "createthrusters:claw",
-                       "createthrusters:entity_launcher", "createthrusters:processing_upgrade_*", "createthrusters:smart_*"], CRAFT,
+                       "createthrusters:entity_launcher", "createthrusters:processing_upgrade_*", "createthrusters:smart_*"],
+      recipe("createthrusters:thruster_bearing", "createthrusters:fuel_oxidizer")
+      + [{"type": "look"}, {"type": "look_player"}],
       ("Маневровые двигатели", "Двигатели на топливе и окислителе: тяга в любую сторону без пропеллера.",
        "Пропеллер толкает только вперёд."),
       ("Thrusters", "Engines on fuel and oxidizer: thrust in any direction without a propeller.", "A propeller only pushes forward."),
       exclude=("createthrusters:creative_*", "createthrusters:oxidized_creative_blaze_cake"))
-    k("ship_computers", S, ["createthrusters:*"], CRAFT,
+    k("ship_computers", S, ["createthrusters:*"],
+      recipe("createthrusters:contraption_network_linker", "createthrusters:analogue_joystick", "createthrusters:worker_pod")
+      + [{"type": "look_player"}],
       ("Бортовой компьютер", "Процессоры, память, диски и голограмма мира: корабль ведёт себя сам.",
        "Корабль большой, а пилот один."),
       ("Ship Computer", "Processors, memory, disks and a world hologram: the ship flies itself.", "The ship is big and there is one pilot."),
       exclude=("createthrusters:creative_*", "createthrusters:oxidized_creative_blaze_cake",
                "createthrusters:music_disc_*"))
-    k("flight_control", S, ["create_flight_control:*"], CRAFT,
+    k("flight_control", S, ["create_flight_control:*"],
+      recipe("create_flight_control:flight_control_redstone_proxy")
+      + take("create_flight_control:flight_control_computer", "create_flight_control:control_unit")
+      + [{"type": "look_player"}],
       ("Автопилот", "Компьютер полёта держит высоту и курс, векторные двигатели ведут корабль по маршруту.",
        "Держать штурвал часами устаёшь."),
       ("Autopilot", "A flight computer holds altitude and heading, vector thrusters fly the ship along a route.",
@@ -227,12 +286,15 @@ def build(b, S):
       exclude=("create_flight_control:creative_*", "create_flight_control:smart_vector_ion_thruster*"))
     k("platinum", S, ["createpropulsion:platinum_*", "createpropulsion:raw_platinum*", "createpropulsion:*platinum_ore",
                       "createpropulsion:crushed_raw_platinum", "create:crushed_raw_platinum", "createpropulsion:*platinum_casing",
-                      "createpropulsion:tempered*"], ANY,
+                      "createpropulsion:tempered*"],
+      take("createpropulsion:raw_platinum", "createpropulsion:platinum_ore", "createpropulsion:deepslate_platinum_ore", "createpropulsion:platinum_ingot"),
       ("Платина", "Тугоплавкий металл из глубин: из него — баки и двигатели, которые выдерживают жар.",
        "Глубоко под землёй — тусклая белая руда."),
       ("Platinum", "A heat-proof metal from the depths: it makes tanks and engines that withstand the heat.",
        "Deep underground — a dull white ore."))
-    k("propulsion", S, ["createpropulsion:*"], CRAFT,
+    k("propulsion", S, ["createpropulsion:*"],
+      recipe("createpropulsion:crafting/liquid_burner", "createpropulsion:crafting/stirling_engine")
+      + [{"type": "look"}],
       ("Реактивная тяга", "Двигатели на твёрдом и жидком топливе, крылья и лидар. Корабль больше не спрашивает разрешения у ветра.",
        "Винт шумит и еле тянет. Кораблю нужна сила побольше."),
       ("Jet Thrust", "Engines on solid and liquid fuel, wings and a lidar. The ship no longer asks the wind for permission.",
@@ -241,101 +303,170 @@ def build(b, S):
                # устаревшие адаптеры наклона: в 2.1 без текстуры (чёрно-фиолетовые), их заменили новые — решение 16.12
                "createpropulsion:tilt_adapter", "createpropulsion:advanced_tilt_adapter"))
     # ===== на земле и под водой =====
-    k("wheels", S, ["offroad:*", "create_lnl:*"], CRAFT,
+    k("wheels", S, ["offroad:*", "create_lnl:*", "offroadstepup:*"],
+      recipe("offroad:wheel_mount")
+      + [{"type": "look"}],
       ("Колёса", "Шины, крепления и подъёмник: машина едет по любой земле.", "Корабль летает. А по земле?"),
       ("Wheels", "Tyres, mounts and a lift: the vehicle drives over any ground.", "The ship flies. What about the ground?"))
-    k("tracks", S, ["tracks:*"], CRAFT,
+    k("tracks", S, ["tracks:*"],
+      recipe("tracks:track_mount")
+      + [{"type": "look"}],
       ("Гусеницы", "Гусеница с ведущим колесом пройдёт там, где колесо застрянет.", "Колёса вязнут в болоте."),
       ("Caterpillar Tracks", "A track with a drive wheel goes where a wheel would get stuck.", "Wheels sink into the swamp."))
-    k("walkers", S, ["let_it_walk:*"], CRAFT,
+    k("walkers", S, ["let_it_walk:walker_core", "let_it_walk:leg_*", "let_it_walk:claw_foot", "let_it_walk:climbing_foot", "let_it_walk:jet_foot",
+        "let_it_walk:jet_mount", "let_it_walk:connector_block", "let_it_walk:control_board", "let_it_walk:control_desk",
+        "let_it_walk:pilot_controls", "let_it_walk:remote_pilot_controller", "let_it_walk:limb_positioner", "let_it_walk:signal_lever",
+        "let_it_walk:cord", "let_it_walk:cord_anchor", "let_it_walk:allay_vessel", "let_it_walk:amethyst_link", "let_it_walk:amethyst_kammerton"],
+      recipe("let_it_walk:crafting/walker_core", "let_it_walk:crafting/leg_hinge", "let_it_walk:crafting/pilot_controls")
+      + [{"type": "look"}],
       ("Шагоход", "Суставы, ступни и ядро ходьбы: машина на ногах лезет в гору и по стенам.",
        "Колёса не лезут на скалу. А ноги?"),
       ("Walker", "Joints, feet and a walker core: a machine on legs climbs hills and walls.", "Wheels cannot climb a cliff. Can legs?"))
-    k("submarines", S, ["create_submarine:*"], CRAFT,
+    k("submarines", S, ["create_submarine:*"],
+      recipe("create_submarine:oxygen_diffuser", "create_submarine:electrolyzer", "create_submarine:sonar")
+      + [{"type": "look"}],
       ("Подлодка", "Балластные цистерны, сонар, кислород и винт: корабль под водой.", "Под водой что-то есть. Как туда спуститься надолго?"),
       ("Submarine", "Ballast tanks, sonar, oxygen and a propeller: a ship underwater.", "There is something under the water. How do you go down there for long?"),
-      exclude=("create_submarine:creative_*",))
-    k("high_seas", S, ["create_high_seas:*"], CRAFT,
+      exclude=["create_submarine:creative_*"])
+    k("high_seas", S, ["create_high_seas:anchor", "create_high_seas:boat_engine", "create_high_seas:buoy", "create_high_seas:oar_of_boat", "create_high_seas:rudder",
+        "create_high_seas:seaglide", "create_high_seas:white_sail", "create_high_seas:wind_vane"],
+      recipe("create_high_seas:rudder")
+      + [{"type": "look"}],
       ("Морское дело", "Якорь, руль, вёсла, буй и лодочный мотор.", "Корабль на воде крутится от ветра."),
-      ("Seafaring", "An anchor, a rudder, oars, a buoy and a boat engine.", "The ship on the water spins in the wind."))
+      ("Seafaring", "An anchor, a rudder, oars, a buoy and a boat engine.", "The ship on the water spins in the wind."),
+      exclude=["create_high_seas:white_sail"])
     # Create: The Abyss в реестре сервера полной сборки нет (не грузится) — знания нет
-    k("cables_and_links", S, ["drivebysable:*", "vsfluidlink:*"], CRAFT,
+    k("cables_and_links", S, ["drivebysable:*", "vsfluidlink:*", "create_aeronautics_throwable_rope_connector:mounted_rope_launcher",
+        "create_aeronautics_throwable_rope_connector:rope_connector_launcher",
+        "create_aeronautics_throwable_rope_connector:throwable_rope_connector"],
+      recipe("drivebysable:cable_hub", "vsfluidlink:crafting/hose_connector")
+      + [{"type": "look"}],
       ("Кабели и шланги", "Кабельные шины, шланги и цепи между кораблями: сигнал, вещи и жидкость на ходу.",
        "Два корабля рядом, но живут каждый сам по себе."),
       ("Cables and Hoses", "Cable buses, hoses and chains between ships: signal, items and fluid on the move.",
-       "Two ships side by side, but each lives on its own."))
-    k("synaxis", S, ["synaxis:*"], CRAFT,
+       "Two ships side by side, but each lives on its own."),
+      exclude=["drivebysable:cable", "drivebysable:cable_io_bus"])
+    k("synaxis", S, ["synaxis:*"],
+      recipe("synaxis:camera", "synaxis:kinetic_resistor", "synaxis:compact_flap", "synaxis:hydraulic")
+      + [{"type": "look"}],
       ("Думающие схемы", "Машина получает рассудок: сама считает, сравнивает и держит равновесие, и всё это без красной пыли.",
        "Сигнал знает только «да» и «нет». А машине нужно «чуть-чуть»."),
       ("Thinking Circuits", "The machine gets a mind: it counts, compares and keeps its balance, all without red dust.",
        "A signal knows only “yes” and “no”. The machine needs “a little”."))
-    k("structure_tools", S, ["create_aeronautics_toolgun:*", "buildinggadgets2:*"], CRAFT,
+    k("structure_tools", S, ["create_aeronautics_toolgun:*", "buildinggadgets2:*", "sinfyukesmod:physics_knife"],
+      recipe("create_aeronautics_toolgun:magnetic_gun")
+      + [{"type": "look_player"}],
       ("Строительные гаджеты", "Магнитная пушка носит постройки, гаджеты строят, копируют и разбирают по шаблону.",
        "Палочка ставит ряд. А если нужен целый этаж?"),
       ("Building Gadgets", "A magnetic gun carries structures, gadgets build, copy and dismantle by template.",
        "A wand places a row. What if you need a whole floor?"),
-      exclude=("create_aeronautics_toolgun:creative_*", "buildinggadgets2:*creative*"))
+      exclude=["create_aeronautics_toolgun:creative_*", "buildinggadgets2:*creative*"])
+    k("ship_blueprints", S, ["sable_schematic_api:blueprint_manuscript", "sable_schematic_api:blueprint_table", "sable_schematic_api:blueprint_tool",
+        "sable_schematic_api:blueprint_cannon", "sable_schematic_api:honey_welder", "sable_schematic_api:camera", "sable_schematic_api:film",
+        "sable_schematic_api:film_printer", "sable_schematic_api:projector", "sable_schematic_api:projector_base",
+        "sable_schematic_api:projector_screen", "sable_schematic_api:projector_screen_locator"],
+      recipe("sable_schematic_api:honey_welder", "sable_schematic_api:camera")
+      + [{"type": "look"}],
+      ("Чертежи кораблей", "Запиши корабль на рукопись, и медовый сварщик соберёт второй такой же. А камера снимет его на плёнку, чтобы показать на экране.",
+       "Корабль вышел удачным. А если нужен ещё один?"),
+      ("Ship Blueprints", "Write a ship down on a manuscript, and a honey welder will build another one. A camera puts it on film to show on a screen.",
+       "The ship turned out well. What if you need one more?"))
+    k("air_freight", S, ["create_aeronautics_automated_logistics:*"],
+      recipe("create_aeronautics_automated_logistics:airship_station", "create_aeronautics_automated_logistics:ship_transponder")
+      + [{"type": "look"}],
+      ("Воздушные перевозки", "Причал и маяк на борту: корабль сам ходит между станциями и возит груз по расписанию.",
+       "Корабль летает, только пока ты у штурвала."),
+      ("Air Freight", "A dock and a transponder on board: the ship runs between stations by itself and carries cargo on schedule.",
+       "The ship flies only while you hold the wheel."))
+    k("bee_couriers", S, ["create_mobile_packages:*"],
+      recipe("create_mobile_packages:mobile_packager")
+      + [{"type": "look"}],
+      ("Пчёлы-курьеры", "Механическая пчела берёт посылку в улье-порту и несёт её прямо тебе в руки, где бы ты ни стоял.",
+       "Посылки доходят до базы. А до тебя?"),
+      ("Courier Bees", "A mechanical bee takes a package from its port and brings it straight to your hands, wherever you stand.",
+       "Packages reach the base. What about you?"),
+      entities=["create_mobile_packages:robo_bee"])
+    k("coasters", S, ["simulatedcoasters:coaster_anchorpoint", "simulatedcoasters:coaster_cart", "simulatedcoasters:coaster_track",
+        "coastersengineered:coaster_observer", "coastersengineered:linear_motor", "coastersengineered:linear_motor_controller",
+        "coastersengineered:splashdown_scoop"],
+      recipe("coastersengineered:linear_motor_controller")
+      + take("simulatedcoasters:coaster_track")
+      + [{"type": "look"}],
+      ("Американские горки", "Рельсы петлёй, тележка и мотор, который разгоняет её без цепи. Пользы никакой. Зато крик слышно на всю долину.",
+       "Корабли, заводы, война. А просто прокатиться?"),
+      ("Roller Coaster", "Looping track, a cart and a motor that speeds it up without a chain. No use at all. But the whole valley hears the screams.",
+       "Ships, factories, war. How about just a ride?"))
     # ===== энергия и топливо =====
-    k("oil", S, ["createdieselgenerators:pumpjack_*", "createdieselgenerators:oil_scanner", "createdieselgenerators:crude_oil_bucket",
-                 "createdieselgenerators:distillation_controller", "createdieselgenerators:bulk_fermenter", "createdieselgenerators:canister",
-                 "createdieselgenerators:oil_barrel", "createdieselgenerators:*_bucket"], BLOCK,
-      ("Нефть", "Сканер ищет нефть под землёй, станок-качалка поднимает её, колонна делит на бензин и дизель.",
+    k("oil", S, ["createdieselgenerators:pumpjack_*", "createdieselgenerators:oil_scanner", "createdieselgenerators:*_bucket",
+        "createdieselgenerators:distillation_controller", "createdieselgenerators:bulk_fermenter", "createdieselgenerators:canister",
+        "createdieselgenerators:oil_barrel", "createdieselgenerators:basin_lid", "createdieselgenerators:mold",
+        "createdieselgenerators:chemical_sprayer", "createdieselgenerators:chemical_sprayer_lighter", "createdieselgenerators:chemical_turret",
+        "createdieselgenerators:lighter", "createdieselgenerators:entity_filter"],
+      recipe("createdieselgenerators:crafting/oil_scanner", "createdieselgenerators:crafting/distillation_controller")
+      + [{"type": "look"}],
+      ("Нефть", "Сканер ищет нефть под землёй, качалка поднимает её, колонна делит на бензин и дизель. Канистра годится и для огнемёта.",
        "Под равниной что-то чёрное и жидкое."),
-      ("Oil", "A scanner finds oil underground, a pumpjack brings it up, a column splits it into gasoline and diesel.",
-       "Something black and liquid under the plain."))
-    k("diesel_engines", S, ["createdieselgenerators:*diesel_engine", "createdieselgenerators:engine_*", "createdieselgenerators:burner",
-                            "create_smart_diesel_generator:*"], BLOCK,
+      ("Oil", "A scanner finds oil underground, a pumpjack lifts it, a tower splits it into petrol and diesel. A canister can feed a flamethrower, too.",
+       "There is something black and liquid under the plain."),
+      exclude=["createdieselgenerators:*_cement_bucket"])
+    k("diesel_engines", S, ["createdieselgenerators:diesel_engine", "createdieselgenerators:large_diesel_engine", "createdieselgenerators:huge_diesel_engine",
+        "createdieselgenerators:engine_silencer", "createdieselgenerators:engine_turbocharger", "createdieselgenerators:burner",
+        "create_smart_diesel_generator:*"],
+      recipe("createdieselgenerators:crafting/diesel_engine")
+      + [{"type": "look"}],
       ("Дизельный двигатель", "Топливо горит в цилиндрах — сила как у паровоза, а места нужно втрое меньше.",
        "Пар силён, но котёл огромный."),
       ("Diesel Engine", "Fuel burns in the cylinders — the power of a locomotive in a third of the space.", "Steam is strong, but the boiler is huge."))
-    k("diesel_tools", S, ["createdieselgenerators:*"], CRAFT,
-      ("Химия и асфальт", "Огнемёт-распылитель, зажигалка, формы для литья, асфальт и щепа.", "Из нефти выходит не только топливо."),
-      ("Chemistry and Asphalt", "A chemical sprayer, a lighter, casting molds, asphalt and wood chips.", "Oil gives more than fuel."))
-    k("electricity", S, ["createaddition:alternator", "createaddition:electric_motor", "createaddition:*connector", "createaddition:*spool",
-                         "createaddition:*_wire", "createaddition:*_rod", "createaddition:capacitor", "createaddition:modular_accumulator",
-                         "createaddition:tesla_coil", "createaddition:portable_energy_interface", "createaddition:rolling_mill",
-                         "createaddition:digital_adapter", "createaddition:redstone_relay", "createaddition:electrum_*",
-                         "createaddition:barbed_wire", "createaddition:electric_pump", "createaddition:servo_motor", "createaddition:zinc_sheet",
-                         "createaddition:electrum_amulet", "createaddition:spool"], CRAFT,
+    k("electricity", S, ["createaddition:alternator", "createaddition:electric_motor", "createaddition:connector", "createaddition:large_connector",
+        "createaddition:small_light_connector", "createaddition:modular_accumulator", "createaddition:tesla_coil",
+        "createaddition:portable_energy_interface", "createaddition:digital_adapter", "createaddition:redstone_relay",
+        "createaddition:electric_pump", "createaddition:servo_motor", "createaddition:electrum_amulet", "createaddition:barbed_wire"],
+      recipe("createaddition:mechanical_crafting/alternator", "createaddition:mechanical_crafting/electric_motor")
+      + [{"type": "look"}],
       ("Электричество", "Генератор превращает вращение в ток, провода несут его далеко, мотор — обратно во вращение.",
        "Вращение не протянешь через всю базу. А если в провод?"),
       ("Electricity", "An alternator turns rotation into current, wires carry it far, a motor turns it back into rotation.",
        "You cannot run rotation across the whole base. What about through a wire?"))
-    k("biofuel", S, ["createaddition:*"], CRAFT,
+    k("biofuel", S, ["createaddition:biomass", "createaddition:biomass_pellet", "createaddition:biomass_pellet_block", "createaddition:bioethanol_bucket",
+        "createaddition:seed_oil_bucket", "createaddition:cake_base", "createaddition:cake_base_baked", "createaddition:chocolate_cake",
+        "createaddition:honey_cake", "createaddition:straw"],
+      take("createaddition:biomass", "createaddition:seed_oil_bucket", "createaddition:bioethanol_bucket"),
       ("Биотопливо", "Биомасса, масло из семян, спирт и торты на них: топливо растёт на грядке.", "Топливо кончится. Его можно вырастить?"),
-      ("Biofuel", "Biomass, seed oil, ethanol and cakes: fuel grows in the garden.", "Fuel runs out. Can you grow it?"),
-      exclude=("createaddition:creative_*",))
+      ("Biofuel", "Biomass, seed oil, ethanol and cakes: fuel grows in the garden.", "Fuel runs out. Can you grow it?"))
     # ===== снаряжение =====
-    k("sa_gear", S, ["create_sa:*_pickaxe", "create_sa:*_axe", "create_sa:*_shovel", "create_sa:*_hoe", "create_sa:*_sword",
-                     "create_sa:*_helmet", "create_sa:*_chestplate", "create_sa:*_leggings", "create_sa:*_boots", "create_sa:zinc_handle",
-                     "create_sa:blazing_*", "create_sa:experience_*"], CRAFT,
-      ("Снаряжение мастера", "Медь, цинк и латунь в инструментах, экзоскелет и реактивный ранец.", "Обычный ранец не летает."),
-      ("Engineer's Gear", "Copper, zinc and brass tools, an exoskeleton and a jetpack.", "An ordinary pack does not fly."),
-      exclude=("create_sa:netherite_*",))
-    k("sa_machines", S, ["create_sa:*"], CRAFT,
+    k("sa_gear", S, ["create_sa:*_exoskeleton_chestplate", "create_sa:*_jetpack_chestplate", "create_sa:curios_jetpack", "create_sa:brass_pickaxe",
+        "create_sa:brass_axe", "create_sa:brass_shovel", "create_sa:brass_hoe", "create_sa:brass_sword", "create_sa:brass_helmet",
+        "create_sa:brass_chestplate", "create_sa:brass_leggings", "create_sa:brass_boots", "create_sa:blazing_*", "create_sa:experience_*"],
+      recipe("create_sa:andesite_exoskeleton_recipe", "create_sa:andesite_jetpack_recipe", "create_sa:copper_propeler_recipe",
+             "create_sa:brass_jetpack_recipe")
+      + [{"type": "look_player"}],
+      ("Экзоскелет и ранец", "Рама на плечах держит удар и бьёт сильнее, ранец поднимает в воздух. Чем лучше металл, тем дольше полёт.",
+       "Паровая машина поместилась бы за спиной."),
+      ("Exoskeleton and Jetpack", "A frame on your shoulders takes blows and hits harder, a jetpack lifts you up. The better the metal, the longer the flight.",
+       "A steam engine could fit on your back."),
+      exclude=["create_sa:netherite_*"])
+    k("sa_machines", S, ["create_sa:brass_drone_item", "create_sa:drone_controller", "create_sa:portable_drill", "create_sa:block_picker", "create_sa:flamethrower",
+        "create_sa:grapplin_whisk", "create_sa:copper_magnet", "create_sa:small_*", "create_sa:medium_*", "create_sa:large_*"],
+      recipe("create_sa:brass_drone_recipe", "create_sa:portable_drill_recipe", "create_sa:flamethrower_recipe", "create_sa:grapplin_whisk_recipe")
+      + [{"type": "look_player"}],
       ("Механика в дорогу", "Дрон, ручной бур, огнемёт, крюк из венчика. То, что стояло в мастерской, теперь помещается в руках.",
        "Машина хороша, только с места не сдвинется. А если сделать её поменьше?"),
       ("Machines to Go", "A drone, a hand drill, a flamethrower, a hook made from a whisk. What used to fill the workshop now fits in your hands.",
-       "The machine is good, but it will not budge. What if you made it smaller?"),
-      exclude=("create_sa:creative_*", "create_sa:netherite_*"))
-    k("air_tank", S, ["sophisticatedairtank:*"], CRAFT,
-      ("Баллон за спиной", "Рюкзак со сжатым воздухом для ранца и водолазного шлема.", "Воздуха в баллоне хватает ненадолго."),
-      ("Air Tank Pack", "A pack of compressed air for the jetpack and the diving helmet.", "The air in the tank does not last long."))
+       "The machine is good, but it will not budge. What if you made it smaller?"))
     # Create: Octo Arms 2.0 (мод tentaworks; задача 20, Батыр скачал руками 16.12): ранец со щупальцами — стадия 4 (заметка 13)
-    k("octo_rig", S, ["tentaworks:*"], CRAFT,
-      ("Щупальцевый ранец", "Баллон за спиной и четыре пневматических щупальца: по стенам, по потолку, по борту корабля. "
-       "С двумя манипуляторами щупальца копают, ставят блоки и хватают мобов.",
+    k("octo_rig", S, ["sophisticatedairtank:*", "tentaworks:copper_tentacle_rig", "tentaworks:netherite_tentacle_rig", "tentaworks:*_placeable"],
+      recipe("tentaworks:mechanical_crafting/copper_tentacle_rig", "tentaworks:mechanical_crafting/fitted_copper_tentacle_rig")
+      + [{"type": "look_player"}],
+      ("Щупальцевый ранец", "Баллон за спиной и четыре пневматических щупальца: по стенам, по потолку, по борту корабля. С двумя манипуляторами щупальца копают, ставят блоки и хватают мобов.",
        "Баллон с воздухом, а к нему — руки, которых у людей нет."),
-      ("Tentacle Rig", "An air tank on your back and four pneumatic tentacles: up walls, across ceilings, along a ship's hull. "
-       "With two actuators the tentacles dig, place blocks and grab mobs.",
-       "An air tank, and attached to it — arms people do not have."),
-      # щупальце и манипулятор (и их заготовки) — детали пошаговой сборки Create: их делают машины, а машины знаний не
-      # спрашивают. В знании они замкнули бы его на себя (аудит: тупик) — оставлены деталями стадии 4 без знания
-      exclude=("tentaworks:incomplete_*", "tentaworks:tentacle", "tentaworks:actuator"))
-    k("radar", S, ["create_radar:*"], CRAFT,
+      ("Tentacle Rig", "A tank on your back and four pneumatic tentacles: along walls, ceilings and a ship's hull. With two deployers they dig, place blocks and grab mobs.",
+       "An air tank, and on it, arms that people do not have."))
+    k("radar", S, ["create_radar:*"],
+      recipe("create_radar:crafting/radar_bearing", "create_radar:crafting/monitor")
+      + [{"type": "look"}],
       ("Радар", "Тарелка видит корабли и мобов далеко вокруг, контроллер огня наводит пушки.", "Враг приходит из-за горизонта."),
       ("Radar", "A dish sees ships and mobs far around, a fire controller aims the guns.", "The enemy comes from beyond the horizon."),
-      exclude=("create_radar:creative_*",))
+      exclude=["create_radar:creative_*"])
     # ===== пушки =====
     k("cannon_basics", S, ["createbigcannons:cannon_mount", "createbigcannons:fixed_cannon_mount", "createbigcannons:cannon_mount_extension",
                            "createbigcannons:yaw_controller", "createbigcannons:cannon_loader", "createbigcannons:ram_*",
@@ -344,52 +475,68 @@ def build(b, S):
                            "createbigcannons:bronze_*", "createbigcannons:powder_charge", "createbigcannons:empty_powder_charge",
                            "createbigcannons:packed_gunpowder", "createbigcannons:gunpowder_pinch", "createbigcannons:solid_shot",
                            "createbigcannons:shot_balls", "createbigcannons:bag_of_grapeshot", "createbigcannons:mortar_stone*",
-                           "createbigcannons:*_fuze", "createbigcannons:traffic_cone", "createbigcannons:gas_mask"], CRAFT,
-      ("Большие пушки", "Ствол, казённик, лафет и заряд: пушка, которая пробивает стены.", "Картофельная пушка — игрушка."),
-      ("Big Cannons", "A barrel, a breech, a carriage and a charge: a cannon that breaks walls.", "The potato cannon is a toy."),
-      exclude=("createbigcannons:*autocannon*",))
+                           "createbigcannons:*_fuze", "createbigcannons:traffic_cone", "createbigcannons:gas_mask"],
+      take("createbigcannons:cast_iron_ingot")
+      + [{"type": "look"}],
+      ("Большие пушки", "Ствол, казённик, лафет и заряд: пушка, которая пробивает стены.",
+       "Железо с углём под прессом — чугун. Что из него отлить?"),
+      ("Big Cannons", "A barrel, a breech, a mount and a charge: a cannon that breaks walls.",
+       "Iron pressed with coal is cast iron. What could you cast from it?"),
+      exclude=["createbigcannons:*autocannon*"])
     k("cannon_foundry", S, ["createbigcannons:*_cast_mould", "createbigcannons:basin_foundry_lid", "createbigcannons:casting_sand",
                             "createbigcannons:molten_*", "createbigcannons:cannon_builder", "createbigcannons:cannon_drill",
                             "createbigcannons:cannon_welder", "createbigcannons:unbored_*", "createbigcannons:steel_*",
                             "createbigcannons:built_up_steel_*", "createbigcannons:thick_steel_*", "createbigcannons:*_steel_*",
-                            "createbigcannons:block_armor_inspection_tool", "createbigcannons:cannon_crafting_wand"], CRAFT,
+                            "createbigcannons:block_armor_inspection_tool", "createbigcannons:cannon_crafting_wand"],
+      recipe("createbigcannons:cannon_drill", "createbigcannons:cannon_builder")
+      + [{"type": "look"}],
       ("Литейная", "Формы, расплавленный металл, сверло и сварка: стволы из чугуна и стали любой длины.",
        "Ствол из блоков слабый. А если отлить целиком?"),
       ("Foundry", "Moulds, molten metal, a drill and a welder: barrels of cast iron and steel of any length.",
        "A barrel of blocks is weak. What if you cast it whole?"),
-      exclude=("createbigcannons:*nethersteel*", "createbigcannons:*autocannon*"))
-    k("cannon_shells", S, ["createbigcannons:*_shell", "createbigcannons:ap_shot", "createbigcannons:*guncotton", "createbigcannons:nitropowder",
-                           "createbigcannons:*nitro", "createbigcannons:big_cartridge*", "createbigcannons:tracer_tip"], CRAFT,
+      exclude=["createbigcannons:*nethersteel*", "createbigcannons:*autocannon*"])
+    k("cannon_shells", S, ["createbigcannons:*_shell", "createbigcannons:ap_shot", "createbigcannons:big_cartridge*", "createbigcannons:tracer_tip"],
+      recipe("createbigcannons:he_shell", "createbigcannons:ap_shell")
+      + [{"type": "look_player"}],
       ("Снаряды", "Фугасный, бронебойный, шрапнель, дымовой, жидкостный: каждый для своего дела.", "Ядро просто бьёт. А если оно взорвётся?"),
       ("Shells", "High explosive, armour piercing, shrapnel, smoke, fluid: each for its own job.", "A shot just hits. What if it explodes?"))
     k("autocannons", S, ["createbigcannons:*autocannon*", "createbigcannons:*machine_gun*", "createbigcannons:quickfiring_mechanism",
                          "createbigcannons:recoil_spring", "createbigcannons:partial_recoil_spring", "createbigcannons:spring_wire",
-                         "createbigcannons:partial_*_breech_extractor"], CRAFT,
+                         "createbigcannons:partial_*_breech_extractor"],
+      recipe("createbigcannons:autocannon_ammo_container", "createbigcannons:flak_autocannon_round",
+             "createbigcannons:cutting/autocannon_cartridge_sheet_brass")
+      + [{"type": "look_player"}],
       ("Автопушка", "Пружина отката и обойма: очередь вместо одного выстрела.", "Большая пушка перезаряжается долго."),
       ("Autocannon", "A recoil spring and a magazine: a burst instead of a single shot.", "The big cannon reloads slowly."),
-      exclude=("createbigcannons:creative_*", "createbigcannons:*nethersteel*"))
-    k("cbc_advanced", S, ["cbc_at:*", "cbcatfix:*"], CRAFT,
-      ("Пушки нового поколения", "Ракетные установки, подкалиберные снаряды, дульные тормоза и глушители.",
+      exclude=["createbigcannons:creative_*", "createbigcannons:*nethersteel*"])
+    k("cbc_advanced", S, ["cbc_at:*", "cbcatfix:*", "cbc_cryo_cannon:*"],
+      recipe("cbcatfix:mechanical_crafting/rockets/ap_rocket_item_lightweight", "cbc_cryo_cannon:cryo_chamber")
+      + [{"type": "look_player"}],
+      ("Пушки нового поколения", "Ракетные установки, подкалиберные снаряды, дульные тормоза. И криопушка: заражённая плоть от холода не растёт.",
        "Снаряд летит медленно, и враг успевает уйти."),
-      ("Next-Generation Guns", "Rocket pods, sabot rounds, muzzle brakes and silencers.", "The shell flies slowly and the enemy gets away."),
-      exclude=("cbc_at:*nethersteel*", "cbc_at:creative_*"))
-    k("cryo_cannon", S, ["cbc_cryo_cannon:*"], CRAFT,
-      ("Криопушка", "Снаряды из криолита замораживают — заражённая плоть от холода не растёт.",
-       "Огонь заражение не берёт. А холод?"),
-      ("Cryo Cannon", "Cryolite rounds freeze — infected flesh does not grow in the cold.", "Fire does not stop the infection. What about cold?"))
+      ("Next Generation Cannons", "Rocket pods, sub-calibre rounds, muzzle brakes. And a cryo cannon: infected flesh does not grow in the cold.",
+       "The shell flies slowly, and the enemy gets away."),
+      exclude=["cbc_at:*nethersteel*", "cbc_at:creative_*", "cbcatfix:small_rocket_propellant"])
     # ===== связь, деньги, машины =====
-    k("computers", S, ["computercraft:*", "ccsconnector:*"], CRAFT,
+    k("computers", S, ["computercraft:*", "ccsconnector:*"],
+      recipe("computercraft:computer_advanced")
+      + [{"type": "look"}],
       ("Компьютеры", "Компьютер, монитор, модем и черепашка-робот: программа управляет заводом.", "Сигналов стало слишком много. Кто их считает?"),
       ("Computers", "A computer, a monitor, a modem and a turtle robot: a program runs the factory.", "There are too many signals now. Who counts them?"),
-      exclude=("computercraft:computer_command", "computercraft:*creative*"))
-    k("numismatics", S, ["numismatics:*"], CRAFT,
+      exclude=["computercraft:computer_command", "computercraft:*creative*"])
+    k("numismatics", S, ["numismatics:*"],
+      recipe("numismatics:crafting/vendor", "numismatics:crafting/bank_terminal")
+      + [{"type": "look"}],
       ("Своя лавка и банк", "Автомат торгует, банкомат хранит, карта помнит счёт. Монеты работают, пока ты спишь.",
        "Чтобы продать одну вещь, приходится весь день стоять рядом."),
       ("Your Own Shop and Bank", "The vendor sells, the bank terminal keeps, the card remembers the balance. Your coins work while you sleep.",
        "To sell a single thing you have to stand beside it all day."),
       exclude=("numismatics:creative_*", "numismatics:spur", "numismatics:bevel", "numismatics:sprocket", "numismatics:cog",
                "numismatics:crown", "numismatics:sun"))
-    k("radios", S, ["simpleradio:*"], CRAFT,
+    k("radios", S, ["simpleradio:radio", "simpleradio:transceiver", "simpleradio:walkie_talkie", "simpleradio:spuddie_talkie", "simpleradio:receiver",
+        "simpleradio:transmitter", "simpleradio:speaker", "simpleradio:microphone", "simpleradio:frequencer", "simpleradio:radiosmither"],
+      recipe("simpleradio:radio", "simpleradio:transceiver")
+      + [{"type": "look"}, {"type": "look_player"}],
       ("Рация", "Голос по радио: рация в руке, приёмник с динамиком на базе.", "Друг далеко, а кричать бесполезно."),
       ("Radio", "Voice over radio: a walkie-talkie in hand, a receiver with a speaker at the base.", "Your friend is far away and shouting is useless."))
     k("mob_spawners", S, ["create_mob_spawners:*"], BLOCK,
@@ -399,7 +546,9 @@ def build(b, S):
     # ===== импланты (Chromeware) =====
     k("cyber_surgery", S, ["chromeware:surgery_chair", "chromeware:augment_table", "chromeware:body_pod", "chromeware:empty_syringe",
                            "chromeware:blood_syringe", "chromeware:*immunosuppressant*", "chromeware:neofiber", "chromeware:chitin",
-                           "chromeware:mechatronic_core", "chromeware:bioconductor", "chromeware:severed_limb", "chromeware:body"], BLOCK,
+                           "chromeware:mechatronic_core", "chromeware:bioconductor", "chromeware:severed_limb", "chromeware:body"],
+      recipe("chromeware:surgery_chair", "chromeware:augment_table")
+      + [{"type": "look"}],
       ("Кушетка имплантов", "Кушетка рипердока и подавители отторжения: тело принимает металл.",
        "Кресло, лампа, тонкие лезвия. Кому-то здесь уже меняли глаза."),
       ("Implant Chair", "A ripperdoc's chair and rejection suppressants: the body accepts metal.",
@@ -407,7 +556,9 @@ def build(b, S):
       entities=["chromeware:surgery_seat"])
     k("cyber_optics", S, ["chromeware:kiroshi_*", "chromeware:clairvoyant", "chromeware:deep_field_visual_interface",
                           "chromeware:visual_cortex_support", "chromeware:trajectory_analysis", "chromeware:threat_evac",
-                          "chromeware:atomic_sensors", "chromeware:biomonitor"], CRAFT,
+                          "chromeware:atomic_sensors", "chromeware:biomonitor"],
+      recipe("chromeware:kiroshi_zoom")
+      + [{"type": "look_player"}],
       ("Оптика", "Глаза Kiroshi приближают, подсвечивают врагов и видят сквозь дым. Иногда кажется, что через них смотришь не только ты.",
        "Глаз видит не всё. А если заменить его?"),
       ("Optics", "Kiroshi eyes zoom, highlight enemies and see through smoke. Sometimes it feels as if you are not the only one looking through them.",
@@ -417,7 +568,10 @@ def build(b, S):
                          "chromeware:fortified_ankles", "chromeware:ankles_long_jump", "chromeware:spring_joints", "chromeware:jenkins_*",
                          "chromeware:reinforced_tendons", "chromeware:titanium_bones", "chromeware:dense_marrow", "chromeware:bionic_joints",
                          "chromeware:subdermal_armor", "chromeware:carapace*", "chromeware:epimorphic_skeleton", "chromeware:kinetic_frame",
-                         "chromeware:handle_wrap", "chromeware:built_in_cooker"], CRAFT,
+                         "chromeware:handle_wrap", "chromeware:built_in_cooker"],
+      recipe("chromeware:kinetic_frame", "chromeware:cyber_arm", "chromeware:cyber_leg", "chromeware:epimorphic_skeleton", "chromeware:gorilla_arms",
+             "chromeware:mantis_blades")
+      + [{"type": "look_player"}],
       ("Кибер-руки и ноги", "Клинки богомола, руки гориллы, моноструна, прыжковые лодыжки и титановые кости.",
        "Рука устаёт и ломается. А железная?"),
       ("Cyber Limbs", "Mantis blades, gorilla arms, a monowire, jumping ankles and titanium bones.", "An arm tires and breaks. What about an iron one?"))
@@ -434,32 +588,32 @@ def build(b, S):
                           "chromeware:chrome_compressor", "chromeware:feedback_circuit", "chromeware:stabber", "chromeware:sentry",
                           "chromeware:stalker", "chromeware:scarab", "chromeware:axolotl", "chromeware:cockatrice", "chromeware:the_oracle",
                           "chromeware:black_mamba", "chromeware:*_mamba", "chromeware:doomsayer", "chromeware:rara_avis",
-                          "chromeware:para_bellum", "chromeware:time_clock", "chromeware:self_ice", "chromeware:capri_relic"], CRAFT,
+                          "chromeware:para_bellum", "chromeware:time_clock", "chromeware:self_ice", "chromeware:capri_relic"],
+      recipe("chromeware:amplifier", "chromeware:heatsink", "chromeware:microgenerator", "chromeware:tendons_extra_reserve",
+             "chromeware:cox_2_cybersomatic_optimizer", "chromeware:identity_scrambler")
+      + [{"type": "look_player"}],
       ("Кибер-органы", "Второе сердце, насосы крови, адреналин, камуфляж и щиты: тело работает лучше, чем задумано.",
        "Сердце бьётся одно. А если их будет два?"),
       ("Cyber Organs", "A second heart, blood pumps, adrenaline, camouflage and shields: the body works better than designed.",
        "There is one heart beating. What if there were two?"))
-    k("sandevistan", S, ["chromeware:sandevistan*", "chromeware:berserk*", "chromeware:zetatech_berserk", "chromeware:overclock"], CRAFT,
+    k("sandevistan", S, ["chromeware:sandevistan*", "chromeware:berserk*", "chromeware:zetatech_berserk", "chromeware:overclock"],
+      recipe("chromeware:berserk_biodyne", "chromeware:sandevistan_warp_dancer", "chromeware:sandevistan_zetatech", "chromeware:berserk_adrenaline",
+             "chromeware:berserk_open_arms", "chromeware:overclock")
+      + [{"type": "look_player"}],
       ("Сандевистан и Берсерк", "Время замедляется, тело не чувствует боли. Цена — перегрев и рассудок.",
        "Мир слишком быстрый. А если ускорить себя?"),
       ("Sandevistan and Berserk", "Time slows, the body feels no pain. The price is overheating and your sanity.",
        "The world is too fast. What if you sped yourself up?"),
       exclude=("chromeware:sandevistan_apogee",))
-    k("cyberdecks", S, ["chromeware:cyberdeck*", "chromeware:ram_*", "chromeware:camillo_ram_manager", "chromeware:os_*",
-                        "chromeware:netrunning_shard", "chromeware:data_shard", "chromeware:ex_disk", "chromeware:ice_*"], CRAFT,
-      ("Кибердека", "Дека в голове и оперативная память: взлом чужих имплантов на расстоянии.", "У врага тоже импланты. Их можно взломать?"),
-      ("Cyberdeck", "A deck in your head and RAM: hack other people's implants from a distance.", "The enemy has implants too. Can they be hacked?"))
-    k("quickhacks", S, ["chromeware:quickhack_*"], CRAFT,
-      ("Быстрые взломы", "Перегрев, короткое замыкание, перезагрузка оптики, сбой оружия — по одному щелчку.",
-       "Дека есть, но что ей делать?"),
-      ("Quickhacks", "Overheat, short circuit, optics reboot, weapon glitch — with a single click.", "You have a deck, but what should it do?"),
-      exclude=("chromeware:quickhack_*_t5", "chromeware:quickhack_blackwall_gateway", "chromeware:quickhack_system_collapse",
-               "chromeware:quickhack_suicide", "chromeware:quickhack_cyberpsychosis"))
-    k("chrome_shards", S, ["chromeware:*_shard", "chromeware:relic*", "chromeware:admin_book"], ANY,
-      ("Осколки навыков", "Чипы с записанным умением: шахтёр, фермер, рыбак, инженер — вставь и умей.",
-       "Чужое умение записано на чипе."),
-      ("Skill Shards", "Chips with a recorded skill: miner, farmer, fisher, engineer — slot it in and know how.", "Someone's skill is recorded on a chip."),
-      exclude=("chromeware:netrunning_shard", "chromeware:data_shard", "chromeware:admin_book", "chromeware:relic", "chromeware:relic_*"))
+    k("cyberdecks", S, ["chromeware:cyberdeck*", "chromeware:ram_*", "chromeware:camillo_ram_manager", "chromeware:os_*", "chromeware:ex_disk", "chromeware:ice_*",
+        "chromeware:quickhack_*"],
+      recipe("chromeware:cyberdeck", "chromeware:cyberdeck_arasaka", "chromeware:cyberdeck_biotech", "chromeware:cyberdeck_microcyber")
+      + [{"type": "look_player"}],
+      ("Кибердека и взломы", "Дека в голове и память для неё. Перегрев, короткое замыкание, сбой оружия: чужой имплант слушается щелчка.",
+       "У врага тоже импланты. Их можно взломать?"),
+      ("Cyberdeck and Quickhacks", "A deck in your head and memory to feed it. Overheat, short circuit, weapon glitch: someone else's implant obeys a snap of your fingers.",
+       "The enemy has implants too. Can they be hacked?"),
+      exclude=["chromeware:quickhack_*_t5", "chromeware:quickhack_blackwall_gateway", "chromeware:quickhack_system_collapse", "chromeware:quickhack_suicide", "chromeware:quickhack_cyberpsychosis"])
     # ===== заражение (Spore) =====
     k("infection", S, ["spore:remains", "spore:wall_remains", "spore:rotten_scraps", "spore:mutated_fiber", "spore:decayed_limbs",
                        "spore:decayed_torso", "spore:cooked_torso"], MOB,
@@ -485,22 +639,12 @@ def build(b, S):
       ("The Hivemind", "Huge creatures direct the infected: Proto Hivemind, Hindenburg, Howitzer, Sieger. Kill the head and the body falls apart.",
        "The infected move together, as if someone commands them."),
       entities=[f"spore:{e}" for e in SPORE_GIANTS])
-    k("infested_land", S, ["spore:infested_*", "spore:growth_mycelium", "spore:growths_big", "spore:growths_small", "spore:mycelium_*",
-                           "spore:rooted_*", "spore:rotten_*", "spore:biomass", "spore:biomass_block", "spore:biomass_bulb",
-                           "spore:*biomass_block", "spore:reforged_biomass_*", "spore:freeze_burned_biomass", "spore:frozen_decayed_biomass",
-                           "spore:blomfung", "spore:bloomfung2", "spore:glowshroom", "spore:fungal_*", "spore:hardened_bind",
-                           "spore:frozen_remains", "spore:fungal_stem_sapling", "spore:calcified_biomass_block"], FIND,
-      ("Заражённая земля", "Грибница прорастает в камень, землю и дерево. Всё, к чему она прикоснулась, гниёт.",
-       "Земля здесь мягкая, тёплая и как будто дышит."),
-      ("Infested Land", "The mycelium grows into stone, earth and wood. Everything it touches rots.", "The ground here is soft, warm and seems to breathe."),
-      exclude=("spore:fungal_burger", "spore:fungal_sauce", "spore:rotten_syringe", "spore:fungal_bonemeal"))
-    k("spore_lab", S, ["spore:syringe", "spore:*_syringe", "spore:syringe_gun", "spore:*_reagent", "spore:*_agent", "spore:*_vial",
-                       "spore:incubator", "spore:surgery_table", "spore:scanner", "spore:cdu", "spore:pci", "spore:compound",
-                       "spore:ice_canister", "spore:documents", "spore:circuit_board", "spore:lab_*", "spore:laboratory_bed",
-                       "spore:*laboratory_block*", "spore:halogen_light", "spore:broken_halogen_light", "spore:cabinet", "spore:container",
-                       "spore:*reinforced_door", "spore:vent_*", "spore:rusted_vent_plate", "spore:iron_ladder", "spore:outpost_watcher",
-                       "spore:gas_mask", "spore:respirator", "spore:fungal_bonemeal", "spore:zoaholic", "spore:bile", "spore:acid",
-                       "spore:bucket_of_bile", "spore:crusted_bile", "spore:amethyst_dust"], ANY,
+    k("spore_lab", S, ["spore:syringe", "spore:*_syringe", "spore:syringe_gun", "spore:*_reagent", "spore:*_agent", "spore:*_vial", "spore:incubator",
+        "spore:surgery_table", "spore:scanner", "spore:cdu", "spore:pci", "spore:compound", "spore:ice_canister", "spore:documents",
+        "spore:circuit_board", "spore:gas_mask", "spore:respirator", "spore:fungal_bonemeal", "spore:zoaholic", "spore:bucket_of_bile"],
+      recipe("spore:surgery_table", "spore:cdu")
+      + take("spore:documents", "spore:circuit_board")
+      + [{"type": "look"}],
       ("Лаборатория заражения", "Шприцы, реагенты, инкубатор и сканер: изучить заразу, чтобы бить её её же оружием.",
        "В заброшенной лаборатории остались записи и пробирки."),
       ("Infection Lab", "Syringes, reagents, an incubator and a scanner: study the plague to fight it with its own weapons.",
@@ -512,21 +656,19 @@ def build(b, S):
       ("Оружие из плоти", "Клинки из костей и когтей заражённых: они растут и чинятся сами.", "Кость заражённого острее стали."),
       ("Flesh Weapons", "Blades of the infected's bones and claws: they grow and mend themselves.", "An infected bone is sharper than steel."))
     k("spore_armor", S, ["spore:inf_*", "spore:plated_*", "spore:living_*", "spore:flesh_horse_armor", "spore:armor_plate",
-                         "spore:compound_plate"], CRAFT,
+                         "spore:compound_plate"],
+      recipe("spore:dense_muscle_from_biomass", "spore:dense_muscle", "create:compacting/armor_plate", "spore:armor_plate_recipe_surgery")
+      + [{"type": "look_player"}],
       ("Живая броня", "Пластины и панцири заражённых: броня, которая срастается после удара.", "Панцирь развитого не пробила даже стрела."),
       ("Living Armor", "Plates and shells of the infected: armor that knits together after a blow.", "Not even an arrow pierced the evolved one's shell."),
       exclude=("spore:living_core",))
-    k("spore_food", S, ["spore:fungal_burger", "spore:fungal_sauce", "spore:heart_*", "spore:roasted_*", "spore:*_kebab", "spore:*_soup",
-                        "spore:*_stew", "spore:sausage", "spore:biomass_bacon", "spore:brain_noodles", "spore:eldritch_sushi",
-                        "spore:meaty_icecream", "spore:slice_of_heartpie", "spore:stuffed_*", "spore:amalgamated_roast",
-                        "spore:fried_wing_membrane", "spore:tendon_gum"], CRAFT,
-      ("Еда из заражённых", "Если очень голоден — можно и это. Не всё из этого безопасно.", "Мясо заражённых пахнет… съедобно?"),
-      ("Infected Food", "If you are very hungry — even this. Not all of it is safe.", "The infected's meat smells… edible?"))
-    k("inquisition", S, ["sporeinquisition:*"], ANY,
-      ("Инквизиция", "Отряды в чёрном сжигают заражённых и всех, кто рядом. Их оружие — холод и огонь.",
+    k("inquisition", S, ["sporeinquisition:*"],
+      recipe("inqui:ice_bomb")
+      + [{"type": "pickup"}],
+      ("Инквизиция", "Охотники в чёрном пришли из-за леса. Жгут заражённых, а кто стоит рядом, болен или нет, им всё равно. Бьют холодом и огнём.",
        "Люди в чёрных доспехах жгут заражённое поле."),
-      ("The Inquisition", "Squads in black burn the infected and everyone near them. Their weapons are cold and fire.",
-       "People in black armor burn an infected field."))
+      ("The Inquisition", "Hunters in black came from beyond the forest. They burn the infected, and they do not care whether those standing near are sick. They strike with cold and fire.",
+       "People in black armor are burning an infected field."))
     # ===== ОРИОН и Жива =====
     k("orion_machines", S, ["vivacore:armor_plate", "vivacore:armor_plate_infected", "vivacore:combat_chip", "vivacore:servo",
                             "vivacore:servo_infected", "vivacore:power_actuator", "vivacore:turbine_module", "vivacore:optical_sensor",
@@ -545,10 +687,14 @@ def build(b, S):
     # ===== задача 19: новые моды стадии 4 =====
     # --- Alex's Caves: токсичные пещеры и Тремордзилла ---
     AC = "alexscaves:"
-    k("ac_toxic", S, [AC + "radrock*", AC + "*uranium*", AC + "acid*", AC + "hazmat_*", AC + "nuclear_*", AC + "fissile_core",
-                      AC + "radon_*", AC + "radgill*", AC + "cooked_radgill", AC + "toxic_paste", AC + "sulfur*", AC + "unrefined_waste",
-                      AC + "waste_drum", AC + "green_soylent", AC + "remote_detonator", AC + "raygun", AC + "cinder_*",
-                      AC + "polymer_plate", AC + "charred_remnant", AC + "spelunkie", AC + "enigmatic_engine", AC + "ominous_catalyst"], ANY,
+    k("ac_toxic", S, ["alexscaves:radrock", "alexscaves:acidic_radrock", "alexscaves:*uranium*", "alexscaves:acid_bucket", "alexscaves:hazmat_mask",
+        "alexscaves:hazmat_chestplate", "alexscaves:hazmat_leggings", "alexscaves:hazmat_boots", "alexscaves:nuclear_*", "alexscaves:fissile_core",
+        "alexscaves:radon_bottle", "alexscaves:radgill", "alexscaves:cooked_radgill", "alexscaves:radgill_bucket", "alexscaves:toxic_paste",
+        "alexscaves:sulfur", "alexscaves:sulfur_dust", "alexscaves:unrefined_waste", "alexscaves:waste_drum", "alexscaves:green_soylent",
+        "alexscaves:remote_detonator", "alexscaves:raygun", "alexscaves:polymer_plate", "alexscaves:charred_remnant", "alexscaves:spelunkie",
+        "alexscaves:enigmatic_engine"],
+      take("alexscaves:uranium_shard", "alexscaves:sulfur", "alexscaves:radgill", "alexscaves:toxic_paste")
+      + [{"type": "look"}],
       ("Токсичные пещеры", "Зелёный свет, кислотные озёра и уран. Защитный костюм обязателен, а ядерная бомба — только для отчаянных.",
        "Под землёй светится зелёным, и в горле першит."),
       ("Toxic Caves", "Green light, acid lakes and uranium. A hazmat suit is a must, and the nuclear bomb is only for the desperate.",
@@ -562,33 +708,33 @@ def build(b, S):
       entities=[AC + "tremorzilla"])
     # --- Create: Gunsmithing: оружие из мастерской Create ---
     CG = "cgs:"
-    k("cgs_metals", S, [CG + "lead_*", CG + "raw_lead*", CG + "deepslate_lead_ore", CG + "steel_*", CG + "niter", CG + "sulfur*", CG + "guano",
-                        CG + "charcoal_dust"], ANY,
+    k("cgs_metals", S, ["cgs:lead_ingot", "cgs:lead_nugget", "cgs:lead_block", "cgs:lead_ore", "cgs:deepslate_lead_ore", "cgs:raw_lead", "cgs:raw_lead_block",
+        "cgs:lead_balls", "cgs:steel_ingot", "cgs:steel_nugget", "cgs:steel_block", "cgs:steel_sheet", "cgs:niter", "cgs:sulfur", "cgs:sulfur_ore",
+        "cgs:guano", "cgs:charcoal_dust"],
+      take("cgs:raw_lead", "cgs:lead_ingot", "cgs:steel_ingot", "cgs:niter", "cgs:sulfur"),
       ("Свинец, сталь и селитра", "Из свинца льют пули, из стали — стволы, из селитры и серы делают порох.", "Чем зарядить ружьё, если пороха мало?"),
       ("Lead, Steel and Niter", "Lead makes bullets, steel makes barrels, niter and sulfur make powder.", "What to load a gun with when powder runs short?"))
-    k("cgs_ammo", S, [CG + "round_*", CG + "shell_*", CG + "paper_cartridge", CG + "paper_shot", CG + "nail",
-                      CG + "nail_steel", CG + "press_form_*"], CRAFT,
-      ("Патроны", "Гильзы, капсюли и пули под пресс Create: на револьвер, дробовик и пулемёт.", "Пуля, порох, гильза. Как собрать их вместе?"),
-      ("Ammunition", "Cases, primers and bullets for the Create press: for the revolver, shotgun and gatling.", "Bullet, powder, case. How to put them together?"))
-    k("cgs_guns", S, [CG + "revolver", CG + "shotgun*", CG + "gatling*", CG + "flintlock*", CG + "nailgun*", CG + "launcher*", CG + "blazegun",
-                      CG + "ballistazooka", CG + "scope", CG + "stock",
-                      CG + "blunderbuss_*", CG + "long_barrel", CG + "hammer*", CG + "auto_fire", CG + "bayonet", CG + "big_bayonet",
-                      CG + "steam_engine", CG + "spear", CG + "axe*"], CRAFT,
-      ("Оружейная мастерская", "Револьвер, дробовик, пулемёт Гатлинга, гвоздомёт и ракетница — собираются из деталей на верстаке Create.",
+    k("cgs_guns", S, ["cgs:revolver", "cgs:shotgun*", "cgs:gatling*", "cgs:flintlock*", "cgs:nailgun*", "cgs:launcher*", "cgs:blazegun", "cgs:ballistazooka",
+        "cgs:scope", "cgs:blunderbuss_*", "cgs:auto_fire", "cgs:big_bayonet", "cgs:spear", "cgs:round_*", "cgs:shell_*", "cgs:paper_cartridge",
+        "cgs:paper_shot", "cgs:press_form_*"],
+      recipe("cgs:mechanical_crafting/revolver", "cgs:mechanical_crafting/shotgun", "cgs:mechanical_crafting/nailgun", "cgs:mechanical_crafting/gatling")
+      + [{"type": "look_player"}],
+      ("Оружейная мастерская", "Револьвер, дробовик, пулемёт, гвоздомёт и ракетница собираются из деталей. Гильзы, капсюли и пули для них штампует пресс.",
        "Механизмы крутятся сами. А могут они стрелять?"),
-      ("Gunsmith's Workshop", "A revolver, shotgun, gatling, nailgun and launcher — built from parts on a Create bench.",
+      ("Gunsmith's Workshop", "A revolver, a shotgun, a gatling gun, a nailgun and a launcher are built from parts. A press stamps the casings, primers and bullets.",
        "Machines turn by themselves. Can they shoot?"))
-    k("cgs_explosives", S, [CG + "frag_grenade", CG + "rocket*", CG + "tank_*"], CRAFT,
+    k("cgs_explosives", S, ["cgs:frag_grenade", "cgs:rocket*", "cgs:tank_*", "cmpackagepipebomb:pipebomb"],
+      recipe("cgs:frag_grenade")
+      + [{"type": "look_player"}],
       ("Гранаты и ракеты", "Осколочная граната и ракеты для ракетницы. Не бросай под ноги.", "Если порох запереть в железо и бросить?"),
       ("Grenades and Rockets", "A frag grenade and rockets for the launcher. Do not throw it at your feet.", "What if powder is locked in iron and thrown?"))
     # --- Viva Core: средний и большой щит (задача 19) ---
-    k("viva_shield_heavy", S, ["vivacore:shield_medium", "vivacore:shield_large"], BLOCK,
-      ("Большие щиты", "Латунь и точный механизм раздвигают защиту с 3×3 до 5×5 чанков, а сталь и осколки эха — до 7×7. "
-       "Но и вращения он ест больше.",
+    k("viva_shield_heavy", S, ["vivacore:shield_medium", "vivacore:shield_large"],
+      BLOCK,
+      ("Большие щиты", "Латунь и точный механизм раздвигают защиту: поле шире дома, а с осколками эха накрывает всю базу. Но и вращения щит ест больше.",
        "Малый щит уже не накрывает весь дом."),
-      ("Heavy Shields", "Brass and a precision mechanism widen the protection from 3×3 to 5×5 chunks, steel and echo shards — to 7×7. "
-       "It eats more rotation, too.",
-       "The small shield no longer covers the whole home."))
+      ("Large Shields", "Brass and a precision mechanism widen the field: it outgrows the house, and with echo shards it covers the whole base. It eats more rotation, too.",
+       "The small shield no longer covers the whole house."))
     # задача 22, п. 5: снаряды Dragonworks — по рецепту стадия 4 (латунь, пушки CBC)
     k("dragonworks_shells", S, ["dragonworks:*fang_round", "dragonworks:*fang_shell", "dragonworks:incomplete_*"], CRAFT,
       ("Драконьи снаряды", "Пули и снаряды с драконьей кровью и чешуёй: огонь, лёд и молния летят туда, куда ты целишься.",

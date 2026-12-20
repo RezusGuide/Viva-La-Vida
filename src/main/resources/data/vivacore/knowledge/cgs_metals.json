@@ -2,17 +2,17 @@
   "name": "vivacore.knowledge.cgs_metals",
   "stage": "ponimanie",
   "items": [
-    "cgs:lead_balls",
-    "cgs:lead_block",
     "cgs:lead_ingot",
     "cgs:lead_nugget",
+    "cgs:lead_block",
     "cgs:lead_ore",
+    "cgs:deepslate_lead_ore",
     "cgs:raw_lead",
     "cgs:raw_lead_block",
-    "cgs:deepslate_lead_ore",
-    "cgs:steel_block",
+    "cgs:lead_balls",
     "cgs:steel_ingot",
     "cgs:steel_nugget",
+    "cgs:steel_block",
     "cgs:steel_sheet",
     "cgs:niter",
     "cgs:sulfur",
@@ -22,13 +22,24 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "cgs:raw_lead"
     },
     {
-      "type": "pickup"
+      "type": "pickup",
+      "item": "cgs:lead_ingot"
     },
     {
-      "type": "look_player"
+      "type": "pickup",
+      "item": "cgs:steel_ingot"
+    },
+    {
+      "type": "pickup",
+      "item": "cgs:niter"
+    },
+    {
+      "type": "pickup",
+      "item": "cgs:sulfur"
     }
   ],
   "hint": "vivacore.knowledge.cgs_metals.hint",

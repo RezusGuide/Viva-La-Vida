@@ -54,7 +54,16 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "createbigcannons:autocannon_ammo_container"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "createbigcannons:flak_autocannon_round"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "createbigcannons:cutting/autocannon_cartridge_sheet_brass"
     },
     {
       "type": "look_player"

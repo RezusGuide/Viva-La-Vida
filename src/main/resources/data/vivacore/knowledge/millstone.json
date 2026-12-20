@@ -2,11 +2,14 @@
   "name": "vivacore.knowledge.millstone",
   "stage": "samosoznanie",
   "items": [
-    "create:millstone"
+    "create:millstone",
+    "create:wheat_flour",
+    "create:dough"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/millstone"
     },
     {
       "type": "look"

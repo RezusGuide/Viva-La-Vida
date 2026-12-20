@@ -7,7 +7,8 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/mechanical_crafter"
     },
     {
       "type": "look"

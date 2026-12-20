@@ -36,7 +36,24 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "iceandfire:dragon_flute"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "iceandfire:dragon_stick"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "iceandfire:summoning_crystal_fire"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "iceandfire:summoning_crystal_ice"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "iceandfire:summoning_crystal_lightning"
     },
     {
       "type": "look_player"

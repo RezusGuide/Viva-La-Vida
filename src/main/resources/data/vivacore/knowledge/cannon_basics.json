@@ -57,10 +57,11 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "createbigcannons:cast_iron_ingot"
     },
     {
-      "type": "look_player"
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.cannon_basics.hint",

@@ -44,10 +44,15 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "createpropulsion:crafting/liquid_burner"
     },
     {
-      "type": "look_player"
+      "type": "ingredients",
+      "recipe": "createpropulsion:crafting/stirling_engine"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.propulsion.hint",

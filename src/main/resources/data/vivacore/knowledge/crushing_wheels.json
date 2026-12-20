@@ -1,6 +1,6 @@
 {
   "name": "vivacore.knowledge.crushing_wheels",
-  "stage": "samosoznanie",
+  "stage": "ponimanie",
   "items": [
     "create:crushing_wheel",
     "dndecor:amethyst_crushing_wheel",
@@ -23,11 +23,22 @@
     "dndecor:stone_crushing_wheel",
     "dndecor:tuff_crushing_wheel",
     "dndecor:veridium_crushing_wheel",
-    "dndecor:weathered_limestone_crushing_wheel"
+    "dndecor:weathered_limestone_crushing_wheel",
+    "create:crushed_raw_iron",
+    "create:crushed_raw_gold",
+    "create:crushed_raw_copper",
+    "create:crushed_raw_zinc",
+    "create:crushed_raw_tin",
+    "create:crushed_raw_silver",
+    "create:crushed_raw_nickel",
+    "create:crushed_raw_aluminum",
+    "create:cinder_flour",
+    "create:powdered_obsidian"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "create:crushing_wheel"
     },
     {
       "type": "look"

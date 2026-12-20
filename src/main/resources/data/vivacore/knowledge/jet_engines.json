@@ -17,11 +17,7 @@
     "aeroengineering:large_engine_fan",
     "aeroengineering:airflow_engine_afterburner",
     "aeroengineering:airflow_nozzle",
-    "aeroengineering:aviation_alloy_ingot",
-    "aeroengineering:aviation_alloy_sheet",
-    "aeroengineering:aviation_blade",
     "aeroengineering:aviation_kerosene_bucket",
-    "aeroengineering:compressor_component",
     "aeroengineering:gas_turbine_gearbox",
     "aeroengineering:copycat_engine_casing",
     "aeroengineering:copycat_engine_casing_slab",
@@ -30,21 +26,25 @@
     "aeroengineering:copycat_engine_nozzle_slab",
     "aeroengineering:copycat_engine_nozzle_stairs",
     "aeroengineering:folding_landing_gear_bearing",
-    "aeroengineering:adjustable_copycat_sail",
-    "aeroengineering:adjustable_copycat_sail_bottom",
-    "aeroengineering:adjustable_copycat_sail_top",
-    "aeroengineering:adjustable_copycat_symmetric_sail",
-    "aeroengineering:adjustable_copycat_symmetric_sail_bottom",
-    "aeroengineering:adjustable_copycat_symmetric_sail_top",
-    "aeroengineering:netherite_powder",
+    "aeroengineering:turboshaft_gearbox",
+    "aeroengineering:vector_bearing",
     "aeroengineering:propeller_pitch_controller"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "aeroengineering:engine_compressor"
     },
     {
-      "type": "look_player"
+      "type": "ingredients",
+      "recipe": "aeroengineering:engine_combustor"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "aeroengineering:engine_fan"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.jet_engines.hint",

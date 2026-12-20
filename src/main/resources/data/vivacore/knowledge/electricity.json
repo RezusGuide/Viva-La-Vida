@@ -7,43 +7,27 @@
     "createaddition:connector",
     "createaddition:large_connector",
     "createaddition:small_light_connector",
-    "createaddition:copper_spool",
-    "createaddition:electrum_spool",
-    "createaddition:festive_spool",
-    "createaddition:gold_spool",
-    "createaddition:spool",
-    "createaddition:barbed_wire",
-    "createaddition:copper_wire",
-    "createaddition:electrum_wire",
-    "createaddition:gold_wire",
-    "createaddition:iron_wire",
-    "createaddition:brass_rod",
-    "createaddition:copper_rod",
-    "createaddition:electrum_rod",
-    "createaddition:gold_rod",
-    "createaddition:iron_rod",
-    "createaddition:capacitor",
     "createaddition:modular_accumulator",
     "createaddition:tesla_coil",
     "createaddition:portable_energy_interface",
-    "createaddition:rolling_mill",
     "createaddition:digital_adapter",
     "createaddition:redstone_relay",
-    "createaddition:electrum_amulet",
-    "createaddition:electrum_block",
-    "createaddition:electrum_ingot",
-    "createaddition:electrum_nugget",
-    "createaddition:electrum_sheet",
     "createaddition:electric_pump",
     "createaddition:servo_motor",
-    "createaddition:zinc_sheet"
+    "createaddition:electrum_amulet",
+    "createaddition:barbed_wire"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "createaddition:mechanical_crafting/alternator"
     },
     {
-      "type": "look_player"
+      "type": "ingredients",
+      "recipe": "createaddition:mechanical_crafting/electric_motor"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.electricity.hint",

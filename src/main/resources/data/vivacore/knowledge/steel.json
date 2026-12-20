@@ -8,10 +8,12 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "createnuclear:mixing/steel"
     },
     {
-      "type": "look_player"
+      "type": "pickup",
+      "item": "createnuclear:steel_ingot"
     }
   ],
   "hint": "vivacore.knowledge.steel.hint",

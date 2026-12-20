@@ -249,17 +249,27 @@
     "cbcatfix:medium_rocket_propellant",
     "cbcatfix:rapid_cycling_module",
     "cbcatfix:rapid_cycling_module_mould",
-    "cbcatfix:small_rocket_propellant",
     "cbcatfix:traverse_gear_module",
     "cbcatfix:traverse_gear_module_mould",
     "cbcatfix:unbored_rapid_cycling_module",
     "cbcatfix:unbored_traverse_gear_module",
     "cbcatfix:unfinished_rapid_cycling_module",
-    "cbcatfix:unfinished_traverse_gear_module"
+    "cbcatfix:unfinished_traverse_gear_module",
+    "cbc_cryo_cannon:cryo_barrel",
+    "cbc_cryo_cannon:cryo_breech",
+    "cbc_cryo_cannon:cryo_chamber",
+    "cbc_cryo_cannon:cryo_feeder",
+    "cbc_cryo_cannon:cryo_round",
+    "cbc_cryo_cannon:cryolite_shell"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "cbcatfix:mechanical_crafting/rockets/ap_rocket_item_lightweight"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "cbc_cryo_cannon:cryo_chamber"
     },
     {
       "type": "look_player"

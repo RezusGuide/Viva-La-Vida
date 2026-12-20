@@ -10,15 +10,23 @@
     "create:schedule",
     "create:train_door",
     "create:train_trapdoor",
-    "create:railway_casing",
     "create:contraption_controls"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/track_station"
     },
     {
-      "type": "look_player"
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/controls"
+    },
+    {
+      "type": "pickup",
+      "item": "create:track"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.trains.hint",

@@ -1,0 +1,33 @@
+{
+  "name": "vivacore.knowledge.ship_blueprints",
+  "stage": "ponimanie",
+  "items": [
+    "sable_schematic_api:blueprint_manuscript",
+    "sable_schematic_api:blueprint_table",
+    "sable_schematic_api:blueprint_tool",
+    "sable_schematic_api:blueprint_cannon",
+    "sable_schematic_api:honey_welder",
+    "sable_schematic_api:camera",
+    "sable_schematic_api:film",
+    "sable_schematic_api:film_printer",
+    "sable_schematic_api:projector",
+    "sable_schematic_api:projector_base",
+    "sable_schematic_api:projector_screen",
+    "sable_schematic_api:projector_screen_locator"
+  ],
+  "learn": [
+    {
+      "type": "ingredients",
+      "recipe": "sable_schematic_api:honey_welder"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "sable_schematic_api:camera"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.ship_blueprints.hint",
+  "text": "vivacore.knowledge.ship_blueprints.text"
+}

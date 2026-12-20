@@ -13,43 +13,19 @@
     "northstar:martian_steel_space_suit_boots",
     "northstar:martian_steel_space_suit_chestpiece",
     "northstar:martian_steel_space_suit_helmet",
-    "northstar:martian_steel_space_suit_leggings",
-    "northstar:oxygen_bucket",
-    "northstar:oxygen_detector",
-    "northstar:oxygen_filler",
-    "northstar:oxygen_sealer",
-    "northstar:oxygen_separator",
-    "northstar:temperature_regulator",
-    "northstar:atmospheric_concentrator",
-    "northstar:electrolysis_machine",
-    "northstar:biofuel_bucket",
-    "northstar:brine_bucket",
-    "northstar:carbon_bucket",
-    "northstar:chlorine_bucket",
-    "northstar:chocolate_ice_cream_bucket",
-    "northstar:hydrocarbon_bucket",
-    "northstar:hydrogen_bucket",
-    "northstar:liquid_hydrogen_bucket",
-    "northstar:liquid_oxygen_bucket",
-    "northstar:methane_bucket",
-    "northstar:sodium_bucket",
-    "northstar:strawberry_ice_cream_bucket",
-    "northstar:sulfuric_acid_bucket",
-    "northstar:titanium_tetrachloride_bucket",
-    "northstar:vanilla_ice_cream_bucket",
-    "northstar:solar_panel",
-    "northstar:combustion_engine",
-    "northstar:ice_box",
-    "northstar:large_fan",
-    "northstar:fan_blade",
-    "northstar:durable_fabric"
+    "northstar:martian_steel_space_suit_leggings"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "northstar:crafting/iron_space_suit_chestpiece"
     },
     {
-      "type": "look"
+      "type": "ingredients",
+      "recipe": "northstar:crafting/iron_space_suit_leggings"
+    },
+    {
+      "type": "look_player"
     }
   ],
   "hint": "vivacore.knowledge.northstar_life_support.hint",

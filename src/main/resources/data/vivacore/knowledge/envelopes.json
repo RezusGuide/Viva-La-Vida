@@ -39,7 +39,12 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "aeronautics:adjustable_burner"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "aeronautics:steam_vent"
     },
     {
       "type": "look"

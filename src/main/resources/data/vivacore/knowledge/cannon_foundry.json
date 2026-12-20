@@ -56,10 +56,15 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "createbigcannons:cannon_drill"
     },
     {
-      "type": "look_player"
+      "type": "ingredients",
+      "recipe": "createbigcannons:cannon_builder"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.cannon_foundry.hint",

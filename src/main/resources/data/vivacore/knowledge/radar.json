@@ -30,10 +30,15 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create_radar:crafting/radar_bearing"
     },
     {
-      "type": "look_player"
+      "type": "ingredients",
+      "recipe": "create_radar:crafting/monitor"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.radar.hint",

@@ -41,7 +41,28 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "chromeware:kinetic_frame"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "chromeware:cyber_arm"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "chromeware:cyber_leg"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "chromeware:epimorphic_skeleton"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "chromeware:gorilla_arms"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "chromeware:mantis_blades"
     },
     {
       "type": "look_player"

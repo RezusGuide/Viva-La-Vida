@@ -29,10 +29,6 @@
     "aether:gravitite_pickaxe",
     "aether:gravitite_shovel",
     "aether:gravitite_sword",
-    "aether:aerogel",
-    "aether:aerogel_slab",
-    "aether:aerogel_stairs",
-    "aether:aerogel_wall",
     "aether:altar",
     "aether:freezer",
     "aether:incubator",
@@ -51,13 +47,12 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "aether:zanite_gemstone"
     },
     {
-      "type": "pickup"
-    },
-    {
-      "type": "look_player"
+      "type": "pickup",
+      "item": "aether:enchanted_gravitite"
     }
   ],
   "hint": "vivacore.knowledge.aether_zanite.hint",

@@ -15,14 +15,19 @@
     "create_lnl:physic_welder",
     "create_lnl:slime_tire",
     "create_lnl:small_slime_tire",
-    "create_lnl:thruster"
+    "create_lnl:thruster",
+    "offroadstepup:centered_wheel_mount",
+    "offroadstepup:compact_wheel_mount",
+    "offroadstepup:lateral_wheel_mount",
+    "offroadstepup:tiny_tire"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "offroad:wheel_mount"
     },
     {
-      "type": "look_player"
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.wheels.hint",

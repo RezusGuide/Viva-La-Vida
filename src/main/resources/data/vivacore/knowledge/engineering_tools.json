@@ -10,7 +10,12 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/goggles"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/wrench"
     },
     {
       "type": "look_player"

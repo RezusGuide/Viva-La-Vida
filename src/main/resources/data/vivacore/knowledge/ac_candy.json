@@ -2,33 +2,11 @@
   "name": "vivacore.knowledge.ac_candy",
   "stage": "samosoznanie",
   "items": [
-    "alexscaves:gingerbread_block",
-    "alexscaves:gingerbread_boots",
-    "alexscaves:gingerbread_brick_slab",
-    "alexscaves:gingerbread_brick_stairs",
-    "alexscaves:gingerbread_brick_wall",
-    "alexscaves:gingerbread_bricks",
-    "alexscaves:gingerbread_chestplate",
-    "alexscaves:gingerbread_crumbs",
-    "alexscaves:gingerbread_door",
-    "alexscaves:gingerbread_helmet",
-    "alexscaves:gingerbread_leggings",
-    "alexscaves:gingerbread_slab",
-    "alexscaves:gingerbread_stairs",
-    "alexscaves:gingerbread_wall",
-    "alexscaves:frosted_gingerbread_block",
-    "alexscaves:frosted_gingerbread_brick_slab",
-    "alexscaves:frosted_gingerbread_brick_stairs",
-    "alexscaves:frosted_gingerbread_brick_wall",
-    "alexscaves:frosted_gingerbread_bricks",
-    "alexscaves:frosted_gingerbread_door",
-    "alexscaves:frosted_gingerbread_slab",
-    "alexscaves:frosted_gingerbread_stairs",
-    "alexscaves:frosted_gingerbread_wall",
-    "alexscaves:candy_cane",
-    "alexscaves:candy_cane_block",
+    "alexscaves:block_of_chocolate",
+    "alexscaves:caramel",
+    "alexscaves:caramel_apple",
     "alexscaves:candy_cane_hook",
-    "alexscaves:candy_cane_pole",
+    "alexscaves:sharpened_candy_cane",
     "alexscaves:gummy_ring_blue",
     "alexscaves:gummy_ring_green",
     "alexscaves:gummy_ring_pink",
@@ -39,35 +17,28 @@
     "alexscaves:gelatin_pink",
     "alexscaves:gelatin_red",
     "alexscaves:gelatin_yellow",
-    "alexscaves:block_of_chiseled_chocolate",
-    "alexscaves:block_of_chocolate",
-    "alexscaves:block_of_chocolate_frosting",
-    "alexscaves:block_of_frosted_chocolate",
-    "alexscaves:block_of_polished_chocolate",
-    "alexscaves:block_of_frosting",
-    "alexscaves:block_of_vanilla_frosting",
-    "alexscaves:caramel",
-    "alexscaves:caramel_apple",
-    "alexscaves:licoroot",
-    "alexscaves:licoroot_sprout",
-    "alexscaves:licoroot_vine",
-    "alexscaves:purple_soda_bottle",
-    "alexscaves:purple_soda_bottle_rocket",
-    "alexscaves:purple_soda_bucket",
     "alexscaves:jelly_bean",
     "alexscaves:sugar_staff",
-    "alexscaves:frostmint",
     "alexscaves:frostmint_spear",
-    "alexscaves:frostmint_spear_inventory",
     "alexscaves:hot_chocolate_bottle",
+    "alexscaves:purple_soda_bottle",
+    "alexscaves:purple_soda_bottle_rocket",
+    "alexscaves:shot_gum",
+    "alexscaves:rainbounce_boots",
+    "alexscaves:sack_of_sating",
+    "alexscaves:licowitch_radiant_essence",
+    "alexscaves:confection_oven",
+    "alexscaves:conversion_crucible",
+    "alexscaves:gingerbread_helmet",
+    "alexscaves:gingerbread_chestplate",
+    "alexscaves:gingerbread_leggings",
+    "alexscaves:gingerbread_boots",
     "alexscaves:chocolate_ice_cream",
     "alexscaves:chocolate_ice_cream_scoop",
     "alexscaves:sweetberry_ice_cream",
     "alexscaves:sweetberry_ice_cream_scoop",
     "alexscaves:vanilla_ice_cream",
-    "alexscaves:vanilla_ice_cream_scoop",
-    "alexscaves:gumball_pile",
-    "alexscaves:confection_oven"
+    "alexscaves:vanilla_ice_cream_scoop"
   ],
   "entities": [
     "alexscaves:caniac",
@@ -81,13 +52,35 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "alexscaves:caramel"
     },
     {
-      "type": "pickup"
+      "type": "pickup",
+      "item": "alexscaves:jelly_bean"
     },
     {
-      "type": "look_player"
+      "type": "pickup",
+      "item": "alexscaves:gelatin_blue"
+    },
+    {
+      "type": "pickup",
+      "item": "alexscaves:gelatin_green"
+    },
+    {
+      "type": "pickup",
+      "item": "alexscaves:gelatin_pink"
+    },
+    {
+      "type": "pickup",
+      "item": "alexscaves:gelatin_red"
+    },
+    {
+      "type": "pickup",
+      "item": "alexscaves:gelatin_yellow"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.ac_candy.hint",

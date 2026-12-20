@@ -12,13 +12,23 @@
     "dndesires:stirling_engine",
     "creatorsword:creator_sword",
     "creatorsword:flywheel_mace",
-    "creatorsword:brass_sword_pedestal",
     "creatorsword:precision_ominous_trial_key",
-    "creatorsword:precision_trial_key"
+    "creatorsword:precision_trial_key",
+    "create_tweaked_controllers:tweaked_linked_controller",
+    "createcobblestone:mechanical_generator"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create:mechanical_crafting/extendo_grip"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "create:mechanical_crafting/potato_cannon"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "create:mechanical_crafting/wand_of_symmetry"
     },
     {
       "type": "look_player"

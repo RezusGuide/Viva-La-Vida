@@ -2,65 +2,31 @@
   "name": "vivacore.knowledge.ac_primordial",
   "stage": "samosoznanie",
   "items": [
+    "alexscaves:limestone",
     "alexscaves:amber",
     "alexscaves:amber_curiosity",
-    "alexscaves:amber_monolith",
     "alexscaves:ambersol",
     "alexscaves:dinosaur_chop",
-    "alexscaves:dinosaur_nugget",
-    "alexscaves:dinosaur_pottery_sherd",
-    "alexscaves:dinosaur_train",
     "alexscaves:cooked_dinosaur_chop",
-    "alexscaves:limestone",
-    "alexscaves:limestone_chiseled",
-    "alexscaves:limestone_pillar",
-    "alexscaves:limestone_slab",
+    "alexscaves:dinosaur_nugget",
     "alexscaves:limestone_spear",
-    "alexscaves:limestone_spear_inventory",
-    "alexscaves:limestone_stairs",
-    "alexscaves:limestone_wall",
     "alexscaves:primitive_club",
     "alexscaves:primordial_helmet",
     "alexscaves:primordial_pants",
     "alexscaves:primordial_soup",
     "alexscaves:primordial_tunic",
-    "alexscaves:cycad",
-    "alexscaves:pewen_boat",
-    "alexscaves:pewen_branch",
-    "alexscaves:pewen_button",
-    "alexscaves:pewen_chest_boat",
-    "alexscaves:pewen_door",
-    "alexscaves:pewen_fence",
-    "alexscaves:pewen_fence_gate",
-    "alexscaves:pewen_hanging_sign",
-    "alexscaves:pewen_log",
-    "alexscaves:pewen_pines",
-    "alexscaves:pewen_planks",
-    "alexscaves:pewen_pressure_plate",
-    "alexscaves:pewen_sap",
-    "alexscaves:pewen_sapling",
-    "alexscaves:pewen_sign",
-    "alexscaves:pewen_slab",
-    "alexscaves:pewen_stairs",
-    "alexscaves:pewen_trapdoor",
-    "alexscaves:pewen_wood",
-    "alexscaves:ancient_leaves",
-    "alexscaves:ancient_sapling",
-    "alexscaves:archaic_vine",
-    "alexscaves:fern_thatch",
+    "alexscaves:extinction_spear",
     "alexscaves:tough_hide",
+    "alexscaves:heavy_bone",
+    "alexscaves:flytrap",
+    "alexscaves:serene_salad",
+    "alexscaves:seething_stew",
     "alexscaves:atlatitan_egg",
     "alexscaves:grottoceratops_egg",
     "alexscaves:relicheirus_egg",
     "alexscaves:subterranodon_egg",
     "alexscaves:tremorsaurus_egg",
-    "alexscaves:vallumraptor_egg",
-    "alexscaves:heavy_bone",
-    "alexscaves:bone_nodule",
-    "alexscaves:flytrap",
-    "alexscaves:curly_fern",
-    "alexscaves:fiddlehead",
-    "alexscaves:tree_star"
+    "alexscaves:vallumraptor_egg"
   ],
   "entities": [
     "alexscaves:subterranodon",
@@ -73,13 +39,23 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "alexscaves:amber"
     },
     {
-      "type": "pickup"
+      "type": "pickup",
+      "item": "alexscaves:dinosaur_chop"
     },
     {
-      "type": "look_player"
+      "type": "pickup",
+      "item": "alexscaves:tough_hide"
+    },
+    {
+      "type": "pickup",
+      "item": "alexscaves:heavy_bone"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.ac_primordial.hint",

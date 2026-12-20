@@ -4,10 +4,8 @@
   "items": [
     "drivebysable:advanced_cable_hub",
     "drivebysable:backup_drive",
-    "drivebysable:cable",
     "drivebysable:cable_cutter",
     "drivebysable:cable_hub",
-    "drivebysable:cable_io_bus",
     "drivebysable:cable_typewriter_hub",
     "drivebysable:handheld_typewriter_controller",
     "drivebysable:honeyed_clipboard",
@@ -23,14 +21,22 @@
     "vsfluidlink:item_hose_connector",
     "vsfluidlink:item_magnet_hose_connector",
     "vsfluidlink:magnet_chain_connector",
-    "vsfluidlink:magnet_hose_connector"
+    "vsfluidlink:magnet_hose_connector",
+    "create_aeronautics_throwable_rope_connector:mounted_rope_launcher",
+    "create_aeronautics_throwable_rope_connector:rope_connector_launcher",
+    "create_aeronautics_throwable_rope_connector:throwable_rope_connector"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "drivebysable:cable_hub"
     },
     {
-      "type": "look_player"
+      "type": "ingredients",
+      "recipe": "vsfluidlink:crafting/hose_connector"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.cables_and_links.hint",

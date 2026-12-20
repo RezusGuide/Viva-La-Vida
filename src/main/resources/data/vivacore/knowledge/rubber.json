@@ -1,0 +1,33 @@
+{
+  "name": "vivacore.knowledge.rubber",
+  "stage": "samosoznanie",
+  "items": [
+    "rubberworks:compressor",
+    "rubberworks:plunger",
+    "rubberworks:resin_bucket",
+    "rubberworks:rubber",
+    "rubberworks:rubber_block",
+    "rubberworks:rubber_sheet",
+    "rubberworks:rubber_sheet_block",
+    "rubberworks:sapper"
+  ],
+  "learn": [
+    {
+      "type": "ingredients",
+      "recipe": "rubberworks:crafting/sapper"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "rubberworks:crafting/compressor"
+    },
+    {
+      "type": "pickup",
+      "item": "rubberworks:rubber"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "hint": "vivacore.knowledge.rubber.hint",
+  "text": "vivacore.knowledge.rubber.text"
+}

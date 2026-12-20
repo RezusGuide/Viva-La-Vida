@@ -2,31 +2,28 @@
   "name": "vivacore.knowledge.radios",
   "stage": "ponimanie",
   "items": [
-    "simpleradio:antenna",
-    "simpleradio:copper_wire",
-    "simpleradio:diamond_module",
-    "simpleradio:frequencer",
-    "simpleradio:gold_module",
-    "simpleradio:insulator",
-    "simpleradio:iron_module",
-    "simpleradio:listener_module",
-    "simpleradio:microphone",
-    "simpleradio:netherite_module",
     "simpleradio:radio",
-    "simpleradio:radiosmither",
-    "simpleradio:receiver",
-    "simpleradio:receiving_module",
-    "simpleradio:speaker",
-    "simpleradio:speaker_module",
-    "simpleradio:spuddie_talkie",
     "simpleradio:transceiver",
+    "simpleradio:walkie_talkie",
+    "simpleradio:spuddie_talkie",
+    "simpleradio:receiver",
     "simpleradio:transmitter",
-    "simpleradio:transmitting_module",
-    "simpleradio:walkie_talkie"
+    "simpleradio:speaker",
+    "simpleradio:microphone",
+    "simpleradio:frequencer",
+    "simpleradio:radiosmither"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "simpleradio:radio"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "simpleradio:transceiver"
+    },
+    {
+      "type": "look"
     },
     {
       "type": "look_player"

@@ -14,7 +14,8 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "chromeware:kiroshi_zoom"
     },
     {
       "type": "look_player"

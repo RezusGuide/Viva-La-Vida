@@ -6,17 +6,24 @@
     "create:mechanical_piston",
     "create:sticky_mechanical_piston",
     "create:piston_extension_pole",
-    "bits_n_bobs:andesite_encased_piston_extension_pole",
-    "bits_n_bobs:brass_encased_piston_extension_pole",
-    "bits_n_bobs:industrial_iron_encased_piston_extension_pole",
-    "bits_n_bobs:weathered_iron_encased_piston_extension_pole"
+    "create:linear_chassis",
+    "create:secondary_linear_chassis",
+    "create:radial_chassis",
+    "create:super_glue",
+    "create:sticker",
+    "creatorsword:supreme_glue"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/mechanical_bearing"
     },
     {
-      "type": "look_player"
+      "type": "ingredients",
+      "recipe": "create:crafting/kinetics/super_glue"
+    },
+    {
+      "type": "look"
     }
   ],
   "hint": "vivacore.knowledge.bearings_and_pistons.hint",

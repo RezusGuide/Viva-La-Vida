@@ -43,7 +43,15 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "simulated:analog_transmission"
+    },
+    {
+      "type": "pickup",
+      "item": "simulated:gyroscopic_mechanism"
+    },
+    {
+      "type": "look"
     },
     {
       "type": "look_player"

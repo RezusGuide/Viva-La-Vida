@@ -29,13 +29,11 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "inqui:ice_bomb"
     },
     {
       "type": "pickup"
-    },
-    {
-      "type": "look_player"
     }
   ],
   "hint": "vivacore.knowledge.inquisition.hint",

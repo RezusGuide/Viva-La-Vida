@@ -65,7 +65,16 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "createthrusters:contraption_network_linker"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "createthrusters:analogue_joystick"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "createthrusters:worker_pod"
     },
     {
       "type": "look_player"
