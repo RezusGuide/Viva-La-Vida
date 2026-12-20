@@ -12,7 +12,8 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "constructionwand:iron_wand"
     },
     {
       "type": "look_player"

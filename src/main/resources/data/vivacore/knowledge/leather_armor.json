@@ -9,7 +9,24 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "minecraft:leather_chestplate"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:leather_helmet"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:leather_chestplate"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:leather_leggings"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:leather_boots"
     },
     {
       "type": "look_player"

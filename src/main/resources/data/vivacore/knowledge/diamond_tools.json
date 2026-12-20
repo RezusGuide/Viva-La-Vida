@@ -6,11 +6,52 @@
     "minecraft:diamond_axe",
     "minecraft:diamond_shovel",
     "minecraft:diamond_hoe",
-    "minecraft:diamond_sword"
+    "minecraft:diamond_sword",
+    "minecraft:diamond_helmet",
+    "minecraft:diamond_chestplate",
+    "minecraft:diamond_leggings",
+    "minecraft:diamond_boots"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "minecraft:diamond_pickaxe"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:diamond_pickaxe"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:diamond_axe"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:diamond_shovel"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:diamond_hoe"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:diamond_sword"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:diamond_helmet"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:diamond_chestplate"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:diamond_leggings"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:diamond_boots"
     },
     {
       "type": "look_player"

@@ -7,7 +7,12 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "minecraft:bow"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:bow"
     },
     {
       "type": "look_player"

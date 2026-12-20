@@ -30,13 +30,20 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "minecraft:honeycomb"
     },
     {
-      "type": "pickup"
+      "type": "pickup",
+      "item": "minecraft:honey_bottle"
     },
     {
-      "type": "look_player"
+      "type": "look",
+      "entity": "minecraft:bee"
+    },
+    {
+      "type": "look",
+      "block": "minecraft:beehive"
     }
   ],
   "hint": "vivacore.knowledge.beekeeping.hint",

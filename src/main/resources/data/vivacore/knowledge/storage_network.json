@@ -21,7 +21,8 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "sophisticatedstorage:controller"
     },
     {
       "type": "look"

@@ -6,7 +6,12 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "minecraft:crossbow"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:crossbow"
     },
     {
       "type": "look_player"

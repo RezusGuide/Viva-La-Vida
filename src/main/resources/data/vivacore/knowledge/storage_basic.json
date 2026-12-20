@@ -35,11 +35,14 @@
     "sophisticatedstorage:packing_tape",
     "sophisticatedstorage:paintbrush",
     "sophisticatedstorage:storage_tool",
-    "sophisticatedstorage:decoration_table"
+    "sophisticatedstorage:decoration_table",
+    "trashcans:item_trash_can",
+    "trashcans:liquid_trash_can"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "sophisticatedstorage:oak_chest"
     },
     {
       "type": "look"

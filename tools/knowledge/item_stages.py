@@ -70,7 +70,7 @@ LINES = [
                            "createdieselgenerators", "petrochem", "powergrid", "electroenergetics", "createaddition",
                            "createpropulsion", "create_submarine", "create_abyss", "create_high_seas", "createornithopterglider",
                            "createrailwaysnavigator", "create_train_parts", "drivebywire*", "cgs",
-                           "railways", "numismatics", "computercraft", "ccsconnector", "simpleradio", "createbigcannons", "cbc_at",
+                           "railways", "numismatics", "computercraft", "ccsconnector", "simpleradio", "createbigcannons", "ntgl", "cbc_at",
                            "cbcatfix", "cbc_cryo_cannon", "chromeware", "spore", "sporeinquisition", "sophisticatedairtank",
                            "coastersengineered", "tracks", "offroad", "offroadstepup", "create_lnl", "hotstuff", "compactflap",
                            "dashpanels", "drivebysable", "vsfluidlink", "sable_schematic_api", "synaxis", "let_it_walk",

@@ -21,7 +21,24 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "minecraft:white_bed"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "minecraft:black_bed"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "minecraft:gray_bed"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "minecraft:light_gray_bed"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "minecraft:brown_bed"
     },
     {
       "type": "look"

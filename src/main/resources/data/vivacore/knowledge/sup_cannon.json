@@ -16,7 +16,8 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "supplementaries:cannon"
     },
     {
       "type": "look_player"

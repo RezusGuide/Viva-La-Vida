@@ -26,13 +26,11 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "minecraft:jukebox"
     },
     {
       "type": "pickup"
-    },
-    {
-      "type": "look_player"
     }
   ],
   "hint": "vivacore.knowledge.music.hint",

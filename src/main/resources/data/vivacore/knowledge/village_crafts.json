@@ -8,7 +8,12 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "minecraft:loom"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "minecraft:cartography_table"
     },
     {
       "type": "look"

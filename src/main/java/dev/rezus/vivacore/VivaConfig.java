@@ -935,7 +935,7 @@ public final class VivaConfig {
                         "createornithopterglider=ponimanie", "createrailwaysnavigator=ponimanie", "create_train_parts=ponimanie",
                         "drivebywire*=ponimanie", "cgs=ponimanie", "railways=ponimanie", "numismatics=ponimanie", "numismatics:creative_vendor=rozhdenie",
                         "numismatics:spur=rozhdenie", "numismatics:bevel=rozhdenie", "numismatics:sprocket=rozhdenie", "numismatics:cog=rozhdenie", "numismatics:crown=rozhdenie", "numismatics:sun=rozhdenie",
-                        "computercraft=ponimanie", "ccsconnector=ponimanie", "simpleradio=ponimanie", "createbigcannons=ponimanie",
+                        "computercraft=ponimanie", "ccsconnector=ponimanie", "simpleradio=ponimanie", "createbigcannons=ponimanie", "ntgl=ponimanie",
                         "cbc_at=ponimanie", "cbcatfix=ponimanie", "cbc_cryo_cannon=ponimanie", "chromeware=ponimanie", "spore=ponimanie",
                         "sporeinquisition=ponimanie", "sophisticatedairtank=ponimanie", "coastersengineered=ponimanie", "tracks=ponimanie",
                         "offroad=ponimanie", "offroadstepup=ponimanie", "create_lnl=ponimanie", "hotstuff=ponimanie",
@@ -1051,8 +1051,9 @@ public final class VivaConfig {
         KNOWLEDGE_TRIAL_PERCENT = BUILDER
                 .comment("Испытание стадии (Батыр 15.12, 20:37): открыто, когда серверу (хотя бы одному игроку) известно не меньше",
                         "этой доли знаний стадии, %; нужное число округляется вниз (102 × 60 % = 61,2 → 61), но не меньше 1.",
-                        "По порядку — стадии 1…5; нет числа для стадии — берётся последнее")
-                .defineList("trialPercent", java.util.List.of(60, 60, 60, 60, 60), () -> 60,
+                        "По порядку — стадии 1…5; нет числа для стадии — берётся последнее.",
+                        "Г1 (20.12): стадия 1 — 25 из 32, стадия 2 — 38 из 76: боссы и Незер не обязательны")
+                .defineList("trialPercent", java.util.List.of(80, 50, 60, 60, 60), () -> 60,
                         o -> o instanceof Integer n && n >= 1 && n <= 100);
         KNOWLEDGE_AUTO_ADVANCE = BUILDER
                 .comment("Стадии, которые открывают следующую сами, без команды, как только пройден порог trialPercent",
@@ -1590,8 +1591,8 @@ public final class VivaConfig {
                 "Конечности, компрессор хрома, навык и прочее Chromeware прибавляет сверху сам").push("cyberCapacity");
         CYBER_ENABLED = BUILDER.comment("Выкл — вместимостью снова управляет только Chromeware (starting_capacity)").define("enabled", true);
         CYBER_START = BUILDER.comment("Стартовая вместимость").defineInRange("start", 15, 0, 10000);
-        CYBER_KNOWLEDGE_TENTHS = BUILDER.comment("Десятых долей за каждое знание (3 = +0,3; 336 знаний → +100)")
-                .defineInRange("knowledgeTenths", 3, 0, 1000);
+        CYBER_KNOWLEDGE_TENTHS = BUILDER.comment("Десятых долей за каждое знание (4 = +0,4; 307 знаний → +122)")
+                .defineInRange("knowledgeTenths", 4, 0, 1000);
         CYBER_STAGE_BONUS = BUILDER.comment("Бонус на стадиях 1, 2, 3, 4, 5 (не накопительно: значение для текущей стадии)")
                 .defineList("stageBonus", java.util.List.of(0, 5, 15, 30, 50), () -> 0, o -> o instanceof Integer i && i >= 0);
         CYBER_CREATE_PERCENT = BUILDER.comment("Сколько процентов бонуса Chromeware за задачи Create оставить (68 задач × 5 = до 340)")

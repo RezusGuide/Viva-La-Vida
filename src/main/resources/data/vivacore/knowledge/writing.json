@@ -4,11 +4,27 @@
   "items": [
     "minecraft:paper",
     "minecraft:book",
-    "minecraft:writable_book"
+    "minecraft:writable_book",
+    "minecraft:bookshelf",
+    "minecraft:chiseled_bookshelf",
+    "minecraft:lectern"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "minecraft:paper"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:paper"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:book"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:writable_book"
     },
     {
       "type": "look_player"

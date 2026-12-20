@@ -45,13 +45,14 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
-    },
-    {
-      "type": "pickup"
+      "type": "ingredients",
+      "recipe": "herbalbrews:tea_kettle"
     },
     {
       "type": "look_player"
+    },
+    {
+      "type": "pickup"
     }
   ],
   "hint": "vivacore.knowledge.herbal_brews.hint",

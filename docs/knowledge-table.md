@@ -2,7 +2,7 @@
 
 Файл собирает `tools/knowledge/gen.py` — руками не править.
 
-## Стадия 1 «Рождение» — 42
+## Стадия 1 «Рождение» — 32
 
 | id | Название | Предметов | Мобы | Как изучить | Подсказка |
 |---|---|---|---|---|---|
@@ -14,28 +14,18 @@
 | campfire | Костёр | 1 |  | ingredients, look | Брёвна, палки и немного угля. |
 | torch | Факел | 1 |  | ingredients, look | Уголь хорошо горит, но держать его в руке больно. |
 | chest | Сундук и бочка | 2 |  | ingredients, look | Карманы полные, а доски ещё остались. |
-| bed | Кровать | 16 |  | ingredients, look | Шерсть и доски: спать на земле холодно. |
-| carpentry | Плотницкое дело | 72 |  | ingredients, look_player | Стены есть. Как войти и не впустить ночь? |
-| library | Книжные полки | 3 |  | ingredients, look | Книг стало много. Где им стоять? |
-| home_decor | Уют | 4 |  | ingredients, look_player | Стены голые. Чем сделать дом своим? |
-| textiles | Ткани | 47 |  | ingredients, look_player | Шерсть мягкая. Можно ли её покрасить и постелить? |
-| dyes | Красители | 16 |  | ingredients, look_player | Цветок оставил на пальцах цвет. Можно ли его сохранить? |
+| bed | Кровать | 16 |  | ingredients, ingredients, ingredients, ingredients, ingredients, look | Шерсть и доски: спать на земле холодно. |
 | glass | Стекло | 36 |  | ingredients, look | Песок в печи плавится. Что выйдет, если подождать? |
-| pottery | Глина и кирпич | 23 |  | ingredients, look | Серая глина на дне реки мягкая. А если её обжечь? |
-| glazed_terracotta | Глазурь | 16 |  | ingredients, look | Цветная глина обожжена. А если обжечь ещё раз? |
-| masonry | Каменная кладка | 14 |  | ingredients, look | Булыжник неровный. Как сложить из камня ровную стену? |
-| rural_building | Деревенская стройка | 8 |  | ingredients, look | Грязь у болота липкая. А если смешать её с пшеницей? |
-| copper_craft | Медь | 9 |  | ingredients, look | Рыжие крапинки в камне. Что из них выплавить? |
+| copper_craft | Медь | 9 |  | pickup, look, ingredients | Рыжие крапинки в камне. Что из них выплавить? |
 | optics | Подзорная труба и кисть | 2 |  | ingredients, look_player | Аметист пропускает свет странно. Можно ли сквозь него смотреть? |
 | boats | Лодки | 24 |  | ingredients, look_player | Дерево плавает. А если лечь на него целиком? |
-| leather_armor | Кожаная броня | 4 |  | ingredients, look_player | Кожа защищала корову. Защитит и тебя? |
-| archery | Лук и стрелы | 2 |  | ingredients, look_player | Зачем подпускать врага, если можно ударить издалека? |
-| fishing | Удочка | 1 |  | ingredients, look_player | В воде плещется еда. Чем её достать? |
-| writing | Письмо | 3 |  | ingredients, look_player | Тростник у воды тонкий и ровный. Что из него можно разгладить? |
+| leather_armor | Кожаная броня | 4 |  | ingredients, pickup, pickup, pickup, pickup, look_player | Кожа защищала корову. Защитит и тебя? |
+| archery | Лук и стрелы | 2 |  | ingredients, pickup, look_player | Зачем подпускать врага, если можно ударить издалека? |
+| fishing | Удочка | 1 |  | ingredients, pickup, look_player | В воде плещется еда. Чем её достать? |
+| writing | Письмо | 6 |  | ingredients, pickup, pickup, pickup, look_player | Тростник у воды тонкий и ровный. Что из него можно разгладить? |
 | lead | Поводок | 1 |  | ingredients, pickup, look_player | Как привести овцу домой, если она не хочет идти? |
-| village_crafts | Ремёсла деревни | 3 |  | ingredients, look | В деревнях у каждого своё дело. Чем они работают? |
+| village_crafts | Ремёсла деревни | 3 |  | ingredients, ingredients, look | В деревнях у каждого своё дело. Чем они работают? |
 | bread | Выпечка | 3 |  | ingredients, pickup, look_player | Пшеницу можно есть не только коровам. |
-| stews | Похлёбки | 5 |  | ingredients, look_player | Грибы и коренья по отдельности — так себе. А в одной миске? |
 | composter | Компостер | 1 |  | ingredients, look | Сколько семян пропадает зря! Куда их деть? |
 | cow | Корова | 2 | cow, mooshroom | look, pickup | Кто это мычит на лугу? |
 | pig | Свинья | 2 | pig | look, pickup | Кто хрюкает в кустах? |
@@ -49,100 +39,53 @@
 | slime | Слизень | 2 | slime | look, pickup | Что-то зелёное прыгает в низине. |
 | crash_site | Отсек | 6 |  | pickup, look | Ты очнулся среди обломков. Осмотрись внимательнее. |
 
-## Стадия 2 «Первые шаги» — 130
+## Стадия 2 «Первые шаги» — 76
 
 | id | Название | Предметов | Мобы | Как изучить | Подсказка |
 |---|---|---|---|---|---|
-| iron_tools | Железные инструменты | 5 |  | ingredients, look_player | Слиток и пара палок. Что, если сделать как из камня? |
-| iron_armor | Железная броня | 4 |  | ingredients, look_player | Железо можно носить на себе. |
-| shield | Щит | 1 |  | ingredients, look_player | Одной брони мало, нужно чем-то закрыться. |
-| bucket | Ведро | 11 |  | ingredients, look_player | Как унести воду, если в ладонях она утекает? |
-| shears | Ножницы | 1 |  | ingredients, look_player | Как взять шерсть, не обидев овцу? |
+| iron_tools | Железо | 33 |  | ingredients, pickup, pickup, pickup, pickup, pickup, look_player | Слиток и пара палок. Что, если сделать как из камня? |
+| iron_armor | Железная броня и щит | 5 |  | ingredients, ingredients, pickup, pickup, pickup, pickup, pickup, look_player | Железо можно носить на себе. И закрываться им тоже. |
+| bucket | Ведро | 11 |  | ingredients, pickup, pickup, pickup, look_player | Как унести воду, если в ладонях она утекает? |
 | flint_and_steel | Огниво | 1 |  | ingredients, look_player | Кремень и железо. Что будет, если ударить одним о другое? |
-| iron_building | Железо в стройке | 22 |  | ingredients, look_player | Деревянная дверь горит и ломается. Чем её заменить? |
-| golden_gear | Золото | 11 |  | ingredients, look_player | Золото блестит. Годится ли оно в дело? |
+| golden_gear | Золото | 15 |  | ingredients, pickup, pickup, pickup, pickup, pickup, pickup, pickup, pickup, pickup, look_player | Золото блестит. Годится ли оно в дело? |
 | golden_food | Золотая еда | 3 |  | ingredients, look_player | Золото не съешь. Или всё-таки можно? |
-| diamond_tools | Алмазные инструменты | 5 |  | ingredients, look_player | Прозрачный камень из глубины твёрже железа. |
-| diamond_armor | Алмазная броня | 4 |  | ingredients, look_player | Если алмаз не берёт кирка, возьмёт ли его меч? |
+| diamond_tools | Алмаз | 9 |  | ingredients, pickup, pickup, pickup, pickup, pickup, pickup, pickup, pickup, pickup, look_player | Прозрачный камень из глубины твёрже железа. |
 | anvil | Наковальня и кузница | 5 |  | ingredients, look | Инструмент сломался. Неужели выбрасывать? |
-| stonecutter | Камнерез | 1 |  | ingredients, look | Камня много, а ровных плит мало. |
-| blast_furnace | Плавильная печь | 1 |  | ingredients, look | Руды много, а печь медленная. |
-| crossbow | Арбалет | 1 |  | ingredients, look_player | Лук хорош, но натягивать его в бою некогда. |
-| paxels | Паксель | 5 |  | ingredients, look_player | Три инструмента в руках — неудобно. А если соединить? |
+| blast_furnace | Плавильная печь и камнерез | 2 |  | ingredients, look | Руды много, а печь медленная. |
+| crossbow | Арбалет | 1 |  | ingredients, pickup, look_player | Лук хорош, но натягивать его в бою некогда. |
 | redstone_basics | Красный камень | 17 |  | ingredients, look_player | Красная пыль из глубины слегка светится. Что она передаёт? |
-| mechanisms | Механизмы | 9 |  | ingredients, look_player | Сигнал есть. Что он может толкнуть? |
-| rails | Рельсы и вагонетки | 9 |  | ingredients, look_player | Шахта длинная, а руда тяжёлая. Как её возить? |
-| explosives | Взрывчатка | 2 |  | ingredients, look_player | Порох шипит в огне. А если его много? |
+| mechanisms | Механизмы | 25 |  | ingredients, ingredients, ingredients, look_player | Сигнал есть. Что он может толкнуть? |
+| rails | Рельсы и вагонетки | 9 |  | ingredients, ingredients, look_player | Шахта длинная, а руда тяжёлая. Как её возить? |
+| explosives | Взрывчатка и ловушки | 10 |  | ingredients, look_player | Порох шипит в огне. А если его много? |
 | tiny_redstone | Малый красный камень | 27 |  | ingredients, look_player | Схема заняла полкомнаты. Нельзя ли её сжать? |
-| navigation | Компас и карта | 3 |  | ingredients, look_player | Как найти дорогу назад, если солнце скрылось? |
-| explorer_compasses | Компасы искателя | 2 |  | ingredients, look_player | Обычный компас знает только дом. А если научить его искать? |
-| sup_navigation | Указатели и глобус | 15 |  | ingredients, look_player | Дорога разветвилась. Куда идти? |
+| navigation | Компас и карта | 20 |  | ingredients, pickup, pickup, pickup, look_player | Как найти дорогу назад, если солнце скрылось? |
 | fireworks | Фейерверк | 2 |  | ingredients, look_player | Порох в бумажной трубке. Куда он полетит? |
-| horses | Лошади | 5 | horse, donkey, mule, camel, llama | ingredients, pickup, look_player | Табун на равнине. Можно ли на них ездить? |
-| music | Музыка | 21 |  | ingredients, pickup, look_player | Круглая пластинка в сундуке. Как её услышать? |
+| horses | Лошади | 5 | horse, donkey, mule, camel, llama | look, pickup | Табун на равнине. Можно ли на них ездить? |
+| music | Музыка | 21 |  | ingredients, pickup | Круглая пластинка в сундуке. Как её услышать? |
 | enchanting | Чары | 1 |  | ingredients, look | В книгах сила. А если вложить её в меч? |
 | brewing | Зельеварение | 2 |  | ingredients, look | Колбы и огонь. Что сварится, если смешать странное? |
-| cake | Торт | 2 |  | ingredients, look_player | Сахар, молоко и яйца. Для кого-то сегодня праздник? |
-| beekeeping | Пчеловодство | 22 | bee | ingredients, pickup, look_player | Пчёлы гудят над цветами. Можно ли взять их мёд и не пострадать? |
-| simply_light | Ровный свет | 160 |  | ingredients, look | Факел коптит. Нет ли света чище? |
-| connected_glass | Цельное стекло | 119 |  | ingredients, look | Окно из многих стёкол — в клетку. Можно ли без швов? |
+| beekeeping | Пчеловодство | 22 | bee | pickup, pickup, look, look | Пчёлы гудят над цветами. Можно ли взять их мёд и не пострадать? |
 | chipped_workbenches | Мастерские | 7 |  | ingredients, look | Камень всюду одинаковый. Как его украсить? |
-| immersive_paintings | Свои картины | 4 |  | ingredients, look_player | Картины только чужие. А если нарисовать свою? |
-| target_dummy | Манекен | 1 |  | ingredients, look_player | Как узнать, насколько силён удар, никого не раня? |
 | builder_tools | Инструменты строителя | 7 |  | ingredients, look_player | Ставить блоки по одному долго. Можно ли сразу ряд? |
-| trash_cans | Урна | 2 |  | ingredients, look | Сундуки забиты ненужным булыжником. Куда его деть? |
-| sleeping_bags | Спальный мешок | 16 |  | ingredients, look_player | До дома далеко, а ночь близко. |
-| hammocks | Гамак | 17 |  | ingredients, look_player | Ночью не спится, а днём глаза слипаются. |
-| backpack | Рюкзак | 1 |  | ingredients, look_player | Сундук не унесёшь. А если пришить к нему лямки? |
-| backpack_tiers | Большие рюкзаки | 4 |  | ingredients, look_player | Рюкзак тесноват. Можно ли его укрепить? |
-| backpack_upgrades | Улучшения рюкзака | 26 |  | ingredients, look_player | Рюкзак просто носит. А мог бы помогать? |
-| backpack_upgrades_advanced | Сложные улучшения | 23 |  | ingredients, look_player | Улучшение работает, но слишком просто. Нельзя ли его настроить? |
-| storage_basic | Умные хранилища | 34 |  | ingredients, look | Сундуков много, и всё равно тесно. Нельзя ли их сделать больше? |
-| storage_tiers | Ступени хранилищ | 11 |  | ingredients, look_player | Сундук полон. Неужели всё перекладывать? |
+| sleeping_bags | Спальник и гамак | 33 |  | ingredients, look_player | До дома далеко, а ночь близко. |
+| backpack | Рюкзак | 5 |  | ingredients, pickup, look_player | Сундук не унесёшь. А если пришить к нему лямки? |
+| backpack_upgrades | Улучшения рюкзака | 49 |  | ingredients, look_player | Рюкзак просто носит. А мог бы помогать? |
+| storage_basic | Умные хранилища | 36 |  | ingredients, look | Сундуков много, и всё равно тесно. Нельзя ли их сделать больше? |
 | storage_network | Сеть хранилищ | 16 |  | ingredients, look | Двадцать сундуков. В каком лежит нужное? |
-| storage_upgrades | Улучшения хранилищ | 38 |  | ingredients, look_player | Сундук только хранит. А мог бы работать? |
-| fd_knives | Ножи | 4 |  | ingredients, look_player | Топор слишком груб для кухни. |
-| cutting_board | Разделочная доска | 1 |  | ingredients, look | Резать на весу неудобно. На чём бы? |
-| cooking_pot | Котелок | 1 |  | ingredients, look | Сварить бы что-то сразу из пяти продуктов. |
-| skillet | Сковорода | 1 |  | ingredients, look_player | Жарить на костре по куску — долго. |
-| stove | Плита | 1 |  | ingredients, look | Котелок на костре коптится. Где огонь почище? |
-| fd_crops | Огород | 18 |  | pickup, look | В траве растёт что-то съедобное, но не пшеница. |
-| rich_soil | Перегной | 3 |  | ingredients, look | Земля устала. Чем её накормить? |
-| rope_and_canvas | Солома, верёвка, холст | 43 |  | ingredients, look_player | Сухая трава после ножа — неужели только мусор? |
-| fd_storage | Кладовая | 21 |  | ingredients, look | Овощи раскатились по всему сундуку. |
-| fd_feasts | Застолье | 10 |  | ingredients, look_player | Готовить на одного скучно. Позови соседей. |
-| coffee | Кофе | 12 |  | ingredients, pickup, look_player | Красные ягоды на кусте пахнут горько. Что с ними сделать? |
-| bell_peppers | Перцы | 86 |  | ingredients, pickup, look_player | Яркие плоды на кусте — какие на вкус? |
-| cotton | Хлопок | 4 |  | ingredients, pickup, look_player | На кусте белые пушистые комки. |
-| frying | Во фритюре | 18 |  | ingredients, look_player | А если не варить, а жарить в масле? |
-| pancakes | Блины | 14 |  | ingredients, look_player | Тесто растеклось по сковороде. Так и задумано? |
-| sup_containers | Мешки, банки, сейф | 21 |  | ingredients, look | Сундук велик для мелочей. А что поменьше? |
-| sup_redstone | Домашние машины | 16 |  | ingredients, look_player | Поршень толкает. А что ещё можно двигать сигналом? |
+| storage_upgrades | Улучшения хранилищ | 49 |  | ingredients, look_player | Сундук полон. Неужели всё перекладывать? |
+| cutting_board | Нож и доска | 5 |  | ingredients, ingredients, look | Топор слишком груб для кухни. И резать на весу неудобно. |
+| cooking_pot | Котелок и застолье | 17 |  | ingredients, look | Сварить бы что-то сразу из пяти продуктов. |
+| skillet | Сковорода и плита | 34 |  | ingredients, look_player | Жарить на костре по куску — долго. |
+| fd_crops | Огород | 127 |  | pickup, look | В траве растёт что-то съедобное, но не пшеница. |
+| sup_containers | Мешки, банки, сейф | 23 |  | ingredients, look | Сундук велик для мелочей. А что поменьше? |
 | sup_cannon | Пушка | 11 |  | ingredients, look_player | Порох толкает сильно. А если направить его в трубу? |
-| sup_throwables | Рогатка, бомбы, колчан | 6 |  | ingredients, look_player | Кидать камни рукой — недалеко. |
-| sup_lights | Подсвечники и бра | 43 |  | ingredients, look_player | Факел на стене — грубовато. А покрасивее? |
-| sup_decor | Мелочи для дома | 44 |  | ingredients, look_player | Дом готов, но пустоват. |
-| timber_frames | Фахверк | 11 |  | ingredients, look_player | Стены из досок и камня. А если сложить каркас? |
-| locks | Ключ и замок | 2 |  | ingredients, look_player | Сундук открыт каждому. Как запереть? |
-| gold_building | Золото в стройке | 4 |  | ingredients, look_player | Железная дверь тяжёлая. Есть ли легче и богаче? |
-| soap | Мыло | 4 |  | ingredients, look_player | Всё в краске. Чем отмыть? |
-| flax | Лён | 4 |  | ingredients, pickup, look_player | Высокая трава с голубыми цветами. Стебли крепкие. |
-| cage | Клетка | 1 |  | ingredients, look_player | Как унести домой маленького зверя? |
-| spikes | Колья | 2 |  | ingredients, look_player | Как не пустить чудовищ к стене? |
-| hc_seating | Стулья и диваны | 62 |  | ingredients, look_player | Сидеть на ступеньке неудобно. |
-| hc_tables | Столы | 44 |  | ingredients, look_player | Еду ставить некуда. |
-| hc_storage | Шкафы и полки | 33 |  | ingredients, look_player | Сундуки по всему дому. Есть ли что-то аккуратнее? |
-| hc_kitchen | Кухня | 30 |  | ingredients, look_player | Готовить на полу у костра надоело. |
-| hc_bedroom | Спальня | 29 |  | ingredients, look_player | Кровать есть, а спальни нет. |
-| hc_pottery | Вазы и отделка | 62 |  | ingredients, look_player | Углы дома голые. |
-| trophies | Трофеи | 19 |  | ingredients, look_player | Ты победил. Как это запомнить? |
 | trident | Трезубец | 1 |  | ingredients, pickup, look_player | У утопленника в руке блеснуло что-то острое. |
 | turtle | Черепаха | 3 | turtle | look, pickup | На пляже кто-то медленно ползёт к воде. |
 | armadillo | Броненосец | 2 | armadillo | look, pickup | В саванне кто-то в панцире. |
-| sniffer | Нюхач | 5 | sniffer | ingredients, pickup, look_player | Странное яйцо в руинах под водой. |
+| sniffer | Нюхач | 5 | sniffer | look, pickup | Странное яйцо в руинах под водой. |
 | enderman_kin | Родня эндерменов | 15 |  | ingredients, pickup, look_player | Этот эндермен не похож на прочих. |
-| deep_dark | Глубокая тьма | 6 | warden | ingredients, pickup, look_player | Внизу всё синее и тихое. Почему так страшно шуметь? |
-| trials | Испытания | 7 | breeze | ingredients, pickup, look_player | Под землёй медные коридоры и чей-то свист. |
+| deep_dark | Глубокая тьма | 6 | warden | look, pickup | Внизу всё синее и тихое. Почему так страшно шуметь? |
+| trials | Испытания | 7 | breeze | look, pickup | Под землёй медные коридоры и чей-то свист. |
 | nether_portal | Портал в Незер | 0 |  | look | Чёрный камень из воды и лавы. А если сложить из него рамку? |
 | blaze | Ифрит | 3 | blaze | look, pickup | В адской крепости кружит что-то огненное. |
 | ghast | Гаст | 1 | ghast | look, pickup | Кто-то плачет высоко над лавой. |
@@ -150,10 +93,8 @@
 | wither_skeleton | Скелет-иссушитель | 2 | wither_skeleton | look, pickup | В крепости ходит высокий чёрный скелет с мечом. |
 | piglins | Пиглины | 0 | piglin, piglin_brute, zombified_piglin, hoglin, zoglin | look, pickup | Кто-то в Незере жадно смотрит на твоё золото. |
 | strider | Лавомерка | 1 | strider | look, pickup | По лаве кто-то шагает, будто по воде. |
-| nether_quartz | Кварц | 10 |  | ingredients, pickup, look_player | Белые прожилки в красном камне Незера. |
-| glowstone | Светокамень | 2 |  | ingredients, pickup, look_player | На потолке Незера что-то светится. |
+| nether_quartz | Камни и огонь Незера | 15 |  | pickup, pickup, pickup | Белые прожилки в красном камне, жёлтый свет на потолке. |
 | nether_wart | Адский нарост и кирпич | 14 |  | ingredients, pickup, look_player | У стен крепости растёт что-то красное. |
-| soul_fire | Огонь душ | 3 |  | ingredients, look_player | Огонь на песке душ горит синим. Почему? |
 | respawn_anchor | Якорь возрождения | 1 |  | ingredients, look | В Незере кровать взрывается. Как здесь вернуться к жизни? |
 | bf_pirates | Пираты | 7 | pirate_captain, crossbow_pirate, pirate_rook | look, pickup | На берегу кричат и стреляют из арбалетов. Это не разбойники. |
 | bf_kraken | Неракисс, кракен | 4 | kraken, kraken_tentacle, kraken_cannon | look, pickup | Вода под лодкой вдруг потемнела. |
@@ -171,17 +112,12 @@
 | am_caves | Твари подземелий | 9 | centipede_head, cockroach, underminer, murmur, skreecher | look, pickup | В темноте кто-то ползёт на сотне ног. |
 | am_nether | Звери Незера | 13 | crimson_mosquito, warped_mosco, soul_vulture, straddler, stradpole, laviathan, bone_serpent, warped_toad, tusklin | look, pickup | Над лавой звенит огромный комар. |
 | am_sky | Ветра и небо | 7 | guster, tarantula_hawk, bald_eagle, farseer | look, pickup | Песок вдруг закрутился столбом и пошёл на тебя. |
-| am_animals | Звери дальних земель | 17 | moose, bison, elephant, kangaroo, emu, gazelle, capuchin_monkey, gelada_monkey, raccoon, seal, lobster, catfish, roadrunner | ingredients, pickup, look_player | Это не корова. Что это за зверь? |
-| co_tools | Медные инструменты | 10 |  | ingredients, look_player | Меди много, а инструментов из неё нет. Почему? |
-| co_gear | Медное снаряжение | 6 |  | ingredients, look_player | Медь можно носить на себе? |
-| co_workshop | Медная мастерская | 82 |  | ingredients, look | Медь зеленеет под дождём. Что из неё ещё сделать? |
-| vinery | Виноделие | 157 |  | ingredients, pickup, look_player | У дороги растёт кислый виноград. Что, если дать ему постоять? |
-| herbal_brews | Травяные отвары | 40 |  | ingredients, pickup, look_player | В поле растут травы с сильным запахом. Их можно заварить? |
-| pantry | Кладовая | 4 |  | ingredients, pickup, look_player | Опять хлеб и печёная картошка. Есть ли что-то повкуснее? |
-| holiday_decor | Праздничный дом | 360 |  | ingredients, look | Стены есть, крыша есть. Чего-то не хватает для праздника. |
-| winter_fun | Зимние забавы | 76 |  | ingredients, pickup, look_player | Снега по колено. Можно ли из него сделать что-то весёлое? |
+| am_animals | Звери дальних земель | 17 | moose, bison, elephant, kangaroo, emu, gazelle, capuchin_monkey, gelada_monkey, raccoon, seal, lobster, catfish, roadrunner | look, pickup | Это не корова. Что это за зверь? |
+| co_gear | Медная мастерская | 98 |  | ingredients, pickup, pickup, look_player | Меди много, а инструментов из неё нет. Почему? |
+| vinery | Виноделие | 157 |  | pickup, look_player | У дороги растёт кислый виноград. Что, если дать ему постоять? |
+| herbal_brews | Травяные отвары | 40 |  | ingredients, look_player, pickup | В поле растут травы с сильным запахом. Их можно заварить? |
 | jackpot | Казино | 68 |  | ingredients, look | Монеты есть, а потратить негде. Может, рискнуть? |
-| livestock_tools | Скотный двор | 179 |  | ingredients, look_player | Коровы разные: одна даёт больше молока, другая быстрее растёт. Как их различить? |
+| livestock_tools | Скотный двор | 180 |  | ingredients, ingredients, look_player | Одна корова даёт больше молока, другая быстрее растёт. Как их различить? |
 | druzhba_eto_magiya | Дружба — это магия | 1 |  | elder | Староста деревни фелинов что-то знает об огнях в воздухе. Сначала помоги его деревне. |
 
 ## Стадия 3 «Самосознание» — 89

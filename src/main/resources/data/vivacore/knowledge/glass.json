@@ -41,7 +41,8 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "minecraft:glass"
     },
     {
       "type": "look"

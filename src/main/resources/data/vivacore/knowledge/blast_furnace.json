@@ -2,11 +2,13 @@
   "name": "vivacore.knowledge.blast_furnace",
   "stage": "pervye_shagi",
   "items": [
-    "minecraft:blast_furnace"
+    "minecraft:blast_furnace",
+    "minecraft:stonecutter"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "minecraft:blast_furnace"
     },
     {
       "type": "look"

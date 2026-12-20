@@ -10,7 +10,8 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "minecraft:wooden_pickaxe"
     },
     {
       "type": "look_player"

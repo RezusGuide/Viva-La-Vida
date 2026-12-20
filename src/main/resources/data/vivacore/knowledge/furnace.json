@@ -6,7 +6,8 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "minecraft:furnace"
     },
     {
       "type": "look"

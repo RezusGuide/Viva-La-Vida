@@ -16,7 +16,20 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "minecraft:bucket"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:bucket"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:water_bucket"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:lava_bucket"
     },
     {
       "type": "look_player"

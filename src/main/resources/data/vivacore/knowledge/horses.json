@@ -17,13 +17,10 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "look"
     },
     {
       "type": "pickup"
-    },
-    {
-      "type": "look_player"
     }
   ],
   "hint": "vivacore.knowledge.horses.hint",

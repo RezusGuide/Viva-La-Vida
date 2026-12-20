@@ -8,10 +8,12 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "minecraft:bread"
     },
     {
-      "type": "pickup"
+      "type": "pickup",
+      "item": "minecraft:bread"
     },
     {
       "type": "look_player"

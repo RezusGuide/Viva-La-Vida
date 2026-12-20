@@ -22,7 +22,8 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "minecraft:redstone_torch"
     },
     {
       "type": "look_player"

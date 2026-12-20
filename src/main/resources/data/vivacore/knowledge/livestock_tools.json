@@ -180,11 +180,17 @@
     "dragnlivestock:yellow_accented_saddle",
     "dragnlivestock:yellow_accented_white_heavy_saddle",
     "dragnlivestock:yellow_accented_white_light_saddle",
-    "dragnlivestock:yellow_accented_white_saddle"
+    "dragnlivestock:yellow_accented_white_saddle",
+    "supplementaries:cage"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "dragnlivestock:spindle"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "dragnlivestock:vara"
     },
     {
       "type": "look_player"

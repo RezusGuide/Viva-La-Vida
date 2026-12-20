@@ -22,7 +22,9 @@
     "suppsquared:sack_purple",
     "suppsquared:sack_red",
     "suppsquared:sack_white",
-    "suppsquared:sack_yellow"
+    "suppsquared:sack_yellow",
+    "supplementaries:key",
+    "supplementaries:lock_block"
   ],
   "learn": [
     {

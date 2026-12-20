@@ -14,7 +14,12 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "minecraft:rail"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "minecraft:powered_rail"
     },
     {
       "type": "look_player"

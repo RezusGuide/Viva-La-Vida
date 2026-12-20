@@ -31,3 +31,8 @@
 - [x] 2026-12-19 от Кодера: `vivacore.companion.react.project.*` — пузырь кота — кот — 4 — фазы и пуск глазами кота.
 - [x] 2026-12-19 от Кодера: `vivacore.schematic.vlv_shelter` — название чертежа-награды — рассказчик — 1 — навес у дороги. Остальные `vivacore.schematic.*`, `vivacore.event.command.*`, `vivacore.orders.command.*`, `vivacore.project.command.*`, `vivacore.journal.command.*` — ответы оператору, низкий приоритет.
 - [ ] 2026-12-19 от Кодера: `vivacore.knowledge.numismatics.text` — Летопись — 4 — изменён смысл: монеты и магазин теперь открыты с 1-й стадии, знание даёт свой автомат, банкомат и карту.
+
+## Г1, часть А: новая система знаний стадий 1–2 в main
+
+- [ ] 2026-12-20 от Геймдизайнера: `vivacore.knowledge.<id>`, `.text`, `.hint` — Летопись — рассказчик — стадия 1 (`writing`) и 2 (`iron_tools`, `iron_armor`, `golden_gear`, `diamond_tools`, `blast_furnace`, `navigation`, `mechanisms`, `explosives`, `nether_quartz`, `backpack`, `backpack_upgrades`, `storage_upgrades`, `sup_containers`, `storage_basic`, `cutting_board`, `skillet`, `cooking_pot`, `fd_crops`, `co_gear`, `sleeping_bags`, `livestock_tools`) — знания вобрали соседей, название и описание написаны заново, это черновики. Что вошло в каждое: `docs/knowledge/a-list.md`. Подсказка должна вести к главному предмету группы, остальное придёт с ним
+- [ ] 2026-12-20 от Геймдизайнера: тексты остальных знаний стадий 1–2 можно править (`docs/lore/audit.md`, «Знания»): список стадий больше не меняется. «На Земле» из `diamond_tools` убрано. **Править в `tools/knowledge/stage1.py` и `stage2.py`, потом `python -I tools/knowledge/gen.py`**: правку прямо в lang генератор сотрёт. Стадии 3–5 ещё будут меняться (`docs/knowledge/balance-by-mod.md`)

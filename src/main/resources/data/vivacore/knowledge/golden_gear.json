@@ -12,11 +12,52 @@
     "minecraft:golden_leggings",
     "minecraft:golden_boots",
     "minecraft:light_weighted_pressure_plate",
-    "minecraft:clock"
+    "minecraft:clock",
+    "supplementaries:gold_door",
+    "supplementaries:gold_trapdoor",
+    "supplementaries:gold_bars",
+    "supplementaries:gold_gate"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "minecraft:golden_pickaxe"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:golden_pickaxe"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:golden_axe"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:golden_shovel"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:golden_hoe"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:golden_sword"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:golden_helmet"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:golden_chestplate"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:golden_leggings"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:golden_boots"
     },
     {
       "type": "look_player"

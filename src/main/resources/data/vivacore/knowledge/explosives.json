@@ -3,11 +3,20 @@
   "stage": "pervye_shagi",
   "items": [
     "minecraft:tnt",
-    "minecraft:tnt_minecart"
+    "minecraft:tnt_minecart",
+    "supplementaries:slingshot",
+    "supplementaries:bomb",
+    "supplementaries:bomb_blue",
+    "supplementaries:rope_arrow",
+    "supplementaries:confetti_popper",
+    "supplementaries:quiver",
+    "supplementaries:bamboo_spikes",
+    "supplementaries:bamboo_spikes_tipped"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "minecraft:tnt"
     },
     {
       "type": "look_player"

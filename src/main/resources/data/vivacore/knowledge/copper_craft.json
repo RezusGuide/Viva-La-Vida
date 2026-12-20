@@ -14,10 +14,13 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup"
     },
     {
       "type": "look"
+    },
+    {
+      "type": "ingredients"
     }
   ],
   "hint": "vivacore.knowledge.copper_craft.hint",

@@ -2,11 +2,20 @@
   "name": "vivacore.knowledge.cutting_board",
   "stage": "pervye_shagi",
   "items": [
-    "farmersdelight:cutting_board"
+    "farmersdelight:cutting_board",
+    "farmersdelight:flint_knife",
+    "farmersdelight:iron_knife",
+    "farmersdelight:golden_knife",
+    "farmersdelight:diamond_knife"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "farmersdelight:cutting_board"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "farmersdelight:iron_knife"
     },
     {
       "type": "look"

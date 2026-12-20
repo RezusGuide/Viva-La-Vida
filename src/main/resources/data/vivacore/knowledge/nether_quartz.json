@@ -11,17 +11,25 @@
     "minecraft:chiseled_quartz_block",
     "minecraft:smooth_quartz",
     "minecraft:smooth_quartz_slab",
-    "minecraft:smooth_quartz_stairs"
+    "minecraft:smooth_quartz_stairs",
+    "minecraft:glowstone_dust",
+    "minecraft:glowstone",
+    "minecraft:soul_torch",
+    "minecraft:soul_lantern",
+    "minecraft:soul_campfire"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "pickup",
+      "item": "minecraft:quartz"
     },
     {
-      "type": "pickup"
+      "type": "pickup",
+      "item": "minecraft:glowstone_dust"
     },
     {
-      "type": "look_player"
+      "type": "pickup",
+      "item": "minecraft:glowstone"
     }
   ],
   "hint": "vivacore.knowledge.nether_quartz.hint",

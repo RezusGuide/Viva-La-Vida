@@ -5,11 +5,37 @@
     "minecraft:iron_helmet",
     "minecraft:iron_chestplate",
     "minecraft:iron_leggings",
-    "minecraft:iron_boots"
+    "minecraft:iron_boots",
+    "minecraft:shield"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "minecraft:iron_chestplate"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "minecraft:shield"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:iron_helmet"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:iron_chestplate"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:iron_leggings"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:iron_boots"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:shield"
     },
     {
       "type": "look_player"

@@ -10,7 +10,8 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "minecraft:stone_pickaxe"
     },
     {
       "type": "look_player"

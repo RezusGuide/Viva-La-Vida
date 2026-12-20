@@ -2,11 +2,45 @@
   "name": "vivacore.knowledge.skillet",
   "stage": "pervye_shagi",
   "items": [
-    "farmersdelight:skillet"
+    "farmersdelight:skillet",
+    "farmersdelight:stove",
+    "rusticdelight:cooking_oil",
+    "rusticdelight:batter",
+    "rusticdelight:fried_calamari",
+    "rusticdelight:fried_chicken",
+    "rusticdelight:fried_dough",
+    "rusticdelight:fried_dumplings",
+    "rusticdelight:fried_fish",
+    "rusticdelight:fried_mushrooms",
+    "rusticdelight:calamari",
+    "rusticdelight:calamari_crate",
+    "rusticdelight:calamari_roll",
+    "rusticdelight:calamari_slice",
+    "rusticdelight:calamari_soup",
+    "rusticdelight:cooked_calamari",
+    "rusticdelight:cooked_calamari_slice",
+    "rusticdelight:potato_slices",
+    "rusticdelight:baked_potato_slices",
+    "rusticdelight:potato_salad",
+    "rusticdelight:cherry_blossom_pancake",
+    "rusticdelight:cherry_blossom_pancakes",
+    "rusticdelight:chocolate_pancake",
+    "rusticdelight:chocolate_pancakes",
+    "rusticdelight:coffee_pancake",
+    "rusticdelight:coffee_pancakes",
+    "rusticdelight:honey_pancake",
+    "rusticdelight:honey_pancakes",
+    "rusticdelight:pancake",
+    "rusticdelight:pancakes",
+    "rusticdelight:pumpkin_pancake",
+    "rusticdelight:pumpkin_pancakes",
+    "rusticdelight:vegetable_pancake",
+    "rusticdelight:vegetable_pancakes"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "farmersdelight:skillet"
     },
     {
       "type": "look_player"

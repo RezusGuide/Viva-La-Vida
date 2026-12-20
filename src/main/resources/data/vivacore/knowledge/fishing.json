@@ -6,7 +6,12 @@
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "minecraft:fishing_rod"
+    },
+    {
+      "type": "pickup",
+      "item": "minecraft:fishing_rod"
     },
     {
       "type": "look_player"

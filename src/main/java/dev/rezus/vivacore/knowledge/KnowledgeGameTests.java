@@ -680,7 +680,8 @@ public final class KnowledgeGameTests {
         h.assertTrue(StageTrial.required(4, 60) == 2 && StageTrial.required(4, 100) == 4, "округление вниз");
         h.assertTrue(StageTrial.required(1, 60) == 1, "хотя бы одно знание");
         h.assertTrue(!StageTrial.ready(0, 0, 60), "стадия без знаний открыла испытание");
-        h.assertTrue(VivaConfig.knowledgeTrialPercent(1) == 60 && VivaConfig.knowledgeTrialPercent(5) == 60, "по умолчанию 60 %");
+        // значение по умолчанию, а не из файла: в старом run/config остаётся 60
+        h.assertTrue(VivaConfig.KNOWLEDGE_TRIAL_PERCENT.getDefault().equals(List.of(80, 50, 60, 60, 60)), "по умолчанию 80, 50, 60 %");
         h.succeed();
     }
 

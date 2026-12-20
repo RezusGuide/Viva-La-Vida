@@ -10,11 +10,36 @@
     "minecraft:hopper",
     "minecraft:tripwire_hook",
     "minecraft:trapped_chest",
-    "minecraft:crafter"
+    "minecraft:crafter",
+    "supplementaries:bellows",
+    "supplementaries:pulley_block",
+    "supplementaries:spring_launcher",
+    "supplementaries:crank",
+    "supplementaries:cog_block",
+    "supplementaries:relayer",
+    "supplementaries:turn_table",
+    "supplementaries:faucet",
+    "supplementaries:redstone_illuminator",
+    "supplementaries:speaker_block",
+    "supplementaries:crystal_display",
+    "supplementaries:hourglass",
+    "supplementaries:clock_block",
+    "supplementaries:sconce_lever",
+    "supplementaries:slidy_block",
+    "supplementaries:wind_vane"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "minecraft:piston"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "minecraft:dispenser"
+    },
+    {
+      "type": "ingredients",
+      "recipe": "minecraft:hopper"
     },
     {
       "type": "look_player"

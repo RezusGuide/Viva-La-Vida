@@ -2,11 +2,28 @@
   "name": "vivacore.knowledge.cooking_pot",
   "stage": "pervye_shagi",
   "items": [
-    "farmersdelight:cooking_pot"
+    "farmersdelight:cooking_pot",
+    "farmersdelight:gleaming_salad_block",
+    "farmersdelight:honey_glazed_ham_block",
+    "farmersdelight:rice_roll_medley_block",
+    "farmersdelight:roast_chicken_block",
+    "farmersdelight:shepherds_pie_block",
+    "farmersdelight:stuffed_pumpkin_block",
+    "farmersdelight:pie_crust",
+    "farmersdelight:apple_pie",
+    "farmersdelight:chocolate_pie",
+    "farmersdelight:sweet_berry_cheesecake",
+    "minecraft:cake",
+    "farmersdelight:cake_slice",
+    "pantry:copper_nugget",
+    "pantry:empty_can",
+    "pantry:open_can",
+    "pantry:sealed_can"
   ],
   "learn": [
     {
-      "type": "ingredients"
+      "type": "ingredients",
+      "recipe": "farmersdelight:cooking_pot"
     },
     {
       "type": "look"
