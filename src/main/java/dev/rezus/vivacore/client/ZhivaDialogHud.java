@@ -69,6 +69,8 @@ public final class ZhivaDialogHud {
             if (now - shownAt > typing + VivaClientConfig.dialogSeconds() * 1000L) current = null;
         }
         if (current == null) {
+            // открыто окно (староста, терминал, планшет) — реплика подождёт, чтобы её увидели
+            if (mc.screen != null && !(mc.screen instanceof net.minecraft.client.gui.screens.ChatScreen)) return;
             current = QUEUE.poll();
             shownAt = now;
             if (current == null) return;

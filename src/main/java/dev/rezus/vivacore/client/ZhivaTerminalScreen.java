@@ -68,7 +68,8 @@ public class ZhivaTerminalScreen extends Screen {
 
     private Component body() {
         return switch (data.state()) {
-            case IMPLANTED -> Component.translatable("vivacore.zhiva.terminal.confirm_remove");
+            case IMPLANTED -> Component.translatable("vivacore.zhiva.terminal.confirm_remove").append("\n\n")
+                    .append(Component.translatable("vivacore.zhiva.prefix").append(Component.translatable("vivacore.zhiva.terminal.last_words")).withColor(0xD8A24A));
             case REMOVED -> switch (data.chip()) {
                 case OWN -> Component.translatable("vivacore.zhiva.terminal.confirm_insert");
                 case FOREIGN_ONLY -> Component.translatable("vivacore.zhiva.device.foreign_chip");

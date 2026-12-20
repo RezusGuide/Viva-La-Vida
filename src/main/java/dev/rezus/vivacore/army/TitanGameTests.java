@@ -23,7 +23,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
- * Мех-титан «Мейсса» (номера в «09 Тесты» нет). В GameTest титан маленький ({@link MechTitan#compact()}), каждый
+ * Мех-титан «Джауза» (номера в «09 Тесты» нет). В GameTest титан маленький ({@link MechTitan#compact()}), каждый
  * тест — в своей пачке: луч и ракеты бьют далеко.
  */
 @GameTestHolder(VivaCore.MOD_ID)

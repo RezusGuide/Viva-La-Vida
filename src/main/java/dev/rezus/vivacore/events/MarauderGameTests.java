@@ -30,7 +30,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
- * «Нападение землян» и оттепель после «Вечного снега» (задача 22, продолжение, п. B и 2; номера в «09 Тесты» нет).
+ * «Мародёры» и оттепель после «Вечного снега» (задача 22, продолжение, п. B и 2; номера в «09 Тесты» нет).
  * Корабли и Snow Real Magic по-настоящему проверяются только в полной сборке ({@code gametest/FullPackTests}).
  */
 @GameTestHolder(VivaCore.MOD_ID)

@@ -1,6 +1,7 @@
 package dev.rezus.vivacore.events;
 
 import dev.rezus.vivacore.VivaConfig;
+import dev.rezus.vivacore.VivaCore;
 import dev.rezus.vivacore.stage.ServerStage;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,22 +44,36 @@ public final class RandomEvents {
                 yield types.isEmpty() ? null : BossHuntEvent.start(server, types.get(random.nextInt(types.size())), VivaConfig.bossDays() * EventText.DAY, null);
             }
             case MARAUDERS -> {
-                ServerPlayer p = someone(server, random);
-                yield p == null ? null : MarauderEvent.start(server, p.getScoreboardName(), RaidEvent.target(server, p.getGameProfile(), p),
+                Victim v = victim(server, random, k);
+                yield v == null ? null : MarauderEvent.start(server, v.name(), v.at(),
                         VivaConfig.marauderLevel(), VivaConfig.marauderDays() * EventText.DAY);
             }
             case RAID -> {
-                ServerPlayer p = someone(server, random);
-                yield p == null ? null : RaidEvent.start(server, p.getScoreboardName(), RaidEvent.target(server, p.getGameProfile(), p),
+                Victim v = victim(server, random, k);
+                yield v == null ? null : RaidEvent.start(server, v.name(), v.at(),
                         VivaConfig.raidLevel(), VivaConfig.raidDays() * EventText.DAY);
             }
             case NUKE -> {
-                ServerPlayer p = someone(server, random);
-                GlobalPos at = p == null ? null : RaidEvent.target(server, p.getGameProfile(), p);
-                yield at == null || at.dimension() != Level.OVERWORLD ? null
-                        : NukeEvent.start(server, p.getScoreboardName(), at.pos(), VivaConfig.nukeCountdownDays());
+                Victim v = victim(server, random, k);
+                yield v == null ? null : NukeEvent.start(server, v.name(), v.at().pos(), VivaConfig.nukeCountdownDays());
             }
         };
+    }
+
+    /** По кому бьют и куда. */
+    record Victim(String name, GlobalPos at) {}
+
+    /** Случайный игрок, у которого есть цель вне деревни (и в обычном мире). Нет цели — пропускаем его, берём другого. */
+    @Nullable
+    static Victim victim(MinecraftServer server, RandomSource random, EventKind kind) {
+        List<ServerPlayer> ps = new ArrayList<>(EventWorld.survivors(server));
+        while (!ps.isEmpty()) {
+            ServerPlayer p = ps.remove(random.nextInt(ps.size()));
+            GlobalPos at = RaidEvent.target(server, p.getGameProfile(), p);
+            if (at != null && at.dimension() == Level.OVERWORLD) return new Victim(p.getScoreboardName(), at);
+            VivaCore.LOGGER.info("Viva Core: событие {} — игрок {} пропущен: базы вне деревни нет", kind.id, p.getScoreboardName());
+        }
+        return null;
     }
 
     /** Случайный игрок верхнего мира в выживании. */

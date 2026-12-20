@@ -70,9 +70,14 @@ public final class OrdersGameTests {
             h.assertTrue(Orders.today(server).equals(a), "в тот же день набор тот же");
             var saved = OrdersData.load(OrdersData.get(server).save(new CompoundTag(), server.registryAccess()), server.registryAccess());
             h.assertTrue(saved.today.equals(OrdersData.get(server).today) && saved.roll == OrdersData.get(server).roll, "перезапуск набор не меняет");
-            Orders.testDay++;
-            List<Order> b = Orders.today(server);
-            h.assertTrue(b.stream().noneMatch(a::contains), "на следующий день — другие: " + b);
+            // много дней подряд: вчера могло выпасть 4 из 5 заказов стадии — сегодня берём один новый, остальное с других стадий
+            List<Order> was = a;
+            for (int i = 0; i < 40; i++) {
+                Orders.testDay++;
+                List<Order> b = Orders.today(server), yesterday = was;
+                h.assertTrue(b.size() == a.size() && b.stream().noneMatch(yesterday::contains), "на следующий день — другие: " + b + " после " + yesterday);
+                was = b;
+            }
         });
     }
 

@@ -152,12 +152,18 @@ public final class EventCommands {
         GameProfile profile = found.iterator().next();
         GlobalPos target = RaidEvent.target(server, profile);
         if (target == null) {
-            ctx.getSource().sendFailure(Component.translatable("vivacore.event.raid.error.no_place", profile.getName()));
+            ctx.getSource().sendFailure(noPlace(server, profile, target, "vivacore.event.raid.error.no_place"));
             return 0;
         }
         return report(ctx, kind == EventKind.MARAUDERS
                 ? MarauderEvent.start(server, profile.getName(), target, level, VivaConfig.marauderDays() * EventText.DAY)
                 : RaidEvent.start(server, profile.getName(), target, level, VivaConfig.raidDays() * EventText.DAY));
+    }
+
+    /** Цели нет: игрок в сети — значит, всё его место в деревне; не в сети — дом неизвестен. */
+    private static Component noPlace(MinecraftServer server, GameProfile profile, @javax.annotation.Nullable GlobalPos target, String offline) {
+        return target == null && server.getPlayerList().getPlayer(profile.getId()) != null ? Component.translatable("vivacore.event.error.village")
+                : Component.translatable(offline, profile.getName());
     }
 
     private static int maraudersHere(CommandContext<CommandSourceStack> ctx, int level) {
@@ -176,7 +182,7 @@ public final class EventCommands {
         GameProfile profile = found.iterator().next();
         GlobalPos target = RaidEvent.target(server, profile);
         if (target == null || target.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
-            ctx.getSource().sendFailure(Component.translatable("vivacore.event.nuke.error.no_place", profile.getName()));
+            ctx.getSource().sendFailure(noPlace(server, profile, target, "vivacore.event.nuke.error.no_place"));
             return 0;
         }
         return report(ctx, NukeEvent.start(server, profile.getName(), target.pos(), days, azimuth));

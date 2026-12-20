@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -75,6 +76,9 @@ public final class NukeEvent extends EventLogic {
     static EventManager.Started start(MinecraftServer server, String who, BlockPos target, int days, int azimuth) {
         if (VivaConfig.nukeOrionCancels() && Orion.isProgramCancelled(server)) {
             return EventManager.Started.fail(Component.translatable("vivacore.event.nuke.error.orion"));
+        }
+        if (RaidEvent.village(server, GlobalPos.of(Level.OVERWORLD, target))) {
+            return EventManager.Started.fail(Component.translatable("vivacore.event.error.village"));
         }
         CompoundTag data = new CompoundTag();
         data.putInt(X, target.getX());

@@ -64,7 +64,8 @@ public final class StageTrial {
         if (server instanceof net.minecraft.gametest.framework.GameTestServer && !autoInTests) return false;
         if (dev.rezus.vivacore.project.Project.advanceIfReady(server)) return true;
         int stage = ServerStage.get(server);
-        if (stage >= ServerStage.MAX || !VivaConfig.knowledgeAutoAdvance(stage) || !isReady(server, stage)) return false;
+        if (stage >= ServerStage.MAX || !VivaConfig.knowledgeAutoAdvance(stage)
+                || dev.rezus.vivacore.project.Project.holds(server, stage) || !isReady(server, stage)) return false;
         ServerStage.set(server, stage + 1);
         server.getPlayerList().broadcastSystemMessage(
                 Component.translatable("vivacore.stage.auto_opened", Stages.title(stage), Stages.title(stage + 1)), false);

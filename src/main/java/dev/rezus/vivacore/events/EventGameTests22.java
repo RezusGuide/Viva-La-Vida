@@ -71,11 +71,11 @@ public final class EventGameTests22 {
         h.succeed();
     }
 
-    // 2. Атака босса: Мейсса и Bosses'Rise по стадиям
+    // 2. Атака босса: Джауза и Bosses'Rise по стадиям
     @GameTest(template = "empty", batch = "events22_boss")
     public static void bossStages(GameTestHelper h) {
         clean(h);
-        h.assertTrue(BossType.byId("mech_titan") != null, "Мейсса в списке боссов");
+        h.assertTrue(BossType.byId("mech_titan") != null, "Джауза в списке боссов");
         boolean rise = net.neoforged.fml.ModList.get().isLoaded("block_factorys_bosses");
         for (String id : List.of("yeti", "sandworm", "underworld_knight", "infernal_dragon")) {
             h.assertTrue(VivaConfig.bossTypes().stream().anyMatch(l -> l.startsWith(id + "=block_factorys_bosses:")), "босс Bosses'Rise в конфиге: " + id);
@@ -83,7 +83,7 @@ public final class EventGameTests22 {
         }
         List<String> two = RandomEvents.bossesForStage(2).stream().map(BossType::id).toList();
         h.assertTrue(two.contains("ravager") && (two.contains("yeti") || !rise) && !two.contains("mech_titan") && !two.contains("infernal_dragon"), "стадия 2: " + two);
-        h.assertTrue(RandomEvents.bossesForStage(4).stream().anyMatch(t -> t.id().equals("mech_titan")), "стадия 4 — Мейсса");
+        h.assertTrue(RandomEvents.bossesForStage(4).stream().anyMatch(t -> t.id().equals("mech_titan")), "стадия 4 — Джауза");
         h.assertTrue(RandomEvents.bossStage("нет_такого") == 1, "без строки — стадия 1");
         h.succeed();
     }

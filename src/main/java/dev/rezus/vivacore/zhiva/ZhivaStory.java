@@ -1,0 +1,204 @@
+package dev.rezus.vivacore.zhiva;
+
+import dev.rezus.vivacore.VivaConfig;
+import dev.rezus.vivacore.VivaRegistries;
+import dev.rezus.vivacore.events.EventData;
+import dev.rezus.vivacore.orion.Orion;
+import dev.rezus.vivacore.stage.ServerStage;
+import dev.rezus.vivacore.structures.Structures;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/**
+ * Жива говорит с первой минуты (docs/lore/new-texts.md, А и В): первые реплики, стадии, конец ОРИОНа и Нексуса — по одному
+ * разу на игрока; возвращение, усталость и тишина — иногда. Близость для них не нужна; без импланта (REMOVED) молчит, и
+ * реплика ждёт. Раз в секунду на игрока, за раз — не больше одной реплики, потом пауза {@code zhivaStory.gapSeconds}.
+ * Номеров в «09 Тесты» нет — {@code ZhivaStoryGameTests}.
+ */
+public final class ZhivaStory {
+    private ZhivaStory() {}
+
+    /** Отметка «этого игрока уже видели»: что случилось до первого входа — для него не новость. */
+    private static final String MET = "met";
+
+    /** Нынешний заход: сколько секунд молчать; сколько без сна и еды; что сказать через N секунд. */
+    static final class Session {
+        int wait = 5, awake;
+        final Map<String, Integer> due = new LinkedHashMap<>();
+    }
+
+    private static final Map<UUID, Session> SESSIONS = new HashMap<>();
+
+    public static void register(IEventBus bus) {
+        bus.addListener((ServerTickEvent.Post e) -> {
+            if (e.getServer().getTickCount() % 20 == 0) for (ServerPlayer p : e.getServer().getPlayerList().getPlayers()) tick(p);
+        });
+        bus.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer p && !(p instanceof FakePlayer)) login(p, System.currentTimeMillis());
+        });
+        bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
+            SESSIONS.remove(e.getEntity().getUUID());
+            if (e.getEntity() instanceof ServerPlayer p) remember(p, memory(p).withSeen(System.currentTimeMillis()));
+        });
+        bus.addListener((PlayerEvent.PlayerRespawnEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer p && !e.isEndConquered()) respawned(p);
+        });
+        bus.addListener((PlayerWakeUpEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer p && p.isSleepingLongEnough()) slept(p);
+        });
+        bus.addListener((LivingEntityUseItemEvent.Finish e) -> {
+            if (e.getEntity() instanceof ServerPlayer p && e.getItem().has(DataComponents.FOOD)) session(p).awake = 0;
+        });
+        bus.addListener((ServerStoppedEvent e) -> SESSIONS.clear());
+    }
+
+    static Session session(ServerPlayer p) {
+        return SESSIONS.computeIfAbsent(p.getUUID(), id -> new Session());
+    }
+
+    static ZhivaMemory memory(ServerPlayer p) {
+        return p.getData(VivaRegistries.ZHIVA_MEMORY);
+    }
+
+    private static void remember(ServerPlayer p, ZhivaMemory m) {
+        p.setData(VivaRegistries.ZHIVA_MEMORY, m);
+    }
+
+    /** Отметить, что было впервые (и не только у Живы). @return false — уже было */
+    public static boolean first(ServerPlayer p, String key) {
+        ZhivaMemory m = memory(p);
+        if (m.said().contains(key)) return false;
+        remember(p, m.with(key));
+        return true;
+    }
+
+    /** Реплика один раз за всю игру. Не прозвучала (нет импланта) — не считается сказанной. @return прозвучала ли */
+    public static boolean once(ServerPlayer p, String occasion, String key, Object... args) {
+        return !memory(p).said().contains(key) && ZhivaVoice.dialog(p, occasion, "vivacore.zhiva." + key, args) && first(p, key);
+    }
+
+    // ---------------------------------------------------------------- поводы
+
+    static void login(ServerPlayer p, long now) {
+        SESSIONS.remove(p.getUUID());
+        ZhivaMemory m = memory(p);
+        if (m.lastSeen() > 0 && now - m.lastSeen() >= VivaConfig.zhivaBackDays() * 86_400_000L) session(p).due.put("back", 5);
+        remember(p, m.withSeen(now));
+    }
+
+    static void respawned(ServerPlayer p) {
+        session(p).awake = 0;
+        // «вещи при тебе» — только если это правда
+        if (p.serverLevel().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) session(p).due.put("first.death", 3);
+    }
+
+    static void slept(ServerPlayer p) {
+        session(p).awake = 0;
+        session(p).due.put("first.house", 2);
+    }
+
+    /** Первый разговор со старостой. */
+    public static void metElder(ServerPlayer p) {
+        session(p).due.put("first.village", 2);
+    }
+
+    /** Раз в секунду. */
+    static void tick(ServerPlayer p) {
+        if (p.isSpectator() || !p.isAlive()) return;
+        Session s = session(p);
+        s.awake++;
+        s.due.replaceAll((k, left) -> Math.max(0, left - 1));
+        if (first(p, MET)) arrived(p);
+        if (s.wait > 0) {
+            s.wait--;
+            return;
+        }
+        if (!ZhivaCloseness.present(p)) return;
+        String key = next(p, s);
+        if (key == null) return;
+        boolean again = key.equals("back") || key.equals("long_work") || key.equals("quiet");
+        boolean said = again ? ZhivaVoice.dialog(p, occasion(key), "vivacore.zhiva." + key) : once(p, occasion(key), key);
+        s.due.remove(key);
+        if (key.equals("long_work")) s.awake = 0;
+        if (key.equals("quiet")) remember(p, memory(p).withQuietDay(ZhivaCloseness.day(p.server)));
+        if (said) s.wait = VivaConfig.zhivaGapSeconds();
+    }
+
+    /** Первая секунда игрока с этим модом: прошлое — не новость, а тому, кто давно играет, не говорят «тише, не вставай». */
+    private static void arrived(ServerPlayer p) {
+        ZhivaMemory m = memory(p).withQuietDay(ZhivaCloseness.day(p.server));
+        for (int i = 2; i <= ServerStage.get(p.server); i++) m = m.with("stage." + i);
+        if (Orion.isProgramCancelled(p.server)) m = m.with("orion.cancelled");
+        if (Structures.nexusDestroyed(p.server)) m = m.with("nexus.destroyed");
+        if (played(p) >= VivaConfig.zhivaNameMinutes()) m = m.with("first.wake").with("first.outside");
+        remember(p, m);
+    }
+
+    private static int played(ServerPlayer p) {
+        return p.getStats().getValue(Stats.CUSTOM.get(Stats.PLAY_TIME)) / 1200;
+    }
+
+    /** Что сказать сейчас; null — нечего. Порядок — важность. */
+    @Nullable
+    static String next(ServerPlayer p, Session s) {
+        MinecraftServer server = p.server;
+        var said = memory(p).said();
+        if (!said.contains("first.wake")) return "first.wake";
+        for (var e : s.due.entrySet()) if (e.getValue() <= 0 && !said.contains(e.getKey())) return e.getKey();
+        String stage = "stage." + ServerStage.get(server);
+        if (ServerStage.get(server) > 1 && !said.contains(stage)) return stage;
+        if (!said.contains("orion.cancelled") && Orion.isProgramCancelled(server)) return "orion.cancelled";
+        if (!said.contains("nexus.destroyed") && Structures.nexusDestroyed(server)) return "nexus.destroyed";
+        boolean outside = p.level().dimension() == Level.OVERWORLD && p.level().canSeeSky(p.blockPosition());
+        long time = server.overworld().getDayTime() % 24000L;
+        if (outside && !said.contains("first.outside")) return "first.outside";
+        if (outside && time >= 12500 && time < 14500 && !said.contains("first.night")) return "first.night";
+        if (!said.contains("first.name") && played(p) >= VivaConfig.zhivaNameMinutes()) return "first.name";
+        if (!said.contains("first.friend") && friendNear(p)) return "first.friend";
+        if (s.awake >= VivaConfig.zhivaWorkHours() * 3600) return "long_work";
+        if (time >= 11500 && time < 13500 && Math.abs(ZhivaCloseness.day(server) - memory(p).quietDay()) >= VivaConfig.zhivaQuietDays() && calmHome(p)) return "quiet";
+        return null;
+    }
+
+    private static boolean friendNear(ServerPlayer p) {
+        double r = VivaConfig.zhivaFriendRadius();
+        for (ServerPlayer o : p.server.getPlayerList().getPlayers()) {
+            if (o != p && o.level() == p.level() && !o.isSpectator() && o.distanceToSqr(p) <= r * r) return true;
+        }
+        return false;
+    }
+
+    /** Игрок у своей кровати, дождя и событий нет. */
+    private static boolean calmHome(ServerPlayer p) {
+        double r = VivaConfig.zhivaHomeRadius();
+        return p.getRespawnPosition() != null && p.level().dimension() == p.getRespawnDimension()
+                && p.getRespawnPosition().distToCenterSqr(p.position()) <= r * r
+                && !p.level().isRaining() && EventData.get(p.server).events().isEmpty();
+    }
+
+    private static String occasion(String key) {
+        return switch (key) {
+            case "first.outside", "first.friend", "stage.2", "stage.5" -> "happy";
+            case "first.house", "first.village", "back", "quiet", "stage.3", "nexus.destroyed" -> "warm";
+            case "first.night", "first.death", "long_work" -> "care";
+            case "stage.4" -> "worried";
+            default -> "neutral";
+        };
+    }
+}

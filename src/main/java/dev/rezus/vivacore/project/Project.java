@@ -215,6 +215,11 @@ public final class Project {
         return true;
     }
 
+    /** PART: до пуска стадию 5 не откроет и knowledge.autoAdvanceStages с четвёркой. */
+    public static boolean holds(MinecraftServer server, int stage) {
+        return stage == STAGE && VivaConfig.projectEnabled() && VivaConfig.projectMode() == Mode.PART && !ProjectData.get(server).launched;
+    }
+
     private static void openNext(MinecraftServer server) {
         if (ServerStage.get(server) != STAGE) return;
         ServerStage.set(server, STAGE + 1);

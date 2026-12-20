@@ -69,6 +69,13 @@ public final class VivaRegistries {
                     .sync((holder, to) -> holder == to, dev.rezus.vivacore.zhiva.ZhivaBond.STREAM_CODEC)
                     .build());
 
+    /** Что Жива уже говорила игроку (реплики «один раз»); только на сервере. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<dev.rezus.vivacore.zhiva.ZhivaMemory>> ZHIVA_MEMORY =
+            ATTACHMENTS.register("zhiva_memory", () -> AttachmentType.builder(() -> dev.rezus.vivacore.zhiva.ZhivaMemory.EMPTY)
+                    .serialize(dev.rezus.vivacore.zhiva.ZhivaMemory.CODEC)
+                    .copyOnDeath()
+                    .build());
+
     /** Записка с кодом ОРИОНа уже выдана игроку (один раз за всю игру, переживает смерть). */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> ORION_NOTE_GIVEN =
             ATTACHMENTS.register("orion_note_given", () -> AttachmentType.builder(() -> false)

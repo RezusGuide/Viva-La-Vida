@@ -50,6 +50,7 @@ public final class Zhiva {
         }
         player.setData(VivaRegistries.ZHIVA, data.withForeignImplant(true));
         ZhivaMessages.send(player, Component.translatable("vivacore.zhiva.couch.foreign_implant"));
+        ZhivaStory.once(player, "worried", "couch.silence");
         AdvancementHolder advancement = player.server.getAdvancements().get(FOREIGN_IMPLANT_ADVANCEMENT);
         if (advancement != null) {
             player.getAdvancements().award(advancement, FOREIGN_IMPLANT_CRITERION);
@@ -100,6 +101,7 @@ public final class Zhiva {
         }
         own.shrink(1);
         setState(player, ZhivaState.REVEALED);
+        ZhivaStory.once(player, "warm", "return");
         return Result.OK;
     }
 

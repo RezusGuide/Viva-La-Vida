@@ -102,6 +102,39 @@ public final class ProjectGameTests {
         h.succeed();
     }
 
+    /** По умолчанию (PART): стадию 5 открывают пуск и доля знаний стадии 4 вместе, в любом порядке; порознь — нет. */
+    @GameTest(template = "empty", batch = "project_part")
+    public static void launchAndKnowledgeTogether(GameTestHelper h) {
+        h.assertTrue(VivaConfig.PROJECT_MODE.getDefault() == Project.Mode.PART, "по умолчанию PART");
+        Runnable undo = setup(h, 4, Project.Mode.PART);
+        try {
+            MinecraftServer server = h.getLevel().getServer();
+            ServerPlayer p = TestPlayers.player(h);
+            String run = Long.toHexString(System.nanoTime());
+            for (boolean knowledgeFirst : new boolean[]{false, true}) {
+                ServerStage.set(server, 4);
+                ProjectData.get(server).reset();
+                var k = dev.rezus.vivacore.knowledge.TestKnowledge.of("part_" + knowledgeFirst + run, 4, "minecraft:bedrock");
+                dev.rezus.vivacore.knowledge.TestKnowledge.with(server, 4, List.of(k), () -> {
+                    if (knowledgeFirst) dev.rezus.vivacore.knowledge.Learning.learn(p, k);
+                    h.assertTrue(Project.holds(server, 4), "до пуска стадия 5 закрыта и для autoAdvanceStages");
+                    h.assertTrue(!Project.advanceIfReady(server) && ServerStage.get(server) == 4, "одних знаний мало");
+                    Project.phases().values().forEach(l -> l.forEach(ProjectData.get(server)::fill));
+                    h.assertTrue(Project.launch(server, p), "пуск");
+                    if (!knowledgeFirst) {
+                        h.assertTrue(ServerStage.get(server) == 4, "одного пуска мало");
+                        dev.rezus.vivacore.knowledge.Learning.learn(p, k);
+                        Project.advanceIfReady(server); // на сервере тестов Learning стадию сам не двигает
+                    }
+                    h.assertTrue(ServerStage.get(server) == 5, "пуск и знания вместе — стадия 5, знания первыми: " + knowledgeFirst);
+                });
+            }
+        } finally {
+            undo.run();
+        }
+        h.succeed();
+    }
+
     /** Автоматика: воронка отдаёт терминалу только нужное. Воронки и желоба Create работают через тот же приёмник. */
     @GameTest(template = "empty", batch = "project_auto", timeoutTicks = 400)
     public static void hopperFeeds(GameTestHelper h) {

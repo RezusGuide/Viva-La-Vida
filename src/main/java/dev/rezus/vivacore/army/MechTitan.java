@@ -46,7 +46,7 @@ import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 
 /**
- * Мех-титан «Мейсса» — рейдовый босс ОРИОНа ростом 30 блоков (модель art/titan/make_titan.py, масштаб 7,5).
+ * Мех-титан «Джауза» — рейдовый босс ОРИОНа ростом 30 блоков (модель art/titan/make_titan.py, масштаб 7,5).
  * Все числа — конфиг army.mech_titan.* (номера в «09 Тесты» нет — проверка: TitanGameTests).
  * <ul>
  *   <li>Урон с любой дистанции: титан сразу берёт обидчика в цель и либо идёт к нему, либо (луч готов и цель

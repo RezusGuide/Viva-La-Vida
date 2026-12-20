@@ -3,7 +3,10 @@ package dev.rezus.vivacore.village;
 import dev.rezus.vivacore.companion.CatReactions;
 import dev.rezus.vivacore.journal.Journal;
 import dev.rezus.vivacore.orders.Orders;
+import dev.rezus.vivacore.orion.Orion;
 import dev.rezus.vivacore.stage.ServerStage;
+import dev.rezus.vivacore.structures.Structures;
+import dev.rezus.vivacore.zhiva.ZhivaStory;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -109,8 +112,12 @@ public final class Elder {
         if (d.met.add(p.getUUID())) {
             d.setDirty();
             CatReactions.village(p, "elder");
+            ZhivaStory.metElder(p);
             return Component.translatable("vivacore.elder.first", p.getDisplayName());
         }
+        // первое приветствие после конца ОРИОНа и после Нексуса: староста не знает, что это было, но заметил тишину
+        if (Orion.isProgramCancelled(p.server) && ZhivaStory.first(p, "elder.orion")) return Component.translatable("vivacore.elder.hello.orion", p.getDisplayName());
+        if (Structures.nexusDestroyed(p.server) && ZhivaStory.first(p, "elder.nexus")) return Component.translatable("vivacore.elder.hello.nexus", p.getDisplayName());
         if (Magic.answer(p) == Magic.Answer.READY) return Component.translatable("vivacore.elder.magic.hint");
         return Component.translatable("vivacore.elder.hello." + ServerStage.get(p.server) + "." + (1 + p.getRandom().nextInt(HELLOS)), p.getDisplayName());
     }

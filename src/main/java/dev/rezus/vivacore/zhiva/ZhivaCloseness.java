@@ -70,8 +70,22 @@ public final class ZhivaCloseness {
         p.setData(VivaRegistries.ZHIVA_BOND, b.withPoints(b.points() + points));
         if (!present(p)) return;
         int after = level(p);
-        if (after > before) ZhivaVoice.dialog(p, after >= VivaConfig.bondLevels().size() - 1 ? "warm" : "happy", "vivacore.zhiva.bond.level_up", after);
+        if (after > before) levelUp(p, after);
         dev.rezus.vivacore.journal.Journal.checkBond(p);
+    }
+
+    /** Новый уровень: число — над хотбаром, у каждого уровня свои слова (нет в lang — только число). */
+    private static void levelUp(ServerPlayer p, int level) {
+        p.displayClientMessage(Component.translatable("vivacore.zhiva.bond.level", level), true);
+        String words = levelWords(Zhiva.state(p), level);
+        if (words != null) ZhivaVoice.dialog(p, level >= VivaConfig.bondLevels().size() - 1 ? "warm" : "happy", words);
+    }
+
+    /** Уровень 5 просит вспомнить её, когда узнаешь плохое, — после правды это уже поздно говорить. */
+    @javax.annotation.Nullable
+    static String levelWords(ZhivaState state, int level) {
+        String key = "vivacore.zhiva.bond.level_up." + level;
+        return level == 5 && state == ZhivaState.REVEALED || !net.minecraft.locale.Language.getInstance().has(key) ? null : key;
     }
 
     /** Монеты за знание с учётом дневного лимита. @return сколько выдано */
@@ -118,7 +132,8 @@ public final class ZhivaCloseness {
         p.setData(VivaRegistries.ZHIVA_BOND, b.withGiftDay(day));
         if (loot.isEmpty()) return false;
         for (ItemStack s : loot) if (!p.getInventory().add(s)) p.drop(s, false);
-        ZhivaVoice.dialog(p, "gift", "vivacore.zhiva.bond.gift");
+        // первый подарок после правды — признание, откуда они брались
+        if (Zhiva.state(p) != ZhivaState.REVEALED || !ZhivaStory.once(p, "gift", "gift.confession")) ZhivaVoice.dialog(p, "gift", "vivacore.zhiva.bond.gift");
         return true;
     }
 

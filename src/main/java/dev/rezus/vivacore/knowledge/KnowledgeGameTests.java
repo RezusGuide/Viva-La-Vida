@@ -647,7 +647,54 @@ public final class KnowledgeGameTests {
         });
     }
 
-    /** Стадия 1 открывает вторую сама при 60 % знаний (Батыр 16.12), без команды; стадия 2 — нет (у неё своё испытание). */
+    /** Старый конфиг переносится под знания Г1 один раз; что Батыр правил руками — не трогаем, до переноса и после. */
+    @GameTest(template = EMPTY, batch = "design_migration")
+    public static void oldConfigMovesToDesignA(GameTestHelper h) {
+        var trial = List.copyOf(VivaConfig.KNOWLEDGE_TRIAL_PERCENT.get());
+        var table = List.copyOf(VivaConfig.STORY_TABLE.get());
+        var stages = List.copyOf(VivaConfig.KNOWLEDGE_ITEM_STAGES.get());
+        int tenths = VivaConfig.CYBER_KNOWLEDGE_TENTHS.get(), points = VivaConfig.BOND_POINTS_PER_KNOWLEDGE.get();
+        var mode = VivaConfig.PROJECT_MODE.get();
+        try {
+            VivaConfig.designMigrationForTests(false);
+            VivaConfig.KNOWLEDGE_TRIAL_PERCENT.set(List.of(60, 60, 60, 60, 60));
+            VivaConfig.CYBER_KNOWLEDGE_TENTHS.set(3);
+            VivaConfig.BOND_POINTS_PER_KNOWLEDGE.set(1);
+            VivaConfig.PROJECT_MODE.set(dev.rezus.vivacore.project.Project.Mode.STAGE);
+            VivaConfig.STORY_TABLE.set(List.of("1|50|fullmoon|fullmoon", "2|30|zombie|zombie,bloodmoon", "2|70|boss:yeti|boss",
+                    "3|40|meteor|meteor,weather:rain", "3|80|marauders|marauders", "4|20|noticed|noticed", "4|50|outbreak|outbreak,weather:snow",
+                    "4|80|army|", "5|0|nuke|nuke*0.2"));
+            VivaConfig.KNOWLEDGE_ITEM_STAGES.set(stages.stream().filter(s -> !s.startsWith("ntgl=")).toList());
+            h.assertTrue(VivaConfig.migrateForTests(), "перенос сработал");
+            h.assertTrue(VivaConfig.KNOWLEDGE_TRIAL_PERCENT.get().equals(List.of(80, 50, 60, 60, 60)), "испытания 80 и 50 %");
+            h.assertTrue(VivaConfig.CYBER_KNOWLEDGE_TENTHS.get() == 4 && VivaConfig.BOND_POINTS_PER_KNOWLEDGE.get() == 2, "вместимость и близость");
+            h.assertTrue(VivaConfig.STORY_TABLE.get().equals(VivaConfig.STORY_TABLE.getDefault()) && VivaConfig.STORY_TABLE.get().contains("2|48|boss:yeti|boss"), "пороги событий");
+            h.assertTrue(VivaConfig.PROJECT_MODE.get() == dev.rezus.vivacore.project.Project.Mode.PART, "Пуск — вместе со знаниями");
+            h.assertTrue(VivaConfig.KNOWLEDGE_ITEM_STAGES.get().contains("ntgl=ponimanie"), "оружейная библиотека — стадия 4");
+            VivaConfig.CYBER_KNOWLEDGE_TENTHS.set(3);
+            VivaConfig.PROJECT_MODE.set(dev.rezus.vivacore.project.Project.Mode.STAGE);
+            VivaConfig.migrateForTests();
+            h.assertTrue(VivaConfig.CYBER_KNOWLEDGE_TENTHS.get() == 3 && VivaConfig.PROJECT_MODE.get() == dev.rezus.vivacore.project.Project.Mode.STAGE,
+                    "вернули руками после переноса — так и осталось");
+            VivaConfig.designMigrationForTests(false);
+            VivaConfig.KNOWLEDGE_TRIAL_PERCENT.set(List.of(70, 60, 60, 60, 60));
+            VivaConfig.STORY_TABLE.set(List.of("2|30|zombie|zombie"));
+            VivaConfig.migrateForTests();
+            h.assertTrue(VivaConfig.KNOWLEDGE_TRIAL_PERCENT.get().equals(List.of(70, 60, 60, 60, 60)) && VivaConfig.STORY_TABLE.get().equals(List.of("2|30|zombie|zombie")),
+                    "правленое руками не тронуто");
+        } finally {
+            VivaConfig.designMigrationForTests(true);
+            VivaConfig.KNOWLEDGE_TRIAL_PERCENT.set(trial);
+            VivaConfig.STORY_TABLE.set(table);
+            VivaConfig.KNOWLEDGE_ITEM_STAGES.set(stages);
+            VivaConfig.CYBER_KNOWLEDGE_TENTHS.set(tenths);
+            VivaConfig.BOND_POINTS_PER_KNOWLEDGE.set(points);
+            VivaConfig.PROJECT_MODE.set(mode);
+        }
+        h.succeed();
+    }
+
+    /** Стадия 1 открывает вторую сама, как пройден порог испытания (Батыр 16.12), без команды; стадия 2 — нет (у неё своё испытание). */
     @GameTest(template = EMPTY, batch = BATCH)
     public static void stageOneOpensItself(GameTestHelper h) {
         String run = Long.toHexString(System.nanoTime());
@@ -658,10 +705,15 @@ public final class KnowledgeGameTests {
             ServerPlayer p = player(h);
             StageTrial.autoInTests = true;
             try {
-                // 3 знания стадии 1, 60 % вниз → хватает одного; без знаний стадия стоит
+                // 3 знания стадии 1: порог 60 % → хватает одного, 80 % → двух; без знаний стадия стоит
+                int need = StageTrial.requiredFor(3, 1);
                 h.assertTrue(!StageTrial.advanceIfReady(server) && ServerStage.get(server) == 1, "стадия 1 открылась без знаний");
-                Learning.learn(p, a);
-                h.assertTrue(ServerStage.get(server) == 2, "1 из 3 (порог " + StageTrial.requiredFor(3, 1) + ") — стадия 2 не открылась сама");
+                List<Knowledge> own = List.of(a, b, c);
+                for (int i = 0; i < need; i++) {
+                    h.assertTrue(ServerStage.get(server) == 1, i + " из 3 (порог " + need + ") — рано");
+                    Learning.learn(p, own.get(i));
+                }
+                h.assertTrue(ServerStage.get(server) == 2, "порог " + need + " из 3 — стадия 2 не открылась сама");
                 Learning.learn(p, d);
                 h.assertTrue(ServerStage.get(server) == 2, "стадия 2 открыла третью без испытания");
             } finally {

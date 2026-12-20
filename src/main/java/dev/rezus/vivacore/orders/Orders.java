@@ -85,7 +85,7 @@ public final class Orders {
         return out;
     }
 
-    /** Новый набор: половина (с округлением вверх) — своей стадии, остальное — любые открытые. */
+    /** Новый набор: половина (с округлением вверх) — своей стадии, остальное — любые открытые. Вчерашние — только когда новых не осталось. */
     static void reroll(MinecraftServer server) {
         OrdersData d = OrdersData.get(server);
         int stage = ServerStage.get(server), want = VivaConfig.ordersPerDay();
@@ -95,7 +95,8 @@ public final class Orders {
         }
         RandomSource random = server.overworld().random;
         shuffle(own, d.today, random);
-        List<Order> picked = new ArrayList<>(own.subList(0, Math.min(own.size(), (want + 1) / 2)));
+        int fresh = (int) own.stream().filter(o -> !d.today.contains(o.id())).count();
+        List<Order> picked = new ArrayList<>(own.subList(0, Math.min(fresh, (want + 1) / 2)));
         rest.addAll(own.subList(picked.size(), own.size()));
         shuffle(rest, d.today, random);
         for (Order o : rest) if (picked.size() < want) picked.add(o);

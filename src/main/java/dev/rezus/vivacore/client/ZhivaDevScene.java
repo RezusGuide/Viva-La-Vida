@@ -31,12 +31,14 @@ final class ZhivaDevScene {
             });
             case 200 -> server(mc, server, p -> {
                 dev.rezus.vivacore.zhiva.Zhiva.setState(p, ZhivaState.REVEALED);
-                ZhivaNetwork.dialog(p, "happy", Component.translatable("vivacore.zhiva.bond.level_up", 3));
+                ZhivaNetwork.dialog(p, "happy", Component.translatable("vivacore.zhiva.bond.level_up.3"));
             });
             case 300 -> server(mc, server, p -> {
                 dev.rezus.vivacore.zhiva.ZhivaCloseness.setOldLook(p, true);
                 ZhivaNetwork.dialog(p, "gift", Component.translatable("vivacore.zhiva.bond.gift"));
             });
+            case 400 -> mc.setScreen(new ZhivaTerminalScreen(new ZhivaNetwork.OpenTerminal(net.minecraft.core.BlockPos.ZERO, ZhivaState.IMPLANTED,
+                    dev.rezus.vivacore.zhiva.Zhiva.ChipStatus.NONE)));
             default -> { }
         }
     }

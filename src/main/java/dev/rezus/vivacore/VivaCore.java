@@ -45,6 +45,7 @@ public final class VivaCore {
         NeoForge.EVENT_BUS.addListener(ZhivaEvents::onMount);
         NeoForge.EVENT_BUS.addListener(ZhivaEvents::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(ZhivaEvents::onLogout);
+        dev.rezus.vivacore.zhiva.ZhivaStory.register(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.army.Army::onDeath);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.army.Army::onServerTick);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.army.Army::onLogout);

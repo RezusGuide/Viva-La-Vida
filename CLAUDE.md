@@ -280,19 +280,23 @@ OneDrive больше не рабочая). Рядом в OneDrive остали�
   текстурами корпусов Create. GameTest `shield/ShieldGameTests` — настоящее вращение от творческого мотора Create.
 - keepInventory: `world/ServerDefaults` включает правило на каждом запуске сервера (`world.keepInventory`, по умолчанию
   true; решение Батыра 15.12 — могил и ragdoll_corpse в сборке нет).
-- Испытание стадии — доля знаний (`knowledge.trialPercent`, по стадиям, 60 %, число вниз — Батыр 15.12, 20:37), `StageTrial.required`.
+- Испытание стадии — доля знаний (`knowledge.trialPercent`, по стадиям: 80 / 50 / 60 / 60 / 60 %, число вниз — Батыр 20.12), `StageTrial.required`.
 - Близость с Живой (`zhiva/ZhivaCloseness`, attachment `vivacore:zhiva_bond`, конфиг `zhivaBond.*`, задача 19): очки
   за каждое новое знание (`Learning.learn`), уровни по порогам. Уровень даёт предупреждения об отложенных ивентах
   (`/viva event delay <минуты> <тип> [параметры]` — запуск хранится в `EventData.pending` и выполняется командой
   `viva event start …`), подарок раз в игровой день (таблицы `data/vivacore/loot_table/zhiva/gift_<уровень>`), монеты
   Numismatics за знания (дневной лимит). Имплант вынут (REMOVED) — ни слова, ни подарков, ни монет; очки копятся.
   Команды `/viva zhiva bond <игрок> [set <очки>|gift]`, `/viva zhiva look old|new` (любой игрок).
+  Число нового уровня — над хотбаром, слова свои у каждого (`vivacore.zhiva.bond.level_up.<уровень>`).
+- Жива с первой минуты (`zhiva/ZhivaStory`, attachment `vivacore:zhiva_memory`, конфиг `zhivaStory.*`): первые реплики, стадии, конец ОРИОНа
+  и Нексуса — по разу на игрока, близость не нужна. Новая реплика — ключ в `next()` и в `docs/lore/new-texts.md`. После правды
+  (REVEALED) `ZhivaVoice.dialog` сам берёт ключ с `.after`, если он есть в lang. Пока открыт экран, окно реплик ждёт.
 - Окно реплик Живы (визуальная новелла): пакет `ZhivaNetwork.Dialog(повод, текст)`, клиент `client/ZhivaDialogHud`
   (сверху экрана, печать по буквам, не ловит ввод; клиентский конфиг `zhivaDialog.*`). Портреты
   `textures/gui/zhiva/<before|after>/<повод>.png` (сейчас заглушки `art/zhiva/make_portraits.py`), нет повода → neutral.
   С 19.12 все поводы и оба облика закрывает одна картинка Батыра `textures/gui/zhiva/all.png` (в git нет, готовит `art/zhiva/make_all.ps1`);
   убрать файл — вернутся портреты по поводам.
-  Сцена: `-PvivaDevAction=zhiva -PvivaDevShots=150,250,350`.
+  Сцена: `-PvivaDevAction=zhiva -PvivaDevShots=150,250,350,430` (430 — терминал импланта).
 - Магазин (`shop/`, задача 19, п. 5): `/viva shop place [<x y z> <сторона>] | remove | list` — ряд
   `numismatics:creative_vendor` (бесконечный запас). Товары — конфиг `shop.entries` (`sell|buy|предмет|штук|шпор|сделок в
   день`); раз в `shop.syncSeconds` Viva Core переписывает автоматам NBT (ключи Numismatics 1.1.0: `Filter`, `Mode` 0 = SELL /
@@ -301,7 +305,7 @@ OneDrive больше не рабочая). Рядом в OneDrive остали�
   следующем тике). VendorFlow в сборке нет. Numismatics читает `log4j2.configurationFile` через `URI.create` и падал на пути Windows с
   `\` (не на кириллице, как думали в задаче 19) — `build.gradle` (`configureEach`) передаёт тот же файл как `file:/…`.
   С jar Numismatics в `run/mods` тест `shopPlacesVendors` ставит настоящие автоматы, без него — проверяет «−1».
-- Вместимость Chromeware (`compat/CyberCapacity`, конфиг `cyberCapacity.*`): база = старт + знания × 0,3 + бонус стадии
+- Вместимость Chromeware (`compat/CyberCapacity`, конфиг `cyberCapacity.*`): база = старт + знания × 0,4 + бонус стадии
   через attachment Chromeware `CAPACITY_LIMIT` + `CAPACITY_CUSTOM_LIMIT`; бонус Create (5 × 68 задач) урезан до
   `createPercent`. Без миксина; расчёт — `docs/chromeware-balance.md`, раздел «Вместимость от знаний».
 - `runGameTestServer` и `runServer` работают с одной папкой `run/world` (тот же сид; площадки тестов ставятся в
@@ -386,6 +390,9 @@ OneDrive больше не рабочая). Рядом в OneDrive остали�
   и описать в отчёте, куда и почему вмешиваешься.
 - Не менять ничего вне репозитория без прямой просьбы. Временные файлы — только внутри репозитория, в папках из
   .gitignore (например `run/tmp-<задача>/`), не в корне диска и не рядом с репозиторием.
+- **Процессы:** закрывать только те, что запустил сам, — по запомненному PID. Окна игры и сервера Батыра не трогать никогда, даже если
+  они похожи на свои; мешают — написать Батыру (19.12 агент закрыл игру, в которой Батыр играл).
+- **Jar в инстанс кладёт только кодер**, собранный в `C:\dev\viva-core`: портретов жителей и Живы в других клонах нет.
 - Push: Батыр разрешил (задача 2) пушить в `main` после того, как build, runServer и runGameTestServer зелёные.
   Если что-то красное — не пушить, а описать в отчёте.
 

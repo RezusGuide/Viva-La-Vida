@@ -45,7 +45,13 @@ public final class ZhivaVoice {
         if (Zhiva.state(player) == ZhivaState.REMOVED) {
             return false;
         }
-        return speak(player, player.serverLevel().getGameTime(), occasion, key, args);
+        return speak(player, player.serverLevel().getGameTime(), occasion, voice(Zhiva.state(player), key), args);
+    }
+
+    /** После правды (REVEALED) голос другой: если в lang есть ключ с {@code .after} — он (docs/lore/new-texts.md, Б). */
+    static String voice(ZhivaState state, String key) {
+        String after = key + ".after";
+        return state == ZhivaState.REVEALED && net.minecraft.locale.Language.getInstance().has(after) ? after : key;
     }
 
     private static boolean speak(ServerPlayer player, long gameTime, String occasion, String key, Object... args) {

@@ -860,6 +860,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> KNOWLEDGE_TRIAL_PERCENT;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> KNOWLEDGE_AUTO_ADVANCE;
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_RECIPE_STAGES;
+    private static final ModConfigSpec.BooleanValue DESIGN_A_ONCE;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> KNOWLEDGE_NATURAL_ITEMS;
     public static final ModConfigSpec.IntValue KNOWLEDGE_RECIPE_STAGE_ITERATIONS;
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_INGREDIENT_CHECK;
@@ -1055,9 +1056,12 @@ public final class VivaConfig {
                         "Г1 (20.12): стадия 1 — 25 из 32, стадия 2 — 38 из 76: боссы и Незер не обязательны")
                 .defineList("trialPercent", java.util.List.of(80, 50, 60, 60, 60), () -> 60,
                         o -> o instanceof Integer n && n >= 1 && n <= 100);
+        DESIGN_A_ONCE = BUILDER
+                .comment("Служебное: конфиг уже перенесён под знания Г1, часть А (20.12). Не менять")
+                .define("designAOnce", false);
         KNOWLEDGE_AUTO_ADVANCE = BUILDER
                 .comment("Стадии, которые открывают следующую сами, без команды, как только пройден порог trialPercent",
-                        "(Батыр 16.12: стадия 1 — при 60 % знаний). У остальных стадий своё испытание")
+                        "(Батыр 16.12: стадия 1; с 20.12 порог 80 %). У остальных стадий своё испытание")
                 .defineList("autoAdvanceStages", java.util.List.of(1), () -> 1,
                         o -> o instanceof Integer n && n >= 1 && n <= 4);
         BUILDER.pop();
@@ -1078,11 +1082,21 @@ public final class VivaConfig {
     public static final ModConfigSpec.DoubleValue BLOODMOON_HEALTH, BLOODMOON_DAMAGE, BLOODMOON_SPEED;
     public static final ModConfigSpec.IntValue SPRING_DAYS, SPRING_RADIUS, SPRING_GROWTH_TRIES;
 
+    private static final ModConfigSpec.IntValue eventVillageMargin;
+    /** Объявлены до блока настроек — он их читает. Пороги под Г1, часть А (tools/knowledge/story.py, docs/knowledge/proposal.md «Сюжетные события»); OLD — задачи 23, для переноса. */
+    private static final List<String> STORY_TABLE_DEFAULT = List.of("1|50|fullmoon|fullmoon", "2|37|zombie|zombie,bloodmoon", "2|48|boss:yeti|boss",
+            "3|50|meteor|meteor,weather:rain", "3|60|marauders|marauders", "4|58|noticed|noticed", "4|62|outbreak|outbreak,weather:snow",
+            "4|68|army|", "5|0|nuke|nuke*0.2");
+    private static final List<String> STORY_TABLE_OLD = List.of("1|50|fullmoon|fullmoon", "2|30|zombie|zombie,bloodmoon", "2|70|boss:yeti|boss",
+            "3|40|meteor|meteor,weather:rain", "3|80|marauders|marauders", "4|20|noticed|noticed", "4|50|outbreak|outbreak,weather:snow",
+            "4|80|army|", "5|0|nuke|nuke*0.2");
+
     static {
         BUILDER.comment("Ивенты по командам: /viva admin event start | stop | list").push("events");
         EVENTS_COMMAND_PERMISSION = BUILDER.comment("Уровень прав для команд").defineInRange("commandPermission", 2, 0, 4);
         EVENTS_PAUSE_WHEN_EMPTY = BUILDER.comment("Таймеры стоят, пока на сервере нет ни одного игрока").define("pauseWhenEmpty", true);
         EVENTS_SLEEP_COUNTS = BUILDER.comment("Проспали ночь — таймеры идут вместе с солнцем. false — день всегда 20 минут игры").define("sleepCounts", true);
+        eventVillageMargin = BUILDER.comment("Рейды, мародёры и ракета не целятся в деревню фелинов и ближе стольких блоков к ней").defineInRange("villageMargin", 48, 0, 1000);
         EVENTS_BAR_INTERVAL = BUILDER.comment("Как часто обновлять плашки ивентов на экране игроков, тики").defineInRange("barInterval", 20, 1, 1200);
 
         BUILDER.comment("Зомби-апокалипсис").push("zombie");
@@ -1241,7 +1255,7 @@ public final class VivaConfig {
                 .defineInRange("thawDays", 3, 0, 30);
         BUILDER.pop();
 
-        BUILDER.comment("«Нападение землян»: рейд мародёров на базу игрока с земли и корабли Hostile Skies с воздуха").push("marauders");
+        BUILDER.comment("«Мародёры»: рейд мародёров на базу игрока с земли и корабли Hostile Skies с воздуха").push("marauders");
         marauderDays = BUILDER.comment("Сколько дней рейд ждёт и длится, потом мародёры уходят с награбленным").defineInRange("days", 2, 1, 365);
         marauderLevel = BUILDER.comment("Уровень наземного рейда по умолчанию (1–5), как у набега").defineInRange("level", 2, 1, 5);
         marauderShipCount = BUILDER.comment("Сколько кораблей прилетает (0 — только с земли)").defineInRange("shipCount", 3, 0, 8);
@@ -1260,16 +1274,7 @@ public final class VivaConfig {
         STORY_TABLE = BUILDER.comment("стадия|процент знаний стадии|первый раз|пул случайных через запятую (*вес, по умолчанию 1)",
                         "Виды: zombie, bloodmoon, fullmoon, meteor, outbreak, noticed, marauders, raid, spring, nuke, boss или boss:<id>,",
                         "weather:rain, weather:snow; army — включить армию ОРИОНа. 0 % — сразу при открытии стадии")
-                .defineListAllowEmpty("table", List.of(
-                        "1|50|fullmoon|fullmoon",
-                        "2|30|zombie|zombie,bloodmoon",
-                        "2|70|boss:yeti|boss",
-                        "3|40|meteor|meteor,weather:rain",
-                        "3|80|marauders|marauders",
-                        "4|20|noticed|noticed",
-                        "4|50|outbreak|outbreak,weather:snow",
-                        "4|80|army|",
-                        "5|0|nuke|nuke*0.2"), () -> "1|50|fullmoon|fullmoon", o -> o instanceof String);
+                .defineListAllowEmpty("table", STORY_TABLE_DEFAULT, () -> "1|50|fullmoon|fullmoon", o -> o instanceof String);
         storyWarn = BUILDER.comment("За сколько минут до начала Жива предупреждает близких ей игроков").defineInRange("warnMinutes", 10, 1, 600);
         storyChance = BUILDER.comment("Шанс случайного события на рассвете").defineInRange("chance", 0.25, 0.0, 1.0);
         storyGap = BUILDER.comment("Не меньше стольких игровых дней после прошлого события").defineInRange("gapDays", 3, 0, 1000);
@@ -1317,8 +1322,9 @@ public final class VivaConfig {
     static {
         BUILDER.comment("Общий проект стадии 4 «Пусковой комплекс»").push("project");
         projectEnabled = BUILDER.define("enabled", true);
-        PROJECT_MODE = BUILDER.comment("Что даёт «Пуск»: STAGE — открывает стадию 5; PART — открывает, когда пройден ещё и порог знаний стадии 4; NONE — ничего")
-                .defineEnum("mode", dev.rezus.vivacore.project.Project.Mode.STAGE);
+        PROJECT_MODE = BUILDER.comment("Что даёт «Пуск»: PART — открывает стадию 5, когда пройден ещё и порог знаний стадии 4 (решение Батыра 20.12);",
+                        "STAGE — открывает сразу, знания не важны; NONE — ничего")
+                .defineEnum("mode", dev.rezus.vivacore.project.Project.Mode.PART);
         PROJECT_NEEDS = BUILDER.comment("фаза|предмет или #тег|сколько. Порядок фаз — по первой строке. Названия — lang vivacore.project.phase.<фаза>.",
                         "Закрытое на стадии 4 покажет /viva admin project status")
                 .defineListAllowEmpty("needs", List.of(
@@ -1362,6 +1368,7 @@ public final class VivaConfig {
 
     public static boolean villageRespawn() { return c(villageRespawn); }
     public static boolean villageProtect() { return c(villageProtect); }
+    public static int eventVillageMargin() { return i(eventVillageMargin); }
     public static int villageRadius() { return i(villageRadius); }
     public static int villageLeadMinutes() { return i(villageLeadMinutes); }
     public static int villageMagicOrders() { return i(VILLAGE_MAGIC_ORDERS); }
@@ -1521,6 +1528,29 @@ public final class VivaConfig {
         BUILDER.pop();
     }
 
+    // --- zhivaStory: реплики Живы с первой минуты (docs/lore/new-texts.md, А) ---
+    private static final ModConfigSpec.IntValue zhivaGapSeconds, zhivaNameMinutes, zhivaFriendRadius, zhivaBackDays, zhivaWorkHours, zhivaQuietDays, zhivaHomeRadius;
+
+    static {
+        BUILDER.comment("Жива говорит с первой минуты: первые реплики и стадии — по разу на игрока, остальное иногда").push("zhivaStory");
+        zhivaGapSeconds = BUILDER.comment("Пауза после такой реплики до следующей, секунды").defineInRange("gapSeconds", 30, 0, 3600);
+        zhivaNameMinutes = BUILDER.comment("Через сколько минут игры Жива называет своё имя").defineInRange("nameMinutes", 10, 0, 10000);
+        zhivaFriendRadius = BUILDER.comment("Другой игрок ближе стольких блоков — «рядом»").defineInRange("friendRadius", 16, 1, 256);
+        zhivaBackDays = BUILDER.comment("«Тебя не было»: после стольких настоящих суток без входа").defineInRange("backDays", 3, 1, 1000);
+        zhivaWorkHours = BUILDER.comment("«Ты давно на ногах»: после стольких часов игры без сна и еды").defineInRange("workHours", 2, 1, 1000);
+        zhivaQuietDays = BUILDER.comment("«Послушай, как тихо»: вечером у своей кровати, не чаще раза в столько игровых дней").defineInRange("quietDays", 4, 1, 1000);
+        zhivaHomeRadius = BUILDER.comment("Ближе стольких блоков к своей кровати игрок «дома»").defineInRange("homeRadius", 24, 1, 256);
+        BUILDER.pop();
+    }
+
+    public static int zhivaGapSeconds() { return i(zhivaGapSeconds); }
+    public static int zhivaNameMinutes() { return i(zhivaNameMinutes); }
+    public static int zhivaFriendRadius() { return i(zhivaFriendRadius); }
+    public static int zhivaBackDays() { return i(zhivaBackDays); }
+    public static int zhivaWorkHours() { return i(zhivaWorkHours); }
+    public static int zhivaQuietDays() { return i(zhivaQuietDays); }
+    public static int zhivaHomeRadius() { return i(zhivaHomeRadius); }
+
     // --- zhivaBond: близость с Живой (задача 19, п. 11) ---
     public static final ModConfigSpec.IntValue BOND_POINTS_PER_KNOWLEDGE, BOND_WARN_LEVEL, BOND_GIFT_LEVEL, BOND_GIFT_CHECK_SECONDS,
             BOND_COIN_LEVEL, BOND_COINS_PER_LEVEL, BOND_COIN_DAILY_CAP;
@@ -1530,7 +1560,7 @@ public final class VivaConfig {
     static {
         BUILDER.comment("Близость с Живой: растёт с каждым новым знанием. Пока имплант вынут — Жива молчит,",
                 "не дарит и не платит, но очки копятся").push("zhivaBond");
-        BOND_POINTS_PER_KNOWLEDGE = BUILDER.comment("Очков за каждое новое знание").defineInRange("pointsPerKnowledge", 1, 0, 1000);
+        BOND_POINTS_PER_KNOWLEDGE = BUILDER.comment("Очков за каждое новое знание").defineInRange("pointsPerKnowledge", 2, 0, 1000);
         BOND_LEVELS = BUILDER.comment("Сколько очков нужно для уровня 1, 2, 3… (по возрастанию)")
                 .defineList("levels", java.util.List.of(5, 15, 35, 70, 120, 200), () -> 10, o -> o instanceof Integer i && i > 0);
         BOND_WARN_LEVEL = BUILDER.comment("С какого уровня Жива предупреждает о ивенте, запущенном с задержкой")
@@ -1914,6 +1944,18 @@ public final class VivaConfig {
         changed |= appendMissing(KNOWLEDGE_ITEM_STAGES, COIN_STAGES);
         // задача 24: Drawn Magic — стадия 2
         changed |= appendMissing(KNOWLEDGE_ITEM_STAGES, List.of("glyphcast=pervye_shagi"));
+        if (!DESIGN_A_ONCE.get()) {
+            // один раз (20.12): числа под знания Г1, часть А, и «Пуск» вместе со знаниями. Каждое — только если в файле прежнее
+            // значение по умолчанию; вернут его руками после переноса — останется
+            changed = true;
+            DESIGN_A_ONCE.set(true);
+            if (List.of(60, 60, 60, 60, 60).equals(List.copyOf(KNOWLEDGE_TRIAL_PERCENT.get()))) KNOWLEDGE_TRIAL_PERCENT.set(KNOWLEDGE_TRIAL_PERCENT.getDefault());
+            if (CYBER_KNOWLEDGE_TENTHS.get() == 3) CYBER_KNOWLEDGE_TENTHS.set(CYBER_KNOWLEDGE_TENTHS.getDefault());
+            if (BOND_POINTS_PER_KNOWLEDGE.get() == 1) BOND_POINTS_PER_KNOWLEDGE.set(BOND_POINTS_PER_KNOWLEDGE.getDefault());
+            if (STORY_TABLE_OLD.equals(List.copyOf(STORY_TABLE.get()))) STORY_TABLE.set(STORY_TABLE_DEFAULT);
+            if (PROJECT_MODE.get() == dev.rezus.vivacore.project.Project.Mode.STAGE) PROJECT_MODE.set(PROJECT_MODE.getDefault());
+            appendMissing(KNOWLEDGE_ITEM_STAGES, List.of("ntgl=ponimanie"));
+        }
         if (!KNOWLEDGE_NATURAL_ITEMS.get().contains(MODS_22_5_NATURAL.get(0))) {
             List<String> shots = new java.util.ArrayList<>(SHIELD_HOSTILE_PROJECTILES.get());
             for (String i : IAF_CHARGES) if (!shots.contains(i)) shots.add(i);
@@ -1925,7 +1967,7 @@ public final class VivaConfig {
         }
         List<? extends String> bosses = BOSS_TYPES.get();
         if (bosses.stream().noneMatch(s -> s.startsWith("yeti="))) {
-            // один раз (метка — yeti): Bosses'Rise и пропущенные старыми конфигами Мейсса и вертолёт
+            // один раз (метка — yeti): Bosses'Rise и пропущенные старыми конфигами Джауза и вертолёт
             List<String> next = new java.util.ArrayList<>(bosses);
             for (String line : java.util.stream.Stream.concat(java.util.stream.Stream.of("mech_titan=vivacore:mech_titan|1",
                     "gunship=vivacore:gunship|1"), BOSSES_RISE.stream()).toList()) {
@@ -1949,6 +1991,11 @@ public final class VivaConfig {
     /** Для теста: как будто конфиг ещё не переносили. */
     public static void wheelsMigrationForTests(boolean done) {
         WHEELS_OFF_ONCE.set(done);
+    }
+
+    /** То же для переноса под знания Г1, часть А. */
+    public static void designMigrationForTests(boolean done) {
+        DESIGN_A_ONCE.set(done);
     }
 
     /** Загрузка серверного конфига — перенос старых значений. */

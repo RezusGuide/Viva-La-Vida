@@ -74,7 +74,7 @@ final class TabletDevScene {
             });
             case 130 -> {
                 view(mc, 1280, 720, 4); // Minecraft сам уменьшит до 3: меньше 320×240 экран не бывает
-                screen(mc, s -> s.devSelect("shield"));
+                screen(mc, s -> s.devSelect("iron_armor"));
             }
             case 160 -> {
                 view(mc, 1280, 720, 2);

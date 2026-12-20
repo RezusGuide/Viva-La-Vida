@@ -292,6 +292,39 @@ public final class EventGameTests {
         h.succeed();
     }
 
+    /** Деревня фелинов — никогда не цель (Батыр 20.12): кровать в микро-домике → база или игрок вне деревни; всё в деревне → пропуск. */
+    @GameTest(template = "empty", batch = "events_raid_village")
+    public static void villageIsNeverTarget(GameTestHelper h) {
+        MinecraftServer server = clean(h);
+        ServerPlayer p = TestPlayers.player(h);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        var profile = p.getGameProfile();
+        BlockPos hut = p.blockPosition(), out = hut.offset(400, 0, 0);
+        dev.rezus.vivacore.village.VillageTestBox.with(server, new net.minecraft.world.level.levelgen.structure.BoundingBox(
+                hut.getX() - 30, hut.getY() - 10, hut.getZ() - 30, hut.getX() + 30, hut.getY() + 20, hut.getZ() + 30), () -> {
+            p.setRespawnPosition(h.getLevel().dimension(), hut, 0, true, false);
+            h.assertTrue(RaidEvent.target(server, profile, p) == null, "кровать и игрок в деревне — цели нет");
+            GlobalPos there = GlobalPos.of(h.getLevel().dimension(), hut);
+            h.assertTrue(NukeEvent.start(server, "x", hut, 1).event() == null && RaidEvent.start(server, "x", there, 1, 1200).event() == null, "и вручную по деревне нельзя");
+            h.assertTrue(RaidEvent.village(server, GlobalPos.of(h.getLevel().dimension(), hut.offset(30 + VivaConfig.eventVillageMargin(), 0, 0))), "у края защиты — тоже деревня");
+            p.setPos(out.getX(), out.getY(), out.getZ());
+            h.assertTrue(RaidEvent.target(server, profile, p).pos().equals(p.blockPosition()), "кровать в микро-домике — удар по игроку вне деревни");
+            BlockPos bed = out.offset(50, 0, 50);
+            p.setRespawnPosition(h.getLevel().dimension(), bed, 0, true, false);
+            p.setPos(hut.getX(), hut.getY(), hut.getZ());
+            h.assertTrue(RaidEvent.target(server, profile, p).pos().equals(bed), "игрок в деревне, база снаружи — по базе");
+            HomeData homes = HomeData.get(server);
+            homes.approve(List.of(p.getUUID()), 2, there);
+            h.assertTrue(RaidEvent.target(server, profile, p).pos().equals(bed), "дом в деревне не считается");
+            homes.remove(p.getUUID());
+        });
+        var c = new net.minecraft.world.level.ChunkPos(5, 5);
+        h.assertTrue(dev.rezus.vivacore.compat.FtbChunksCompat.densest(List.of(new net.minecraft.world.level.ChunkPos(-90, 0), new net.minecraft.world.level.ChunkPos(4, 5), c,
+                new net.minecraft.world.level.ChunkPos(7, 5), new net.minecraft.world.level.ChunkPos(8, 5))).equals(c)
+                && dev.rezus.vivacore.compat.FtbChunksCompat.densest(List.of()) == null, "чанки FTB: середина базы, а не одинокий чанк");
+        h.succeed();
+    }
+
     /** Настоящий рейд вдали от деревень: волна пришла, разбойники перебиты — победа. */
     @GameTest(template = "empty", batch = "events_raid_win", timeoutTicks = 1600, skyAccess = true)
     public static void raidOnBaseWithoutVillage(GameTestHelper h) {

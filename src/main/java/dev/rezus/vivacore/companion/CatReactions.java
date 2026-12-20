@@ -7,7 +7,9 @@ import dev.rezus.vivacore.compat.BoryaBridge;
 import dev.rezus.vivacore.events.EventKind;
 import dev.rezus.vivacore.events.EventLogic;
 import dev.rezus.vivacore.knowledge.Knowledge;
+import dev.rezus.vivacore.orion.Orion;
 import dev.rezus.vivacore.stage.ServerStage;
+import dev.rezus.vivacore.structures.Structures;
 import dev.rezus.vivacore.zhiva.Zhiva;
 import dev.rezus.vivacore.zhiva.ZhivaData;
 import dev.rezus.vivacore.zhiva.ZhivaState;
@@ -51,6 +53,7 @@ public final class CatReactions {
             Map.entry("event.nuke", 2), Map.entry("event.outbreak", 2), Map.entry("event.noticed", 2), Map.entry("event.meteor", 2),
             Map.entry("event.fullmoon", 2), Map.entry("event.weather", 2), Map.entry("event.marauders", 2),
             Map.entry("village.lead", 3), Map.entry("village.arrive", 3), Map.entry("village.elder", 3),
+            Map.entry("orion_cancelled", 2), Map.entry("nexus_destroyed", 1),
             Map.entry("project.phase", 4), Map.entry("project.start", 2),
             Map.entry("event.won", 3), Map.entry("event.over", 2));
 
@@ -62,6 +65,8 @@ public final class CatReactions {
     private static final Map<UUID, Long> SPOKE = new HashMap<>();
     private static final RandomSource RANDOM = RandomSource.create();
     private static int lastStage;
+    /** Программа ОРИОНа отменена; Нексус уничтожен — при прошлой проверке; null — ещё не смотрели. */
+    private static Boolean lastCancelled, lastNexus;
     private static Boolean present;
 
     static boolean enabled() {
@@ -76,8 +81,14 @@ public final class CatReactions {
         int stage = ServerStage.get(server);
         boolean stageUp = lastStage != 0 && stage > lastStage;
         lastStage = stage;
+        boolean cancelled = Orion.isProgramCancelled(server), nexus = Structures.nexusDestroyed(server);
+        boolean silence = cancelled && Boolean.FALSE.equals(lastCancelled), clean = nexus && Boolean.FALSE.equals(lastNexus);
+        lastCancelled = cancelled;
+        lastNexus = nexus;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (stageUp) react(p, "stage." + stage, true);
+            if (silence) react(p, "orion_cancelled", true);
+            if (clean) react(p, "nexus_destroyed", true);
             Snapshot now = snapshot(p);
             Snapshot was = LAST.put(p.getUUID(), now);
             if (was != null) compare(p, was, now);
@@ -170,5 +181,6 @@ public final class CatReactions {
         LAST.clear();
         SPOKE.clear();
         lastStage = 0;
+        lastCancelled = lastNexus = null;
     }
 }

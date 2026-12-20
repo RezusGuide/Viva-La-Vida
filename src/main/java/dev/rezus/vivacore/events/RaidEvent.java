@@ -2,9 +2,11 @@ package dev.rezus.vivacore.events;
 
 import com.mojang.authlib.GameProfile;
 import dev.rezus.vivacore.VivaConfig;
+import dev.rezus.vivacore.compat.FtbChunksCompat;
 import dev.rezus.vivacore.home.HomeData;
 import dev.rezus.vivacore.mixin.RaidAccessor;
 import dev.rezus.vivacore.mixin.RaidsAccessor;
+import dev.rezus.vivacore.village.Village;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -22,7 +24,10 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.entity.raid.Raids;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
  * Рейд разбойников на базу игрока: настоящий ванильный {@link Raid} у дома. Ваниль считает рейд вне деревни
@@ -37,7 +42,10 @@ public class RaidEvent extends EventLogic {
     /** Больше волн таблицы ванили (RaiderType) не знают. */
     private static final int MAX_WAVES = 7;
 
-    /** Куда идёт рейд: дом (модуль home) → точка возрождения → где игрок сейчас. null — игрок не в сети и дома нет. */
+    /**
+     * Куда идут рейд и ракета: база игрока — дом (модуль home) → чанки FTB → кровать, иначе где он сейчас. Деревня фелинов и
+     * events.villageMargin блоков вокруг неё — никогда (Батыр 20.12). null — вне деревни места нет: событие для него пропускают.
+     */
     @Nullable
     static GlobalPos target(MinecraftServer server, GameProfile profile) {
         ServerPlayer online = server.getPlayerList().getPlayer(profile.getId());
@@ -47,10 +55,24 @@ public class RaidEvent extends EventLogic {
     @Nullable
     static GlobalPos target(MinecraftServer server, GameProfile profile, @Nullable ServerPlayer online) {
         GlobalPos home = HomeData.get(server).homeOf(profile.getId()).map(HomeData.Home::pos).orElse(null);
-        if (home != null) return home;
+        if (home != null && !village(server, home)) return home;
+        ChunkPos base = FtbChunksCompat.base(profile.getId(), c -> !village(server, GlobalPos.of(Level.OVERWORLD, c.getMiddleBlockPosition(0))));
+        if (base != null) {
+            BlockPos mid = base.getMiddleBlockPosition(0);
+            server.overworld().getChunk(base.x, base.z); // высота известна только у загруженного чанка
+            return GlobalPos.of(Level.OVERWORLD, server.overworld().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, mid));
+        }
         if (online == null) return null;
-        if (online.getRespawnPosition() != null) return GlobalPos.of(online.getRespawnDimension(), online.getRespawnPosition());
-        return GlobalPos.of(online.level().dimension(), online.blockPosition());
+        if (online.getRespawnPosition() != null) {
+            GlobalPos bed = GlobalPos.of(online.getRespawnDimension(), online.getRespawnPosition());
+            if (!village(server, bed)) return bed;
+        }
+        GlobalPos here = GlobalPos.of(online.level().dimension(), online.blockPosition());
+        return village(server, here) ? null : here;
+    }
+
+    static boolean village(MinecraftServer server, GlobalPos at) {
+        return Village.near(server, at, VivaConfig.eventVillageMargin());
     }
 
     static EventManager.Started start(MinecraftServer server, String playerName, GlobalPos target, int level, int ticks) {
@@ -61,6 +83,7 @@ public class RaidEvent extends EventLogic {
     static EventManager.Started startRaid(MinecraftServer server, EventKind kind, String playerName, GlobalPos target, int level, int ticks) {
         ServerLevel world = server.getLevel(target.dimension());
         if (world == null || !world.dimensionType().hasRaids()) return fail("vivacore.event.raid.error.dimension");
+        if (village(server, target)) return fail("vivacore.event.error.village");
         if (world.getDifficulty() == Difficulty.PEACEFUL) return fail("vivacore.event.error.peaceful");
         if (world.getGameRules().getBoolean(GameRules.RULE_DISABLE_RAIDS)) return fail("vivacore.event.raid.error.gamerule");
         if (world.getRaidAt(target.pos()) != null) return fail("vivacore.event.raid.error.nearby");

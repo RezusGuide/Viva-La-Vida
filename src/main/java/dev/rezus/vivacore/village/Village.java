@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -66,6 +67,15 @@ public final class Village {
         if (!VivaConfig.villageProtect()) return false;
         BoundingBox b = VillageData.get(server).box;
         return b != null && b.isInside(pos);
+    }
+
+    /** Место в деревне или ближе margin блоков к ней (по горизонтали): сюда рейды и ракеты не целятся, защита включена или нет. */
+    public static boolean near(MinecraftServer server, GlobalPos at, int margin) {
+        if (at.dimension() != Level.OVERWORLD) return false;
+        VillageData d = VillageData.get(server);
+        int x = at.pos().getX(), z = at.pos().getZ();
+        if (d.box != null && x >= d.box.minX() - margin && x <= d.box.maxX() + margin && z >= d.box.minZ() - margin && z <= d.box.maxZ() + margin) return true;
+        return d.point != null && Math.hypot(x - d.point.getX(), z - d.point.getZ()) <= VivaConfig.villageRadius() + margin;
     }
 
     // ---------------------------------------------------------------- возрождение
