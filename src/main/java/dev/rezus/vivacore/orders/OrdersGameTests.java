@@ -81,6 +81,26 @@ public final class OrdersGameTests {
         });
     }
 
+    /** Охота на машины: в набор — только пока армия ОРИОНа живая. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void machinesOnlyWithArmy(GameTestHelper h) {
+        with(h, 4, List.of("m|kill|4|vivacore:*|4|40", "z|kill|1|minecraft:zombie|6|8"), () -> {
+            MinecraftServer server = h.getLevel().getServer();
+            boolean was = VivaConfig.ARMY_ENABLED.get();
+            try {
+                for (boolean on : new boolean[] {false, true}) {
+                    VivaConfig.ARMY_ENABLED.set(on);
+                    Orders.testDay++;
+                    boolean hunt = Orders.today(server).stream().anyMatch(o -> o.id().equals("m"));
+                    h.assertTrue(hunt == dev.rezus.vivacore.army.Army.isActive(server), "армия включена: " + on + ", заказ на машины: " + hunt);
+                    h.assertTrue(Orders.today(server).stream().anyMatch(o -> o.id().equals("z")), "обычный заказ есть всегда");
+                }
+            } finally {
+                VivaConfig.ARMY_ENABLED.set(was);
+            }
+        });
+    }
+
     /** Принести: предметы забираются один раз, счёт и лимит монет — у игрока; новый день — снова. */
     @GameTest(template = "empty", batch = BATCH)
     public static void bringOncePerDay(GameTestHelper h) {

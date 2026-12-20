@@ -81,11 +81,11 @@ public final class ZhivaCloseness {
         if (words != null) ZhivaVoice.dialog(p, level >= VivaConfig.bondLevels().size() - 1 ? "warm" : "happy", words);
     }
 
-    /** Уровень 5 просит вспомнить её, когда узнаешь плохое, — после правды это уже поздно говорить. */
+    /** Слова уровня; после правды — свои ({@code .after}), если есть. Нет в lang — null. */
     @javax.annotation.Nullable
     static String levelWords(ZhivaState state, int level) {
         String key = "vivacore.zhiva.bond.level_up." + level;
-        return level == 5 && state == ZhivaState.REVEALED || !net.minecraft.locale.Language.getInstance().has(key) ? null : key;
+        return net.minecraft.locale.Language.getInstance().has(key) ? ZhivaVoice.voice(state, key) : null;
     }
 
     /** Монеты за знание с учётом дневного лимита. @return сколько выдано */

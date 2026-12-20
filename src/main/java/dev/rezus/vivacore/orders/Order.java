@@ -45,7 +45,8 @@ public record Order(String id, Type type, int stage, String target, int count, i
     boolean possible(MinecraftServer server) {
         return switch (type) {
             case BRING -> BuiltInRegistries.ITEM.stream().anyMatch(i -> wants(new ItemStack(i)));
-            case KILL -> BuiltInRegistries.ENTITY_TYPE.keySet().stream().anyMatch(this::matches);
+            // машины есть, только пока армия ОРИОНа живая: после отмены программы заказ не выполнить вовсе
+            case KILL -> !(target.startsWith("vivacore:") && !dev.rezus.vivacore.army.Army.isActive(server)) && BuiltInRegistries.ENTITY_TYPE.keySet().stream().anyMatch(this::matches);
             case DELIVER -> destination(server) != null;
         };
     }

@@ -860,7 +860,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> KNOWLEDGE_TRIAL_PERCENT;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> KNOWLEDGE_AUTO_ADVANCE;
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_RECIPE_STAGES;
-    private static final ModConfigSpec.BooleanValue DESIGN_A_ONCE;
+    private static final ModConfigSpec.BooleanValue DESIGN_A_ONCE, DESIGN_B_ONCE;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> KNOWLEDGE_NATURAL_ITEMS;
     public static final ModConfigSpec.IntValue KNOWLEDGE_RECIPE_STAGE_ITERATIONS;
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_INGREDIENT_CHECK;
@@ -1059,6 +1059,9 @@ public final class VivaConfig {
         DESIGN_A_ONCE = BUILDER
                 .comment("Служебное: конфиг уже перенесён под знания Г1, часть А (20.12). Не менять")
                 .define("designAOnce", false);
+        DESIGN_B_ONCE = BUILDER
+                .comment("Служебное: конфиг уже перенесён под знания Г2 и баланс 21.12. Не менять")
+                .define("designBOnce", false);
         KNOWLEDGE_AUTO_ADVANCE = BUILDER
                 .comment("Стадии, которые открывают следующую сами, без команды, как только пройден порог trialPercent",
                         "(Батыр 16.12: стадия 1; с 20.12 порог 80 %). У остальных стадий своё испытание")
@@ -1085,6 +1088,10 @@ public final class VivaConfig {
     private static final ModConfigSpec.IntValue eventVillageMargin;
     /** Объявлены до блока настроек — он их читает. Пороги под Г1, часть А (tools/knowledge/story.py, docs/knowledge/proposal.md «Сюжетные события»); OLD — задачи 23, для переноса. */
     private static final List<String> STORY_TABLE_DEFAULT = List.of("1|50|fullmoon|fullmoon", "2|37|zombie|zombie,bloodmoon", "2|48|boss:yeti|boss",
+            "3|50|meteor|meteor,weather:rain", "3|60|marauders|marauders", "4|40|noticed|noticed", "4|49|outbreak|outbreak,weather:snow",
+            "4|57|army|", "5|0|nuke|nuke*0.2");
+    /** Пороги стадии 4 с 20.12 по 21.12, до данных Г2. */
+    private static final List<String> STORY_TABLE_A = List.of("1|50|fullmoon|fullmoon", "2|37|zombie|zombie,bloodmoon", "2|48|boss:yeti|boss",
             "3|50|meteor|meteor,weather:rain", "3|60|marauders|marauders", "4|58|noticed|noticed", "4|62|outbreak|outbreak,weather:snow",
             "4|68|army|", "5|0|nuke|nuke*0.2");
     private static final List<String> STORY_TABLE_OLD = List.of("1|50|fullmoon|fullmoon", "2|30|zombie|zombie,bloodmoon", "2|70|boss:yeti|boss",
@@ -1328,10 +1335,11 @@ public final class VivaConfig {
         PROJECT_NEEDS = BUILDER.comment("фаза|предмет или #тег|сколько. Порядок фаз — по первой строке. Названия — lang vivacore.project.phase.<фаза>.",
                         "Закрытое на стадии 4 покажет /viva admin project status")
                 .defineListAllowEmpty("needs", List.of(
-                        "foundation|create:brass_casing|256", "foundation|create:andesite_alloy|1024", "foundation|#c:concretes|1024", "foundation|create:iron_sheet|512",
+                        "foundation|create:brass_casing|256", "foundation|create:andesite_alloy|512", "foundation|#c:concretes|1024", "foundation|create:iron_sheet|512",
+                        "foundation|create:sturdy_sheet|64",
                         "engine|iceandfire:fire_dragon_heart|1", "engine|iceandfire:ice_dragon_heart|1", "engine|iceandfire:lightning_dragon_heart|1",
-                        "engine|minecraft:blaze_rod|128", "engine|create:precision_mechanism|64",
-                        "navigation|create_radar:radar_bearing|2", "navigation|create_radar:radar_receiver_block|4", "navigation|create_radar:radar_dish_block|16",
+                        "engine|minecraft:blaze_rod|128", "engine|create:precision_mechanism|64", "engine|aeronautics:levitite|32",
+                        "navigation|create_radar:radar_bearing|2", "navigation|create_radar:radar_receiver_block|4", "navigation|create_radar:radar_dish_block|8",
                         "navigation|vivacore:combat_chip|16", "navigation|vivacore:servo|32", "navigation|create:brass_ingot|512",
                         "defense|vivacore:shield_medium|1", "defense|vivacore:interceptor_round|8", "defense|createbigcannons:he_shell|32",
                         "defense|createbigcannons:ap_shell|32"), () -> "foundation|minecraft:stone|64", o -> o instanceof String);
@@ -1360,7 +1368,7 @@ public final class VivaConfig {
         villageProtect = BUILDER.comment("Коробка деревни под защитой, как постройки (нужна и protection.enabled)").define("protect", true);
         villageRadius = BUILDER.comment("Ближе стольких блоков к точке игрок «дошёл до деревни»").defineInRange("radius", 24, 4, 256);
         villageLeadMinutes = BUILDER.comment("Сколько минут за один заход кот ведёт новичка к деревне; 0 — не ведёт, только метка").defineInRange("leadMinutes", 20, 0, 240);
-        VILLAGE_MAGIC_ORDERS = BUILDER.comment("После стольких сданных заказов деревни староста учит «Дружбе — это магия»").defineInRange("magicOrders", 10, 0, 10000);
+        VILLAGE_MAGIC_ORDERS = BUILDER.comment("После стольких сданных заказов деревни староста учит «Дружбе — это магия»").defineInRange("magicOrders", 16, 0, 10000);
         villageMagicStage = BUILDER.comment("…и не раньше этой стадии сервера").defineInRange("magicStage", 2, 1, 5);
         villageMagicTome = BUILDER.comment("Вместе со знанием дать книгу знаков").define("magicTome", true);
         BUILDER.pop();
@@ -1378,7 +1386,7 @@ public final class VivaConfig {
     // --- заказы деревни (задача 23, п. 4) ---
     private static final ModConfigSpec.BooleanValue ordersEnabled;
     private static final ModConfigSpec.IntValue ordersPerDay, ordersDeliverRadius;
-    private static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> ORDERS_DAILY_COINS;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> ORDERS_DAILY_COINS;
     /** Открыта для тестов. */
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> ORDERS_POOL;
 
@@ -1387,7 +1395,7 @@ public final class VivaConfig {
         ordersEnabled = BUILDER.define("enabled", true);
         ordersPerDay = BUILDER.comment("Заказов на игровой день (одни на всех)").defineInRange("perDay", 4, 1, 12);
         ORDERS_DAILY_COINS = BUILDER.comment("Шпор за заказы на игрока в день, по стадиям 1–5. Лимит кончился — заказ всё равно засчитан")
-                .defineListAllowEmpty("dailyCoins", List.of(24, 40, 64, 110, 160), () -> 24, o -> o instanceof Integer i && i >= 0);
+                .defineListAllowEmpty("dailyCoins", List.of(28, 48, 64, 110, 160), () -> 24, o -> o instanceof Integer i && i >= 0);
         ordersDeliverRadius = BUILDER.comment("Посылка сдаётся ближе стольких блоков к месту").defineInRange("deliverRadius", 24, 4, 512);
         ORDERS_POOL = BUILDER.comment("id|тип|стадия|цель|сколько|шпор. bring — предмет или #тег, kill — моб или мод:*, deliver — site:crash, site:lab,",
                         "point:<имя> (/viva admin board point set <имя>). Текст — lang vivacore.orders.<id> и .text; нет текста — видна только цель")
@@ -1407,8 +1415,8 @@ public final class VivaConfig {
                         "creepers|kill|2|minecraft:creeper|4|14",
                         "witches|kill|2|minecraft:witch|2|16",
                         "andesite|bring|3|create:andesite_alloy|32|20",
-                        "flour|bring|3|create:wheat_flour|16|20",
-                        "shafts|bring|3|create:shaft|32|18",
+                        "flour|bring|3|create:wheat_flour|32|20",
+                        "shafts|bring|3|create:shaft|64|18",
                         "endermen|kill|3|minecraft:enderman|5|22",
                         "pillagers|kill|3|minecraft:pillager|6|22",
                         "blanket|deliver|3|site:crash|1|16",
@@ -1562,7 +1570,7 @@ public final class VivaConfig {
                 "не дарит и не платит, но очки копятся").push("zhivaBond");
         BOND_POINTS_PER_KNOWLEDGE = BUILDER.comment("Очков за каждое новое знание").defineInRange("pointsPerKnowledge", 2, 0, 1000);
         BOND_LEVELS = BUILDER.comment("Сколько очков нужно для уровня 1, 2, 3… (по возрастанию)")
-                .defineList("levels", java.util.List.of(5, 15, 35, 70, 120, 200), () -> 10, o -> o instanceof Integer i && i > 0);
+                .defineList("levels", java.util.List.of(5, 20, 60, 140, 230, 330), () -> 10, o -> o instanceof Integer i && i > 0);
         BOND_WARN_LEVEL = BUILDER.comment("С какого уровня Жива предупреждает о ивенте, запущенном с задержкой")
                 .defineInRange("warnLevel", 1, 0, 100);
         BOND_GIFT_LEVEL = BUILDER.comment("С какого уровня Жива дарит подарок — не чаще раза в игровой день",
@@ -1599,6 +1607,9 @@ public final class VivaConfig {
                         "sell|minecraft:iron_ingot|16|12|4",
                         "sell|create:andesite_alloy|16|10|4",
                         "sell|minecraft:bread|16|4|4",
+                        "sell|create:brass_ingot|16|24|2",
+                        "sell|minecraft:ender_pearl|4|16|2",
+                        "sell|rubberworks:rubber|16|8|4",
                         "buy|minecraft:rotten_flesh|32|1|8",
                         "buy|minecraft:bone|32|2|8",
                         "buy|minecraft:wheat|32|2|8",
@@ -1621,10 +1632,10 @@ public final class VivaConfig {
                 "Конечности, компрессор хрома, навык и прочее Chromeware прибавляет сверху сам").push("cyberCapacity");
         CYBER_ENABLED = BUILDER.comment("Выкл — вместимостью снова управляет только Chromeware (starting_capacity)").define("enabled", true);
         CYBER_START = BUILDER.comment("Стартовая вместимость").defineInRange("start", 15, 0, 10000);
-        CYBER_KNOWLEDGE_TENTHS = BUILDER.comment("Десятых долей за каждое знание (4 = +0,4; 307 знаний → +122)")
+        CYBER_KNOWLEDGE_TENTHS = BUILDER.comment("Десятых долей за каждое знание (4 = +0,4; 280 знаний → +112)")
                 .defineInRange("knowledgeTenths", 4, 0, 1000);
         CYBER_STAGE_BONUS = BUILDER.comment("Бонус на стадиях 1, 2, 3, 4, 5 (не накопительно: значение для текущей стадии)")
-                .defineList("stageBonus", java.util.List.of(0, 5, 15, 30, 50), () -> 0, o -> o instanceof Integer i && i >= 0);
+                .defineList("stageBonus", java.util.List.of(0, 5, 15, 35, 55), () -> 0, o -> o instanceof Integer i && i >= 0);
         CYBER_CREATE_PERCENT = BUILDER.comment("Сколько процентов бонуса Chromeware за задачи Create оставить (68 задач × 5 = до 340)")
                 .defineInRange("createPercent", 20, 0, 100);
         CYBER_SYNC_SECONDS = BUILDER.comment("Как часто пересчитывать (кроме событий: новое знание, вход, достижение)")
@@ -1864,6 +1875,25 @@ public final class VivaConfig {
         return added;
     }
 
+    /** Заменить строку на новую, только если она точно прежняя. */
+    private static void swap(ModConfigSpec.ConfigValue<java.util.List<? extends String>> value, String old, String now) {
+        List<String> next = new java.util.ArrayList<>(value.get());
+        if (java.util.Collections.replaceAll(next, old, now)) value.set(next);
+    }
+
+    /** Дописать строку key + rest после последней строки с началом group. Группы нет (список переписан) или такая строка уже есть — не трогаем. */
+    private static void insert(ModConfigSpec.ConfigValue<java.util.List<? extends String>> value, String group, String key, String rest) {
+        List<String> next = new java.util.ArrayList<>(value.get());
+        int at = -1;
+        for (int n = 0; n < next.size(); n++) {
+            if (next.get(n).startsWith(key)) return;
+            if (next.get(n).startsWith(group)) at = n;
+        }
+        if (at < 0) return;
+        next.add(at + 1, key + rest);
+        value.set(next);
+    }
+
     private static boolean same(double a, double b) {
         return Math.abs(a - b) < 1e-9;
     }
@@ -1956,6 +1986,25 @@ public final class VivaConfig {
             if (PROJECT_MODE.get() == dev.rezus.vivacore.project.Project.Mode.STAGE) PROJECT_MODE.set(PROJECT_MODE.getDefault());
             appendMissing(KNOWLEDGE_ITEM_STAGES, List.of("ntgl=ponimanie"));
         }
+        if (!DESIGN_B_ONCE.get()) {
+            // один раз (21.12): пороги стадии 4 под Г2 и баланс, принятый Батыром. Списки — по строке: своя строка Батыра остаётся
+            changed = true;
+            DESIGN_B_ONCE.set(true);
+            if (STORY_TABLE_A.equals(List.copyOf(STORY_TABLE.get()))) STORY_TABLE.set(STORY_TABLE_DEFAULT);
+            if (List.of(0, 5, 15, 30, 50).equals(List.copyOf(CYBER_STAGE_BONUS.get()))) CYBER_STAGE_BONUS.set(CYBER_STAGE_BONUS.getDefault());
+            if (List.of(5, 15, 35, 70, 120, 200).equals(List.copyOf(BOND_LEVELS.get()))) BOND_LEVELS.set(BOND_LEVELS.getDefault());
+            if (List.of(24, 40, 64, 110, 160).equals(List.copyOf(ORDERS_DAILY_COINS.get()))) ORDERS_DAILY_COINS.set(ORDERS_DAILY_COINS.getDefault());
+            if (VILLAGE_MAGIC_ORDERS.get() == 10) VILLAGE_MAGIC_ORDERS.set(VILLAGE_MAGIC_ORDERS.getDefault());
+            swap(ORDERS_POOL, "flour|bring|3|create:wheat_flour|16|20", "flour|bring|3|create:wheat_flour|32|20");
+            swap(ORDERS_POOL, "shafts|bring|3|create:shaft|32|18", "shafts|bring|3|create:shaft|64|18");
+            swap(PROJECT_NEEDS, "foundation|create:andesite_alloy|1024", "foundation|create:andesite_alloy|512");
+            swap(PROJECT_NEEDS, "navigation|create_radar:radar_dish_block|16", "navigation|create_radar:radar_dish_block|8");
+            insert(PROJECT_NEEDS, "foundation|", "foundation|create:sturdy_sheet|", "64");
+            insert(PROJECT_NEEDS, "engine|", "engine|aeronautics:levitite|", "32");
+            insert(SHOP_ENTRIES, "sell|", "sell|create:brass_ingot|", "16|24|2");
+            insert(SHOP_ENTRIES, "sell|", "sell|minecraft:ender_pearl|", "4|16|2");
+            insert(SHOP_ENTRIES, "sell|", "sell|rubberworks:rubber|", "16|8|4");
+        }
         if (!KNOWLEDGE_NATURAL_ITEMS.get().contains(MODS_22_5_NATURAL.get(0))) {
             List<String> shots = new java.util.ArrayList<>(SHIELD_HOSTILE_PROJECTILES.get());
             for (String i : IAF_CHARGES) if (!shots.contains(i)) shots.add(i);
@@ -1996,6 +2045,11 @@ public final class VivaConfig {
     /** То же для переноса под знания Г1, часть А. */
     public static void designMigrationForTests(boolean done) {
         DESIGN_A_ONCE.set(done);
+    }
+
+    /** То же для переноса под Г2 и баланс 21.12. */
+    public static void designBMigrationForTests(boolean done) {
+        DESIGN_B_ONCE.set(done);
     }
 
     /** Загрузка серверного конфига — перенос старых значений. */

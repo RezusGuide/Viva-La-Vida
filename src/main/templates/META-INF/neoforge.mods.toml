@@ -58,6 +58,14 @@ config="${mod_id}.mixins.json"
     ordering="AFTER"
     side="BOTH"
 
+# Рецепт cnbridge:dimensional_drive (у мода он просит несуществующий предмет) и тег dndecor — тоже поверх данных модов
+[[dependencies.${mod_id}]]
+    modId="cnbridge"
+    type="optional"
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"
+
 [[dependencies.${mod_id}]]
     modId="chromeware"
     type="optional"

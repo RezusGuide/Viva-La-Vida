@@ -1681,5 +1681,6 @@
   "vivacore.knowledge.northstar_planets.hint": "Камень под ногами серый и лёгкий. Что в нём?",
   "vivacore.knowledge.cnbridge": "Корабль за край неба",
   "vivacore.knowledge.cnbridge.text": "Привод переносит за край неба весь корабль, с палубой, печкой и теми, кто на борту. Гироскоп держит его ровно.",
-  "vivacore.knowledge.cnbridge.hint": "Дирижабль упирается в потолок неба. А если пробить?"
+  "vivacore.knowledge.cnbridge.hint": "Дирижабль упирается в потолок неба. А если пробить?",
+  "vivacore.zhiva.bond.level_up.5.after": "Самое плохое обо мне ты уже знаешь. И всё равно отвечаешь, когда я говорю."
 }

@@ -694,6 +694,54 @@ public final class KnowledgeGameTests {
         h.succeed();
     }
 
+    /** Перенос под Г2 и баланс 21.12: прежние значения меняются, свои строки и числа Батыра остаются. Номера в «09 Тесты» нет. */
+    @GameTest(template = EMPTY, batch = "design_migration")
+    public static void oldConfigMovesToDesignB(GameTestHelper h) {
+        List<net.neoforged.neoforge.common.ModConfigSpec.ConfigValue<java.util.List<? extends String>>> lists =
+                List.of(VivaConfig.STORY_TABLE, VivaConfig.ORDERS_POOL, VivaConfig.PROJECT_NEEDS, VivaConfig.SHOP_ENTRIES);
+        List<java.util.List<? extends String>> was = new java.util.ArrayList<>();
+        lists.forEach(v -> was.add(v.get()));
+        var levels = VivaConfig.BOND_LEVELS.get();
+        var bonus = VivaConfig.CYBER_STAGE_BONUS.get();
+        var coins = VivaConfig.ORDERS_DAILY_COINS.get();
+        int magic = VivaConfig.VILLAGE_MAGIC_ORDERS.get();
+        try {
+            VivaConfig.designBMigrationForTests(false);
+            VivaConfig.BOND_LEVELS.set(List.of(5, 15, 35, 70, 120, 200));
+            VivaConfig.CYBER_STAGE_BONUS.set(List.of(0, 5, 15, 30, 50));
+            VivaConfig.ORDERS_DAILY_COINS.set(List.of(24, 40, 64, 110, 160));
+            VivaConfig.VILLAGE_MAGIC_ORDERS.set(10);
+            // как было в файле до 21.12
+            VivaConfig.STORY_TABLE.set(VivaConfig.STORY_TABLE.getDefault().stream().map(x -> x.replace("4|40|", "4|58|").replace("4|49|", "4|62|").replace("4|57|", "4|68|")).toList());
+            VivaConfig.ORDERS_POOL.set(VivaConfig.ORDERS_POOL.getDefault().stream().map(x -> x.replace("wheat_flour|32|", "wheat_flour|16|").replace("shaft|64|", "shaft|32|")).toList());
+            VivaConfig.PROJECT_NEEDS.set(VivaConfig.PROJECT_NEEDS.getDefault().stream().filter(x -> !x.contains("sturdy_sheet") && !x.contains("levitite"))
+                    .map(x -> x.replace("andesite_alloy|512", "andesite_alloy|1024").replace("dish_block|8", "dish_block|16")).toList());
+            VivaConfig.SHOP_ENTRIES.set(VivaConfig.SHOP_ENTRIES.getDefault().stream()
+                    .filter(x -> !x.contains("brass") && !x.contains("pearl") && !x.contains("rubber")).toList());
+            h.assertTrue(VivaConfig.migrateForTests(), "перенос сработал");
+            for (var v : lists) h.assertTrue(v.get().equals(v.getDefault()), v.getPath() + " — как по умолчанию: " + v.get());
+            h.assertTrue(VivaConfig.STORY_TABLE.get().contains("4|57|army|"), "порог армии");
+            h.assertTrue(VivaConfig.BOND_LEVELS.get().equals(List.of(5, 20, 60, 140, 230, 330)) && VivaConfig.CYBER_STAGE_BONUS.get().equals(List.of(0, 5, 15, 35, 55))
+                    && VivaConfig.ORDERS_DAILY_COINS.get().equals(List.of(28, 48, 64, 110, 160)) && VivaConfig.VILLAGE_MAGIC_ORDERS.get() == 16, "числа");
+            VivaConfig.designBMigrationForTests(false);
+            VivaConfig.VILLAGE_MAGIC_ORDERS.set(7);
+            VivaConfig.ORDERS_POOL.set(List.of("flour|bring|3|create:wheat_flour|20|20", "shafts|bring|3|create:shaft|32|18"));
+            VivaConfig.SHOP_ENTRIES.set(List.of("sell|create:brass_ingot|1|1|1", "buy|minecraft:bone|32|2|8"));
+            VivaConfig.migrateForTests();
+            h.assertTrue(VivaConfig.VILLAGE_MAGIC_ORDERS.get() == 7, "своё число осталось");
+            h.assertTrue(VivaConfig.ORDERS_POOL.get().equals(List.of("flour|bring|3|create:wheat_flour|20|20", "shafts|bring|3|create:shaft|64|18")), "своя строка осталась, прежняя — новая");
+            h.assertTrue(VivaConfig.SHOP_ENTRIES.get().stream().filter(x -> x.contains("brass")).toList().equals(List.of("sell|create:brass_ingot|1|1|1")), "второй латуни нет");
+        } finally {
+            VivaConfig.designBMigrationForTests(true);
+            for (int i = 0; i < lists.size(); i++) lists.get(i).set(was.get(i));
+            VivaConfig.BOND_LEVELS.set(levels);
+            VivaConfig.CYBER_STAGE_BONUS.set(bonus);
+            VivaConfig.ORDERS_DAILY_COINS.set(coins);
+            VivaConfig.VILLAGE_MAGIC_ORDERS.set(magic);
+        }
+        h.succeed();
+    }
+
     /** Стадия 1 открывает вторую сама, как пройден порог испытания (Батыр 16.12), без команды; стадия 2 — нет (у неё своё испытание). */
     @GameTest(template = EMPTY, batch = BATCH)
     public static void stageOneOpensItself(GameTestHelper h) {

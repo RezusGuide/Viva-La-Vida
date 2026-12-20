@@ -1681,5 +1681,6 @@
   "vivacore.knowledge.northstar_planets.hint": "The stone underfoot is grey and light. What is in it?",
   "vivacore.knowledge.cnbridge": "Ship Past the Sky",
   "vivacore.knowledge.cnbridge.text": "The drive carries the whole ship past the edge of the sky, with its deck, its furnace and everyone aboard. A gyroscope keeps it level.",
-  "vivacore.knowledge.cnbridge.hint": "The airship hits the ceiling of the sky. What if you break through?"
+  "vivacore.knowledge.cnbridge.hint": "The airship hits the ceiling of the sky. What if you break through?",
+  "vivacore.zhiva.bond.level_up.5.after": "You already know the worst about me. And still you answer when I speak."
 }

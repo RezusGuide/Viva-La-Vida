@@ -140,7 +140,7 @@ public final class ZhivaStoryGameTests {
         for (int i = 1; i <= VivaConfig.BOND_LEVELS.getDefault().size(); i++) {
             h.assertTrue(ZhivaCloseness.levelWords(ZhivaState.IMPLANTED, i) != null, "нет слов уровня " + i);
         }
-        h.assertTrue(ZhivaCloseness.levelWords(ZhivaState.REVEALED, 5) == null && ZhivaCloseness.levelWords(ZhivaState.IMPLANTED, 50) == null, "уровень 5 — только до правды");
+        h.assertTrue(ZhivaCloseness.levelWords(ZhivaState.REVEALED, 5).endsWith(".5.after") && ZhivaCloseness.levelWords(ZhivaState.IMPLANTED, 50) == null, "уровень 5 после правды — свои слова");
         ServerPlayer p = TestPlayers.player(h);
         p.setData(VivaRegistries.ZHIVA_BOND, ZhivaBond.DEFAULT.withPoints(1000));
         Zhiva.setState(p, ZhivaState.REVEALED);
