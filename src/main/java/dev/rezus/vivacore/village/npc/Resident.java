@@ -50,6 +50,20 @@ public final class Resident extends Cat {
         if (getNavigation() instanceof GroundPathNavigation nav) nav.setCanOpenDoors(true);
     }
 
+    /**
+     * Обычная наземная навигация при пересчёте пути (рядом открылась дверь) ищет путь к {@code createPath(BlockPos)}, а та поднимает цель, пока
+     * под ней «твёрдое»: из ямы под домом старосты цель уезжала на этаж выше, и он ходил по кругу. Здесь цель — ровно та клетка, что просили.
+     */
+    @Override
+    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
+        return new GroundPathNavigation(this, level) {
+            @Override
+            public net.minecraft.world.level.pathfinder.Path createPath(net.minecraft.core.BlockPos pos, int accuracy) {
+                return createPath(java.util.Set.of(pos), accuracy);
+            }
+        };
+    }
+
     Life life() {
         return life;
     }
@@ -123,6 +137,13 @@ public final class Resident extends Cat {
     }
 
     // ---------------------------------------------------------------- от кота остаётся только класс
+
+    /** Сиденье Create сажает всякого, кто на него наступил; житель в пути проходит мимо — садится он, только когда пришёл. */
+    @Override
+    public void setInSittingPose(boolean sit) {
+        if (sit && !seating && life != null && !life.there()) return;
+        super.setInSittingPose(sit);
+    }
 
     @Override
     protected void registerGoals() {

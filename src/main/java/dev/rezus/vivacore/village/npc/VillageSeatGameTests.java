@@ -1,6 +1,7 @@
 package dev.rezus.vivacore.village.npc;
 
 import dev.rezus.vivacore.VivaCore;
+import dev.rezus.vivacore.gametest.TestPlayers;
 import dev.rezus.vivacore.village.Reputation;
 import dev.rezus.vivacore.village.npc.VillageLifeGameTests.Town;
 import net.minecraft.core.BlockPos;
@@ -77,6 +78,21 @@ public final class VillageSeatGameTests {
         }).thenExecute(() -> {
             Resident r = t.first();
             h.assertTrue(r.life().stand().equals(h.absolutePos(stall.south())), "стоит не перед прилавком: " + h.relativePos(r.life().stand()));
+            BlockPos abs = h.absolutePos(stall); // всё перед прилавком занято — покупатель всё равно с юга, торговец — с севера
+            Spots.Spot behind = new Spots.Spot(abs.north(), abs, abs);
+            Spots.Spot crowd = Spots.atStall(t.level, behind, false, p -> true);
+            h.assertTrue(crowd.stand().getZ() > abs.getZ(), "в толпе покупатель за прилавком: " + h.relativePos(crowd.stand()));
+            Spots.Spot second = Spots.atStall(t.level, behind, false, p -> p.getZ() == abs.getZ() + 1);
+            h.assertTrue(second.stand().getZ() == abs.getZ() + 2, "второй ряд не найден: " + h.relativePos(second.stand()));
+            h.assertTrue(Spots.atStall(t.level, behind, true, p -> false).stand().equals(abs.north()), "торговец не за прилавком");
+            h.setBlock(stall.south(2).below(), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("minecraft:fletching_table")).defaultBlockState());
+            h.assertFalse(Spots.solid(t.level, h.absolutePos(stall.south(2).below())), "на столе можно стоять");
+            BlockPos inside = h.absolutePos(new BlockPos(3, 1, 3)); // пересчёт пути не поднимает цель над блоком (яма под домом старосты)
+            h.setBlock(new BlockPos(3, 1, 3), Blocks.STONE);
+            var path = r.getNavigation().createPath(inside, 0);
+            h.assertTrue(path == null || path.getTarget().equals(inside), "цель пути поднята: " + (path == null ? "-" : path.getTarget()));
+            r.setInSittingPose(true); // на месте садится как обычно
+            h.assertTrue(r.isInSittingPose(), "на месте не садится");
             t.done();
         });
     }
@@ -157,7 +173,10 @@ public final class VillageSeatGameTests {
         });
     }
 
-    /** Взял из сундука в доме — минус 5; из своего (положил и забрал то же) — ничего; в банке — минус 75 и десять дней не растёт. */
+    /**
+     * Взял из сундука в доме — минус 5; положил своё и забрал — ничего; в банке — минус 75 и десять дней не растёт. Считается взятое самим
+     * игроком: у двоих у одного сундука наказан только взявший; забрала воронка — никто; взял и вернул — ничего; выбросил из окна — кража.
+     */
     @GameTest(template = "empty", batch = "village_seat_theft", timeoutTicks = 600)
     public static void theftCostsReputation(GameTestHelper h) {
         Town t = new Town(h, 0, MEAL);
@@ -170,35 +189,59 @@ public final class VillageSeatGameTests {
         t.run("viva admin village building type bank bank");
         h.startSequence().thenIdle(2).thenExecute(() -> {
             ServerPlayer p = t.guest(new BlockPos(7, 1, 7));
-            Reputation.add(p, 60 - Reputation.get(p), "тест");
-            ChestBlockEntity hc = (ChestBlockEntity) h.getBlockEntity(house), bc = (ChestBlockEntity) h.getBlockEntity(bank);
-            hc.setItem(0, new ItemStack(Items.BREAD, 5));
-            bc.setItem(0, new ItemStack(Items.GOLD_INGOT, 8));
+            ServerPlayer other = TestPlayers.player(h, new BlockPos(7, 1, 8));
+            other.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            try {
+                Reputation.add(p, 60 - Reputation.get(p), "тест");
+                Reputation.add(other, 60 - Reputation.get(other), "тест");
+                ChestBlockEntity hc = (ChestBlockEntity) h.getBlockEntity(house), bc = (ChestBlockEntity) h.getBlockEntity(bank);
+                hc.setItem(0, new ItemStack(Items.BREAD, 5));
+                bc.setItem(0, new ItemStack(Items.GOLD_INGOT, 8));
 
-            ChestMenu m = ChestMenu.threeRows(1, p.getInventory(), hc); // положил свою и забрал её же — не кража
-            Theft.opened(p, h.absolutePos(house), m);
-            h.assertTrue(Theft.watching(p), "сундук дома не замечен");
-            hc.setItem(1, new ItemStack(Items.APPLE, 2));
-            hc.removeItem(1, 2);
-            h.assertTrue(Theft.closed(p, m) == 0 && Reputation.get(p) == 60, "ничего не взял, а наказан");
+                ChestMenu m = ChestMenu.threeRows(1, p.getInventory(), hc); // положил свою и забрал её же — не кража
+                p.getInventory().add(new ItemStack(Items.APPLE, 2));
+                Theft.opened(p, h.absolutePos(house), m);
+                h.assertTrue(Theft.watching(p), "сундук дома не замечен");
+                hc.setItem(1, p.getInventory().removeItem(p.getInventory().findSlotMatchingItem(new ItemStack(Items.APPLE)), 2));
+                p.getInventory().add(hc.removeItem(1, 2));
+                h.assertTrue(Theft.closed(p, m) == 0 && Reputation.get(p) == 60, "ничего не взял, а наказан");
 
-            m = ChestMenu.threeRows(2, p.getInventory(), hc);
-            Theft.opened(p, h.absolutePos(house), m);
-            hc.removeItem(0, 3);
-            h.assertTrue(Theft.closed(p, m) == 3 && Reputation.get(p) == 55, "кража в доме: " + Reputation.get(p));
+                m = ChestMenu.threeRows(2, p.getInventory(), hc); // взял и вернул — не кража
+                Theft.opened(p, h.absolutePos(house), m);
+                p.getInventory().add(hc.removeItem(0, 2));
+                hc.setItem(0, new ItemStack(Items.BREAD, 5));
+                p.getInventory().clearOrCountMatchingItems(s -> s.is(Items.BREAD), 2, p.inventoryMenu.getCraftSlots());
+                h.assertTrue(Theft.closed(p, m) == 0 && Reputation.get(p) == 60, "взял и вернул, а наказан: " + Reputation.get(p));
 
-            m = ChestMenu.threeRows(3, p.getInventory(), bc);
-            Theft.opened(p, h.absolutePos(bank), m);
-            bc.removeItem(0, 1);
-            Theft.closed(p, m);
-            h.assertTrue(Reputation.get(p) == 0 && Reputation.frozenDays(p.server, p.getUUID()) == 10, "кража в банке: " + Reputation.get(p) + ", дней " + Reputation.frozenDays(p.server, p.getUUID()));
-            Reputation.add(p, 10, "тест");
-            h.assertTrue(Reputation.get(p) == 0, "после банка репутация растёт");
+                m = ChestMenu.threeRows(3, other.getInventory(), hc); // двое у сундука, взял один — наказан один
+                ChestMenu om = ChestMenu.threeRows(4, p.getInventory(), hc);
+                Theft.opened(other, h.absolutePos(house), m);
+                Theft.opened(p, h.absolutePos(house), om);
+                other.getInventory().add(hc.removeItem(0, 3));
+                h.assertTrue(Theft.closed(p, om) == 0 && Reputation.get(p) == 60, "наказан за чужую кражу: " + Reputation.get(p));
+                h.assertTrue(Theft.closed(other, m) == 3 && Reputation.get(other) == 55, "кража в доме: " + Reputation.get(other));
 
-            p.setGameMode(net.minecraft.world.level.GameType.CREATIVE); // творческий — не кража
-            m = ChestMenu.threeRows(4, p.getInventory(), hc);
-            Theft.opened(p, h.absolutePos(house), m);
-            h.assertFalse(Theft.watching(p), "творческий режим считается кражей");
+                m = ChestMenu.threeRows(5, p.getInventory(), bc); // воронка вытянула — не кража
+                Theft.opened(p, h.absolutePos(bank), m);
+                bc.removeItem(0, 2);
+                h.assertTrue(Theft.closed(p, m) == 0 && Reputation.get(p) == 60, "наказан за воронку: " + Reputation.get(p));
+
+                m = ChestMenu.threeRows(6, p.getInventory(), bc); // выбросил из окна банка — кража
+                Theft.opened(p, h.absolutePos(bank), m);
+                Theft.tossed(p, bc.removeItem(0, 1));
+                h.assertTrue(Theft.closed(p, m) == 1, "выброс из окна не кража");
+                h.assertTrue(Reputation.get(p) == 0 && Reputation.frozenDays(p.server, p.getUUID()) == 10, "кража в банке: " + Reputation.get(p) + ", дней " + Reputation.frozenDays(p.server, p.getUUID()));
+                Reputation.add(p, 10, "тест");
+                h.assertTrue(Reputation.get(p) == 0, "после банка репутация растёт");
+
+                p.setGameMode(net.minecraft.world.level.GameType.CREATIVE); // творческий — не кража
+                m = ChestMenu.threeRows(7, p.getInventory(), hc);
+                Theft.opened(p, h.absolutePos(house), m);
+                h.assertFalse(Theft.watching(p), "творческий режим считается кражей");
+            } finally {
+                t.level.players().remove(other);
+                other.discard();
+            }
             t.done();
         });
     }

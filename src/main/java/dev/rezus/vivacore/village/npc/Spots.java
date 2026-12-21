@@ -278,26 +278,38 @@ final class Spots {
         return !shape.isEmpty() && shape.max(Direction.Axis.Y) >= 0.5 && shape.max(Direction.Axis.Y) <= 1 && below.getFluidState().isEmpty()
                 && Block.isFaceFull(shape.getFaceShape(Direction.DOWN), Direction.DOWN) && !below.hasBlockEntity() && !seat(below) // не на сундуке, бочке, прилавке, сиденье
                 && !below.is(BlockTags.CAMPFIRES) && !below.is(BlockTags.FENCES) && !below.is(BlockTags.WALLS) && !below.is(BlockTags.BEDS)
-                && !below.is(Blocks.FARMLAND) && !below.is(Blocks.MAGMA_BLOCK) && !below.is(Blocks.CACTUS);
+                && !below.is(Blocks.FARMLAND) && !below.is(Blocks.MAGMA_BLOCK) && !below.is(Blocks.CACTUS) && !furniture(below);
+    }
+
+    /** Стол или письменный стол из модов мебели бывают целым блоком: на них всё равно не встают. */
+    private static boolean furniture(BlockState s) {
+        String id = s.getBlock().builtInRegistryHolder().key().location().getPath();
+        return id.endsWith("table") || id.endsWith("desk") || id.contains("_table_") || id.contains("_desk_");
     }
 
     /**
      * У прилавка лавки есть лицо ({@code HORIZONTAL_FACING} — к покупателю): покупатель встаёт перед ним, торговец — за ним, глядя на прилавок.
-     * Клетки — прямо напротив, потом наискосок; занятые ({@code taken}) пропускаются. Не прилавок или встать негде — место как было.
+     * Клетки — прямо напротив, потом наискосок; покупателю — ещё ряд дальше. Занятые ({@code taken}) пропускаются; всё занято — покупатель всё
+     * равно встаёт перед прилавком, рядом с другим, а не за ним. Не прилавок или встать негде — место как было.
      */
     static Spot atStall(ServerLevel level, @Nullable Spot s, boolean behind, java.util.function.Predicate<BlockPos> taken) {
         if (s == null || s.block() == null) return s;
         BlockState st = level.getBlockState(s.block());
         if (!st.is(Stall.BLOCK.get()) || !st.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) return s;
         Direction face = st.getValue(BlockStateProperties.HORIZONTAL_FACING), side = behind ? face.getOpposite() : face;
-        BlockPos front = s.block().relative(side);
-        for (BlockPos c : new BlockPos[]{front, front.relative(face.getClockWise()), front.relative(face.getCounterClockWise())}) {
-            for (int dy : new int[]{0, -1, 1}) {
-                BlockPos p = c.above(dy);
-                if (level.isLoaded(p) && floor(level, p) && !PlayerHomes.inside(level, p) && !taken.test(p)) return new Spot(p, s.block(), s.block());
+        BlockPos crowded = null;
+        for (int row = 1; row <= (behind ? 1 : 2); row++) {
+            BlockPos front = s.block().relative(side, row);
+            for (BlockPos c : new BlockPos[]{front, front.relative(face.getClockWise()), front.relative(face.getCounterClockWise())}) {
+                for (int dy : new int[]{0, -1, 1}) {
+                    BlockPos p = c.above(dy);
+                    if (!level.isLoaded(p) || !floor(level, p) || PlayerHomes.inside(level, p)) continue;
+                    if (!taken.test(p)) return new Spot(p, s.block(), s.block());
+                    if (crowded == null) crowded = p;
+                }
             }
         }
-        return s;
+        return crowded != null && !behind ? new Spot(crowded, s.block(), s.block()) : s;
     }
 
     /** Сиденье Create: на него садятся ({@link SeatBlock#sitDown}). */
