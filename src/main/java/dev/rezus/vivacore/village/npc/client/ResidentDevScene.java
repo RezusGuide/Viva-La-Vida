@@ -1,6 +1,7 @@
 package dev.rezus.vivacore.village.npc.client;
 
 import dev.rezus.vivacore.VivaCore;
+import dev.rezus.vivacore.village.npc.Emotion;
 import dev.rezus.vivacore.village.npc.Resident;
 import dev.rezus.vivacore.village.npc.Residents;
 import java.util.List;
@@ -22,7 +23,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /**
  * Только для разработки: жители в ряд на площадке в небе. {@code runClient -PvivaQuickPlay=<мир> -PvivaDevAction=residents
- * -PvivaDevShots=120,170,220,270,320,370}: все спереди, четвёрки, все сзади, староста, все ночью. Снимки делает {@code DevScreenshots}.
+ * -PvivaDevShots=120,170,220,270,320,370,420,470}: все спереди, четвёрки, все сзади, староста, все ночью, чувства. Снимки делает {@code DevScreenshots}.
  */
 @EventBusSubscriber(modid = VivaCore.MOD_ID, value = Dist.CLIENT)
 final class ResidentDevScene {
@@ -56,6 +57,17 @@ final class ResidentDevScene {
                 server(mc, (level, p) -> level.setDayTime(16000));
                 look(mc, 0, 9.5, 0.2, 0, 6);
             }
+            case 380 -> server(mc, (level, p) -> { // чувства: у каждого своё, как у Бори — 0 обычный … 5 отдыхает
+                level.setDayTime(3000);
+                Emotion[] all = Emotion.values();
+                List<? extends Entity> row = level.getEntities((Entity) null, new AABB(-20, Y - 5, -20, 20, Y + 10, 20), x -> x instanceof Resident);
+                for (Entity one : row) {
+                    int i = (int) Math.floor((0.5 - one.getX()) / STEP + 3.5 + 0.5);
+                    ((Resident) one).feel(all[Math.floorMod(i, all.length)], 600);
+                }
+            });
+            case 390 -> look(mc, 0, 6.5, 0.2, 0, 6);
+            case 440 -> look(mc, -0.85, 3.0, 0.1, 0, 3);
             default -> { }
         }
     }

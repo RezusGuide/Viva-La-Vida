@@ -15,6 +15,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -197,7 +199,7 @@ final class Routes {
 
     private static byte look(ServerLevel level, BlockPos at) {
         byte c = KNOWN;
-        boolean door = door(level.getBlockState(at)) && door(level.getBlockState(at.above()));
+        boolean door = door(level.getBlockState(at)) && door(level.getBlockState(at.above())) || hatch(level, at);
         if (door) c |= DOOR;
         if (PlayerHomes.inside(level, at)) return c; // в дом игрока маршрут не ведёт
         if (door || Spots.free(level, at)) c |= OPEN;
@@ -206,6 +208,14 @@ final class Routes {
         if (Spots.solid(level, below) && !Marks.hole(level, at)) c |= FLOOR;
         if (Marks.road(level, below)) c |= ROAD;
         return c;
+    }
+
+    /** Люк вместо двери: деревянный, на уровне ног, закрытый верхний или откинутый; над ним свободно, под ним пол. Житель откроет. */
+    static boolean hatch(ServerLevel level, BlockPos at) {
+        BlockState s = level.getBlockState(at);
+        return s.getBlock() instanceof TrapDoorBlock && s.is(net.minecraft.tags.BlockTags.WOODEN_TRAPDOORS)
+                && (s.getValue(TrapDoorBlock.OPEN) || s.getValue(TrapDoorBlock.HALF) == Half.TOP)
+                && level.getBlockState(at.above()).getCollisionShape(level, at.above()).isEmpty() && Spots.solid(level, at.below());
     }
 
     private static boolean door(BlockState s) {

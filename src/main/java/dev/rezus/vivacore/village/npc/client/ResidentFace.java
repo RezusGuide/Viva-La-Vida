@@ -19,7 +19,8 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * Лицо: глаза (радужка красится цветом жителя), зрачки, нос, рот и розовое в ушах. Две картинки по 10×8 клеток на
- * выражение, рисует {@code art/village/residents/make_textures.py}. Моргает и спит — выражение {@code closed}.
+ * выражение, рисует {@code art/village/residents/make_textures.py}. Моргает и спит — выражение {@code closed}; чувство
+ * ({@link dev.rezus.vivacore.village.npc.Emotion}) на время меняет обычное лицо жителя.
  */
 final class ResidentFace extends RenderLayer<Resident, ResidentModel> {
     private static final List<String> FACES = List.of("normal", "grumpy", "sleepy", "happy", "closed");
@@ -56,7 +57,9 @@ final class ResidentFace extends RenderLayer<Resident, ResidentModel> {
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, Resident r, float limb, float limbAmount, float partial, float age, float yaw, float pitch) {
         if (r.isInvisible()) return;
-        String face = blinks(r, age) ? "closed" : FACES.contains(r.look().face()) ? r.look().face() : "normal";
+        String feel = r.emotion().face; // чувство важнее обычного лица; испуганный не моргает
+        String own = feel != null ? feel : FACES.contains(r.look().face()) ? r.look().face() : "normal";
+        String face = blinks(r, age) && r.emotion() != dev.rezus.vivacore.village.npc.Emotion.SCARED ? "closed" : own;
         pose.pushPose();
         getParentModel().head.translateAndRotate(pose);
         root.getChild(face).render(pose, buffers.getBuffer(RenderType.entityCutout(IRIS)), light, OverlayTexture.NO_OVERLAY, ResidentLook.color(r.look().iris(), 0xFFE8C25A));

@@ -14,7 +14,7 @@ import net.minecraft.sounds.SoundEvents;
 enum Deed {
     // распорядок
     EXERCISE(Pose.HOP, null, null, false, Place.SQUARE),
-    MEAL(Pose.SIT, "minecraft:cooked_cod", SoundEvents.GENERIC_EAT, false, Place.FIRE, Place.HOME),
+    MEAL(Pose.SIT, "minecraft:cooked_cod", SoundEvents.GENERIC_EAT, false, Place.SEAT, Place.FIRE, Place.HOME),
     SHOPPING(Pose.STAND, "minecraft:emerald", SoundEvents.VILLAGER_WORK_CARTOGRAPHER, true, Place.SHOP, Place.BOARD, Place.SQUARE),
     WALK(Pose.STAND, null, null, false, Place.PATH, Place.FLOWERS, Place.SQUARE),
     EVENING(Pose.SIT, "minecraft:lantern", SoundEvents.CAT_PURR, false, Place.HOME),
@@ -44,7 +44,8 @@ enum Deed {
     enum Pose { STAND, SIT, CROUCH, LIE, HOP }
 
     /** HOME — у своей кровати, OWN — место старосты, SQUARE — круг у точки деревни, остальное находит {@link Spots}. */
-    enum Place { HOME, BED, OWN, SQUARE, ANIMALS, PATH, FIRE, SHOP, BOARD, WATER, CROPS, FLOWERS, BOOKS, STORAGE }
+    /** SEAT — сиденье Create: сесть на него. */
+    enum Place { HOME, BED, OWN, SQUARE, ANIMALS, PATH, FIRE, SHOP, BOARD, WATER, CROPS, FLOWERS, BOOKS, STORAGE, SEAT }
 
     final Pose pose;
     @Nullable

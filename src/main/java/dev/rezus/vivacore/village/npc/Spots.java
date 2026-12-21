@@ -1,5 +1,6 @@
 package dev.rezus.vivacore.village.npc;
 
+import com.simibubi.create.content.contraptions.actors.seat.SeatBlock;
 import dev.rezus.vivacore.VivaConfig;
 import dev.rezus.vivacore.orders.OrderBoardBlock;
 import dev.rezus.vivacore.shop.Stall;
@@ -27,7 +28,12 @@ import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -129,6 +135,7 @@ final class Spots {
         if (s.isAir()) return null;
         if (s.getBlock() instanceof OrderBoardBlock) return Deed.Place.BOARD;
         if (s.is(Stall.BLOCK.get())) return Deed.Place.SHOP;
+        if (seat(s)) return Deed.Place.SEAT;
         if (s.is(BlockTags.CROPS)) return Deed.Place.CROPS;
         if (s.is(BlockTags.FLOWERS) && !s.is(BlockTags.LEAVES)) return Deed.Place.FLOWERS;
         if (s.is(Blocks.BOOKSHELF) || s.is(Blocks.CHISELED_BOOKSHELF) || s.is(Blocks.LECTERN)) return Deed.Place.BOOKS;
@@ -179,8 +186,9 @@ final class Spots {
         for (int i = 0; i < 6 && !list.isEmpty(); i++) {
             BlockPos at = list.get(random.nextInt(list.size()));
             if (!level.isLoaded(at) || kind(level.getBlockState(at)) != want || banned(level, at)) continue;
+            if (want == Deed.Place.SEAT && SeatBlock.isSeatOccupied(level, at)) continue;
             BlockPos stand = stand(level, at, random);
-            if (stand != null && Marks.inside(boxes, stand)) return new Spot(stand, at, at);
+            if (stand != null && Marks.inside(boxes, stand)) return new Spot(stand, want == Deed.Place.SEAT ? table(level, at) : at, at);
         }
         BlockPos best = null;
         for (int i = 0; i < 200; i++) {
@@ -192,9 +200,22 @@ final class Spots {
         return best == null ? null : new Spot(best, null, best);
     }
 
-    /** Место, откуда видно красивое: внутри отметки или вокруг неё, лицом к середине. */
+    /** Место, откуда видно красивое: скамейка в отметке — на неё, лицом вперёд; нет — рядом с отметкой или в ней, лицом к середине. */
     @Nullable
     Spot view(ServerLevel level, List<BoundingBox> boxes, RandomSource random) {
+        for (BoundingBox b : boxes) {
+            for (BlockPos c : BlockPos.betweenClosed(b.minX(), b.minY() - 1, b.minZ(), b.maxX(), b.maxY() + 1, b.maxZ())) {
+                if (!level.isLoaded(c) || !bench(level, c) || banned(level, c)) continue;
+                BlockPos seat = c.immutable();
+                Direction front = front(level, seat);
+                BlockPos stand = null;
+                for (int dy : new int[]{0, -1, 1}) { // встать перед скамейкой, потом — сбоку
+                    if (stand == null && floor(level, seat.relative(front).above(dy))) stand = seat.relative(front).above(dy);
+                }
+                if (stand == null) stand = stand(level, seat, random);
+                if (stand != null) return new Spot(stand, seat.relative(front, 4), seat);
+            }
+        }
         List<BoundingBox> around = boxes.stream().map(b -> new BoundingBox(b.minX() - 3, b.minY() - 1, b.minZ() - 3, b.maxX() + 3, b.maxY(), b.maxZ() + 3)).toList();
         BlockPos middle = boxes.getFirst().getCenter();
         for (int i = 0; i < 200; i++) {
@@ -233,8 +254,10 @@ final class Spots {
     @Nullable
     static BlockPos stand(ServerLevel level, BlockPos at, RandomSource random) {
         List<BlockPos> can = new ArrayList<>();
-        for (int d = 1; d <= 2 && can.isEmpty(); d++) {
-            for (int dx = -d; dx <= d; dx++) for (int dz = -d; dz <= d; dz++) for (int dy = -1; dy <= 1; dy++) {
+        // сперва на том же полу, что и вещь, потом ниже; выше (на мебели, на соседнем ящике) — только если иначе никак
+        for (int d = 1; d <= 2 && can.isEmpty(); d++) for (int dy : new int[]{0, -1, 1}) {
+            if (!can.isEmpty()) break;
+            for (int dx = -d; dx <= d; dx++) for (int dz = -d; dz <= d; dz++) {
                 if (Math.max(Math.abs(dx), Math.abs(dz)) != d) continue;
                 BlockPos p = at.offset(dx, dy, dz);
                 if (level.isLoaded(p) && floor(level, p) && !PlayerHomes.inside(level, p)) can.add(p);
@@ -252,9 +275,45 @@ final class Spots {
         BlockState below = level.getBlockState(at);
         VoxelShape shape = below.getCollisionShape(level, at);
         return !shape.isEmpty() && shape.max(Direction.Axis.Y) >= 0.5 && shape.max(Direction.Axis.Y) <= 1 && below.getFluidState().isEmpty()
-                && Block.isFaceFull(shape.getFaceShape(Direction.DOWN), Direction.DOWN)
+                && Block.isFaceFull(shape.getFaceShape(Direction.DOWN), Direction.DOWN) && !below.hasBlockEntity() && !seat(below) // не на сундуке, бочке, прилавке, сиденье
                 && !below.is(BlockTags.CAMPFIRES) && !below.is(BlockTags.FENCES) && !below.is(BlockTags.WALLS) && !below.is(BlockTags.BEDS)
                 && !below.is(Blocks.FARMLAND) && !below.is(Blocks.MAGMA_BLOCK) && !below.is(Blocks.CACTUS);
+    }
+
+    /** Сиденье Create: на него садятся ({@link SeatBlock#sitDown}). */
+    static boolean seat(BlockState s) {
+        return s.getBlock() instanceof SeatBlock;
+    }
+
+    /**
+     * Скамейка: здесь можно сидеть. Внизу — верхняя половинка (люк, плита, ступенька сверху: верх на уровне блока), здесь пусто или
+     * только откинутый люк-спинка, выше пусто.
+     */
+    static boolean bench(ServerLevel level, BlockPos c) {
+        BlockState under = level.getBlockState(c.below()), here = level.getBlockState(c);
+        boolean seat = under.getBlock() instanceof TrapDoorBlock && under.getValue(TrapDoorBlock.HALF) == Half.TOP && !under.getValue(TrapDoorBlock.OPEN)
+                || under.getBlock() instanceof SlabBlock && under.getValue(SlabBlock.TYPE) == SlabType.TOP
+                || under.getBlock() instanceof StairBlock && under.getValue(StairBlock.HALF) == Half.TOP;
+        boolean back = here.getCollisionShape(level, c).isEmpty() || here.getBlock() instanceof TrapDoorBlock && here.getValue(TrapDoorBlock.OPEN);
+        return seat && back && level.getBlockState(c.above()).getCollisionShape(level, c.above()).isEmpty();
+    }
+
+    /** Куда смотрит сидящий на скамейке: от спинки, иначе — туда, где у скамейки свободно. */
+    static Direction front(ServerLevel level, BlockPos c) {
+        BlockState here = level.getBlockState(c);
+        if (here.getBlock() instanceof TrapDoorBlock) return here.getValue(TrapDoorBlock.FACING);
+        for (Direction d : Direction.Plane.HORIZONTAL) if (floor(level, c.relative(d)) || floor(level, c.relative(d).below())) return d;
+        return Direction.NORTH;
+    }
+
+    /** Стол у сиденья (на что смотреть): соседний блок с твёрдым верхом, не сиденье и не стена; нет — само сиденье. */
+    private static BlockPos table(ServerLevel level, BlockPos seat) {
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            BlockPos p = seat.relative(d);
+            BlockState s = level.getBlockState(p);
+            if (!s.isAir() && !seat(s) && !s.isCollisionShapeFullBlock(level, p) && !s.getCollisionShape(level, p).isEmpty()) return p;
+        }
+        return seat;
     }
 
     static boolean free(ServerLevel level, BlockPos p) {

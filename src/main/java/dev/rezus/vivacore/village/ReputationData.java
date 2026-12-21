@@ -38,6 +38,8 @@ public final class ReputationData extends SavedData {
     final Map<UUID, Integer> fishCount = new HashMap<>();
     /** Падали до «Изгоя» и ещё не поднялись до reputation.magicRestore. */
     final Set<UUID> magicBlocked = new HashSet<>();
+    /** Кража из банка: до этого дня (не включая) репутация не растёт. */
+    final Map<UUID, Long> frozen = new HashMap<>();
     /** Здание → его коробки (несколько с одним именем — одно здание). */
     final Map<String, List<BoundingBox>> buildings = new LinkedHashMap<>();
     /** Здание → зачем оно и кто в нём живёт (Д1, часть 3.2, см. {@link Marks}). Нет записи — тип не задан. */
@@ -65,6 +67,7 @@ public final class ReputationData extends SavedData {
             putLong(p, "lightning", lightning.get(id));
             putLong(p, "visit", visit.get(id));
             putLong(p, "fishDay", fishDay.get(id));
+            putLong(p, "frozen", frozen.get(id));
             p.putInt("fish", fishCount.getOrDefault(id, 0));
             p.putBoolean("magicBlocked", magicBlocked.contains(id));
             players.add(p);
@@ -130,6 +133,7 @@ public final class ReputationData extends SavedData {
             if (p.contains("lightning")) d.lightning.put(id, p.getLong("lightning"));
             if (p.contains("visit")) d.visit.put(id, p.getLong("visit"));
             if (p.contains("fishDay")) d.fishDay.put(id, p.getLong("fishDay"));
+            if (p.contains("frozen")) d.frozen.put(id, p.getLong("frozen"));
             if (p.getInt("fish") > 0) d.fishCount.put(id, p.getInt("fish"));
             if (p.getBoolean("magicBlocked")) d.magicBlocked.add(id);
         }

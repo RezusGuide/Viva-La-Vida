@@ -45,6 +45,9 @@ public final class ResidentConfig {
     static final ModConfigSpec.IntValue KNOCK_WAIT = B.comment("Ждёт у двери столько секунд, потом уходит").defineInRange("knockWait", 25, 5, 300);
     static final ModConfigSpec.IntValue VISIT_MIN = B.comment("Сколько секунд самое меньшее сидит в гостях").defineInRange("visitMinSeconds", 60, 5, 600);
     static final ModConfigSpec.IntValue VISIT_MAX = B.comment("Сколько секунд самое большее сидит в гостях").defineInRange("visitMaxSeconds", 90, 5, 600);
+    static final ModConfigSpec.IntValue THEFT_HOUSE = B.comment("Минус репутации за сундук или бочку, обкраденные в доме, таверне или лавке деревни").defineInRange("theftHouse", 5, 0, 1000);
+    static final ModConfigSpec.IntValue THEFT_BANK = B.comment("Минус репутации за кражу из сундука банка").defineInRange("theftBank", 75, 0, 1000);
+    static final ModConfigSpec.IntValue THEFT_FREEZE = B.comment("После кражи из банка репутация не растёт столько игровых дней").defineInRange("theftFreezeDays", 10, 0, 365);
     static final ModConfigSpec SPEC = B.build();
 
     /** В тестах и до загрузки мира файла ещё нет — тогда значение по умолчанию. */

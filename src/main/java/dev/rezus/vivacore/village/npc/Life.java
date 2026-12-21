@@ -13,12 +13,13 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,6 +30,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.pathfinder.Path;
@@ -65,6 +67,14 @@ final class Life {
     @Nullable
     private List<BlockPos> route;
     private int at, end;
+    /** Сидит на сиденье Create или на скамейке; куда плавно повернуться; куда смотрит, пока стоит на месте, и до какого времени. */
+    private boolean seated;
+    private float turnTo = Float.NaN;
+    @Nullable
+    private Vec3 glance;
+    private long glanceUntil;
+    /** Люки, которые житель открыл по пути: закроет за собой. */
+    private final List<BlockPos> hatches = new ArrayList<>();
     /** Маршрут к близкому месту попросили, потому что напрямую не прошли. */
     private boolean closeAsk;
     /** Визит (часть 3.3): к кому, что сейчас — идёт, стучит, в гостях, уходит, — и когда это началось или кончится. */
@@ -105,6 +115,17 @@ final class Life {
     /** Вызывается каждый тик ИИ. */
     void tick() {
         if ((r.tickCount + r.getId()) % 20 == 0) second((ServerLevel) r.level());
+        if (!Float.isNaN(turnTo)) { // поворачивается не рывком, а за несколько тиков
+            float y = Mth.approachDegrees(r.getYRot(), turnTo, 14);
+            r.setYRot(y);
+            r.setYBodyRot(y);
+            if (Mth.degreesDifferenceAbs(y, turnTo) < 1) turnTo = Float.NaN;
+        }
+        if (glance != null && there && guest == null) {
+            if (r.level().getGameTime() < glanceUntil) r.getLookControl().setLookAt(glance.x, glance.y, glance.z, 6, 30);
+            else glance = null;
+        }
+        if ((r.tickCount & 3) == 0 && (!hatches.isEmpty() || route != null && !there)) hatches((ServerLevel) r.level());
         if (there && deed != null && !r.isSleeping()) act();
         if (route != null && !there && guest == null && end < route.size() - 1 && reached(route.get(end), 1.5)) { // следующий отрезок — на ходу, без остановки
             at = end;
@@ -124,6 +145,10 @@ final class Life {
         }
         guest = p;
         talkUntil = r.level().getGameTime() + TALKS;
+        if (p instanceof net.minecraft.server.level.ServerPlayer sp) { // знакомому рад, чужому удивляется, ворчун ворчит
+            int rep = dev.rezus.vivacore.village.Reputation.get(sp);
+            r.feel("grumbler".equals(r.who()) && r.getRandom().nextInt(3) == 0 ? Emotion.ANGRY : rep >= 45 ? Emotion.HAPPY : rep < 20 ? Emotion.SCARED : Emotion.NONE);
+        }
         r.getNavigation().stop();
     }
 
@@ -218,7 +243,16 @@ final class Life {
     }
 
     private void rise() {
-        if (r.isSleeping()) r.stopSleeping();
+        if (r.isSleeping()) {
+            r.stopSleeping();
+            if (deed == Deed.SLEEP || deed == Deed.NAP) r.feel(Emotion.TIRED); // проснулся — ещё сонный
+        }
+        if (seated) { // с сиденья — встать, со скамейки — шаг вперёд
+            seated = false;
+            if (r.isPassenger()) r.stopRiding();
+            else if (spot != null) r.teleportTo(spot.stand().getX() + 0.5, spot.stand().getY(), spot.stand().getZ() + 0.5);
+        }
+        glance = null;
         r.setPose(Pose.STANDING);
         r.setInSittingPose(false);
         r.getNavigation().stop();
@@ -416,9 +450,12 @@ final class Life {
         r.getNavigation().stop();
         if (deed.item != null) hold(deed.item);
         if (deed == Deed.SLEEP) hold(""); // с удочкой в лапах не спят
+        sit((ServerLevel) r.level());
         face();
+        if (deed == Deed.MEAL && r.getRandom().nextInt(2) == 0) r.feel(seated ? Emotion.REST : Emotion.HAPPY);
         switch (deed.pose) {
-            case SIT -> r.setInSittingPose(true);
+            case SIT -> r.setInSittingPose(!r.isPassenger());
+            case STAND -> r.setInSittingPose(seated && !r.isPassenger());
             case CROUCH -> r.setPose(Pose.CROUCHING);
             case LIE -> r.setPose(Pose.SLEEPING);
             default -> { }
@@ -430,9 +467,58 @@ final class Life {
         Vec3 to = Vec3.atCenterOf(spot.look()).subtract(r.position());
         if (to.horizontalDistanceSqr() < 0.01) return;
         float yaw = (float) Math.toDegrees(Math.atan2(to.z, to.x)) - 90;
-        r.setYRot(yaw);
-        r.setYBodyRot(yaw);
-        r.setYHeadRot(yaw);
+        if (r.isPassenger()) { // на сиденье Create — сразу: повернуться на нём некуда
+            r.setYRot(yaw);
+            r.setYBodyRot(yaw);
+            r.setYHeadRot(yaw);
+        } else {
+            turnTo = yaw;
+        }
+    }
+
+    /** Место — сиденье Create: сесть; скамейка: сесть на неё. Занято или не вышло — стоит рядом. */
+    private void sit(ServerLevel level) {
+        BlockPos b = spot.block();
+        if (b == null) return;
+        if (Spots.seat(level.getBlockState(b)) && deed.pose == Deed.Pose.SIT) {
+            if (com.simibubi.create.content.contraptions.actors.seat.SeatBlock.isSeatOccupied(level, b)) return;
+            r.seating = true;
+            com.simibubi.create.content.contraptions.actors.seat.SeatBlock.sitDown(level, b, r);
+            r.seating = false;
+            seated = r.isPassenger();
+        } else if ((deed.pose == Deed.Pose.SIT || deed.building() == Marks.Kind.SIGHT) && Spots.bench(level, b)
+                && level.getEntitiesOfClass(Resident.class, new AABB(b)).isEmpty()) { // у красивого места садятся на скамейку все
+            r.teleportTo(b.getX() + 0.5, b.getY(), b.getZ() + 0.5);
+            seated = true;
+        }
+    }
+
+    /** Люк на пути (вход в лавку): открыть, когда рядом, и закрыть, когда отошёл. */
+    private void hatches(ServerLevel level) {
+        if (route != null && !there) {
+            for (int i = near(); i < Math.min(route.size(), near() + 3); i++) {
+                BlockPos p = route.get(i);
+                BlockState s = level.getBlockState(p);
+                if (Routes.hatch(level, p) && !s.getValue(TrapDoorBlock.OPEN) && p.distToCenterSqr(r.position()) < 6.25) {
+                    hatch(level, p, s, true);
+                    hatches.add(p);
+                }
+            }
+        }
+        for (var it = hatches.iterator(); it.hasNext(); ) {
+            BlockPos p = it.next();
+            if (p.distToCenterSqr(r.position()) < 6.25 && !there) continue;
+            BlockState s = level.getBlockState(p);
+            if (s.getBlock() instanceof TrapDoorBlock && s.getValue(TrapDoorBlock.OPEN) && level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new AABB(p)).isEmpty())
+                hatch(level, p, s, false);
+            it.remove();
+        }
+    }
+
+    private static void hatch(ServerLevel level, BlockPos p, BlockState s, boolean open) {
+        level.setBlock(p, s.setValue(TrapDoorBlock.OPEN, open), 2);
+        level.playSound(null, p, open ? net.minecraft.sounds.SoundEvents.WOODEN_TRAPDOOR_OPEN : net.minecraft.sounds.SoundEvents.WOODEN_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1, level.random.nextFloat() * 0.1f + 0.9f);
+        level.gameEvent(null, open ? net.minecraft.world.level.gameevent.GameEvent.BLOCK_OPEN : net.minecraft.world.level.gameevent.GameEvent.BLOCK_CLOSE, p);
     }
 
     /** Раз в секунду на месте: сон, прогулка дальше, вернуться, если столкнули. */
@@ -450,11 +536,35 @@ final class Life {
             } else if (!taken(level, e.bed)) {
                 s.setBedOccupied(level, e.bed, r, false); // в ней никого: сервер остановили ночью. Игрок в кровати — ждём рядом
             }
-        } else if (deed == Deed.WALK && r.getRandom().nextInt(6) == 0) {
+        } else if (deed == Deed.WALK && !seated && r.getRandom().nextInt(6) == 0) { // со скамейки не срывается
             start(Deed.WALK, find(level, Deed.WALK, r.getRandom()));
             return;
         }
+        look(level);
+        if (r.getRandom().nextInt(40) == 0 && level.isRainingAt(r.blockPosition().above(2))) r.feel(Emotion.TIRED); // мокнет
         if (!r.isSleeping() && spot != null && r.position().distanceToSqr(Vec3.atBottomCenterOf(spot.stand())) > 6) start(deed, spot);
+    }
+
+    /** Стоит на месте: иногда смотрит на соседа, на своё дело или просто по сторонам — несколько секунд. */
+    private void look(ServerLevel level) {
+        if (glance != null || r.isSleeping() || deed.pose == Deed.Pose.LIE || level.getNearestPlayer(r, 8) != null) return;
+        RandomSource random = r.getRandom();
+        Resident near = null;
+        for (Resident o : level.getEntitiesOfClass(Resident.class, r.getBoundingBox().inflate(deed == Deed.CHATTING ? 6 : 3))) if (o != r) near = o;
+        if (deed == Deed.CHATTING && near != null) { // в разговоре — на собеседника, всё время
+            glance = near.getEyePosition();
+            glanceUntil = level.getGameTime() + 40;
+            return;
+        }
+        if (random.nextInt(5) != 0) return;
+        Vec3 eye = r.getEyePosition();
+        if (near != null && random.nextInt(3) == 0) glance = near.getEyePosition();
+        else if (spot.look() != null && random.nextInt(2) == 0) glance = Vec3.atCenterOf(spot.look());
+        else {
+            float yaw = (Float.isNaN(turnTo) ? r.getYRot() : turnTo) + (random.nextFloat() - 0.5f) * 140;
+            glance = eye.add(-Mth.sin(yaw * Mth.DEG_TO_RAD) * 4, (random.nextFloat() - 0.6f) * 2, Mth.cos(yaw * Mth.DEG_TO_RAD) * 4);
+        }
+        glanceUntil = level.getGameTime() + 40 + random.nextInt(60);
     }
 
     // ---------------------------------------------------------------- в гостях
@@ -473,12 +583,14 @@ final class Life {
             case KNOCK -> {
                 if (open) {
                     say(level, "enter");
+                    r.feel(Emotion.HAPPY);
                     phase = Phase.IN;
                     int min = ResidentConfig.get(ResidentConfig.VISIT_MIN), max = Math.max(min, ResidentConfig.get(ResidentConfig.VISIT_MAX));
                     until = now + 20L * (visitSeconds > 0 ? visitSeconds : min + r.getRandom().nextInt(max - min + 1));
                     walk(inside(level));
                 } else if (now - phaseAt >= ResidentConfig.get(ResidentConfig.KNOCK_WAIT) * 20L) {
                     say(level, "away"); // не открыли — ничего не стоит, просто уходит
+                    r.feel(Emotion.TIRED);
                     endVisit(true);
                 } else if (now - knockAt >= ResidentConfig.get(ResidentConfig.KNOCK_EVERY) * 20L) {
                     knock(now);
@@ -487,7 +599,10 @@ final class Life {
             case IN -> {
                 if (level.getPlayerByUUID(visit.owner) instanceof Player owner) r.getLookControl().setLookAt(owner);
                 if (!open || now >= until) { // закрыли дверь — выходит сам, сам её и откроет
-                    if (open) say(level, "leave");
+                    if (open) {
+                        say(level, "leave");
+                        r.feel(Emotion.HAPPY);
+                    }
                     phase = Phase.OUT;
                     walk(new Spots.Spot(visit.outside, null));
                 } else if (r.getRandom().nextInt(10) == 0) {
@@ -538,6 +653,12 @@ final class Life {
             p.sendSystemMessage(Component.translatable("vivacore.resident.visit.say", r.getDisplayName(), Component.translatable("vivacore.resident.visit." + what)));
     }
 
+    /** Для тестов: куда идёт и что там. */
+    String where() {
+        return spot == null ? "-" : spot.stand().toShortString() + " у " + (spot.block() == null ? "-" : spot.block().toShortString() + " " + r.level().getBlockState(spot.block()).getBlock())
+                + (there ? " на месте" : " идёт") + (seated ? " сидит" : "") + " маршрут " + (route == null ? "нет" : route.size());
+    }
+
     boolean visiting() {
         return visit != null;
     }
@@ -568,6 +689,18 @@ final class Life {
             return;
         }
         if (random.nextInt(50) != 0) return;
+        if (r.emotion() == Emotion.NONE) { // дело само вызывает чувство: болтают — смеются, ворчун сердится, вкусно, красиво
+            Emotion e = switch (deed) {
+                case CHATTING -> random.nextInt(3) == 0 ? Emotion.HAPPY : Emotion.NONE;
+                case GRUMBLING -> random.nextInt(3) == 0 ? Emotion.ANGRY : Emotion.NONE;
+                case MEAL -> random.nextInt(5) == 0 ? Emotion.REST : Emotion.NONE;
+                case EVENING, NAP, STARGAZING -> random.nextInt(6) == 0 ? Emotion.TIRED : Emotion.NONE;
+                case FLOWERS, PAINTING, GARDENING, WALK -> random.nextInt(8) == 0 ? Emotion.HAPPY : Emotion.NONE;
+                case FISHING -> random.nextInt(10) == 0 ? Emotion.HAPPY : Emotion.NONE; // клюёт!
+                default -> Emotion.NONE;
+            };
+            if (e != Emotion.NONE) r.feel(e);
+        }
         if (deed.swings) r.swing(InteractionHand.MAIN_HAND, true);
         if (deed.sound != null) r.level().playSound(null, r, deed.sound, SoundSource.NEUTRAL, 0.35f, 0.9f + random.nextFloat() * 0.3f);
         if (deed == Deed.MEAL && r.level() instanceof ServerLevel level && !r.getMainHandItem().isEmpty()) {
