@@ -18,7 +18,8 @@ import net.minecraft.world.item.ItemStack;
  * «мод:*»; deliver — {@code site:crash}, {@code site:lab} или {@code point:<имя>} (точки ставит {@code /viva admin board point}).
  */
 public record Order(String id, Type type, int stage, String target, int count, int spurs) {
-    public enum Type { BRING, KILL, DELIVER }
+    /** PLACE — поставить блок в деревне (подарок деревне, репутация 21.12). */
+    public enum Type { BRING, KILL, DELIVER, PLACE }
 
     @Nullable
     public static Order parse(String line) {
@@ -48,6 +49,7 @@ public record Order(String id, Type type, int stage, String target, int count, i
             // машины есть, только пока армия ОРИОНа живая: после отмены программы заказ не выполнить вовсе
             case KILL -> !(target.startsWith("vivacore:") && !dev.rezus.vivacore.army.Army.isActive(server)) && BuiltInRegistries.ENTITY_TYPE.keySet().stream().anyMatch(this::matches);
             case DELIVER -> destination(server) != null;
+            case PLACE -> BuiltInRegistries.BLOCK.containsKey(ResourceLocation.tryParse(target));
         };
     }
 
@@ -56,6 +58,11 @@ public record Order(String id, Type type, int stage, String target, int count, i
         if (!target.startsWith("#")) return matches(BuiltInRegistries.ITEM.getKey(stack.getItem()));
         ResourceLocation tag = ResourceLocation.tryParse(target.substring(1));
         return tag != null && stack.is(TagKey.create(Registries.ITEM, tag));
+    }
+
+    /** Заказ «поставь»: этот ли блок. */
+    boolean builds(net.minecraft.world.level.block.state.BlockState s) {
+        return type == Type.PLACE && matches(BuiltInRegistries.BLOCK.getKey(s.getBlock()));
     }
 
     boolean hunts(EntityType<?> mob) {

@@ -618,6 +618,11 @@ public final class TabletScreen extends Screen {
         g.enableScissor(x + 3, viewTop, x + width - 3, bottom);
         int y = viewTop - (int) bodyScroll, start = y;
         String key = total == 0 ? "none" : found >= data.required() ? "ready" : "missing";
+        if (data.rods() >= 0) { // стадия 3: стержни ифрита (21.12)
+            y = text(g, Component.translatable("vivacore.tablet.trial.rods", data.rods(), data.rodsNeed()), x + 8, y, inner, t.accent) + 3;
+            y = text(g, Component.translatable(data.rods() >= data.rodsNeed() ? "vivacore.tablet.trial.rods_done" : "vivacore.tablet.trial.rods_hint",
+                    Math.max(0, data.required() - found)), x + 8, y, inner, t.dim) + 5;
+        }
         y = text(g, Component.translatable("vivacore.tablet.trial." + key, data.required()), x + 8, y, inner, t.text) + 5;
         for (String id : data.missing()) {
             Knowledge k = ClientKnowledge.index().get(id);
@@ -690,6 +695,11 @@ public final class TabletScreen extends Screen {
         }
         for (FormattedCharSequence l : font.split(text, bodyW - 16)) {
             g.drawString(font, l, bodyX + (bodyW - font.width(l)) / 2, y, t.accent);
+            y += LINE;
+        }
+        Component rep = ReputationHud.line(); // уровень репутации в деревне (21.12)
+        if (rep != null) for (FormattedCharSequence l : font.split(rep, bodyW - 16)) {
+            g.drawString(font, l, bodyX + (bodyW - font.width(l)) / 2, y, t.text);
             y += LINE;
         }
     }

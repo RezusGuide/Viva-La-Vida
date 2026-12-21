@@ -49,7 +49,8 @@ public final class Magic {
     public static boolean allowed(Player p) {
         if (KnowledgeAccess.exempt(p)) return true;
         Knowledge k = KnowledgeAccess.index(p).get(KNOWLEDGE);
-        return k == null || KnowledgeAccess.knows(p, k);
+        // упал до «Изгоя» — знаки молчат, пока репутация не поднимется (reputation.magicRestore)
+        return k == null || KnowledgeAccess.knows(p, k) && Reputation.magicAllowed(p);
     }
 
     /** Отказ над хотбаром в тоне лора. */

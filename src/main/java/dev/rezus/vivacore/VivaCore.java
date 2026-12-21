@@ -71,6 +71,7 @@ public final class VivaCore {
         modBus.addListener(dev.rezus.vivacore.schematic.SchematicNetwork::register);
         dev.rezus.vivacore.schematic.Schematics.register(NeoForge.EVENT_BUS);
         modBus.addListener(dev.rezus.vivacore.orders.OrdersNetwork::register);
+        modBus.addListener(dev.rezus.vivacore.shop.StallNetwork::register);
         // ивенты по командам (задача 14)
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.EventManager::onServerTick);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.EventManager::onSleepFinished);

@@ -771,6 +771,49 @@ public final class KnowledgeGameTests {
         });
     }
 
+    /**
+     * Испытание стадии 3 (21.12, часть C): 19 стержней при знаниях — нет; 20 стержней без порога знаний — нет; 20 и порог —
+     * стадия 4. Порог — knowledge.trialPercent стадии 3 (60 %): 5 знаний, нужно 3. Воронка берёт только стержни.
+     */
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void rodTrialOpensStageFour(GameTestHelper h) {
+        String run = Long.toHexString(System.nanoTime());
+        List<Knowledge> five = new java.util.ArrayList<>();
+        for (int i = 0; i < 5; i++) five.add(k("rod_" + i + run, 3, "\"minecraft:" + List.of("bread", "bow", "apple", "stick", "bone").get(i) + "\"", ""));
+        MinecraftServer server = h.getLevel().getServer();
+        int rodsBefore = dev.rezus.vivacore.project.RodTrial.have(server);
+        with(h, 3, five, () -> {
+            ServerPlayer p = player(h);
+            StageTrial.autoInTests = true;
+            try {
+                int need = StageTrial.requiredFor(5, 3), rods = dev.rezus.vivacore.project.RodTrial.need();
+                h.assertTrue(need == 3 && rods == 20, "порог 3 из 5 и 20 стержней, а " + need + " и " + rods);
+                var rod = new ItemStack(net.minecraft.world.item.Items.BLAZE_ROD, 64);
+                h.assertTrue(dev.rezus.vivacore.project.RodTrial.room(server, new ItemStack(net.minecraft.world.item.Items.STICK)) == 0, "палку не берёт");
+                // 20 стержней, знаний меньше порога (2 из 5 = 40 %) — стадия стоит
+                dev.rezus.vivacore.project.RodTrial.set(server, 0);
+                Learning.learn(p, five.get(0));
+                Learning.learn(p, five.get(1));
+                h.assertTrue(dev.rezus.vivacore.project.RodTrial.room(server, rod) == 20, "воронка возьмёт 20");
+                h.assertTrue(dev.rezus.vivacore.project.RodTrial.give(server, 25, p) == 20, "сверх 20 не берёт");
+                h.assertTrue(ServerStage.get(server) == 3, "20 стержней без порога знаний — стадия 4 открылась");
+                Learning.learn(p, five.get(2));
+                h.assertTrue(ServerStage.get(server) == 4, "20 стержней и 60 % — стадия 4 не открылась");
+                h.assertTrue(dev.rezus.vivacore.project.RodTrial.give(server, 1, p) == 0, "после стадии 3 сбор закрыт");
+                // 19 стержней при пройденном пороге — стадия стоит; двадцатый — открывает
+                ServerStage.set(server, 3);
+                dev.rezus.vivacore.project.RodTrial.set(server, 0);
+                dev.rezus.vivacore.project.RodTrial.give(server, 19, null);
+                h.assertTrue(ServerStage.get(server) == 3, "19 стержней — стадия 4 открылась");
+                dev.rezus.vivacore.project.RodTrial.give(server, 1, null);
+                h.assertTrue(ServerStage.get(server) == 4, "двадцатый стержень от воронки не открыл стадию 4");
+            } finally {
+                StageTrial.autoInTests = false;
+                dev.rezus.vivacore.project.RodTrial.set(server, rodsBefore);
+            }
+        });
+    }
+
     /** Испытание по доле (задача 19, п. 10): на одно знание меньше порога — не пройдено, ровно порог — пройдено; вниз. */
     @GameTest(template = EMPTY, batch = BATCH)
     public static void stageTrialPercent(GameTestHelper h) {

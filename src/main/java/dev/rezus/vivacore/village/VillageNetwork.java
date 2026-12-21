@@ -42,13 +42,31 @@ public final class VillageNetwork {
         }
     }
 
+    /** Репутация в деревне: значение, на сколько изменилась (0 — без значка), закрыта ли магия. */
+    public record ReputationSync(int value, int delta, boolean magicBlocked) implements CustomPacketPayload {
+        public static final Type<ReputationSync> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "reputation"));
+        static final StreamCodec<FriendlyByteBuf, ReputationSync> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, ReputationSync::value,
+                ByteBufCodecs.VAR_INT, ReputationSync::delta, ByteBufCodecs.BOOL, ReputationSync::magicBlocked, ReputationSync::new);
+
+        @Override
+        public Type<ReputationSync> type() {
+            return TYPE;
+        }
+    }
+
     public static void register(RegisterPayloadHandlersEvent event) {
         var r = event.registrar("1");
         // ElderScreen грузится только в обработчике клиента
         r.playToClient(Talk.TYPE, Talk.CODEC, (t, ctx) -> ctx.enqueueWork(() -> ElderScreen.show(t)));
+        r.playToClient(ReputationSync.TYPE, ReputationSync.CODEC, (s, ctx) -> ctx.enqueueWork(() ->
+                dev.rezus.vivacore.client.ReputationHud.receive(s.value(), s.delta(), s.magicBlocked())));
         r.playToServer(Ask.TYPE, Ask.CODEC, (a, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer p) Elder.ask(p, a.option());
         }));
+    }
+
+    static void reputation(ServerPlayer p, int value, int delta, boolean magicBlocked) {
+        if (p.connection != null && p.connection.hasChannel(ReputationSync.TYPE)) PacketDistributor.sendToPlayer(p, new ReputationSync(value, delta, magicBlocked));
     }
 
     static void send(ServerPlayer p, Component line, List<String> options) {

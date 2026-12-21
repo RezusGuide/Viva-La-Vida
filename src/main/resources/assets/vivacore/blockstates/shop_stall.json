@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "vivacore:block/shop_stall"
+    },
+    "facing=east": {
+      "model": "vivacore:block/shop_stall",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "vivacore:block/shop_stall",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "vivacore:block/shop_stall",
+      "y": 270
+    }
+  }
+}

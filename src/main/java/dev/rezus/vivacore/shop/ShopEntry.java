@@ -11,8 +11,8 @@ import net.minecraft.resources.ResourceLocation;
  */
 public record ShopEntry(boolean sell, ResourceLocation item, int count, int spurs, int dailyLimit) {
     /** Монеты Numismatics по убыванию: имя в NBT и цена в шпорах. */
-    static final String[] COINS = {"sun", "crown", "cog", "sprocket", "bevel", "spur"};
-    static final int[] COIN_VALUES = {4096, 512, 64, 16, 8, 1};
+    public static final String[] COINS = {"sun", "crown", "cog", "sprocket", "bevel", "spur"};
+    public static final int[] COIN_VALUES = {4096, 512, 64, 16, 8, 1};
 
     @Nullable
     public static ShopEntry parse(String line) {

@@ -1,5 +1,8 @@
 package dev.rezus.vivacore.orders;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import dev.rezus.vivacore.shop.ShopEntry;
+import net.minecraft.world.level.GameType;
 import dev.rezus.vivacore.VivaConfig;
 import dev.rezus.vivacore.VivaCore;
 import dev.rezus.vivacore.gametest.TestPlayers;
@@ -125,6 +128,46 @@ public final class OrdersGameTests {
             Orders.testDay++;
             Orders.press(p, "a");
             h.assertTrue(Orders.total(p) == 3 && Orders.progress(p).done().size() == 1, "новый день — снова, счёт растёт");
+        });
+    }
+
+    /**
+     * Шпоры за заказ лежат в инвентаре настоящими монетами Numismatics — и у выживающего, и в творческом режиме
+     * (проверка Батыра 21.12, п. 1; номера в «09 Тесты» нет). Без Numismatics — только запись в счёте.
+     */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void coinsReachInventory(GameTestHelper h) {
+        with(h, 1, List.of("c|bring|1|minecraft:bread|1|27"), () -> {
+            boolean coins = ModList.get().isLoaded("numismatics");
+            for (GameType mode : List.of(GameType.SURVIVAL, GameType.CREATIVE)) {
+                ServerPlayer p = TestPlayers.player(h);
+                p.setGameMode(mode);
+                p.getInventory().add(new ItemStack(Items.BREAD, 1));
+                Orders.press(p, "c");
+                h.assertTrue(Orders.total(p) == 1, mode + ": заказ сдан");
+                int got = 0;
+                for (int i = 0; i < ShopEntry.COINS.length; i++) {
+                    var item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("numismatics", ShopEntry.COINS[i]));
+                    if (item != Items.AIR) got += p.getInventory().countItem(item) * ShopEntry.COIN_VALUES[i];
+                }
+                h.assertTrue(got == (coins ? 27 : 0), mode + ": в инвентаре монет на " + got + " шп.");
+            }
+        });
+    }
+
+    /** Заказ «поставь» (21.12): считаются блоки нужного вида, лишние уже не подарок; сдан — плюс к репутации. Номера нет. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void placeOrder(GameTestHelper h) {
+        with(h, 1, List.of("p|place|1|minecraft:hay_block|2|10"), () -> {
+            ServerPlayer p = TestPlayers.player(h);
+            var hay = net.minecraft.world.level.block.Blocks.HAY_BLOCK.defaultBlockState();
+            h.assertFalse(Orders.placed(p, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()), "не тот блок");
+            h.assertTrue(Orders.placed(p, hay) && Orders.placed(p, hay), "два стога — подарки");
+            h.assertFalse(Orders.placed(p, hay), "третий уже не в счёт");
+            int rep = dev.rezus.vivacore.village.Reputation.get(p);
+            Orders.press(p, "p");
+            h.assertTrue(Orders.total(p) == 1, "сдан");
+            h.assertTrue(dev.rezus.vivacore.village.Reputation.get(p) == Math.min(100, rep + VivaConfig.REPUTATION_ORDER.get()), "плюс к репутации");
         });
     }
 

@@ -85,6 +85,31 @@ public final class Orders {
         return out;
     }
 
+    /** Заказы дня, которые видит игрок: по репутации в деревне на один меньше или ни одного. */
+    public static List<Order> today(ServerPlayer p) {
+        List<Order> all = today(p.server);
+        int n = dev.rezus.vivacore.village.Reputation.orders(p, all.size());
+        return n >= all.size() ? all : new ArrayList<>(all.subList(0, n));
+    }
+
+    /**
+     * Игрок поставил блок в деревне: идёт заказ «поставь» на этот блок — засчитан. true — блок стал подарком деревне.
+     */
+    public static boolean placed(ServerPlayer p, net.minecraft.world.level.block.state.BlockState s) {
+        if (!VivaConfig.ordersEnabled()) return false;
+        for (Order o : today(p)) {
+            if (!o.builds(s)) continue;
+            OrderProgress pr = progress(p);
+            int n = pr.count().getOrDefault(o.id(), 0);
+            if (n >= o.count() || pr.done().contains(o.id())) continue;
+            p.setData(OrdersRegistry.PROGRESS, pr.withCount(o.id(), n + 1));
+            p.displayClientMessage(Component.translatable(n + 1 == o.count() ? "vivacore.orders.kill.ready" : "vivacore.orders.kill",
+                    Component.translatable("vivacore.orders." + o.id()), n + 1, o.count()), true);
+            return true;
+        }
+        return false;
+    }
+
     /** Новый набор: половина (с округлением вверх) — своей стадии, остальное — любые открытые. Вчерашние — только когда новых не осталось. */
     static void reroll(MinecraftServer server) {
         OrdersData d = OrdersData.get(server);
@@ -134,7 +159,7 @@ public final class Orders {
 
     static OrdersNetwork.State state(ServerPlayer p, boolean elder) {
         List<OrdersNetwork.Row> rows = new ArrayList<>();
-        List<Order> today = today(p.server);
+        List<Order> today = today(p);
         OrderProgress pr = progress(p);
         for (Order o : today) {
             BlockPos to = o.type() == Order.Type.DELIVER ? o.destination(p.server) : null;
@@ -166,7 +191,7 @@ public final class Orders {
 
     /** @return true — экран нужно обновить */
     static boolean press(ServerPlayer p, String id) {
-        Order o = today(p.server).stream().filter(x -> x.id().equals(id)).findFirst().orElse(null);
+        Order o = today(p).stream().filter(x -> x.id().equals(id)).findFirst().orElse(null);
         if (o == null) return true; // день сменился при открытом экране — покажем новый набор
         OrderProgress pr = progress(p);
         if (pr.done().contains(id)) return true;
@@ -228,6 +253,7 @@ public final class Orders {
         p.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5f, 1.4f);
         Component name = Component.translatable("vivacore.orders." + o.id());
         p.sendSystemMessage(pay > 0 ? Component.translatable("vivacore.orders.done", name, pay) : Component.translatable("vivacore.orders.done.no_coins", name));
+        dev.rezus.vivacore.village.Reputation.orderDone(p);
     }
 
     // ---------------------------------------------------------------- охота
@@ -238,7 +264,7 @@ public final class Orders {
         if (pool().values().stream().noneMatch(o -> o.hunts(dead.getType()))) return;
         ServerPlayer p = KnowledgePages.killer(dead, e.getSource());
         if (p == null) return;
-        for (Order o : today(p.server)) {
+        for (Order o : today(p)) {
             if (!o.hunts(dead.getType())) continue;
             OrderProgress pr = progress(p);
             int n = pr.count().getOrDefault(o.id(), 0) + 1;

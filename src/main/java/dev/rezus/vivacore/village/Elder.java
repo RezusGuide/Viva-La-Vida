@@ -46,14 +46,21 @@ public final class Elder {
             if (!isElder(e.getTarget())) return;
             e.setCanceled(true); // рыба, поводок, бирка — не для старосты
             e.setCancellationResult(InteractionResult.SUCCESS);
-            if (e.getHand() == InteractionHand.MAIN_HAND && e.getEntity() instanceof ServerPlayer p && !p.isSpectator()) talk(p, e.getTarget());
+            if (e.getHand() != InteractionHand.MAIN_HAND || !(e.getEntity() instanceof ServerPlayer p) || p.isSpectator()) return;
+            if (Reputation.elderGift(p, p.getMainHandItem())) return; // угощение — не разговор
+            talk(p, e.getTarget());
         });
         bus.addListener((EntityMountEvent e) -> {
             if (e.isMounting() && isElder(e.getEntityMounting())) e.setCanceled(true); // лодка или вагонетка не увезёт
         });
         bus.addListener((EntityJoinLevelEvent e) -> {
-            if (e.getLevel() instanceof ServerLevel level && isElder(e.getEntity())
-                    && !e.getEntity().getUUID().equals(VillageData.get(level.getServer()).elder)) e.setCanceled(true);
+            if (!(e.getLevel() instanceof ServerLevel level) || !isElder(e.getEntity())) return;
+            VillageData d = VillageData.get(level.getServer());
+            if (!e.getEntity().getUUID().equals(d.elder)) e.setCanceled(true);
+            else if (d.elderHome == null) { // староста, поставленный до 21.12: место узнаём, когда он загрузится
+                d.elderHome = e.getEntity().blockPosition();
+                d.setDirty();
+            }
         });
     }
 
@@ -73,7 +80,7 @@ public final class Elder {
         cat.setYBodyRot(yaw);
         cat.addTag(TAG);
         cat.setNoAi(true);
-        cat.setInvulnerable(true);
+        cat.setInvulnerable(false); // бессмертие — VillageCats: удар доходит до события, но не до здоровья
         cat.setPersistenceRequired();
         cat.setCustomName(Component.translatable("vivacore.elder.name"));
         cat.setCustomNameVisible(true);
@@ -81,6 +88,7 @@ public final class Elder {
                 .ifPresent(cat::setVariant);
         VillageData d = VillageData.get(level.getServer());
         d.elder = cat.getUUID(); // до появления: чужого старосту мир не пустит
+        d.elderHome = net.minecraft.core.BlockPos.containing(at);
         d.setDirty();
         level.addFreshEntity(cat);
         return cat;
@@ -103,6 +111,10 @@ public final class Elder {
 
     static void talk(ServerPlayer p, Entity elder) {
         Village.arrive(p); // поговорил — значит, дошёл
+        if (Reputation.elderSilent(p)) { // «Изгой»: староста молчит
+            VillageNetwork.send(p, Component.translatable("vivacore.elder.silent"), List.of());
+            return;
+        }
         VillageNetwork.send(p, hello(p), options(p));
     }
 
@@ -131,7 +143,7 @@ public final class Elder {
     /** Выбор игрока в окне. Староста должен быть рядом — окно могли оставить открытым и уйти. */
     static void ask(ServerPlayer p, String option) {
         Entity elder = near(p);
-        if (elder == null) return;
+        if (elder == null || Reputation.elderSilent(p)) return;
         if (option.equals("orders")) {
             Orders.open(p, elder.position(), true);
             return;

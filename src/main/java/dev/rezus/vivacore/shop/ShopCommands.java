@@ -10,7 +10,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
-/** /viva admin shop place | remove | list — оператор ставит ряд автоматов там, где стоит (лицом туда, куда смотрит). */
+/**
+ * /viva admin shop place | remove | list. С 21.12 place ставит лавку одним блоком (перед оператором, лицом к нему);
+ * remove убирает и лавку, и старые творческие автоматы ряда.
+ */
 public final class ShopCommands {
     private ShopCommands() {}
 
@@ -25,6 +28,7 @@ public final class ShopCommands {
                                         .executes(ShopCommands::placeAt))))
                 .then(Commands.literal("remove").executes(ctx -> {
                     int n = Shop.remove(ctx.getSource().getServer().overworld());
+                    if (Stall.remove(ctx.getSource().getServer().overworld())) ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.stall.removed"), true);
                     ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.shop.removed", n), true);
                     return n;
                 }))
@@ -37,15 +41,11 @@ public final class ShopCommands {
             ctx.getSource().sendFailure(Component.translatable("vivacore.shop.error.dimension"));
             return 0;
         }
-        // ряд — в блоке перед игроком, лицом к нему
+        // лавка — в блоке перед игроком, лицом к нему
         BlockPos at = p.blockPosition().relative(p.getDirection(), 2);
-        int n = Shop.place(p.serverLevel(), at, p.getDirection().getOpposite());
-        if (n < 0) {
-            ctx.getSource().sendFailure(Component.translatable("vivacore.shop.error.no_mod"));
-            return 0;
-        }
-        ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.shop.placed", n, at.getX(), at.getY(), at.getZ()), true);
-        return n;
+        Stall.place(p.serverLevel(), at, p.getDirection().getOpposite());
+        ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.stall.placed", at.getX(), at.getY(), at.getZ()), true);
+        return 1;
     }
 
     /** Из консоли: /viva admin shop place &lt;x y z&gt; &lt;куда смотрят автоматы&gt;. */
@@ -57,13 +57,9 @@ public final class ShopCommands {
             ctx.getSource().sendFailure(Component.translatable("vivacore.shop.error.facing"));
             return 0;
         }
-        int n = Shop.place(ctx.getSource().getServer().overworld(), at, facing);
-        if (n < 0) {
-            ctx.getSource().sendFailure(Component.translatable("vivacore.shop.error.no_mod"));
-            return 0;
-        }
-        ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.shop.placed", n, at.getX(), at.getY(), at.getZ()), true);
-        return n;
+        Stall.place(ctx.getSource().getServer().overworld(), at, facing);
+        ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.stall.placed", at.getX(), at.getY(), at.getZ()), true);
+        return 1;
     }
 
     private static int list(CommandContext<CommandSourceStack> ctx) {

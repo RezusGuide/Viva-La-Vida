@@ -61,7 +61,8 @@ public final class Tablet {
             journal.add(new TabletNetwork.Page(opened.contains(e.id()) ? e.id() : "", e.section().ordinal(), e.stage()));
         }
         return new TabletNetwork.State(page, revealed, unmask, stage, notes, progress, missing, required, journal,
-                java.util.Optional.ofNullable(dev.rezus.vivacore.village.Village.point(p.server)));
+                java.util.Optional.ofNullable(dev.rezus.vivacore.village.Village.point(p.server)),
+                dev.rezus.vivacore.project.RodTrial.progress(p.server), dev.rezus.vivacore.project.RodTrial.need());
     }
 
     /** Личная заметка — только к изученному. Вернёт, что сохранено, или null, если нельзя. */

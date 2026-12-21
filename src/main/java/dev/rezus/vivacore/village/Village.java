@@ -11,6 +11,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -36,14 +38,25 @@ public final class Village {
 
     /** Кто ещё не дошёл: игрок → повёл ли его кот в этом заходе. */
     private static final Map<UUID, Boolean> ON_THE_WAY = new HashMap<>();
+    /** Разговор кота после пробуждения: игрок → {следующая строка, сколько секунд ждать}. */
+    private static final Map<UUID, int[]> INTRO = new HashMap<>();
+    /** Строки {@code vivacore.companion.intro.1..N}: испуг, привет, страшная ночь, «пойдём к старосте». */
+    static final int INTRO_LINES = 5;
 
     public static void register(IEventBus bus) {
         bus.addListener(Village::onLogin);
-        bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> ON_THE_WAY.remove(e.getEntity().getUUID()));
+        bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
+            ON_THE_WAY.remove(e.getEntity().getUUID());
+            INTRO.remove(e.getEntity().getUUID()); // недослушал — при следующем входе с начала
+        });
         bus.addListener(Village::onRespawn);
         bus.addListener(Village::onServerTick);
-        bus.addListener((ServerStoppedEvent e) -> ON_THE_WAY.clear());
+        bus.addListener((ServerStoppedEvent e) -> {
+            ON_THE_WAY.clear();
+            INTRO.clear();
+        });
         Elder.register(bus);
+        Reputation.register(bus);
     }
 
     // ---------------------------------------------------------------- точка и защита
@@ -90,7 +103,7 @@ public final class Village {
     static DimensionTransition respawn(ServerPlayer p, DimensionTransition was) {
         VillageData d = VillageData.get(p.server);
         boolean own = p.getRespawnPosition() != null && !was.missingRespawnBlock();
-        if (own || d.point == null || !VivaConfig.villageRespawn()) return null;
+        if (own || d.point == null || !VivaConfig.villageRespawn() || !Reputation.respawnsInVillage(p)) return null; // «Чужак» — у капсулы
         return new DimensionTransition(p.server.overworld(), free(p.server.overworld(), d.point), Vec3.ZERO, d.yaw, 0, was.missingRespawnBlock(),
                 was.postDimensionTransition());
     }
@@ -136,9 +149,42 @@ public final class Village {
             arrive(p);
             return false;
         }
-        // кота заводят не сразу: спросим ещё через секунду
-        if (!led && guide(p, d.point)) ON_THE_WAY.put(p.getUUID(), true);
+        if (led) return true;
+        // первая встреча: сначала кот выговорится (кота заводят не сразу — ждём его), потом ведёт
+        boolean talked = !d.introduced.contains(p.getUUID());
+        if (talked && !intro(p, d)) return true;
+        if (guide(p, target(p.server), !talked)) ON_THE_WAY.put(p.getUUID(), true);
         return true;
+    }
+
+    /**
+     * Кот после пробуждения игрока (21.12, Батыр): пугается, что «спящий» зашевелился, здоровается, рассказывает, как было
+     * страшно в ночь падения, и зовёт к старосте. По строке раз в {@code village.introSeconds}. true — договорил.
+     */
+    static boolean intro(ServerPlayer p, VillageData d) {
+        int every = VivaConfig.villageIntroSeconds();
+        int[] s = INTRO.computeIfAbsent(p.getUUID(), k -> new int[]{1, 0});
+        if (every > 0 && s[0] <= INTRO_LINES) {
+            if (s[1] > 0) {
+                s[1]--;
+                return false;
+            }
+            if (!BoryaBridge.say(p, Component.translatable("vivacore.companion.intro." + s[0]))) return false; // кота ещё нет
+            if (s[0] == 1) p.playNotifySound(SoundEvents.CAT_HISS, SoundSource.NEUTRAL, 0.8f, 1.2f);
+            s[0]++;
+            s[1] = every - 1;
+            return false;
+        }
+        INTRO.remove(p.getUUID());
+        d.introduced.add(p.getUUID());
+        d.setDirty();
+        return true;
+    }
+
+    /** Куда ведёт кот: к старосте, а без него — к точке деревни. */
+    static BlockPos target(MinecraftServer server) {
+        VillageData d = VillageData.get(server);
+        return d.elder != null && d.elderHome != null ? d.elderHome : d.point;
     }
 
     private static double away(ServerPlayer p, BlockPos to) {
@@ -158,15 +204,18 @@ public final class Village {
         VillageData d = VillageData.get(p.server);
         d.arrived.remove(p.getUUID());
         d.met.remove(p.getUUID());
+        d.introduced.remove(p.getUUID());
+        d.setDirty();
         ON_THE_WAY.remove(p.getUUID());
+        INTRO.remove(p.getUUID());
         await(p);
     }
 
-    /** Свой кот идёт впереди. false — кота рядом нет (или старый мод кота). */
-    static boolean guide(ServerPlayer p, BlockPos to) {
+    /** Свой кот идёт впереди до старосты (или точки). false — кота рядом нет (или старый мод кота). */
+    static boolean guide(ServerPlayer p, BlockPos to, boolean say) {
         if (VivaConfig.villageLeadMinutes() == 0) return true;
-        if (!BoryaBridge.lead(p, to, VivaConfig.villageRadius(), VivaConfig.villageLeadMinutes() * 60)) return false;
-        CatReactions.village(p, "lead");
+        if (!BoryaBridge.lead(p, to, VivaConfig.villageLeadStop(), VivaConfig.villageLeadMinutes() * 60)) return false;
+        if (say) CatReactions.village(p, "lead"); // после разговора кот уже позвал сам
         return true;
     }
 
@@ -178,7 +227,7 @@ public final class Village {
             return 0;
         }
         p.sendSystemMessage(Component.translatable("vivacore.village.where", to.getX(), to.getY(), to.getZ()));
-        if (p.level().dimension() == Level.OVERWORLD && away(p, to) > VivaConfig.villageRadius()) guide(p, to);
+        if (p.level().dimension() == Level.OVERWORLD && away(p, to) > VivaConfig.villageRadius()) guide(p, target(p.server), true);
         return 1;
     }
 }

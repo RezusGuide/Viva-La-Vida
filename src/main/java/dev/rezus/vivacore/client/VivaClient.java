@@ -12,6 +12,7 @@ public final class VivaClient {
 
     public static void init(IEventBus modBus) {
         modBus.addListener(VivaClient::onRegisterRenderers);
+        modBus.addListener(ElderHatLayer::register);
         modBus.addListener(ArmyParticleProviders::register);
         modBus.addListener((net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional e) -> e.register(MissileRenderer.MODEL));
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(Tracers::onClientTick);
@@ -20,6 +21,7 @@ public final class VivaClient {
         KnowledgeClient.init(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         EventHud.init(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         ZhivaDialogHud.init(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
+        ReputationHud.init(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         DevScreenshots.initIfEnabled();
     }
 

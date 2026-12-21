@@ -1319,6 +1319,20 @@ public final class VivaConfig {
     public static java.util.List<? extends String> pageMobs() { return c(PAGE_MOBS); }
     public static java.util.List<? extends String> pageChests() { return c(PAGE_CHESTS); }
 
+    // --- испытание стадии 3 «стержни ифрита» (проверка Батыра 21.12, часть C) ---
+    public static final ModConfigSpec.BooleanValue ROD_TRIAL_ENABLED;
+    public static final ModConfigSpec.ConfigValue<String> ROD_TRIAL_ITEM;
+    public static final ModConfigSpec.IntValue ROD_TRIAL_COUNT;
+
+    static {
+        BUILDER.comment("Испытание стадии 3: сервер вместе сдаёт предметы в терминал на месте крушения (ПКМ, воронка, Create).",
+                "Набрано count и известно knowledge.trialPercent знаний стадии 3 — стадия 4 открывается сама").push("rodTrial");
+        ROD_TRIAL_ENABLED = BUILDER.define("enabled", true);
+        ROD_TRIAL_ITEM = BUILDER.comment("Что сдают").define("item", "minecraft:blaze_rod");
+        ROD_TRIAL_COUNT = BUILDER.comment("Сколько нужно на весь сервер").defineInRange("count", 20, 1, 100000);
+        BUILDER.pop();
+    }
+
     // --- общий проект «Пусковой комплекс» (задача 23, п. 6) ---
     private static final ModConfigSpec.BooleanValue projectEnabled;
     private static final ModConfigSpec.IntValue projectBondPerLine, projectCoinsPerLine, projectDailyCoins;
@@ -1358,7 +1372,9 @@ public final class VivaConfig {
 
     // --- деревня фелинов, староста, магия (задача 24) ---
     private static final ModConfigSpec.BooleanValue villageRespawn, villageProtect, villageMagicTome;
-    private static final ModConfigSpec.IntValue villageRadius, villageLeadMinutes, villageMagicStage;
+    private static final ModConfigSpec.IntValue villageRadius, villageLeadMinutes, villageMagicStage, villageLeadStop;
+    /** Открыта для тестов. */
+    public static final ModConfigSpec.IntValue VILLAGE_INTRO_SECONDS;
     /** Открыта для тестов. */
     public static final ModConfigSpec.IntValue VILLAGE_MAGIC_ORDERS;
 
@@ -1368,6 +1384,9 @@ public final class VivaConfig {
         villageProtect = BUILDER.comment("Коробка деревни под защитой, как постройки (нужна и protection.enabled)").define("protect", true);
         villageRadius = BUILDER.comment("Ближе стольких блоков к точке игрок «дошёл до деревни»").defineInRange("radius", 24, 4, 256);
         villageLeadMinutes = BUILDER.comment("Сколько минут за один заход кот ведёт новичка к деревне; 0 — не ведёт, только метка").defineInRange("leadMinutes", 20, 0, 240);
+        VILLAGE_INTRO_SECONDS = BUILDER.comment("Первая встреча после пробуждения: кот пугается, здоровается, рассказывает про ночь — по строке раз в столько секунд, потом ведёт к старосте; 0 — без разговора")
+                .defineInRange("introSeconds", 5, 0, 60);
+        villageLeadStop = BUILDER.comment("Кот ведёт к старосте (нет старосты — к точке деревни) и останавливается в стольких блоках от него").defineInRange("leadStop", 4, 1, 64);
         VILLAGE_MAGIC_ORDERS = BUILDER.comment("После стольких сданных заказов деревни староста учит «Дружбе — это магия»").defineInRange("magicOrders", 16, 0, 10000);
         villageMagicStage = BUILDER.comment("…и не раньше этой стадии сервера").defineInRange("magicStage", 2, 1, 5);
         villageMagicTome = BUILDER.comment("Вместе со знанием дать книгу знаков").define("magicTome", true);
@@ -1379,9 +1398,73 @@ public final class VivaConfig {
     public static int eventVillageMargin() { return i(eventVillageMargin); }
     public static int villageRadius() { return i(villageRadius); }
     public static int villageLeadMinutes() { return i(villageLeadMinutes); }
+    public static int villageIntroSeconds() { return i(VILLAGE_INTRO_SECONDS); }
+    public static int villageLeadStop() { return i(villageLeadStop); }
     public static int villageMagicOrders() { return i(VILLAGE_MAGIC_ORDERS); }
     public static int villageMagicStage() { return i(villageMagicStage); }
     public static boolean villageMagicTome() { return c(villageMagicTome); }
+
+    // --- репутация в деревне (проверка Батыра 21.12, п. 7–8) ---
+    /** Открыты для тестов. */
+    public static final ModConfigSpec.BooleanValue REPUTATION_ENABLED, REPUTATION_IGNORE_CREATIVE;
+    public static final ModConfigSpec.IntValue REPUTATION_START, REPUTATION_MAX, REPUTATION_DAILY, REPUTATION_DAILY_CAP, REPUTATION_MAGIC_RESTORE,
+            REPUTATION_BREAK_VILLAGE, REPUTATION_BREAK_OTHERS, REPUTATION_BREAK_GIFT, REPUTATION_GIFT_LOST, REPUTATION_HIT_CAT, REPUTATION_HIT_VILLAGE_CAT,
+            REPUTATION_ORDER, REPUTATION_ELDER_GIFT, REPUTATION_ELDER_GIFTS_PER_DAY, REPUTATION_GIFT_MOVE_MINUTES, REPUTATION_LIGHTNING_DAYS,
+            REPUTATION_LIGHTNING_MARGIN, REPUTATION_PATH_MAX, VILLAGE_CAT_HURT;
+    public static final ModConfigSpec.DoubleValue REPUTATION_LIGHTNING_DAMAGE, REPUTATION_FRIEND_GIFT_CHANCE;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> REPUTATION_LEVELS;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends Double>> REPUTATION_PRICES;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> REPUTATION_NATURE, REPUTATION_STRANGER_ITEMS, REPUTATION_ELDER_GIFTS,
+            REPUTATION_FRIEND_GIFTS;
+
+    static {
+        BUILDER.comment("Репутация игрока в деревне фелинов: 0–100. Здания и дорожки размечает оператор (/viva admin village building|path)")
+                .push("reputation");
+        REPUTATION_ENABLED = BUILDER.comment("Включена ли репутация").define("enabled", true);
+        REPUTATION_START = BUILDER.comment("С какой репутации начинает новый игрок").defineInRange("start", 50, 0, 100);
+        REPUTATION_MAX = BUILDER.comment("Потолок репутации").defineInRange("max", 100, 1, 100);
+        REPUTATION_LEVELS = BUILDER.comment("Пороги уровней, по убыванию: «Друг» от первого, «Свой» от второго, «Холодно» от третьего, «Чужак» от четвёртого, ниже — «Изгой»")
+                .defineList("levels", java.util.List.of(60, 30, 15, 5), () -> 0, o -> o instanceof Integer);
+        REPUTATION_PRICES = BUILDER.comment("Цены лавки по уровням «Друг», «Свой», «Холодно», «Чужак» (множитель; у «Изгоя» лавка закрыта)")
+                .defineList("prices", java.util.List.of(0.9, 1.0, 1.25, 1.5), () -> 1.0, o -> o instanceof Double);
+        REPUTATION_STRANGER_ITEMS = BUILDER.comment("Что лавка продаёт «Чужаку» (сырьё первой стадии): id предмета")
+                .defineListAllowEmpty("strangerItems", java.util.List.of("minecraft:cobblestone", "minecraft:andesite", "minecraft:oak_log", "minecraft:coal",
+                        "minecraft:wheat", "minecraft:copper_ingot"), () -> "", o -> o instanceof String);
+        REPUTATION_IGNORE_CREATIVE = BUILDER.comment("Игроки в творческом режиме (строители деревни) репутацию за блоки и котов не теряют")
+                .define("ignoreCreative", true);
+        REPUTATION_NATURE = BUILDER.comment("Внутри размеченных зданий это всегда природа, ломать можно: id блока или #тег")
+                .defineListAllowEmpty("nature", java.util.List.of("minecraft:dirt", "minecraft:grass_block", "minecraft:podzol", "minecraft:coarse_dirt",
+                        "minecraft:rooted_dirt", "minecraft:mud", "minecraft:moss_block", "minecraft:moss_carpet", "#minecraft:sand", "minecraft:snow",
+                        "minecraft:snow_block", "#minecraft:flowers", "minecraft:short_grass", "minecraft:tall_grass", "minecraft:fern",
+                        "minecraft:large_fern", "#minecraft:leaves", "#minecraft:saplings"), () -> "", o -> o instanceof String);
+        REPUTATION_BREAK_VILLAGE = BUILDER.comment("Минус за блок здания или дорожки деревни").defineInRange("breakVillage", 2, 0, 100);
+        REPUTATION_BREAK_OTHERS = BUILDER.comment("Минус за чужой поставленный блок в деревне").defineInRange("breakOthers", 2, 0, 100);
+        REPUTATION_BREAK_GIFT = BUILDER.comment("Минус за чужой подарок деревне").defineInRange("breakGift", 4, 0, 100);
+        REPUTATION_GIFT_LOST = BUILDER.comment("Минус, если свой подарок убрал и не поставил снова").defineInRange("giftLost", 5, 0, 100);
+        REPUTATION_GIFT_MOVE_MINUTES = BUILDER.comment("Сколько минут дано, чтобы поставить убранный подарок снова где угодно в деревне")
+                .defineInRange("giftMoveMinutes", 10, 1, 1440);
+        REPUTATION_HIT_CAT = BUILDER.comment("Минус за удар по коту в деревне (не жителю)").defineInRange("hitCat", 3, 0, 100);
+        REPUTATION_HIT_VILLAGE_CAT = BUILDER.comment("Минус за удар игрока по старосте или жителю деревни").defineInRange("hitVillageCat", 6, 0, 100);
+        VILLAGE_CAT_HURT = BUILDER.comment("Столько урона в сумме — и кот деревни исчезает и появляется у своего дома (староста — на своём месте) целым")
+                .defineInRange("villageCatHurt", 30, 1, 10000);
+        REPUTATION_ORDER = BUILDER.comment("Плюс за сданный заказ деревни").defineInRange("order", 2, 0, 100);
+        REPUTATION_ELDER_GIFT = BUILDER.comment("Плюс за угощение старосте").defineInRange("elderGift", 3, 0, 100);
+        REPUTATION_ELDER_GIFTS_PER_DAY = BUILDER.comment("Сколько угощений в игровой день староста принимает с плюсом").defineInRange("elderGiftsPerDay", 1, 0, 64);
+        REPUTATION_ELDER_GIFTS = BUILDER.comment("Чем можно угостить старосту").defineListAllowEmpty("elderGifts", java.util.List.of("minecraft:cod",
+                "minecraft:salmon", "minecraft:cooked_cod", "minecraft:cooked_salmon", "minecraft:tropical_fish"), () -> "", o -> o instanceof String);
+        REPUTATION_DAILY = BUILDER.comment("Плюс за каждый игровой день сам собой…").defineInRange("daily", 1, 0, 100);
+        REPUTATION_DAILY_CAP = BUILDER.comment("…но только до этой репутации").defineInRange("dailyCap", 30, 0, 100);
+        REPUTATION_MAGIC_RESTORE = BUILDER.comment("Упал до «Изгоя» — «Дружба — это магия» не работает, пока репутация не поднимется до стольких")
+                .defineInRange("magicRestore", 15, 0, 100);
+        REPUTATION_LIGHTNING_DAYS = BUILDER.comment("«Изгой» у деревни: молния без огня не чаще раза в столько игровых дней").defineInRange("lightningDays", 2, 1, 100);
+        REPUTATION_LIGHTNING_MARGIN = BUILDER.comment("…когда подошёл к деревне ближе стольких блоков").defineInRange("lightningMargin", 16, 0, 256);
+        REPUTATION_LIGHTNING_DAMAGE = BUILDER.comment("…и сколько урона она наносит").defineInRange("lightningDamage", 4.0, 0, 100);
+        REPUTATION_FRIEND_GIFT_CHANCE = BUILDER.comment("«Друг»: шанс подарка от деревни при первом заходе за игровой день").defineInRange("friendGiftChance", 0.25, 0, 1);
+        REPUTATION_FRIEND_GIFTS = BUILDER.comment("Подарки «Другу»: id|сколько").defineListAllowEmpty("friendGifts", java.util.List.of("minecraft:cooked_cod|3",
+                "minecraft:bread|4", "minecraft:string|6", "minecraft:feather|4"), () -> "", o -> o instanceof String);
+        REPUTATION_PATH_MAX = BUILDER.comment("Сколько блоков самое большее берёт одна дорожка (/viva admin village path)").defineInRange("pathMax", 4096, 1, 65536);
+        BUILDER.pop();
+    }
 
     // --- заказы деревни (задача 23, п. 4) ---
     private static final ModConfigSpec.BooleanValue ordersEnabled;

@@ -20,6 +20,9 @@ public final class ShopData extends SavedData {
     private static final SavedData.Factory<ShopData> FACTORY = new SavedData.Factory<>(ShopData::new, ShopData::load, null);
 
     final Map<BlockPos, Integer> vendors = new HashMap<>();
+    /** Лавка одним блоком (21.12); null — не поставлена. */
+    @javax.annotation.Nullable
+    BlockPos stall;
     /** Сделки за день: игрок → номер строки → сколько. */
     final Map<UUID, Map<Integer, Integer>> used = new HashMap<>();
     long day = -1;
@@ -70,6 +73,7 @@ public final class ShopData extends SavedData {
         });
         tag.put("vendors", list);
         tag.putLong("day", day);
+        if (stall != null) tag.putLong("stall", stall.asLong());
         CompoundTag u = new CompoundTag();
         used.forEach((id, m) -> {
             CompoundTag t = new CompoundTag();
@@ -87,6 +91,7 @@ public final class ShopData extends SavedData {
             NbtUtils.readBlockPos(c, "pos").ifPresent(pos -> d.vendors.put(pos, c.getInt("entry")));
         }
         d.day = tag.getLong("day");
+        if (tag.contains("stall")) d.stall = BlockPos.of(tag.getLong("stall"));
         CompoundTag u = tag.getCompound("used");
         for (String id : u.getAllKeys()) {
             Map<Integer, Integer> m = new HashMap<>();

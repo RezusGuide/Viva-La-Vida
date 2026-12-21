@@ -26,8 +26,11 @@ public final class VillageData extends SavedData {
     BoundingBox box;
     @Nullable
     UUID elder;
-    /** Дошли до деревни; говорили со старостой. */
-    final Set<UUID> arrived = new HashSet<>(), met = new HashSet<>();
+    /** Где стоит староста (он без ИИ): сюда ведёт кот; null — у старого мира, пока староста не загрузится. */
+    @Nullable
+    BlockPos elderHome;
+    /** Дошли до деревни; говорили со старостой; кот уже рассказал про ночь пробуждения. */
+    final Set<UUID> arrived = new HashSet<>(), met = new HashSet<>(), introduced = new HashSet<>();
 
     public static VillageData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, ID);
@@ -46,8 +49,10 @@ public final class VillageData extends SavedData {
         }
         if (box != null) tag.putIntArray("box", new int[]{box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()});
         if (elder != null) tag.putUUID("elder", elder);
+        if (elderHome != null) tag.putLong("elderHome", elderHome.asLong());
         tag.put("arrived", list(arrived));
         tag.put("met", list(met));
+        tag.put("introduced", list(introduced));
         return tag;
     }
 
@@ -66,6 +71,8 @@ public final class VillageData extends SavedData {
         int[] b = tag.getIntArray("box");
         if (b.length == 6) d.box = new BoundingBox(b[0], b[1], b[2], b[3], b[4], b[5]);
         if (tag.hasUUID("elder")) d.elder = tag.getUUID("elder");
+        if (tag.contains("elderHome")) d.elderHome = BlockPos.of(tag.getLong("elderHome"));
+        for (Tag t : tag.getList("introduced", Tag.TAG_INT_ARRAY)) d.introduced.add(NbtUtils.loadUUID(t));
         for (Tag t : tag.getList("arrived", Tag.TAG_INT_ARRAY)) d.arrived.add(NbtUtils.loadUUID(t));
         for (Tag t : tag.getList("met", Tag.TAG_INT_ARRAY)) d.met.add(NbtUtils.loadUUID(t));
         return d;

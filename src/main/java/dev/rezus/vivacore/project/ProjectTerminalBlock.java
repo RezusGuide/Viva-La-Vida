@@ -47,7 +47,10 @@ public class ProjectTerminalBlock extends FacingShapedBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (player instanceof ServerPlayer p) Project.show(p, pos);
+        if (player instanceof ServerPlayer p) {
+            if (RodTrial.open(p.server)) RodTrial.handIn(p); // стадия 3: испытание стержней (21.12)
+            else Project.show(p, pos);
+        }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
@@ -65,6 +68,12 @@ public class ProjectTerminalBlock extends FacingShapedBlock {
 
         @Override
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            int rods = RodTrial.room(server, stack);
+            if (rods > 0) {
+                int take = Math.min(stack.getCount(), rods);
+                if (!simulate) take = RodTrial.give(server, take, null);
+                return stack.copyWithCount(stack.getCount() - take);
+            }
             Project.Need n = Project.wanted(server, stack);
             if (n == null) return stack;
             int take = Math.min(stack.getCount(), n.count() - ProjectData.get(server).have(n));
@@ -84,7 +93,7 @@ public class ProjectTerminalBlock extends FacingShapedBlock {
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return Project.wanted(server, stack) != null;
+            return RodTrial.room(server, stack) > 0 || Project.wanted(server, stack) != null;
         }
     }
 }

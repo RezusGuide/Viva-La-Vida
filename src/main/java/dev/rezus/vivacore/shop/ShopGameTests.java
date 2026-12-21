@@ -103,4 +103,48 @@ public final class ShopGameTests {
         }
         h.succeed();
     }
+
+    /**
+     * Лавка одним блоком (21.12): купить за монеты из сумки со сдачей, «нет денег», лимит дня, продать лавке, «закрыто стадией».
+     * Номера в «09 Тесты» нет.
+     */
+    @GameTest(template = "empty", batch = "shop")
+    public static void stallDeals(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.player(h);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        p.getInventory().clearContent();
+        var server = h.getLevel().getServer();
+        if (!Coins.give(p, 0) && Stall.wallet(p) == 0 && !net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("numismatics", "spur"))) {
+            h.succeed(); // без Numismatics платить нечем
+            return;
+        }
+        Stall.Row sell = Stall.rows(p).stream().filter(r -> r.sell() && r.status() != Stall.Status.STAGE && r.left() != 0).findFirst().orElse(null);
+        check(h, sell != null, "в лавке есть открытый товар на продажу");
+        check(h, sell.status() == Stall.Status.NO_MONEY && !Stall.deal(p, sell.index()), "без денег — «нет денег», сделки нет");
+        Coins.give(p, sell.price() + 5);
+        check(h, Stall.wallet(p) == sell.price() + 5, "монеты в сумке");
+        var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(sell.item());
+        check(h, Stall.deal(p, sell.index()), "купил");
+        check(h, p.getInventory().countItem(item) == sell.count(), "товар в сумке");
+        check(h, Stall.wallet(p) == 5, "сдача: осталось 5 шп.");
+        if (sell.left() > 0) {
+            Shop.record(server, p.getUUID(), sell.index(), sell.left());
+            Coins.give(p, sell.price());
+            Stall.Row again = Stall.rows(p).stream().filter(r -> r.index() == sell.index()).findFirst().orElseThrow();
+            check(h, again.status() == Stall.Status.LIMIT && !Stall.deal(p, sell.index()), "лимит дня");
+        }
+        Stall.Row buy = Stall.rows(p).stream().filter(r -> !r.sell() && r.status() != Stall.Status.STAGE && r.left() != 0).findFirst().orElse(null);
+        if (buy != null) {
+            var bi = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(buy.item());
+            check(h, buy.status() == Stall.Status.NO_ITEMS, "нечего продать");
+            p.getInventory().add(new net.minecraft.world.item.ItemStack(bi, buy.count()));
+            int before = Stall.wallet(p);
+            check(h, Stall.deal(p, buy.index()) && Stall.wallet(p) == before + buy.price() && p.getInventory().countItem(bi) == 0, "продал лавке");
+        }
+        for (Stall.Row r : Stall.rows(p)) {
+            if (r.status() == Stall.Status.STAGE) check(h, !Stall.deal(p, r.index()), "закрытое стадией не продаётся");
+        }
+        h.succeed();
+    }
 }

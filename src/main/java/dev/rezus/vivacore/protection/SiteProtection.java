@@ -69,6 +69,14 @@ public final class SiteProtection {
                 && l.dimension() == Level.OVERWORLD && l.getServer() != null && dev.rezus.vivacore.village.Village.protects(l.getServer(), pos);
     }
 
+    /**
+     * Для игроков: только постройки. Деревня держит лишь мобов, взрывы и огонь — игроки в ней ломают и строят, а за
+     * деревенские блоки платят репутацией ({@code Reputation}, 21.12).
+     */
+    public static boolean blocksPlayer(@Nullable LevelAccessor level, BlockPos pos) {
+        return protectedAt(level, pos) != null;
+    }
+
     private static boolean inside(BoundingBox b, BlockPos p, int m) {
         return p.getX() >= b.minX() - m && p.getX() <= b.maxX() + m && p.getY() >= b.minY() - m && p.getY() <= b.maxY() + m
                 && p.getZ() >= b.minZ() - m && p.getZ() <= b.maxZ() + m;
@@ -111,7 +119,7 @@ public final class SiteProtection {
         if (bypass(event.getEntity()) || event.getLevel().isClientSide()) return;
         BlockPos pos = event.getPos();
         Direction face = event.getFace();
-        if (isProtected(event.getLevel(), pos) || (face != null && isProtected(event.getLevel(), pos.relative(face)))) {
+        if (blocksPlayer(event.getLevel(), pos) || (face != null && blocksPlayer(event.getLevel(), pos.relative(face)))) {
             event.setCanceled(true);
         }
     }
@@ -125,18 +133,19 @@ public final class SiteProtection {
 
     public static void onBreak(BlockEvent.BreakEvent event) {
         if (bypass(event.getPlayer()) || event.getState().is(EXEMPT)) return;
-        if (isProtected(event.getLevel(), event.getPos())) event.setCanceled(true);
+        if (blocksPlayer(event.getLevel(), event.getPos())) event.setCanceled(true);
     }
 
     public static void onPlace(BlockEvent.EntityPlaceEvent event) {
         if (bypass(event.getEntity())) return;
-        if (isProtected(event.getLevel(), event.getPos())) event.setCanceled(true);
+        boolean player = event.getEntity() instanceof Player;
+        if (player ? blocksPlayer(event.getLevel(), event.getPos()) : isProtected(event.getLevel(), event.getPos())) event.setCanceled(true);
     }
 
     /** Топор, мотыга, лопата (обтёсывание, вспахивание, тропинка) — тоже изменение блока. */
     public static void onToolModify(BlockEvent.BlockToolModificationEvent event) {
         if (event.isSimulated() || bypass(event.getPlayer())) return;
-        if (isProtected(event.getLevel(), event.getPos())) event.setCanceled(true);
+        if (event.getPlayer() != null ? blocksPlayer(event.getLevel(), event.getPos()) : isProtected(event.getLevel(), event.getPos())) event.setCanceled(true);
     }
 
     public static void onTrample(BlockEvent.FarmlandTrampleEvent event) {
@@ -151,7 +160,7 @@ public final class SiteProtection {
         if (bypass(player) || player.level().isClientSide()) return;
         BlockHitResult hit = bucketTarget(player);
         if (hit.getType() != HitResult.Type.BLOCK) return;
-        if (isProtected(player.level(), hit.getBlockPos()) || isProtected(player.level(), hit.getBlockPos().relative(hit.getDirection()))) {
+        if (blocksPlayer(player.level(), hit.getBlockPos()) || blocksPlayer(player.level(), hit.getBlockPos().relative(hit.getDirection()))) {
             event.setCanceled(true);
         }
     }

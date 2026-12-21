@@ -44,6 +44,12 @@ Mod id и пакет те же (`borya_local`, `local.borya`): коты и их 
   смотрит на шум, бежит к хозяину и жалуется (5 реплик ru/en в lang форка). Залп — один испуг (`fear.cooldownTicks`
   60). Конфиг `borya_local-vlv-server.toml`, GameTest форка `VlvGameTests#loudScaresCat`. Старый jar — в
   `убрано/borya-15.12/` инстанса.
+- В форке (21.12, `vlv.6`, коммиты форка `1ce7817`, `8ea3be1`): Alt+R отвечает в чат — «бежит к тебе» или «и так рядом»
+  (раньше вызов рядом с котом молчал и казался сломанным). Кот не занимает кровати деревни: `beds.forbidden` в
+  `borya_local-vlv-server.toml`, по умолчанию `minecraft:light_gray_bed`; GameTest форка `villageBedIsNotForCat`.
+  В `neoforge.mods.toml` теперь верная версия (стояло `vlv.2`, хотя jar был `vlv.5`).
+- Клавиши: колесо кота — **Alt+E** (`config/defaultoptions/keybindings.txt`, только для новых игроков). У Батыра в `options.txt` стояла
+  боковая кнопка мыши 4 — 21.12 поправлено на Alt+E, старый файл в `убрано/options-21.12/`. Вызов — Alt+R.
 - `companion/CatChatter` — реплики о котах других игроков: 12 фраз при встрече и 8 ответов
   (`vivacore.companion.meet.N`, `.reply.N`; меняешь их число — поправь `MEET_LINES` / `REPLY_LINES`). Тексты свои.
   Числа — `companion.*` в серверном конфиге.

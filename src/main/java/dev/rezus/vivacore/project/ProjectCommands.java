@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** /viva admin project place | remove | status | skip | launch | reset. */
+/** /viva admin project place | remove | status | skip | launch | reset | rods [число] (испытание стадии 3, 21.12). */
 public final class ProjectCommands {
     private ProjectCommands() {}
 
@@ -38,6 +38,19 @@ public final class ProjectCommands {
                     ctx.getSource().sendFailure(Component.translatable("vivacore.project.command.not_ready"));
                     return 0;
                 }))
+                .then(Commands.literal("rods").executes(ctx -> {
+                    MinecraftServer server = ctx.getSource().getServer();
+                    ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.rods.command", RodTrial.have(server), RodTrial.need(),
+                            dev.rezus.vivacore.knowledge.StageTrial.percent(server, RodTrial.STAGE), VivaConfig.knowledgeTrialPercent(RodTrial.STAGE)), false);
+                    return RodTrial.have(server);
+                }).then(Commands.argument("count", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0)).executes(ctx -> {
+                    MinecraftServer server = ctx.getSource().getServer();
+                    RodTrial.set(server, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "count"));
+                    RodTrial.advanceIfReady(server);
+                    ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.rods.command", RodTrial.have(server), RodTrial.need(),
+                            dev.rezus.vivacore.knowledge.StageTrial.percent(server, RodTrial.STAGE), VivaConfig.knowledgeTrialPercent(RodTrial.STAGE)), true);
+                    return 1;
+                })))
                 .then(Commands.literal("reset").executes(ctx -> {
                     ProjectData.get(ctx.getSource().getServer()).reset();
                     ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.project.command.reset"), true);

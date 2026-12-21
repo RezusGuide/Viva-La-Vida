@@ -47,7 +47,7 @@ public final class TabletNetwork {
      */
     public record State(String page, boolean revealed, boolean unmask, int stage, Map<String, String> notes,
                         List<Progress> progress, List<String> missing, int required, List<Page> journal,
-                        java.util.Optional<net.minecraft.core.BlockPos> village) implements CustomPacketPayload {
+                        java.util.Optional<net.minecraft.core.BlockPos> village, int rods, int rodsNeed) implements CustomPacketPayload {
         public static final Type<State> TYPE = TabletNetwork.type("tablet_state");
         private static final StreamCodec<ByteBuf, Map<String, String>> NOTES = ByteBufCodecs.map(HashMap::new, ID, ID);
         private static final StreamCodec<ByteBuf, List<Progress>> PROGRESS = Progress.CODEC.apply(ByteBufCodecs.list());
@@ -66,8 +66,11 @@ public final class TabletNetwork {
             buf.writeShort(s.required);
             PAGES.encode(buf, s.journal);
             VILLAGE.encode(buf, s.village);
+            buf.writeInt(s.rods);
+            buf.writeInt(s.rodsNeed);
         }, buf -> new State(ID.decode(buf), buf.readBoolean(), buf.readBoolean(), buf.readByte(),
-                NOTES.decode(buf), PROGRESS.decode(buf), IDS.decode(buf), buf.readShort(), PAGES.decode(buf), VILLAGE.decode(buf)));
+                NOTES.decode(buf), PROGRESS.decode(buf), IDS.decode(buf), buf.readShort(), PAGES.decode(buf), VILLAGE.decode(buf),
+                buf.readInt(), buf.readInt()));
 
         @Override
         public Type<? extends CustomPacketPayload> type() {

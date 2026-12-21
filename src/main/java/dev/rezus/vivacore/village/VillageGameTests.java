@@ -52,6 +52,7 @@ public final class VillageGameTests {
         d.point = null;
         d.box = null;
         d.elder = null;
+        d.elderHome = null;
         try {
             body.run();
         } finally {
@@ -61,6 +62,9 @@ public final class VillageGameTests {
             d.yaw = old.yaw;
             d.box = old.box;
             d.elder = old.elder;
+            d.elderHome = old.elderHome;
+            d.introduced.clear();
+            d.introduced.addAll(old.introduced);
             d.arrived.clear();
             d.arrived.addAll(old.arrived);
             d.met.clear();
@@ -98,7 +102,7 @@ public final class VillageGameTests {
         h.succeed();
     }
 
-    /** Коробка деревни защищена, как постройка; вне её и без неё — нет. Магия в коробке блоки не меняет. */
+    /** Коробка деревни защищена от мобов и взрывов; игрок в ней ломает (21.12: за блоки деревни — репутация). Магия в коробке блоки не меняет. */
     @GameTest(template = "empty")
     public static void villageIsProtected(GameTestHelper h) {
         ServerPlayer p = TestPlayers.player(h, new BlockPos(1, 2, 1));
@@ -111,7 +115,8 @@ public final class VillageGameTests {
             h.assertTrue(SiteProtection.isProtected(h.getLevel(), in) && !SiteProtection.isProtected(h.getLevel(), out), "ровно коробка");
             var e = new BlockEvent.BreakEvent(h.getLevel(), in, h.getLevel().getBlockState(in), p);
             NeoForge.EVENT_BUS.post(e);
-            h.assertTrue(e.isCanceled(), "ломать в деревне нельзя");
+            h.assertFalse(e.isCanceled(), "игрок в деревне ломать может");
+            h.assertFalse(SiteProtection.blocksPlayer(h.getLevel(), in), "для игрока деревня не постройка");
             Magic.casting(true);
             try {
                 h.assertFalse(h.getLevel().setBlockAndUpdate(in, Blocks.ICE.defaultBlockState()), "заклинание блок в деревне не меняет");
@@ -147,14 +152,44 @@ public final class VillageGameTests {
         h.succeed();
     }
 
+    /**
+     * Пробуждение (21.12, Батыр): кот сначала выговаривается — без кота разговор ждёт его и никуда не ведёт; без разговора
+     * (introSeconds 0) сразу ведёт. Ведёт к старосте, а не к точке деревни; место старосты переживает запись. Номера нет.
+     */
+    @GameTest(template = "empty")
+    public static void catTalksThenLeadsToElder(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.player(h, new BlockPos(1, 2, 1));
+        int every = VivaConfig.villageIntroSeconds();
+        with(h, () -> {
+            VillageData d = VillageData.get(p.server);
+            BlockPos far = p.blockPosition().east(500);
+            Village.setPoint(p.server, far, 0);
+            h.assertTrue(Village.target(p.server).equals(far), "старосты нет — к точке");
+            Cat elder = Elder.place(h.getLevel(), Vec3.atBottomCenterOf(far.north(40)), 0);
+            h.assertTrue(Village.target(p.server).equals(far.north(40)) && elder.blockPosition().equals(d.elderHome), "староста есть — к нему");
+            d.introduced.remove(p.getUUID());
+            for (int i = 0; i < 30; i++) Village.walk(p, false);
+            h.assertFalse(d.introduced.contains(p.getUUID()), "кота нет — разговор ждёт его");
+            VivaConfig.VILLAGE_INTRO_SECONDS.set(0);
+            Village.walk(p, false);
+            h.assertTrue(d.introduced.contains(p.getUUID()), "без разговора — сразу дальше");
+            HolderLookup.Provider reg = p.server.registryAccess();
+            VillageData copy = VillageData.load(d.save(new CompoundTag(), reg), reg);
+            h.assertTrue(d.elderHome.equals(copy.elderHome) && copy.introduced.contains(p.getUUID()), "запись и чтение");
+            h.assertTrue(net.minecraft.locale.Language.getInstance().has("vivacore.companion.intro." + Village.INTRO_LINES), "строки есть");
+        });
+        VivaConfig.VILLAGE_INTRO_SECONDS.set(every);
+        h.succeed();
+    }
+
     /** Староста: неуязвим, без ИИ, один; рыба и бирка его не берут; знакомство — один раз; сказание попадает в журнал. */
     @GameTest(template = "empty")
     public static void elderTalks(GameTestHelper h) {
         ServerPlayer p = TestPlayers.player(h, new BlockPos(1, 2, 1));
-        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.COD));
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.NAME_TAG));
         with(h, () -> {
             Cat first = Elder.place(h.getLevel(), p.position(), 0);
-            h.assertTrue(first.isNoAi() && first.isInvulnerable() && first.isPersistenceRequired() && first.hasCustomName(), "стоит и неуязвим");
+            h.assertTrue(first.isNoAi() && first.isPersistenceRequired() && first.hasCustomName(), "стоит и неуязвим");
             h.assertFalse(first.hurt(h.getLevel().damageSources().playerAttack(p), 100), "удар не действует");
             Cat second = Elder.place(h.getLevel(), p.position(), 0);
             h.assertTrue(first.isRemoved() && !second.isRemoved(), "староста один");
@@ -164,7 +199,7 @@ public final class VillageGameTests {
             h.assertFalse(h.getLevel().addFreshEntity(stale), "прежний староста из старого чанка не появится");
             var e = new PlayerInteractEvent.EntityInteract(p, InteractionHand.MAIN_HAND, second);
             NeoForge.EVENT_BUS.post(e);
-            h.assertTrue(e.isCanceled() && !second.isTame() && p.getMainHandItem().getCount() == 1, "рыбу не взял, приручить нельзя");
+            h.assertTrue(e.isCanceled() && !second.isTame() && p.getMainHandItem().getCount() == 1, "бирку не взял, приручить нельзя (рыба — угощение, ReputationGameTests)");
             h.assertTrue(VillageData.get(p.server).met.contains(p.getUUID()), "познакомились");
             h.assertTrue(key(Elder.hello(p)).startsWith("vivacore.elder.hello.") || key(Elder.hello(p)).equals("vivacore.elder.magic.hint"),
                     "второй раз — обычное приветствие: " + key(Elder.hello(p)));

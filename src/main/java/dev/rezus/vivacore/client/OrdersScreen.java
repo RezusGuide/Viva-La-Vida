@@ -139,6 +139,7 @@ public final class OrdersScreen extends Screen {
             case BRING -> Component.translatable("vivacore.orders.goal.bring", name(r), have, r.count());
             case KILL -> Component.translatable("vivacore.orders.goal.kill", name(r), have, r.count());
             case DELIVER -> Component.translatable("vivacore.orders.goal.deliver", r.to().getX(), r.to().getZ());
+            case PLACE -> Component.translatable("vivacore.orders.goal.place", name(r), have, r.count());
         };
     }
 
