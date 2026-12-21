@@ -38,6 +38,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "mechanisms"
+  ],
   "hint": "vivacore.knowledge.tiny_redstone.hint",
   "text": "vivacore.knowledge.tiny_redstone.text"
 }

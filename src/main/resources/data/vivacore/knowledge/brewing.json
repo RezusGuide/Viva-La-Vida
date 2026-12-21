@@ -14,6 +14,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "nether_wart"
+  ],
   "hint": "vivacore.knowledge.brewing.hint",
   "text": "vivacore.knowledge.brewing.text"
 }

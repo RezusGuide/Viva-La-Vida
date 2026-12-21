@@ -57,6 +57,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "ship_controls"
+  ],
   "hint": "vivacore.knowledge.ship_mechanics.hint",
   "text": "vivacore.knowledge.ship_mechanics.text"
 }

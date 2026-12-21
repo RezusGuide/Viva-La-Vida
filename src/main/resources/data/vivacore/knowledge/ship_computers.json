@@ -80,6 +80,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "ship_controls"
+  ],
   "hint": "vivacore.knowledge.ship_computers.hint",
   "text": "vivacore.knowledge.ship_computers.text"
 }

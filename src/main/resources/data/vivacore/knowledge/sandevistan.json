@@ -46,6 +46,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "cyber_organs"
+  ],
   "hint": "vivacore.knowledge.sandevistan.hint",
   "text": "vivacore.knowledge.sandevistan.text"
 }

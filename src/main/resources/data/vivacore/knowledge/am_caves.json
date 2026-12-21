@@ -27,6 +27,7 @@
       "type": "pickup"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.am_caves.hint",
   "text": "vivacore.knowledge.am_caves.text"
 }

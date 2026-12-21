@@ -15,6 +15,7 @@
       "type": "pickup"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.ac_hullbreaker.hint",
   "text": "vivacore.knowledge.ac_hullbreaker.text"
 }

@@ -21,6 +21,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "shafts_and_cogs"
+  ],
   "hint": "vivacore.knowledge.encased_fan.hint",
   "text": "vivacore.knowledge.encased_fan.text"
 }

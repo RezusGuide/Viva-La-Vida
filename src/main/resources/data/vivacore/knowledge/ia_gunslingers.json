@@ -17,6 +17,7 @@
       "type": "pickup"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.ia_gunslingers.hint",
   "text": "vivacore.knowledge.ia_gunslingers.text"
 }

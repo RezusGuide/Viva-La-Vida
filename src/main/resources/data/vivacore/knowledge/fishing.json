@@ -17,6 +17,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "crafting_table"
+  ],
   "hint": "vivacore.knowledge.fishing.hint",
   "text": "vivacore.knowledge.fishing.text"
 }

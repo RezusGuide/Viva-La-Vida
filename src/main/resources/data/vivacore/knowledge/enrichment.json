@@ -15,6 +15,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "uranium"
+  ],
   "hint": "vivacore.knowledge.enrichment.hint",
   "text": "vivacore.knowledge.enrichment.text"
 }

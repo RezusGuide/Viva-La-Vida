@@ -22,6 +22,7 @@
       "type": "pickup"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.am_void_worm.hint",
   "text": "vivacore.knowledge.am_void_worm.text"
 }

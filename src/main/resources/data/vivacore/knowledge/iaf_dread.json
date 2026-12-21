@@ -42,6 +42,7 @@
       "type": "pickup"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.iaf_dread.hint",
   "text": "vivacore.knowledge.iaf_dread.text"
 }

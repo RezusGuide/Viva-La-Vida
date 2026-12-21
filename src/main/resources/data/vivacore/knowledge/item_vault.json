@@ -19,6 +19,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "belts"
+  ],
   "hint": "vivacore.knowledge.item_vault.hint",
   "text": "vivacore.knowledge.item_vault.text"
 }

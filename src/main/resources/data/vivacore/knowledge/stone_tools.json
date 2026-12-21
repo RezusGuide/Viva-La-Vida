@@ -17,6 +17,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "wooden_tools"
+  ],
   "hint": "vivacore.knowledge.stone_tools.hint",
   "text": "vivacore.knowledge.stone_tools.text"
 }

@@ -15,6 +15,7 @@
       "type": "pickup"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.ac_tremorzilla.hint",
   "text": "vivacore.knowledge.ac_tremorzilla.text"
 }

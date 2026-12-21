@@ -17,6 +17,8 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import kinds  # noqa: E402
 OUT = os.path.join(ROOT, "src", "main", "resources", "data", "vivacore", "knowledge")
 LANG = os.path.join(ROOT, "src", "main", "resources", "assets", "vivacore", "lang")
 STAGES = ["rozhdenie", "pervye_shagi", "samosoznanie", "ponimanie", "ozarenie"]
@@ -135,6 +137,31 @@ class Book:
         self.all[id_] = dict(stage=stage, items=got, learn=learn, ru=ru, en=en, entities=ents, blocks=blks)
 
 
+def check_part_b(book):
+    """Вид и цепочки (kinds.py): ссылки есть, не на будущую стадию, без кругов, в одной стадии не длиннее 4 знаний."""
+    for i in kinds.ENCOUNTERS:
+        if i not in book.all:
+            raise SystemExit(f"kinds.py: встреча {i} — нет такого знания")
+    for c, ps in kinds.REQUIRES.items():
+        for p in [c] + ps:
+            if p not in book.all:
+                raise SystemExit(f"kinds.py: {p} — нет такого знания")
+        for p in ps:
+            if STAGES.index(book.all[p]["stage"]) > STAGES.index(book.all[c]["stage"]):
+                raise SystemExit(f"kinds.py: {c} (стадия {book.all[c]['stage']}) ждёт {p} со стадии {book.all[p]['stage']}")
+            if p in kinds.ENCOUNTERS or c in kinds.ENCOUNTERS:
+                raise SystemExit(f"kinds.py: цепочка {p} → {c} через встречу")
+
+    def depth(c, seen):
+        if c in seen:
+            raise SystemExit(f"kinds.py: круг {' → '.join(seen + [c])}")
+        same = [p for p in kinds.REQUIRES.get(c, ()) if book.all[p]["stage"] == book.all[c]["stage"]]
+        return 1 + max((depth(p, seen + [c]) for p in same), default=0)
+    for c in kinds.REQUIRES:
+        if depth(c, []) > 4:
+            raise SystemExit(f"kinds.py: цепочка до {c} в одной стадии длиннее 4 знаний")
+
+
 def load_stage(book, n):
     spec = importlib.util.spec_from_file_location(f"stage{n}", os.path.join(HERE, f"stage{n}.py"))
     mod = importlib.util.module_from_spec(spec)
@@ -150,6 +177,7 @@ def main():
             load_stage(book, n)
 
     owner = book.owner
+    check_part_b(book)
 
     # файлы: свои старые (manifest) убрать, новые записать
     os.makedirs(OUT, exist_ok=True)
@@ -171,6 +199,10 @@ def main():
         if k["entities"]:
             d["entities"] = k["entities"]
         d["learn"] = k["learn"]
+        if id_ in kinds.ENCOUNTERS:
+            d["kind"] = "encounter"
+        if id_ in kinds.REQUIRES:
+            d["requires"] = sorted(kinds.REQUIRES[id_])
         d["hint"] = f"vivacore.knowledge.{id_}.hint"
         d["text"] = f"vivacore.knowledge.{id_}.text"
         with open(os.path.join(OUT, id_ + ".json"), "w", encoding="utf-8", newline="\n") as f:
@@ -184,14 +216,17 @@ def main():
         p = os.path.join(LANG, name + ".json")
         with open(p, encoding="utf-8") as f:
             lang = json.load(f)
-        drop = {f"vivacore.knowledge.{i}" for i in old | set(book.all)}
-        lang = {key: v for key, v in lang.items()
-                if not (key in drop or key.rsplit(".", 1)[0] in drop and key.rsplit(".", 1)[1] in ("text", "hint"))}
+        new = {}
         for id_, k in book.all.items():
             t = k[idx]
-            lang[f"vivacore.knowledge.{id_}"] = t[0]
-            lang[f"vivacore.knowledge.{id_}.text"] = t[1]
-            lang[f"vivacore.knowledge.{id_}.hint"] = t[2]
+            new[f"vivacore.knowledge.{id_}"] = t[0]
+            new[f"vivacore.knowledge.{id_}.text"] = t[1]
+            new[f"vivacore.knowledge.{id_}.hint"] = t[2]
+        drop = {f"vivacore.knowledge.{i}" for i in old | set(book.all)}
+        # строки остаются на своих местах (иначе каждый прогон переставляет файл и мешает писателю), лишние уходят, новые — в конец
+        lang = {key: new.get(key, v) for key, v in lang.items()
+                if key in new or not (key in drop or key.rsplit(".", 1)[0] in drop and key.rsplit(".", 1)[1] in ("text", "hint"))}
+        lang.update({key: v for key, v in new.items() if key not in lang})
         with open(p, "w", encoding="utf-8", newline="\n") as f:
             json.dump(lang, f, ensure_ascii=False, indent=2)
             f.write("\n")

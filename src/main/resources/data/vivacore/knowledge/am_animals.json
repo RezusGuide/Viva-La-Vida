@@ -43,6 +43,7 @@
       "type": "pickup"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.am_animals.hint",
   "text": "vivacore.knowledge.am_animals.text"
 }

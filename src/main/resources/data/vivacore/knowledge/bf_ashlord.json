@@ -26,6 +26,7 @@
       "type": "pickup"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.bf_ashlord.hint",
   "text": "vivacore.knowledge.bf_ashlord.text"
 }

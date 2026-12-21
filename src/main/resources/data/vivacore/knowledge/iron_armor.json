@@ -41,6 +41,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "iron_tools"
+  ],
   "hint": "vivacore.knowledge.iron_armor.hint",
   "text": "vivacore.knowledge.iron_armor.text"
 }

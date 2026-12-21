@@ -35,6 +35,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "crafting_table"
+  ],
   "hint": "vivacore.knowledge.boats.hint",
   "text": "vivacore.knowledge.boats.text"
 }

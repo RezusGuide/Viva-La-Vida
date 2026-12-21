@@ -30,6 +30,7 @@
       "type": "pickup"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.am_sea.hint",
   "text": "vivacore.knowledge.am_sea.text"
 }

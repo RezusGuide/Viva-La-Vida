@@ -18,6 +18,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "jet_engines"
+  ],
   "hint": "vivacore.knowledge.missiles.hint",
   "text": "vivacore.knowledge.missiles.text"
 }

@@ -28,6 +28,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "nether_portal"
+  ],
   "hint": "vivacore.knowledge.nether_wart.hint",
   "text": "vivacore.knowledge.nether_wart.text"
 }

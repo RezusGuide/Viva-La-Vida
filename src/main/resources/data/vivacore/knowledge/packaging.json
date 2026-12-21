@@ -44,6 +44,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "belts"
+  ],
   "hint": "vivacore.knowledge.packaging.hint",
   "text": "vivacore.knowledge.packaging.text"
 }

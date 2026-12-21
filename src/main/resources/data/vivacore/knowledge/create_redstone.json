@@ -33,6 +33,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "shafts_and_cogs"
+  ],
   "hint": "vivacore.knowledge.create_redstone.hint",
   "text": "vivacore.knowledge.create_redstone.text"
 }

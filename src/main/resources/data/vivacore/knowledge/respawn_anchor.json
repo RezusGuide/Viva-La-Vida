@@ -12,6 +12,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "nether_portal"
+  ],
   "hint": "vivacore.knowledge.respawn_anchor.hint",
   "text": "vivacore.knowledge.respawn_anchor.text"
 }

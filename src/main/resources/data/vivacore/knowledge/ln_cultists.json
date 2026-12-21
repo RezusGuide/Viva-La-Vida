@@ -26,6 +26,7 @@
       "type": "pickup"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.ln_cultists.hint",
   "text": "vivacore.knowledge.ln_cultists.text"
 }

@@ -30,6 +30,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "enrichment"
+  ],
   "hint": "vivacore.knowledge.reactor.hint",
   "text": "vivacore.knowledge.reactor.text"
 }

@@ -20,6 +20,7 @@
       "type": "pickup"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.bf_kraken.hint",
   "text": "vivacore.knowledge.bf_kraken.text"
 }

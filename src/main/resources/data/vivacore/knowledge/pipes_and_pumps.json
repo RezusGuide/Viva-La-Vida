@@ -22,6 +22,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "shafts_and_cogs"
+  ],
   "hint": "vivacore.knowledge.pipes_and_pumps.hint",
   "text": "vivacore.knowledge.pipes_and_pumps.text"
 }

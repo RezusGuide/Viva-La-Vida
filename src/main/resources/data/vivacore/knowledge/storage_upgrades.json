@@ -60,6 +60,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "storage_basic"
+  ],
   "hint": "vivacore.knowledge.storage_upgrades.hint",
   "text": "vivacore.knowledge.storage_upgrades.text"
 }

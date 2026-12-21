@@ -21,6 +21,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "cyber_surgery"
+  ],
   "hint": "vivacore.knowledge.cyber_optics.hint",
   "text": "vivacore.knowledge.cyber_optics.text"
 }

@@ -47,6 +47,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "brass"
+  ],
   "hint": "vivacore.knowledge.sequenced_kinetics.hint",
   "text": "vivacore.knowledge.sequenced_kinetics.text"
 }

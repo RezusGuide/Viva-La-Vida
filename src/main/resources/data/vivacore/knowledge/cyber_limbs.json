@@ -68,6 +68,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "cyber_surgery"
+  ],
   "hint": "vivacore.knowledge.cyber_limbs.hint",
   "text": "vivacore.knowledge.cyber_limbs.text"
 }

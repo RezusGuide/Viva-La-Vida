@@ -15,6 +15,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "shafts_and_cogs"
+  ],
   "hint": "vivacore.knowledge.millstone.hint",
   "text": "vivacore.knowledge.millstone.text"
 }

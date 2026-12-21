@@ -17,6 +17,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "iron_tools"
+  ],
   "hint": "vivacore.knowledge.crossbow.hint",
   "text": "vivacore.knowledge.crossbow.text"
 }

@@ -17,6 +17,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "levitite"
+  ],
   "hint": "vivacore.knowledge.physics_assembly.hint",
   "text": "vivacore.knowledge.physics_assembly.text"
 }

@@ -26,6 +26,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "shafts_and_cogs"
+  ],
   "hint": "vivacore.knowledge.bearings_and_pistons.hint",
   "text": "vivacore.knowledge.bearings_and_pistons.text"
 }

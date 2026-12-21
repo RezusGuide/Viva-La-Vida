@@ -16,6 +16,7 @@
       "type": "pickup"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.ac_luxtructosaurus.hint",
   "text": "vivacore.knowledge.ac_luxtructosaurus.text"
 }

@@ -54,6 +54,7 @@
       "type": "look"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.iaf_dragons.hint",
   "text": "vivacore.knowledge.iaf_dragons.text"
 }

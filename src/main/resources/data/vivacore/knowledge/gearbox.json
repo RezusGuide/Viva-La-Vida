@@ -42,6 +42,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "shafts_and_cogs"
+  ],
   "hint": "vivacore.knowledge.gearbox.hint",
   "text": "vivacore.knowledge.gearbox.text"
 }

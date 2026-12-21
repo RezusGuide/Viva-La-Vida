@@ -50,6 +50,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "physics_assembly"
+  ],
   "hint": "vivacore.knowledge.envelopes.hint",
   "text": "vivacore.knowledge.envelopes.text"
 }

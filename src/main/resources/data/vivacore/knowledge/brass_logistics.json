@@ -45,6 +45,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "brass"
+  ],
   "hint": "vivacore.knowledge.brass_logistics.hint",
   "text": "vivacore.knowledge.brass_logistics.text"
 }

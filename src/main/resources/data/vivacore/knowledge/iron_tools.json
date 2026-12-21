@@ -65,6 +65,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "stone_tools"
+  ],
   "hint": "vivacore.knowledge.iron_tools.hint",
   "text": "vivacore.knowledge.iron_tools.text"
 }

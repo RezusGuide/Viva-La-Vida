@@ -12,6 +12,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "iron_tools"
+  ],
   "hint": "vivacore.knowledge.flint_and_steel.hint",
   "text": "vivacore.knowledge.flint_and_steel.text"
 }

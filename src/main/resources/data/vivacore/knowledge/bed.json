@@ -44,6 +44,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "crafting_table"
+  ],
   "hint": "vivacore.knowledge.bed.hint",
   "text": "vivacore.knowledge.bed.text"
 }

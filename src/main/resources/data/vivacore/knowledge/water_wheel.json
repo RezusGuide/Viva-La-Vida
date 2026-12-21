@@ -14,6 +14,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "shafts_and_cogs"
+  ],
   "hint": "vivacore.knowledge.water_wheel.hint",
   "text": "vivacore.knowledge.water_wheel.text"
 }

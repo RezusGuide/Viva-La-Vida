@@ -46,6 +46,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "iron_tools"
+  ],
   "hint": "vivacore.knowledge.skillet.hint",
   "text": "vivacore.knowledge.skillet.text"
 }

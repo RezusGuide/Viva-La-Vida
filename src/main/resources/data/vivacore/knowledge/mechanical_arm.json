@@ -12,6 +12,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "precision_parts"
+  ],
   "hint": "vivacore.knowledge.mechanical_arm.hint",
   "text": "vivacore.knowledge.mechanical_arm.text"
 }

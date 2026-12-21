@@ -86,6 +86,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "cyber_surgery"
+  ],
   "hint": "vivacore.knowledge.cyberdecks.hint",
   "text": "vivacore.knowledge.cyberdecks.text"
 }

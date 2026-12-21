@@ -275,6 +275,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "cannon_shells"
+  ],
   "hint": "vivacore.knowledge.cbc_advanced.hint",
   "text": "vivacore.knowledge.cbc_advanced.text"
 }

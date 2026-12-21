@@ -15,6 +15,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "crafting_table"
+  ],
   "hint": "vivacore.knowledge.lead.hint",
   "text": "vivacore.knowledge.lead.text"
 }

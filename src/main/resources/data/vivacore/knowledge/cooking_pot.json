@@ -29,6 +29,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "iron_tools"
+  ],
   "hint": "vivacore.knowledge.cooking_pot.hint",
   "text": "vivacore.knowledge.cooking_pot.text"
 }

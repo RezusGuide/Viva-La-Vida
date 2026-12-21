@@ -28,6 +28,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "storage_upgrades"
+  ],
   "hint": "vivacore.knowledge.storage_network.hint",
   "text": "vivacore.knowledge.storage_network.text"
 }

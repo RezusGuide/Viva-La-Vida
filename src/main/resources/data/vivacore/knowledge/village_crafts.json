@@ -19,6 +19,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "crafting_table"
+  ],
   "hint": "vivacore.knowledge.village_crafts.hint",
   "text": "vivacore.knowledge.village_crafts.text"
 }

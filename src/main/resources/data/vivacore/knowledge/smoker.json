@@ -12,6 +12,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "furnace"
+  ],
   "hint": "vivacore.knowledge.smoker.hint",
   "text": "vivacore.knowledge.smoker.text"
 }

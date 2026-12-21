@@ -16,6 +16,7 @@
       "type": "pickup"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.bf_sandworm.hint",
   "text": "vivacore.knowledge.bf_sandworm.text"
 }

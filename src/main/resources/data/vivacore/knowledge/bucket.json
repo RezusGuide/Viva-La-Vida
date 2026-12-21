@@ -35,6 +35,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "iron_tools"
+  ],
   "hint": "vivacore.knowledge.bucket.hint",
   "text": "vivacore.knowledge.bucket.text"
 }

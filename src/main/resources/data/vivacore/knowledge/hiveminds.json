@@ -39,6 +39,7 @@
       "type": "pickup"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.hiveminds.hint",
   "text": "vivacore.knowledge.hiveminds.text"
 }
