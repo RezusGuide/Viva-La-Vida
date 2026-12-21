@@ -69,13 +69,13 @@
 
 ## Подарки деревне (21.12)
 
-- [ ] 2026-12-21 от Геймдизайнера: 20 новых ключей ru и en, мои черновики: `vivacore.orders.<id>` (название) и `.text` — доска заказов и староста — говорит житель
+- [x] 2026-12-21 от Геймдизайнера: 20 новых ключей ru и en, мои черновики: `vivacore.orders.<id>` (название) и `.text` — доска заказов и староста — говорит житель
   деревни — просьба поставить блок в деревне насовсем. По стадиям: 1 `gift_bed`, `gift_flowers`; 2 `gift_shelf`, `gift_chest`; 3 `gift_clock`,
   `gift_bell`; 4 `gift_lamp`, `gift_big_bell`; 5 `gift_telescope`, `gift_moon`. Что за блок — docs/knowledge/gift-orders.md. Больше двух строк на доске не видно
-- [ ] 2026-12-21 от Кодера: `vivacore.village.command.path*` (изменён `path`; новые `path_block`, `path_outside`, `path_full`, `path_unmarked`, `path_removed`) и `vivacore.village.command.intro_reset` — ответы команд оператору — служебная — разметка дорожек и сброс первого пробуждения. Только Батыру, можно оставить как есть
+- [x] 2026-12-21 от Кодера: `vivacore.village.command.path*` (изменён `path`; новые `path_block`, `path_outside`, `path_full`, `path_unmarked`, `path_removed`) и `vivacore.village.command.intro_reset` — ответы команд оператору — служебная — разметка дорожек и сброс первого пробуждения. Только Батыру, можно оставить как есть
 
 ## Жители деревни (21.12)
 
-- [ ] 2026-12-21 от Агента деревни: `vivacore.resident.<id>.name` (id: `elder`, `fisher`, `counter`, `grumbler`, `gardener`, `painter`, `reader`, `trader`) и `entity.vivacore.resident`, ru и en — имя
+- [x] 2026-12-21 от Агента деревни: `vivacore.resident.<id>.name` (id: `elder`, `fisher`, `counter`, `grumbler`, `gardener`, `painter`, `reader`, `trader`) и `entity.vivacore.resident`, ru и en — имя
   над головой и в окне разговора — любая стадия. Сейчас мои черновики по занятию («Рыбак», «Ворчун»). Нужны имена и по две строки характера: по ним пойдут
   реплики (ещё около 120 ключей, пришлю в части 3.4). Как выглядят — `textures/gui/resident/`, подробно: docs/village-npc.md, §3 и §8
