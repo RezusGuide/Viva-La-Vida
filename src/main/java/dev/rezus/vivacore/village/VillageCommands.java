@@ -52,19 +52,37 @@ public final class VillageCommands {
                         .then(Commands.argument("from", BlockPosArgument.blockPos()).then(Commands.argument("to", BlockPosArgument.blockPos())
                                 .executes(ctx -> building(ctx, null))
                                 .then(Commands.argument("name", StringArgumentType.word()).executes(ctx -> building(ctx, StringArgumentType.getString(ctx, "name")))))))
-                // дорожка: связанные блоки того же вида от блока под прицелом
+                // дорожка: все блоки набора reputation.pathBlocks, связанные с блоком под прицелом; remove — снять с неё отметку
                 .then(Commands.literal("path").executes(ctx -> {
                     ServerPlayer p = ctx.getSource().getPlayerOrException();
-                    if (!overworld(ctx)) return 0;
-                    var hit = p.pick(8, 0, false);
-                    if (!(hit instanceof net.minecraft.world.phys.BlockHitResult b) || hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) {
-                        ctx.getSource().sendFailure(Component.translatable("vivacore.village.command.path_look"));
+                    BlockPos at = looked(ctx, p);
+                    if (at == null) return 0;
+                    if (!Reputation.zone(p.serverLevel(), at)) {
+                        ctx.getSource().sendFailure(Component.translatable("vivacore.village.command.path_outside"));
                         return 0;
                     }
-                    int n = Reputation.path(p.serverLevel(), b.getBlockPos());
-                    ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.village.command.path", n), true);
+                    Reputation.Path path = Reputation.path(p.serverLevel(), at);
+                    if (path == null) {
+                        ctx.getSource().sendFailure(Component.translatable("vivacore.village.command.path_block",
+                                p.serverLevel().getBlockState(at).getBlock().getName(), Reputation.id(p.serverLevel().getBlockState(at))));
+                        return 0;
+                    }
+                    Reputation.show(p, path);
+                    ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.village.command.path", path.total(), path.added()), true);
+                    if (path.full()) ctx.getSource().sendFailure(Component.translatable("vivacore.village.command.path_full", path.total()));
+                    return path.total();
+                }).then(Commands.literal("remove").executes(ctx -> {
+                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                    BlockPos at = looked(ctx, p);
+                    if (at == null) return 0;
+                    int n = Reputation.unpath(p.server, at);
+                    if (n == 0) {
+                        ctx.getSource().sendFailure(Component.translatable("vivacore.village.command.path_unmarked"));
+                        return 0;
+                    }
+                    ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.village.command.path_removed", n), true);
                     return n;
-                }).then(Commands.literal("clear").executes(ctx -> {
+                })                ).then(Commands.literal("clear").executes(ctx -> {
                     ReputationData d = ReputationData.get(ctx.getSource().getServer());
                     int n = d.paths.size();
                     d.paths.clear();
@@ -103,6 +121,18 @@ public final class VillageCommands {
                 })));
     }
 
+    /** /viva admin intro reset <игрок>: первое пробуждение заново при следующем входе (21.12). */
+    public static LiteralArgumentBuilder<CommandSourceStack> intro() {
+        return Commands.literal("intro")
+                .requires(src -> src.hasPermission(VivaConfig.homeCommandPermission()))
+                .then(Commands.literal("reset").then(Commands.argument("player", EntityArgument.player()).executes(ctx -> {
+                    ServerPlayer p = EntityArgument.getPlayer(ctx, "player");
+                    Village.resetIntro(p);
+                    ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.village.command.intro_reset", p.getDisplayName()), true);
+                    return 1;
+                })));
+    }
+
     public static LiteralArgumentBuilder<CommandSourceStack> elder() {
         return Commands.literal("elder")
                 .requires(src -> src.hasPermission(VivaConfig.homeCommandPermission()))
@@ -120,6 +150,17 @@ public final class VillageCommands {
                     ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.elder.command.removed"), true);
                     return 1;
                 }));
+    }
+
+    /** Блок под прицелом оператора (до 8 блоков); null — ответ «посмотри на блок» уже отправлен. */
+    @javax.annotation.Nullable
+    private static BlockPos looked(CommandContext<CommandSourceStack> ctx, ServerPlayer p) {
+        if (!overworld(ctx)) return null;
+        if (p.pick(8, 0, false) instanceof net.minecraft.world.phys.BlockHitResult b && b.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            return b.getBlockPos();
+        }
+        ctx.getSource().sendFailure(Component.translatable("vivacore.village.command.path_look"));
+        return null;
     }
 
     private static boolean overworld(CommandContext<CommandSourceStack> ctx) {

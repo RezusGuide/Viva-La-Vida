@@ -91,6 +91,8 @@ public final class BoryaBridge {
     @Nullable private static Method apiSay;
     /** Есть с vlv.4; без него кот просто не ведёт. */
     @Nullable private static Method apiLead;
+    /** Есть с vlv.7; без него кот после сброса не представится заново, остальное работает. */
+    @Nullable private static Method apiResetIntro;
 
     /** BoryaApi форка (версия 1+) или null: мода нет или это старый jar для Fabric. */
     private static boolean api() {
@@ -105,6 +107,11 @@ public final class BoryaBridge {
                     apiLead = c.getMethod("lead", net.minecraft.server.level.ServerPlayer.class, net.minecraft.core.BlockPos.class, double.class, int.class);
                 } catch (NoSuchMethodException old) {
                     VivaCore.LOGGER.info("Viva Core: кот старше vlv.4 — к деревне не поведёт, останется метка в Летописи");
+                }
+                try {
+                    apiResetIntro = c.getMethod("resetIntro", net.minecraft.server.level.ServerPlayer.class);
+                } catch (NoSuchMethodException old) {
+                    VivaCore.LOGGER.info("Viva Core: кот старше vlv.7 — знакомство с ним не сбросить (/viva admin intro reset)");
                 }
             } catch (ReflectiveOperationException | LinkageError ex) {
                 VivaCore.LOGGER.info("Viva Core: у кота нет BoryaApi (не форк сборки) — реакции кота выключены: {}", ex.toString());
@@ -147,6 +154,18 @@ public final class BoryaBridge {
         } catch (ReflectiveOperationException | RuntimeException ex) {
             apiLead = null;
             VivaCore.LOGGER.warn("Viva Core: BoryaApi.lead упал, кот к деревне не ведёт: {}", ex.toString());
+            return false;
+        }
+    }
+
+    /** Кот забывает знакомство: при появлении представится, как в первый раз. false — кота нет или мод старый. */
+    public static boolean resetIntro(net.minecraft.server.level.ServerPlayer player) {
+        if (!api() || apiResetIntro == null) return false;
+        try {
+            return (boolean) apiResetIntro.invoke(null, player);
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            apiResetIntro = null;
+            VivaCore.LOGGER.warn("Viva Core: BoryaApi.resetIntro упал: {}", ex.toString());
             return false;
         }
     }

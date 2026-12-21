@@ -67,6 +67,44 @@ public final class ReputationGameTests {
         h.succeed();
     }
 
+    /**
+     * Дорожка (21.12, Батыр размечал её кусками по 4 блока): диагональ, ступени вверх и вниз, гравий вперемешку с гравийным
+     * кирпичом и тропинкой отмечаются целиком; камень, отдельный гравий и гравий вне деревни — нет. Предел, повтор и remove.
+     */
+    @GameTest(template = "empty", batch = "reputation")
+    public static void pathIsMarkedWhole(GameTestHelper h) {
+        with(h, () -> {
+            var level = h.getLevel();
+            ReputationData d = ReputationData.get(level.getServer());
+            // без Supplementaries (дев) вместо кирпича — тропинка: важно, что вид блока другой
+            var brick = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(
+                    net.minecraft.resources.ResourceLocation.parse("supplementaries:gravel_bricks")).orElse(Blocks.DIRT_PATH);
+            int[][] at = {{0, 1, 0}, {1, 1, 0}, {2, 1, 1}, {3, 1, 2}, {4, 2, 2}, {5, 3, 3}, {5, 3, 4}, {6, 2, 5}, {7, 1, 6}, {7, 1, 7}, {8, 1, 8}, {9, 1, 9}};
+            var kinds = List.of(Blocks.GRAVEL, brick, Blocks.DIRT_PATH);
+            for (int i = 0; i < at.length; i++) put(h, h.absolutePos(new BlockPos(at[i][0], at[i][1], at[i][2])), kinds.get(i % 3).defaultBlockState());
+            BlockPos start = h.absolutePos(new BlockPos(0, 1, 0)), end = h.absolutePos(new BlockPos(9, 1, 9));
+            BlockPos stone = h.absolutePos(new BlockPos(1, 1, 1)), alone = h.absolutePos(new BlockPos(9, 1, 2)), outside = h.absolutePos(new BlockPos(60, 1, 60));
+            put(h, stone, Blocks.STONE.defaultBlockState());
+            put(h, alone, Blocks.GRAVEL.defaultBlockState());
+            Reputation.Path path = Reputation.path(level, start);
+            h.assertTrue(path != null && path.total() == at.length && path.added() == at.length && !path.full(), "дорожка целиком, а не " + (path == null ? "ничего" : path.total()));
+            h.assertTrue(d.paths.contains(end.asLong()) && !d.paths.contains(stone.asLong()) && !d.paths.contains(alone.asLong()), "конец — да, камень и отдельный гравий — нет");
+            h.assertTrue(Reputation.path(level, end).added() == 0, "с другого конца — та же дорожка");
+            h.assertTrue(Reputation.path(level, stone) == null && Reputation.path(level, outside) == null, "камень и место вне деревни — отказ");
+            Reputation.path(level, alone);
+            h.assertTrue(Reputation.unpath(level.getServer(), stone) == 0 && Reputation.unpath(level.getServer(), end) == at.length, "снята вся дорожка");
+            h.assertTrue(d.paths.size() == 1 && d.paths.contains(alone.asLong()), "соседняя дорожка осталась");
+            int max = VivaConfig.REPUTATION_PATH_MAX.get();
+            VivaConfig.REPUTATION_PATH_MAX.set(5);
+            try {
+                Reputation.Path cut = Reputation.path(level, start);
+                h.assertTrue(cut.total() == 5 && cut.full(), "предел из конфига");
+            } finally {
+                VivaConfig.REPUTATION_PATH_MAX.set(max);
+            }
+        });
+    }
+
     private static ServerPlayer survivor(GameTestHelper h) {
         ServerPlayer p = TestPlayers.player(h, new BlockPos(1, 2, 1));
         p.setGameMode(GameType.SURVIVAL);
@@ -93,7 +131,7 @@ public final class ReputationGameTests {
             h.assertTrue(Reputation.get(p) == start - VivaConfig.REPUTATION_BREAK_VILLAGE.get(), "трава в доме и камень в поле — природа");
             put(h, path, Blocks.GRAVEL.defaultBlockState());
             put(h, path.east(), Blocks.GRAVEL.defaultBlockState());
-            h.assertTrue(Reputation.path(h.getLevel(), path) == 2, "дорожка из двух блоков");
+            h.assertTrue(Reputation.path(h.getLevel(), path).total() == 2, "дорожка из двух блоков");
             Reputation.broken(p, path.east(), h.getLevel().getBlockState(path.east()));
             h.assertTrue(Reputation.get(p) == start - 2 * VivaConfig.REPUTATION_BREAK_VILLAGE.get(), "гравий дорожки — минус");
             ServerPlayer builder = TestPlayers.player(h, new BlockPos(1, 2, 1));

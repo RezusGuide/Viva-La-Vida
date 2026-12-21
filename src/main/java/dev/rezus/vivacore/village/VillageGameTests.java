@@ -65,6 +65,8 @@ public final class VillageGameTests {
             d.elderHome = old.elderHome;
             d.introduced.clear();
             d.introduced.addAll(old.introduced);
+            d.again.clear();
+            d.again.addAll(old.again);
             d.arrived.clear();
             d.arrived.addAll(old.arrived);
             d.met.clear();
@@ -179,6 +181,40 @@ public final class VillageGameTests {
             h.assertTrue(net.minecraft.locale.Language.getInstance().has("vivacore.companion.intro." + Village.INTRO_LINES), "строки есть");
         });
         VivaConfig.VILLAGE_INTRO_SECONDS.set(every);
+        h.succeed();
+    }
+
+    /**
+     * /viva admin intro reset (21.12): до выхода ничего не начинается; при входе — у спавна мира, флаги пробуждения, дороги и
+     * знакомства сняты, даже если игрок успел дойти после команды. Вещи и репутация те же. Второй вход — обычный.
+     */
+    @GameTest(template = "empty")
+    public static void introResetStartsOver(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.player(h, new BlockPos(1, 2, 1));
+        with(h, () -> {
+            VillageData d = VillageData.get(p.server);
+            Village.setPoint(p.server, p.blockPosition(), 0); // стоит в самой деревне, как Батыр
+            java.util.UUID id = p.getUUID();
+            d.introduced.add(id);
+            d.arrived.add(id);
+            d.met.add(id);
+            p.getInventory().add(new ItemStack(net.minecraft.world.item.Items.BREAD, 3));
+            int reputation = Reputation.get(p);
+            h.assertFalse(Village.wakeAgain(p), "без команды вход обычный");
+            Vec3 before = p.position();
+            Village.resetIntro(p);
+            h.assertTrue(p.position().equals(before) && !d.introduced.contains(id) && d.again.contains(id), "ждёт следующего входа");
+            HolderLookup.Provider reg = p.server.registryAccess();
+            h.assertTrue(VillageData.load(d.save(new CompoundTag(), reg), reg).again.contains(id), "переживает перезапуск сервера");
+            d.arrived.add(id); // успел дойти до выхода
+            d.met.add(id);
+            h.assertTrue(Village.wakeAgain(p), "вход после сброса");
+            h.assertFalse(d.introduced.contains(id) || d.arrived.contains(id) || d.met.contains(id) || d.again.contains(id), "флаги сняты");
+            BlockPos spawn = p.server.overworld().getSharedSpawnPos();
+            h.assertTrue(p.level() == p.server.overworld() && Math.hypot(p.getX() - spawn.getX(), p.getZ() - spawn.getZ()) < 24, "проснулся у спавна мира: " + p.position());
+            h.assertTrue(p.getInventory().countItem(net.minecraft.world.item.Items.BREAD) == 3 && Reputation.get(p) == reputation, "вещи и репутация те же");
+            h.assertFalse(Village.wakeAgain(p), "второй вход — обычный");
+        });
         h.succeed();
     }
 

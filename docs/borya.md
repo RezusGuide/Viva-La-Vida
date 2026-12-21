@@ -44,6 +44,8 @@ Mod id и пакет те же (`borya_local`, `local.borya`): коты и их 
   смотрит на шум, бежит к хозяину и жалуется (5 реплик ru/en в lang форка). Залп — один испуг (`fear.cooldownTicks`
   60). Конфиг `borya_local-vlv-server.toml`, GameTest форка `VlvGameTests#loudScaresCat`. Старый jar — в
   `убрано/borya-15.12/` инстанса.
+- В форке (21.12, `vlv.7`): `BoryaApi.resetIntro(игрок)` — кот при следующем появлении представится, как в первый раз, а строки «давно не виделись»
+  в этот вход не будет. Имя, навыки, вещи и счётчик жизни кота не меняются. Зовёт `/viva admin intro reset`. До выхода сервера, в памяти.
 - В форке (21.12, `vlv.6`, коммиты форка `1ce7817`, `8ea3be1`): Alt+R отвечает в чат — «бежит к тебе» или «и так рядом»
   (раньше вызов рядом с котом молчал и казался сломанным). Кот не занимает кровати деревни: `beds.forbidden` в
   `borya_local-vlv-server.toml`, по умолчанию `minecraft:light_gray_bed`; GameTest форка `villageBedIsNotForCat`.

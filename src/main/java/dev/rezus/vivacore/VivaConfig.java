@@ -1413,6 +1413,7 @@ public final class VivaConfig {
             REPUTATION_LIGHTNING_MARGIN, REPUTATION_PATH_MAX, VILLAGE_CAT_HURT;
     public static final ModConfigSpec.DoubleValue REPUTATION_LIGHTNING_DAMAGE, REPUTATION_FRIEND_GIFT_CHANCE;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> REPUTATION_LEVELS;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> REPUTATION_PATH_BLOCKS;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Double>> REPUTATION_PRICES;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> REPUTATION_NATURE, REPUTATION_STRANGER_ITEMS, REPUTATION_ELDER_GIFTS,
             REPUTATION_FRIEND_GIFTS;
@@ -1462,6 +1463,9 @@ public final class VivaConfig {
         REPUTATION_FRIEND_GIFT_CHANCE = BUILDER.comment("«Друг»: шанс подарка от деревни при первом заходе за игровой день").defineInRange("friendGiftChance", 0.25, 0, 1);
         REPUTATION_FRIEND_GIFTS = BUILDER.comment("Подарки «Другу»: id|сколько").defineListAllowEmpty("friendGifts", java.util.List.of("minecraft:cooked_cod|3",
                 "minecraft:bread|4", "minecraft:string|6", "minecraft:feather|4"), () -> "", o -> o instanceof String);
+        REPUTATION_PATH_BLOCKS = BUILDER.comment("Блоки дорожки (/viva admin village path): один набор, любой из них продолжает дорожку. id блока или #тег")
+                .defineListAllowEmpty("pathBlocks", java.util.List.of("minecraft:gravel", "supplementaries:gravel_bricks", "minecraft:dirt_path"),
+                        () -> "", o -> o instanceof String);
         REPUTATION_PATH_MAX = BUILDER.comment("Сколько блоков самое большее берёт одна дорожка (/viva admin village path)").defineInRange("pathMax", 4096, 1, 65536);
         BUILDER.pop();
     }

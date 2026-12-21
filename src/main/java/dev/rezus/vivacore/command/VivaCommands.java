@@ -51,6 +51,7 @@ public final class VivaCommands {
                 .then(dev.rezus.vivacore.project.ProjectCommands.build())
                 .then(dev.rezus.vivacore.village.VillageCommands.admin())
                 .then(dev.rezus.vivacore.village.VillageCommands.elder())
+                .then(dev.rezus.vivacore.village.VillageCommands.intro())
                 .then(dev.rezus.vivacore.schematic.Schematics.command())
                 .then(dev.rezus.vivacore.events.EventCommands.build(dev.rezus.vivacore.events.EventCommands.EN));
         LiteralArgumentBuilder<CommandSourceStack> test = Commands.literal(TEST)

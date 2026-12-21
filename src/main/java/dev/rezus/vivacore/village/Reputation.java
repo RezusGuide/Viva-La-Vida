@@ -1,12 +1,13 @@
 package dev.rezus.vivacore.village;
 
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import dev.rezus.vivacore.VivaConfig;
 import dev.rezus.vivacore.compat.BoryaBridge;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -21,7 +22,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -61,6 +61,8 @@ public final class Reputation {
         bus.addListener(Reputation::onBreak);
         bus.addListener(Reputation::onPlace);
         bus.addListener(Reputation::onTick);
+        bus.addListener((ServerTickEvent.Post e) -> drawShows(e.getServer()));
+        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> SHOWS.clear());
         bus.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) sync(p, 0);
         });
@@ -204,13 +206,18 @@ public final class Reputation {
     }
 
     static boolean nature(BlockState s) {
-        for (String n : VivaConfig.REPUTATION_NATURE.get()) {
+        return s.isAir() || listed(VivaConfig.REPUTATION_NATURE.get(), s);
+    }
+
+    /** Блок из списка конфига: id или #тег. */
+    private static boolean listed(List<? extends String> list, BlockState s) {
+        for (String n : list) {
             if (n.startsWith("#")) {
                 ResourceLocation t = ResourceLocation.tryParse(n.substring(1));
                 if (t != null && s.is(TagKey.create(Registries.BLOCK, t))) return true;
             } else if (BuiltInRegistries.BLOCK.getKey(s.getBlock()).toString().equals(n)) return true;
         }
-        return s.isAir();
+        return false;
     }
 
     /** Блок деревни: в здании (кроме природы) или на дорожке. Поставленное игроками сюда не входит — его смотрят раньше. */
@@ -419,26 +426,85 @@ public final class Reputation {
         d.setDirty();
     }
 
-    /** Дорожка: связанные блоки того же вида, что и from (по граням и на ступеньку вверх/вниз). Вернёт, сколько взято. */
-    static int path(ServerLevel level, BlockPos from) {
-        Block kind = level.getBlockState(from).getBlock();
-        if (level.getBlockState(from).isAir()) return 0;
+    /**
+     * Отмеченная дорожка. total — блоков в ней, added — из них новых, blocks — где они, full — упёрлись в
+     * {@code reputation.pathMax}.
+     */
+    record Path(int total, int added, List<BlockPos> blocks, boolean full) {}
+
+    /** Блок дорожки: из одного набора {@code reputation.pathBlocks} — гравий и гравийный кирпич идут вперемешку. */
+    static boolean pathBlock(BlockState s) {
+        return !s.isAir() && listed(VivaConfig.REPUTATION_PATH_BLOCKS.get(), s);
+    }
+
+    /**
+     * Дорожка: все блоки набора, связанные с from по любому из 26 соседей (диагонали, ступени, склоны), в зоне деревни.
+     * null — from не блок дорожки или вне деревни. Чанки в зоне подгружаются: дорожка берётся целиком, а не до края прогрузки.
+     */
+    @Nullable
+    static Path path(ServerLevel level, BlockPos from) {
+        if (!zone(level, from) || !pathBlock(level.getBlockState(from))) return null;
+        int max = VivaConfig.REPUTATION_PATH_MAX.get();
+        List<BlockPos> all = connected(from, max + 1, at -> zone(level, at) && pathBlock(level.getBlockState(at)));
+        boolean full = all.size() > max;
+        if (full) all = all.subList(0, max);
         ReputationData d = ReputationData.get(level.getServer());
-        int max = VivaConfig.REPUTATION_PATH_MAX.get(), n = 0;
-        java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>(List.of(from));
-        java.util.Set<Long> seen = new java.util.HashSet<>(List.of(from.asLong()));
-        while (!queue.isEmpty() && n < max) {
+        int added = 0;
+        for (BlockPos at : all) if (d.paths.add(at.asLong())) added++;
+        d.setDirty();
+        return new Path(all.size(), added, List.copyOf(all), full);
+    }
+
+    /** Снять отметку с дорожки, к которой принадлежит from: все связанные отмеченные блоки. Вернёт, сколько снято. */
+    static int unpath(MinecraftServer server, BlockPos from) {
+        ReputationData d = ReputationData.get(server);
+        if (!d.paths.contains(from.asLong())) return 0;
+        List<BlockPos> all = connected(from, Integer.MAX_VALUE, at -> d.paths.contains(at.asLong()));
+        for (BlockPos at : all) d.paths.remove(at.asLong());
+        d.setDirty();
+        return all.size();
+    }
+
+    private static List<BlockPos> connected(BlockPos from, int max, java.util.function.Predicate<BlockPos> fits) {
+        List<BlockPos> out = new java.util.ArrayList<>();
+        java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>(List.of(from.immutable()));
+        LongOpenHashSet seen = new LongOpenHashSet(new long[]{from.asLong()});
+        while (!queue.isEmpty() && out.size() < max) {
             BlockPos at = queue.poll();
-            if (!level.getBlockState(at).is(kind)) continue;
-            if (d.paths.add(at.asLong())) n++;
-            for (Direction dir : Direction.Plane.HORIZONTAL) {
-                for (int dy = -1; dy <= 1; dy++) {
-                    BlockPos next = at.relative(dir).above(dy);
-                    if (level.isLoaded(next) && seen.add(next.asLong())) queue.add(next);
-                }
+            out.add(at);
+            for (BlockPos next : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) {
+                if (seen.add(next.asLong()) && fits.test(next)) queue.add(next.immutable());
             }
         }
-        d.setDirty();
-        return n;
+        return out;
+    }
+
+    // ---------------------------------------------------------------- частицы над отмеченной дорожкой
+
+    private static final int SHOW_SECONDS = 10, SHOW_RANGE = 64;
+
+    private record Show(List<BlockPos> blocks, int until) {}
+
+    private static final Map<UUID, Show> SHOWS = new java.util.HashMap<>();
+
+    /** Показать оператору, что захватилось: частицы над верхними блоками 10 с, видит только он. */
+    static void show(ServerPlayer p, Path path) {
+        java.util.Set<BlockPos> all = new java.util.HashSet<>(path.blocks());
+        List<BlockPos> top = path.blocks().stream().filter(b -> !all.contains(b.above())).toList();
+        SHOWS.put(p.getUUID(), new Show(top, p.server.getTickCount() + SHOW_SECONDS * 20));
+    }
+
+    private static void drawShows(MinecraftServer server) {
+        if (SHOWS.isEmpty() || server.getTickCount() % 10 != 0) return;
+        SHOWS.entrySet().removeIf(e -> {
+            ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+            if (p == null || server.getTickCount() > e.getValue().until()) return true;
+            for (BlockPos b : e.getValue().blocks()) {
+                if (!b.closerToCenterThan(p.position(), SHOW_RANGE)) continue;
+                p.serverLevel().sendParticles(p, net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, true,
+                        b.getX() + 0.5, b.getY() + 1.2, b.getZ() + 0.5, 1, 0.15, 0.05, 0.15, 0);
+            }
+            return false;
+        });
     }
 }

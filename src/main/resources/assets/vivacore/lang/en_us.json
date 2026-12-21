@@ -1713,7 +1713,7 @@
   "vivacore.village.command.building_none": "No building \"%s\".",
   "vivacore.village.command.buildings_none": "No village buildings marked.",
   "vivacore.village.command.building_line": "\"%s\": %s boxes, first from %s %s %s",
-  "vivacore.village.command.path": "Path: %s blocks.",
+  "vivacore.village.command.path": "Path: %s blocks, %s of them new. Particles above it for 10 seconds.",
   "vivacore.village.command.path_look": "Look at a path block.",
   "vivacore.village.command.path_cleared": "Paths cleared: %s blocks.",
   "vivacore.village.command.path_count": "Path blocks: %s.",
@@ -1750,5 +1750,11 @@
   "vivacore.tablet.trial.rods": "Blaze rods in the terminal at the crash site: %s of %s",
   "vivacore.tablet.trial.rods_hint": "Bring rods to the terminal: right-click or a hopper. You also need the stage knowledge — missing: %s.",
   "vivacore.tablet.trial.rods_done": "Enough rods. Knowledge missing: %s.",
-  "vivacore.rods.command": "Blaze rods: %s of %s; stage 3 knowledge: %s%% of %s%%."
+  "vivacore.rods.command": "Blaze rods: %s of %s; stage 3 knowledge: %s%% of %s%%.",
+  "vivacore.village.command.path_block": "%s (%s) is not a path block. The set is reputation.pathBlocks in the config.",
+  "vivacore.village.command.path_outside": "This block is outside the village zone.",
+  "vivacore.village.command.path_full": "The path is longer than the limit: only %s taken. Raise reputation.pathMax and run the command again.",
+  "vivacore.village.command.path_unmarked": "This block is not marked as a path.",
+  "vivacore.village.command.path_removed": "Path unmarked: %s blocks.",
+  "vivacore.village.command.intro_reset": "%s: the first awakening will start over at the next login, at the world spawn. Knowledge, items and reputation are kept."
 }

@@ -1713,7 +1713,7 @@
   "vivacore.village.command.building_none": "Здания «%s» нет.",
   "vivacore.village.command.buildings_none": "Зданий деревни не размечено.",
   "vivacore.village.command.building_line": "«%s»: коробок %s, первая от %s %s %s",
-  "vivacore.village.command.path": "Дорожка: блоков %s.",
+  "vivacore.village.command.path": "Дорожка: блоков %s, из них новых %s. Частицы над ней — 10 секунд.",
   "vivacore.village.command.path_look": "Посмотри на блок дорожки.",
   "vivacore.village.command.path_cleared": "Дорожки сброшены: блоков %s.",
   "vivacore.village.command.path_count": "Блоков дорожек: %s.",
@@ -1750,5 +1750,11 @@
   "vivacore.tablet.trial.rods": "Стержни ифрита в терминале у места крушения: %s из %s",
   "vivacore.tablet.trial.rods_hint": "Несите стержни в терминал: правой кнопкой или воронкой. Нужно ещё и знать стадию — не хватает знаний: %s.",
   "vivacore.tablet.trial.rods_done": "Стержней хватает. Не хватает знаний: %s.",
-  "vivacore.rods.command": "Стержни ифрита: %s из %s; знаний стадии 3: %s %% из %s %%."
+  "vivacore.rods.command": "Стержни ифрита: %s из %s; знаний стадии 3: %s %% из %s %%.",
+  "vivacore.village.command.path_block": "%s (%s) — не блок дорожки. Набор — reputation.pathBlocks в конфиге.",
+  "vivacore.village.command.path_outside": "Этот блок вне зоны деревни.",
+  "vivacore.village.command.path_full": "Дорожка длиннее предела: взято только %s. Подними reputation.pathMax и повтори команду.",
+  "vivacore.village.command.path_unmarked": "Этот блок не отмечен как дорожка.",
+  "vivacore.village.command.path_removed": "Отметка снята: блоков %s.",
+  "vivacore.village.command.intro_reset": "%s: первое пробуждение начнётся заново при следующем входе. Проснётся у спавна мира. Знания, вещи и репутация на месте."
 }

@@ -8,16 +8,20 @@
   .vss\cache\<адрес>.world-<хеш сида>, в адресе всё кроме a-z A-Z 0-9 . _ - заменено на "_". Сервер отдаёт клиенту только то,
   чего у него нет или что изменилось (сводки регионов).
   Ключ — только адрес из списка серверов и сид, не IP: кеш, набранный на 127.0.0.1:25565 с тем же миром, равен кешу d2pt.ru:25565.
-  Скрипт копирует папки этого мира из -From в -To и добавляет сервер -To в список серверов. Ничего не удаляет: прежнее — в «убрано».
+  Источник — любой адрес (127.0.0.1, LAN, IPv6 …), у которого есть и Voxy, и VSS этого мира; из нескольких — самый свежий по времени файлов.
+  -From задаёт адрес вручную. Источника нет — ошибка, ничего не меняется и не чистится. Если кеш под -To свежее всех, он и остаётся.
+  Скрипт копирует папки этого мира под ключ -To, сверяет копию (число файлов и байт) и только потом, при -Clean, убирает остальное.
+  Ничего не удаляет: прежнее — в «убрано».
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File lod-cache.ps1
+  powershell -ExecutionPolicy Bypass -File lod-cache.ps1 -DryRun
   powershell -ExecutionPolicy Bypass -File lod-cache.ps1 -From "127.0.0.1:25565" -To "d2pt.ru:25565" -Clean
 #>
 param(
     [string]$Instance = (Join-Path $env:APPDATA "PrismLauncher\instances\Viva La Vida 2"),
     [string]$World = "",
-    [string]$From = "127.0.0.1:25565",
+    [string]$From = "",
     [string]$To = "d2pt.ru:25565",
     [string]$Name = "Viva La Vida",
     [switch]$Clean,
@@ -74,9 +78,10 @@ $running = Get-CimInstance Win32_Process -Filter "Name='java.exe' or Name='javaw
     Where-Object { $_.CommandLine -like "*$game*" -and $_.CommandLine -notlike "*nogui*" }
 if ($running -and -not $DryRun) { throw "Клиент Minecraft этой сборки запущен (PID $($running.ProcessId)). Закройте игру и запустите снова." }
 
+function Files([string]$p) { return @(Get-ChildItem -LiteralPath $p -Recurse -File -Force) }
 function Size([string]$p) {
     if (-not (Test-Path -LiteralPath $p)) { return 0 }
-    return (Get-ChildItem -LiteralPath $p -Recurse -File -Force | Measure-Object Length -Sum).Sum
+    return [long](Files $p | Measure-Object Length -Sum).Sum
 }
 function Move-ToTrash([string]$p, [string]$rel) {
     $dst = Join-Path $trash $rel
@@ -85,44 +90,70 @@ function Move-ToTrash([string]$p, [string]$rel) {
     New-Item -ItemType Directory -Force (Split-Path $dst) | Out-Null
     Move-Item -LiteralPath $p -Destination $dst
 }
-function Copy-Dir([string]$src, [string]$dst, [string]$rel) {
-    if (-not (Test-Path -LiteralPath $src)) { Write-Host "  нет: $src"; return 0 }
+function Copy-Checked([string]$src, [string]$dst, [string]$rel) {
     if (Test-Path -LiteralPath $dst) { Move-ToTrash $dst $rel }
-    $n = Size $src
-    Write-Host ("  {0} -> {1} ({2:N0} МБ)" -f $src, $dst, ($n / 1MB))
-    if (-not $DryRun) {
-        New-Item -ItemType Directory -Force (Split-Path $dst) | Out-Null
-        Copy-Item -LiteralPath $src -Destination $dst -Recurse
-    }
-    return $n
+    Write-Host ("  {0} -> {1} ({2:N1} МБ)" -f $src, $dst, ((Size $src) / 1MB))
+    if ($DryRun) { return }
+    New-Item -ItemType Directory -Force (Split-Path $dst) | Out-Null
+    Copy-Item -LiteralPath $src -Destination $dst -Recurse
+    if ((Size $src) -ne (Size $dst) -or @(Files $src).Count -ne @(Files $dst).Count) { throw "Копия не совпала с $src. Источник цел, чистки не было." }
 }
 
 $voxy = Join-Path $game ".voxy\saves"
 $vss = Join-Path $game ".vss\cache"
-$fv = Join-Path $voxy (Voxy-Key $From); $tv = Join-Path $voxy (Voxy-Key $To)
-$total = 0
-if ($From -ne $To) {
-    Write-Host "Voxy: $From -> $To"
-    foreach ($id in $ids.Values) { $total += Copy-Dir (Join-Path $fv $id) (Join-Path $tv $id) ("voxy\" + (Voxy-Key $To) + "\$id") }
-    if ((Test-Path -LiteralPath (Join-Path $fv "config.json")) -and -not $DryRun) {
-        New-Item -ItemType Directory -Force $tv | Out-Null
-        Copy-Item -LiteralPath (Join-Path $fv "config.json") -Destination (Join-Path $tv "config.json") -Force
+$toV = Voxy-Key $To
+$toS = (Vss-Key $To) + ".$sub"
+
+# Все адреса, под которыми лежит кеш этого мира: папка верхнего мира Voxy + корзина VSS. Имя папки Voxy — адрес с «_» вместо «:»,
+# поэтому корзина VSS выводится прямо из имени папки.
+$found = @()
+if (Test-Path -LiteralPath $voxy) {
+    foreach ($dir in Get-ChildItem -LiteralPath $voxy -Directory -Force) {
+        $w = Join-Path $dir.FullName $ids["overworld"]
+        $b = Join-Path $vss ((Vss-Key $dir.Name) + ".$sub")
+        if (-not (Test-Path -LiteralPath $w)) { continue }
+        if (-not (Test-Path -LiteralPath $b)) { Write-Host "  $($dir.Name): есть Voxy, но нет VSS — не годится (сервер прислал бы всё заново)"; continue }
+        $f = @(Files $w)
+        $g = @(Files $b)
+        if ($f.Count -eq 0 -or $g.Count -eq 0) { continue }
+        $found += [pscustomobject]@{ Key = $dir.Name; Dir = $dir.FullName; Vss = $b; Size = [long]($f | Measure-Object Length -Sum).Sum
+            Time = (($f + $g) | Measure-Object LastWriteTime -Maximum).Maximum }
     }
-    Write-Host "VSS: $From -> $To"
-    $total += Copy-Dir (Join-Path $vss ((Vss-Key $From) + ".$sub")) (Join-Path $vss ((Vss-Key $To) + ".$sub")) ("vss\" + (Vss-Key $To) + ".$sub")
+}
+$found = @($found | Sort-Object Time -Descending)
+Write-Host "Кеш этого мира:"
+$found | ForEach-Object { Write-Host ("  {0}: {1:N1} МБ, {2:dd.MM.yyyy HH:mm}" -f $_.Key, ($_.Size / 1MB), $_.Time) }
+$src = if ($From -ne "") { $found | Where-Object { $_.Key -eq (Voxy-Key $From) } | Select-Object -First 1 } else { $found | Select-Object -First 1 }
+if (-not $src) {
+    $what = if ($From -ne "") { "под адресом $From" } else { "ни под одним адресом" }
+    throw "Кеш этого мира не найден $what. Ничего не изменено. Зайдите клиентом на сервер с этим миром, дождитесь загрузки горизонта и закройте игру."
+}
+$target = $found | Where-Object { $_.Key -eq $toV } | Select-Object -First 1
+if ($target -and $src.Key -ne $toV -and $From -eq "" -and $src.Size -lt $target.Size / 2) {
+    throw ("Свежий кеш {0} вдвое меньше того, что уже лежит под {1}: похоже, туда заходили ненадолго. Ничего не изменено. Если нужен именно он — укажите -From." -f $src.Key, $To)
+}
+
+if ($src.Key -eq $toV) {
+    Write-Host "Источник: $toV — кеш уже под нужным ключом, копировать нечего"
+} else {
+    Write-Host "Источник: $($src.Key) -> $toV"
+    foreach ($id in $ids.Values) {
+        $w = Join-Path $src.Dir $id
+        if (Test-Path -LiteralPath $w) { Copy-Checked $w (Join-Path (Join-Path $voxy $toV) $id) "voxy\$toV\$id" }
+    }
+    $cfg = Join-Path $src.Dir "config.json"
+    if ((Test-Path -LiteralPath $cfg) -and -not $DryRun) { Copy-Item -LiteralPath $cfg -Destination (Join-Path (Join-Path $voxy $toV) "config.json") -Force }
+    Copy-Checked $src.Vss (Join-Path $vss $toS) "vss\$toS"
 }
 
 if ($Clean) {
     Write-Host "Чистка: кеши других адресов и других миров — в убрано"
-    if (Test-Path $voxy) {
-        Get-ChildItem -LiteralPath $voxy -Directory | Where-Object { $_.Name -ne (Voxy-Key $To) } | ForEach-Object { Move-ToTrash $_.FullName ("voxy\" + $_.Name) }
-        if (Test-Path -LiteralPath $tv) {
-            Get-ChildItem -LiteralPath $tv -Directory | Where-Object { $ids.Values -notcontains $_.Name } | ForEach-Object { Move-ToTrash $_.FullName ("voxy\" + (Voxy-Key $To) + "\" + $_.Name) }
-        }
+    Get-ChildItem -LiteralPath $voxy -Directory -Force | Where-Object { $_.Name -ne $toV } | ForEach-Object { Move-ToTrash $_.FullName ("voxy\" + $_.Name) }
+    $tv = Join-Path $voxy $toV
+    if (Test-Path -LiteralPath $tv) {
+        Get-ChildItem -LiteralPath $tv -Directory -Force | Where-Object { $ids.Values -notcontains $_.Name } | ForEach-Object { Move-ToTrash $_.FullName ("voxy\$toV\" + $_.Name) }
     }
-    if (Test-Path $vss) {
-        Get-ChildItem -LiteralPath $vss -Directory | Where-Object { $_.Name -ne ((Vss-Key $To) + ".$sub") } | ForEach-Object { Move-ToTrash $_.FullName ("vss\" + $_.Name) }
-    }
+    Get-ChildItem -LiteralPath $vss -Directory -Force | Where-Object { $_.Name -ne $toS } | ForEach-Object { Move-ToTrash $_.FullName ("vss\" + $_.Name) }
 }
 
 # Список серверов: добавить To первой строкой, если её нет (servers.dat — несжатый NBT)
@@ -147,5 +178,5 @@ if (-not $have) {
         $w.Flush(); [IO.File]::WriteAllBytes($dat, $ms.ToArray())
     }
 }
-Write-Host ("Готово. Скопировано {0:N0} МБ. Кеш под {1}: Voxy {2:N0} МБ, VSS {3:N0} КБ" -f ($total / 1MB), $To, ((Size $tv) / 1MB),
-    ((Size (Join-Path $vss ((Vss-Key $To) + ".$sub"))) / 1KB))
+Write-Host ("Готово{0}. Кеш под {1}: Voxy {2:N1} МБ, VSS {3:N0} КБ" -f $(if ($DryRun) { " (только показ)" }), $To, ((Size (Join-Path $voxy $toV)) / 1MB),
+    ((Size (Join-Path $vss $toS)) / 1KB))

@@ -30,6 +30,8 @@ public final class VillageData extends SavedData {
     @Nullable
     BlockPos elderHome;
     /** Дошли до деревни; говорили со старостой; кот уже рассказал про ночь пробуждения. */
+    /** Первое пробуждение заново при следующем входе (/viva admin intro reset). */
+    final Set<UUID> again = new HashSet<>();
     final Set<UUID> arrived = new HashSet<>(), met = new HashSet<>(), introduced = new HashSet<>();
 
     public static VillageData get(MinecraftServer server) {
@@ -53,6 +55,7 @@ public final class VillageData extends SavedData {
         tag.put("arrived", list(arrived));
         tag.put("met", list(met));
         tag.put("introduced", list(introduced));
+        tag.put("again", list(again));
         return tag;
     }
 
@@ -72,6 +75,7 @@ public final class VillageData extends SavedData {
         if (b.length == 6) d.box = new BoundingBox(b[0], b[1], b[2], b[3], b[4], b[5]);
         if (tag.hasUUID("elder")) d.elder = tag.getUUID("elder");
         if (tag.contains("elderHome")) d.elderHome = BlockPos.of(tag.getLong("elderHome"));
+        for (Tag t : tag.getList("again", Tag.TAG_INT_ARRAY)) d.again.add(NbtUtils.loadUUID(t));
         for (Tag t : tag.getList("introduced", Tag.TAG_INT_ARRAY)) d.introduced.add(NbtUtils.loadUUID(t));
         for (Tag t : tag.getList("arrived", Tag.TAG_INT_ARRAY)) d.arrived.add(NbtUtils.loadUUID(t));
         for (Tag t : tag.getList("met", Tag.TAG_INT_ARRAY)) d.met.add(NbtUtils.loadUUID(t));

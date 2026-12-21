@@ -120,7 +120,10 @@ public final class Village {
     // ---------------------------------------------------------------- дорога
 
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
-        if (e.getEntity() instanceof ServerPlayer p && !(p instanceof FakePlayer)) await(p);
+        if (e.getEntity() instanceof ServerPlayer p && !(p instanceof FakePlayer)) {
+            wakeAgain(p);
+            await(p);
+        }
     }
 
     private static void await(ServerPlayer p) {
@@ -201,6 +204,11 @@ public final class Village {
 
     /** Как будто в деревне ещё не был (команда оператора). */
     static void forget(ServerPlayer p) {
+        clear(p);
+        await(p);
+    }
+
+    private static void clear(ServerPlayer p) {
         VillageData d = VillageData.get(p.server);
         d.arrived.remove(p.getUUID());
         d.met.remove(p.getUUID());
@@ -208,7 +216,29 @@ public final class Village {
         d.setDirty();
         ON_THE_WAY.remove(p.getUUID());
         INTRO.remove(p.getUUID());
-        await(p);
+    }
+
+    /**
+     * Первое пробуждение заново — со следующего входа ({@code /viva admin intro reset}, 21.12). До него игрок играет как
+     * играл: ничего не начинается посреди захода. Знания, вещи и репутация остаются.
+     */
+    static void resetIntro(ServerPlayer p) {
+        VillageData d = VillageData.get(p.server);
+        clear(p);
+        d.again.add(p.getUUID());
+        d.setDirty();
+    }
+
+    /** Вход после сброса: игрок просыпается там же, где новичок (спавн мира, капсула), кот знакомится заново. */
+    static boolean wakeAgain(ServerPlayer p) {
+        VillageData d = VillageData.get(p.server);
+        if (!d.again.remove(p.getUUID())) return false;
+        clear(p); // между командой и выходом мог успеть дойти или поговорить со старостой
+        ServerLevel level = p.server.overworld();
+        Vec3 at = Vec3.atBottomCenterOf(p.adjustSpawnLocation(level, level.getSharedSpawnPos()));
+        p.teleportTo(level, at.x, at.y, at.z, level.getSharedSpawnAngle(), 0);
+        BoryaBridge.resetIntro(p);
+        return true;
     }
 
     /** Свой кот идёт впереди до старосты (или точки). false — кота рядом нет (или старый мод кота). */
