@@ -5,13 +5,22 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import dev.rezus.vivacore.VivaConfig;
+import dev.rezus.vivacore.village.npc.Residents;
+import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -45,10 +54,22 @@ public final class VillageCommands {
                             String name = StringArgumentType.getString(ctx, "name");
                             ReputationData d = ReputationData.get(ctx.getSource().getServer());
                             boolean had = d.buildings.remove(name) != null;
+                            Marks.forget(d, name);
                             d.setDirty();
                             ctx.getSource().sendSuccess(() -> Component.translatable(had ? "vivacore.village.command.building_removed" : "vivacore.village.command.building_none", name), true);
                             return had ? 1 : 0;
                         })))
+                        // зачем здание и кто в нём живёт — для жителей (Д1, часть 3.2)
+                        .then(Commands.literal("type").then(Commands.argument("name", StringArgumentType.word()).suggests(VillageCommands::names)
+                                .then(Commands.argument("type", StringArgumentType.word())
+                                        .suggests((ctx, b) -> SharedSuggestionProvider.suggest(Stream.concat(Arrays.stream(Marks.Kind.values()).map(Marks.Kind::id), Stream.of("none")), b))
+                                        .executes(VillageCommands::type))))
+                        .then(Commands.literal("home").then(Commands.argument("name", StringArgumentType.word()).suggests(VillageCommands::names)
+                                .executes(ctx -> home(ctx, ""))
+                                .then(Commands.argument("residents", StringArgumentType.greedyString()).suggests((ctx, b) -> {
+                                    var next = b.createOffset(b.getStart() + b.getRemaining().lastIndexOf(' ') + 1); // подсказываем последнее слово
+                                    return SharedSuggestionProvider.suggest(Residents.ids(), next);
+                                }).executes(ctx -> home(ctx, StringArgumentType.getString(ctx, "residents"))))))
                         .then(Commands.argument("from", BlockPosArgument.blockPos()).then(Commands.argument("to", BlockPosArgument.blockPos())
                                 .executes(ctx -> building(ctx, null))
                                 .then(Commands.argument("name", StringArgumentType.word()).executes(ctx -> building(ctx, StringArgumentType.getString(ctx, "name")))))))
@@ -194,11 +215,68 @@ public final class VillageCommands {
         return 1;
     }
 
+    private static CompletableFuture<Suggestions> names(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder b) {
+        return SharedSuggestionProvider.suggest(ReputationData.get(ctx.getSource().getServer()).buildings.keySet(), b);
+    }
+
+    private static int type(CommandContext<CommandSourceStack> ctx) {
+        String name = StringArgumentType.getString(ctx, "name"), id = StringArgumentType.getString(ctx, "type");
+        Marks.Kind kind = Marks.Kind.of(id);
+        if (kind == null && !id.equals("none")) {
+            ctx.getSource().sendFailure(Component.translatable("vivacore.village.command.type_unknown", id));
+            return 0;
+        }
+        if (!Marks.kind(ctx.getSource().getServer(), name, kind)) {
+            ctx.getSource().sendFailure(Component.translatable("vivacore.village.command.building_none", name));
+            return 0;
+        }
+        ctx.getSource().sendSuccess(() -> kind == null ? Component.translatable("vivacore.village.command.type_removed", name)
+                : Component.translatable("vivacore.village.command.type", name, kindName(kind)), true);
+        return 1;
+    }
+
+    private static int home(CommandContext<CommandSourceStack> ctx, String residents) {
+        String name = StringArgumentType.getString(ctx, "name");
+        MinecraftServer server = ctx.getSource().getServer();
+        ReputationData d = ReputationData.get(server);
+        List<String> who = residents.isBlank() ? List.of() : Arrays.stream(residents.trim().split("\\s+")).distinct().toList();
+        String wrong = who.stream().filter(w -> !Residents.ids().contains(w)).findFirst().orElse(null);
+        Marks.Kind kind = Marks.kind(d, name);
+        Component no = !d.buildings.containsKey(name) ? Component.translatable("vivacore.village.command.building_none", name)
+                : kind == null || !kind.lived() ? Component.translatable("vivacore.village.command.home_type", name)
+                : wrong != null ? Component.translatable("vivacore.village.command.home_unknown", wrong, String.join(", ", Residents.ids().stream().sorted().toList())) : null;
+        if (no != null) {
+            ctx.getSource().sendFailure(no);
+            return 0;
+        }
+        Marks.home(server, name, who);
+        ctx.getSource().sendSuccess(() -> who.isEmpty() ? Component.translatable("vivacore.village.command.home_empty", name)
+                : Component.translatable("vivacore.village.command.home", name, people(who)), true);
+        return Math.max(1, who.size());
+    }
+
+    /** Хвост строки списка: тип и жильцы. */
+    private static Component about(ReputationData d, String name) {
+        var out = Component.empty();
+        Marks.Kind kind = Marks.kind(d, name);
+        if (kind != null) out.append(" · ").append(kindName(kind));
+        if (d.homes.containsKey(name)) out.append(" · ").append(people(d.homes.get(name)));
+        return out;
+    }
+
+    private static Component kindName(Marks.Kind kind) {
+        return Component.translatable("vivacore.village.type." + kind.id());
+    }
+
+    private static Component people(List<String> who) {
+        return ComponentUtils.formatList(who, w -> Component.translatable("vivacore.resident." + w + ".name"));
+    }
+
     private static int buildings(CommandContext<CommandSourceStack> ctx) {
         ReputationData d = ReputationData.get(ctx.getSource().getServer());
         if (d.buildings.isEmpty()) ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.village.command.buildings_none"), false);
         d.buildings.forEach((name, boxes) -> ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.village.command.building_line", name, boxes.size(),
-                boxes.getFirst().minX(), boxes.getFirst().minY(), boxes.getFirst().minZ()), false));
+                boxes.getFirst().minX(), boxes.getFirst().minY(), boxes.getFirst().minZ()).append(about(d, name)), false));
         ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.village.command.path_count", d.paths.size()), false);
         return d.buildings.size();
     }

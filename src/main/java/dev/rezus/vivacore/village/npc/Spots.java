@@ -3,6 +3,7 @@ package dev.rezus.vivacore.village.npc;
 import dev.rezus.vivacore.VivaConfig;
 import dev.rezus.vivacore.orders.OrderBoardBlock;
 import dev.rezus.vivacore.shop.Stall;
+import dev.rezus.vivacore.village.Marks;
 import dev.rezus.vivacore.village.Village;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import java.util.ArrayList;
@@ -18,6 +19,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
@@ -28,11 +30,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Места деревни: грядки, цветы, вода, книги, огонь, дорожки. Деревню осматриваем по чанку за тик и редко, находки — в памяти.
- * Постройки, отмеченные игроками, добавит часть 3.2.
+ * У отмеченного здания с типом место берём внутри его коробок ({@link #pick(ServerLevel, List, Deed.Place, RandomSource)}).
  */
 final class Spots {
     private static final int KEEP = 64, UP = 40, DOWN = 16, DEEP = 9;
@@ -155,11 +158,57 @@ final class Spots {
         for (int i = 0; i < 6 && !list.isEmpty(); i++) {
             BlockPos at = list.get(random.nextInt(list.size()));
             if (!level.isLoaded(at) || kind(level.getBlockState(at)) != kind) continue; // блока уже нет
-            if (banned.getOrDefault(at, 0L) > level.getGameTime()) continue;
+            if (banned(level, at)) continue;
             BlockPos stand = kind != Deed.Place.PATH ? stand(level, at, random) : floor(level, at.above()) ? at.above() : null;
             if (stand != null) return new Spot(stand, kind == Deed.Place.PATH ? null : at, at);
         }
         return null;
+    }
+
+    /**
+     * Место в отмеченном здании: у блока нужного вида внутри, нет такого — любая клетка с полом, сначала под крышей, под открытым небом —
+     * где ниже. null — внутри не встать.
+     *
+     * @param want какой блок искать; null — любое место
+     */
+    @Nullable
+    Spot pick(ServerLevel level, List<BoundingBox> boxes, @Nullable Deed.Place want, RandomSource random) {
+        List<BlockPos> list = want == null ? List.of() : found.getOrDefault(want, List.of()).stream().filter(p -> Marks.inside(boxes, p)).toList();
+        for (int i = 0; i < 6 && !list.isEmpty(); i++) {
+            BlockPos at = list.get(random.nextInt(list.size()));
+            if (!level.isLoaded(at) || kind(level.getBlockState(at)) != want || banned(level, at)) continue;
+            BlockPos stand = stand(level, at, random);
+            if (stand != null && Marks.inside(boxes, stand)) return new Spot(stand, at, at);
+        }
+        BlockPos best = null;
+        for (int i = 0; i < 200; i++) {
+            BlockPos at = within(boxes, random);
+            if (!level.isLoaded(at) || !floor(level, at) || banned(level, at)) continue;
+            if (level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()) > at.getY() + 1) return new Spot(at, null, at);
+            if (best == null || at.getY() < best.getY()) best = at;
+        }
+        return best == null ? null : new Spot(best, null, best);
+    }
+
+    /** Место, откуда видно красивое: внутри отметки или вокруг неё, лицом к середине. */
+    @Nullable
+    Spot view(ServerLevel level, List<BoundingBox> boxes, RandomSource random) {
+        List<BoundingBox> around = boxes.stream().map(b -> new BoundingBox(b.minX() - 3, b.minY() - 1, b.minZ() - 3, b.maxX() + 3, b.maxY(), b.maxZ() + 3)).toList();
+        BlockPos middle = boxes.getFirst().getCenter();
+        for (int i = 0; i < 200; i++) {
+            BlockPos at = within(around, random);
+            if (level.isLoaded(at) && floor(level, at) && !banned(level, at)) return new Spot(at, middle, at);
+        }
+        return null;
+    }
+
+    private static BlockPos within(List<BoundingBox> boxes, RandomSource random) {
+        BoundingBox b = boxes.get(random.nextInt(boxes.size()));
+        return new BlockPos(Mth.nextInt(random, b.minX(), b.maxX()), Mth.nextInt(random, b.minY(), b.maxY()), Mth.nextInt(random, b.minZ(), b.maxZ()));
+    }
+
+    private boolean banned(ServerLevel level, BlockPos at) {
+        return banned.getOrDefault(at, 0L) > level.getGameTime();
     }
 
     /** Туда не дойти (труба на крыше, дорожка под землёй) — игровые сутки не предлагаем. */
@@ -193,14 +242,20 @@ final class Spots {
     }
 
     static boolean floor(ServerLevel level, BlockPos p) {
-        BlockState below = level.getBlockState(p.below());
-        VoxelShape shape = below.getCollisionShape(level, p.below());
-        return free(level, p) && !shape.isEmpty() && shape.max(Direction.Axis.Y) >= 0.5 && below.getFluidState().isEmpty()
+        return free(level, p) && solid(level, p.below());
+    }
+
+    /** На этом блоке можно стоять. Выше целого блока (забор, калитка) и узкое (фонарь, цепь) — нет. */
+    static boolean solid(ServerLevel level, BlockPos at) {
+        BlockState below = level.getBlockState(at);
+        VoxelShape shape = below.getCollisionShape(level, at);
+        return !shape.isEmpty() && shape.max(Direction.Axis.Y) >= 0.5 && shape.max(Direction.Axis.Y) <= 1 && below.getFluidState().isEmpty()
+                && shape.max(Direction.Axis.X) - shape.min(Direction.Axis.X) >= 0.75 && shape.max(Direction.Axis.Z) - shape.min(Direction.Axis.Z) >= 0.75
                 && !below.is(BlockTags.CAMPFIRES) && !below.is(BlockTags.FENCES) && !below.is(BlockTags.WALLS) && !below.is(BlockTags.BEDS)
                 && !below.is(Blocks.FARMLAND) && !below.is(Blocks.MAGMA_BLOCK) && !below.is(Blocks.CACTUS);
     }
 
-    private static boolean free(ServerLevel level, BlockPos p) {
+    static boolean free(ServerLevel level, BlockPos p) {
         VoxelShape rug = level.getBlockState(p).getCollisionShape(level, p);
         boolean low = rug.isEmpty() || rug.max(Direction.Axis.Y) <= 0.1; // ковёр — тоже пол
         return low && harmless(level.getBlockState(p)) && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()

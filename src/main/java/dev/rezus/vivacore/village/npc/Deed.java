@@ -1,5 +1,6 @@
 package dev.rezus.vivacore.village.npc;
 
+import dev.rezus.vivacore.village.Marks;
 import java.util.List;
 import java.util.Locale;
 import javax.annotation.Nullable;
@@ -61,6 +62,18 @@ enum Deed {
 
     String id() {
         return name().toLowerCase(Locale.ROOT);
+    }
+
+    /** В здании какого типа это делают, если такое отмечено; null — тип не важен. */
+    @Nullable
+    Marks.Kind building() {
+        return switch (this) {
+            case MEAL, COOKING -> Marks.Kind.TAVERN;
+            case SHOPPING, TRADING -> Marks.Kind.SHOP;
+            case COUNTING -> Marks.Kind.BANK;
+            case WALK, PAINTING, STARGAZING -> Marks.Kind.SIGHT;
+            default -> null;
+        };
     }
 
     /** Личное дело по id из файла; дела распорядка так не взять. */

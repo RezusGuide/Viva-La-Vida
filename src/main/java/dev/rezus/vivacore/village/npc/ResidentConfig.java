@@ -28,6 +28,10 @@ public final class ResidentConfig {
     static final ModConfigSpec.IntValue ALARM_SECONDS = B.comment("Сколько секунд после ухода врага ещё прячутся").defineInRange("alarmSeconds", 15, 0, 600);
     static final ModConfigSpec.DoubleValue WALK = B.comment("Скорость шагом (1 — быстрый шаг кота)").defineInRange("walkSpeed", 0.75, 0.2, 2);
     static final ModConfigSpec.DoubleValue HURRY = B.comment("Скорость, когда спешит или прячется").defineInRange("hurrySpeed", 1.15, 0.2, 3);
+    static final ModConfigSpec.DoubleValue GROUND_COST = B.comment("Во сколько раз шаг по земле дороже шага по отмеченной дорожке: 3 — ради дороги делают крюк, но не втрое. 1 — всегда напрямик")
+            .defineInRange("groundCost", 3.0, 1, 10);
+    static final ModConfigSpec.IntValue ROUTE_STEPS = B.comment("Сколько клеток смотрит поиск маршрутов за тик на всю деревню").defineInRange("routeSteps", 150, 10, 5000);
+    static final ModConfigSpec.IntValue ROUTE_CELLS = B.comment("Предел одного поиска, клеток: дальше — идёт напрямик, как получится").defineInRange("routeCells", 12000, 500, 100000);
     static final ModConfigSpec SPEC = B.build();
 
     /** В тестах и до загрузки мира файла ещё нет — тогда значение по умолчанию. */

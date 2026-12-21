@@ -3,7 +3,9 @@ package dev.rezus.vivacore.village.npc;
 import dev.rezus.vivacore.VivaCore;
 import dev.rezus.vivacore.gametest.TestPlayers;
 import dev.rezus.vivacore.village.Elder;
+import dev.rezus.vivacore.village.Marks;
 import dev.rezus.vivacore.village.Reputation;
+import dev.rezus.vivacore.village.ReputationData;
 import dev.rezus.vivacore.village.VillageCats;
 import dev.rezus.vivacore.village.VillageData;
 import java.util.ArrayList;
@@ -24,7 +26,10 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -43,11 +48,12 @@ public final class VillageLifeGameTests {
     private static final int NIGHT = 17000, MEAL = 1300, WALK = 7300;
 
     /** Своя деревня 16×16 на время теста; прежняя возвращается в конце; тест упал — её вернёт {@link #after}. */
-    private static final class Town {
+    static final class Town {
         final GameTestHelper h;
         final ServerLevel level;
         private final VillageData was;
         private final ResidentData wasResidents;
+        private final ReputationData wasMarks;
         private final long time;
         private boolean closed;
         private ServerPlayer guest;
@@ -58,6 +64,7 @@ public final class VillageLifeGameTests {
             level = h.getLevel();
             was = VillageData.get(level.getServer());
             wasResidents = ResidentData.get(level.getServer());
+            wasMarks = ReputationData.get(level.getServer());
             time = level.getDayTime();
             chunks(true);
             // мобы прежних тестов подняли бы тревогу
@@ -66,11 +73,11 @@ public final class VillageLifeGameTests {
             for (int i = 0; i < beds; i++) bed(1 + i * 4);
             level.getDataStorage().set(VillageData.ID, new VillageData());
             level.getDataStorage().set(ResidentData.ID, new ResidentData());
+            level.getDataStorage().set(ReputationData.ID, new ReputationData());
             Population.reset();
             level.setDayTime(dayTime);
             BlockPos at = h.absolutePos(new BlockPos(8, 1, 8));
-            level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withSuppressedOutput(),
-                    "viva admin village set " + at.getX() + " " + at.getY() + " " + at.getZ());
+            run("viva admin village set " + text(at));
         }
 
         void bed(int x) {
@@ -113,6 +120,7 @@ public final class VillageLifeGameTests {
             if (elder != null) elder.discard();
             level.getDataStorage().set(VillageData.ID, was);
             level.getDataStorage().set(ResidentData.ID, wasResidents);
+            level.getDataStorage().set(ReputationData.ID, wasMarks);
             Population.reset();
             level.setDayTime(time);
             chunks(false);
@@ -128,6 +136,29 @@ public final class VillageLifeGameTests {
             return guest;
         }
 
+        void run(String command) {
+            level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withSuppressedOutput(), command);
+        }
+
+        private static String text(BlockPos at) {
+            return at.getX() + " " + at.getY() + " " + at.getZ();
+        }
+
+        void building(String name, BlockPos a, BlockPos b) {
+            run("viva admin village building " + text(h.absolutePos(a)) + " " + text(h.absolutePos(b)) + " " + name);
+        }
+
+        /** Отметить дорожку под этим местом командой: гость встаёт сюда и смотрит под ноги. */
+        void path(BlockPos at) {
+            BlockPos p = h.absolutePos(at);
+            var back = guest.position();
+            guest.moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, 0, 90);
+            int before = Marks.roads(level.getServer());
+            level.getServer().getCommands().performPrefixedCommand(guest.createCommandSourceStack().withPermission(4).withSuppressedOutput(), "viva admin village path");
+            guest.moveTo(back.x, back.y, back.z, 0, 0);
+            h.assertTrue(Marks.roads(level.getServer()) > before, "дорожка не отметилась: " + at);
+        }
+
         void done() {
             close();
             h.succeed();
@@ -136,7 +167,23 @@ public final class VillageLifeGameTests {
 
     private static Town open;
 
-    private static void after() {
+    /** Дом 6×6 с крышей и дверью к востоку от угла: внутри 4×4, пол — пол деревни. */
+    static void hut(GameTestHelper h, int x0, int z0) {
+        for (int x = 0; x < 6; x++) for (int z = 0; z < 6; z++) {
+            boolean wall = x == 0 || z == 0 || x == 5 || z == 5;
+            for (int y = 1; y <= 3; y++) h.setBlock(x0 + x, y, z0 + z, y == 3 || wall ? Blocks.OAK_PLANKS : Blocks.AIR);
+        }
+        door(h, new BlockPos(x0 + 2, 1, z0));
+    }
+
+    static void door(GameTestHelper h, BlockPos at) {
+        BlockState d = Blocks.OAK_DOOR.defaultBlockState();
+        h.setBlock(at.above(), Blocks.AIR);
+        h.setBlock(at, d);
+        h.setBlock(at.above(), d.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+    }
+
+    static void after() {
         if (open != null) open.close();
     }
 

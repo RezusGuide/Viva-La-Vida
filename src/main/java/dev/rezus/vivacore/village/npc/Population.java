@@ -5,6 +5,7 @@ import dev.rezus.vivacore.VivaConfig;
 import dev.rezus.vivacore.VivaCore;
 import dev.rezus.vivacore.army.OrionMachine;
 import dev.rezus.vivacore.village.Elder;
+import dev.rezus.vivacore.village.Marks;
 import dev.rezus.vivacore.village.Village;
 import dev.rezus.vivacore.village.VillageCats;
 import java.util.ArrayList;
@@ -35,6 +36,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
@@ -56,6 +58,7 @@ public final class Population {
     private Population() {}
 
     static Spots spots = new Spots();
+    static Routes routes = new Routes();
     private static final Map<String, Integer> MISSING = new HashMap<>();
     private static final long NEVER = Long.MIN_VALUE;
     private static long lastDay = NEVER, calmAt = NEVER, alarmUntil = NEVER;
@@ -79,6 +82,7 @@ public final class Population {
 
     static void reset() {
         spots = new Spots();
+        routes = new Routes();
         MISSING.clear();
         lastDay = calmAt = alarmUntil = NEVER;
         rushing = false;
@@ -132,6 +136,7 @@ public final class Population {
             if (danger(level, point)) alarmUntil = level.getGameTime() + 20 + ResidentConfig.get(ResidentConfig.ALARM_SECONDS) * 20L;
             if (t % 100 == 0) settle(level, point);
         }
+        routes.tick(level);
         spent += System.nanoTime() - from;
         if (t % 20 == 0) {
             load += (spent / 20.0 / 1e6 - load) * 0.1;
@@ -188,20 +193,46 @@ public final class Population {
         List<String> order = new ArrayList<>(Residents.ids().stream().filter(i -> !off.contains(i) && !i.equals("elder")).sorted().toList());
         BlockPos elder = Elder.home(level.getServer());
         if (elder != null) order.add(0, "elder"); // первым: ему — ближняя к его месту
+        for (String who : order) { // дом назначили другим — кровать в нём больше не его
+            ResidentData.Entry e = data.entry(who);
+            if (e.bed != null && !allowed(level, who, e.bed)) move(level, who, e, null, data);
+        }
         List<BlockPos> free = new ArrayList<>(beds(level, point));
         for (String who : order) free.remove(data.entry(who).bed);
+        for (String who : order) { // сначала жильцы — в свои дома
+            ResidentData.Entry e = data.entry(who);
+            List<BoundingBox> own = Marks.home(level.getServer(), who);
+            if (own.isEmpty() || e.bed != null && Marks.inside(own, e.bed)) continue;
+            BlockPos bed = free.stream().filter(b -> Marks.inside(own, b)).min(Comparator.naturalOrder()).orElse(null);
+            if (bed == null) continue;
+            free.remove(bed);
+            if (e.bed != null) free.add(e.bed);
+            move(level, who, e, bed, data);
+        }
         for (String who : order) {
             ResidentData.Entry e = data.entry(who);
             BlockPos near = who.equals("elder") ? elder : point;
-            if (e.bed == null && !free.isEmpty()) {
-                e.bed = free.stream().min(Comparator.comparingDouble(b -> b.distSqr(near))).get();
-                free.remove(e.bed);
-                data.setDirty();
-                Resident r = find(level, who);
-                if (r != null && !who.equals("elder")) VillageCats.resident(r, home(level, who)); // у старосты дом свой — elderHome
+            BlockPos bed = e.bed != null ? null : free.stream().filter(b -> allowed(level, who, b)).min(Comparator.comparingDouble(b -> b.distSqr(near))).orElse(null);
+            if (bed != null) {
+                free.remove(bed);
+                move(level, who, e, bed, data);
             }
             if (!who.equals("elder")) exist(level, who, e, data);
         }
+    }
+
+    /** Дом с жильцами — только для них. */
+    private static boolean allowed(ServerLevel level, String who, BlockPos bed) {
+        return !Marks.taken(level.getServer(), bed) || Marks.inside(Marks.home(level.getServer(), who), bed);
+    }
+
+    private static void move(ServerLevel level, String who, ResidentData.Entry e, @Nullable BlockPos bed, ResidentData data) {
+        e.bed = bed;
+        data.setDirty();
+        Resident r = find(level, who);
+        if (r == null) return;
+        if (!who.equals("elder")) VillageCats.resident(r, home(level, who)); // у старосты дом свой — elderHome
+        r.life().moved();
     }
 
     /** Житель есть; нет — поставить у дома. Ни разу не жил и кровати нет — ждём кровать. */
@@ -247,6 +278,9 @@ public final class Population {
             BlockPos at = Spots.stand(level, bed, RandomSource.create(who.hashCode()));
             if (at != null) return at;
         }
+        List<BoundingBox> own = Marks.home(level.getServer(), who); // дом есть, а кровати в нём ещё нет
+        Spots.Spot inside = own.isEmpty() ? null : spots.pick(level, own, null, RandomSource.create(who.hashCode()));
+        if (inside != null) return inside.stand();
         BlockPos elder = who.equals("elder") ? Elder.home(level.getServer()) : null;
         return elder != null ? elder : square(level, who);
     }

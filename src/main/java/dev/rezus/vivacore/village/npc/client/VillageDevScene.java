@@ -50,12 +50,28 @@ final class VillageDevScene {
         }
         if (t == 60) command(mc, "viva admin village set 0 " + Y + " 0");
         if (t == 62) command(mc, "execute positioned 0 " + Y + " 0 rotated 180 0 as @s run viva admin elder place");
+        if (t == 64) marks(mc);
         if (t == 200) time(mc, 24000 + 300, -3, 4, -13, 0, 22); // зарядка
         if (t == 320) time(mc, 24000 + 1300, 4.5, 1.6, 0, 0, 22); // завтрак
         if (t == 500) time(mc, 24000 + 2300, 0, 9, -20, 0, 28); // личные дела
         if (t == 680) time(mc, 24000 + 17000, -13.5, 2.2, 8.5, -45, 25); // сон
         if (t == 860) time(mc, 48000 + 7300, 0, 9, -20, 0, 28); // прогулка
         if (t > 200 && t % 60 == 0) server(mc, (level, p) -> VivaCore.LOGGER.info("Viva Core: [{}] {}", t, PopulationReport.line(level)));
+    }
+
+    /** Дорожки крестом, юго-восточный дом — таверна, цветы — красивое место. */
+    private static void marks(Minecraft mc) {
+        command(mc, "execute positioned 0 " + Y + " 3 rotated 0 90 as @s run tp @s ~ ~ ~ ~ ~");
+        command(mc, "viva admin village path");
+        String b = "viva admin village building ";
+        command(mc, b + "9 " + (Y - 1) + " -13 15 " + (Y + 3) + " -7 tavern");
+        command(mc, b + "type tavern tavern");
+        command(mc, b + "-8 " + (Y - 1) + " -5 -4 " + (Y + 1) + " -5 flowers");
+        command(mc, b + "type flowers sight");
+        command(mc, b + "-15 " + (Y - 1) + " 7 -9 " + (Y + 3) + " 13 readers");
+        command(mc, b + "type readers house");
+        command(mc, b + "home readers reader painter");
+        command(mc, b + "list");
     }
 
     private interface Act {

@@ -13,6 +13,8 @@
 | `/viva admin elder place` / `remove` | староста там, где стоит оператор; он один на сервер |
 | `/viva admin residents` / `residents reset` | жители: кто где, что делает, чья кровать, нагрузка / расселить заново |
 | `/viva admin village building <угол> <угол> [имя]` | разметить дом деревни (ломать его — минус репутации); `building list`, `building remove <имя>` |
+| `/viva admin village building type <имя> <тип>` | зачем здание, для жителей: `house`, `tavern`, `shop`, `bank`, `elder`, `sight`, `other`; `none` — снять тип |
+| `/viva admin village building home <имя> <житель…>` | кто живёт в доме (`house` или `elder`): `counter`, `elder`, `fisher`, `gardener`, `grumbler`, `painter`, `reader`, `trader`; без жителей — выселить |
 | `/viva admin village path` | разметить дорожку целиком: блок под взглядом и все связанные блоки набора `reputation.pathBlocks` (гравий, гравийный кирпич Supplementaries, тропинка — вперемешку), по всем 26 соседям (диагонали, ступени), в зоне деревни, до `reputation.pathMax`. Ответ — сколько блоков и сколько новых; 10 секунд частицы над дорожкой, видит только оператор |
 | `/viva admin village path remove` / `path clear` | снять отметку с дорожки под взглядом / со всех дорожек |
 | `/viva admin intro reset <игрок>` | первое пробуждение заново при следующем входе: проснётся у спавна мира, кот испугается, представится, скажет 5 строк и поведёт к старосте. Игрок должен быть в сети. Знания, вещи, репутация, имя и навыки кота остаются. Нужен кот vlv.7 |

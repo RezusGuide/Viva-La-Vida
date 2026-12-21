@@ -23,7 +23,7 @@ import net.minecraft.world.level.saveddata.SavedData;
  * кто какой блок поставил в деревне, подарки деревне и подарки «в переноске». Офлайн-игроки тоже здесь. См. {@link Reputation}.
  */
 public final class ReputationData extends SavedData {
-    private static final String ID = "vivacore_reputation";
+    public static final String ID = "vivacore_reputation";
     private static final SavedData.Factory<ReputationData> FACTORY = new SavedData.Factory<>(ReputationData::new, ReputationData::load, null);
 
     /** Подарок деревне: кто поставил и что. */
@@ -40,6 +40,9 @@ public final class ReputationData extends SavedData {
     final Set<UUID> magicBlocked = new HashSet<>();
     /** Здание → его коробки (несколько с одним именем — одно здание). */
     final Map<String, List<BoundingBox>> buildings = new LinkedHashMap<>();
+    /** Здание → зачем оно и кто в нём живёт (Д1, часть 3.2, см. {@link Marks}). Нет записи — тип не задан. */
+    final Map<String, Marks.Kind> kinds = new LinkedHashMap<>();
+    final Map<String, List<String>> homes = new LinkedHashMap<>();
     final LongOpenHashSet paths = new LongOpenHashSet();
     final Map<Long, UUID> placed = new HashMap<>();
     final Map<Long, Gift> gifts = new HashMap<>();
@@ -77,6 +80,11 @@ public final class ReputationData extends SavedData {
             }
         });
         tag.put("buildings", b);
+        CompoundTag k = new CompoundTag(), hm = new CompoundTag();
+        kinds.forEach((name, kind) -> k.putString(name, kind.id()));
+        homes.forEach((name, who) -> hm.putString(name, String.join(" ", who)));
+        tag.put("kinds", k);
+        tag.put("homes", hm);
         tag.put("paths", new LongArrayTag(paths.toLongArray()));
         ListTag pl = new ListTag();
         placed.forEach((pos, who) -> {
@@ -130,6 +138,12 @@ public final class ReputationData extends SavedData {
             int[] b = t.getIntArray("box");
             if (b.length == 6) d.buildings.computeIfAbsent(t.getString("name"), k -> new ArrayList<>()).add(new BoundingBox(b[0], b[1], b[2], b[3], b[4], b[5]));
         }
+        CompoundTag k = tag.getCompound("kinds"), hm = tag.getCompound("homes");
+        for (String name : k.getAllKeys()) {
+            Marks.Kind kind = Marks.Kind.of(k.getString(name));
+            if (kind != null) d.kinds.put(name, kind);
+        }
+        for (String name : hm.getAllKeys()) d.homes.put(name, new ArrayList<>(List.of(hm.getString(name).split(" "))));
         for (long pos : tag.getLongArray("paths")) d.paths.add(pos);
         for (Tag x : tag.getList("placed", Tag.TAG_COMPOUND)) {
             CompoundTag t = (CompoundTag) x;

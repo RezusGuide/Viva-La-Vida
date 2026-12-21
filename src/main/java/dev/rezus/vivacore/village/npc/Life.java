@@ -2,6 +2,7 @@ package dev.rezus.vivacore.village.npc;
 
 import dev.rezus.vivacore.VivaCore;
 import dev.rezus.vivacore.village.Elder;
+import dev.rezus.vivacore.village.Marks;
 import dev.rezus.vivacore.village.Village;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +25,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -52,6 +54,13 @@ final class Life {
     @Nullable
     private Player guest;
     private long talkUntil;
+    /** Маршрут: заявка, сам путь, где мы на нём и докуда текущий отрезок. Пути нет — идём напрямик обычной навигацией. */
+    @Nullable
+    private Routes.Search search;
+    @Nullable
+    private List<BlockPos> route;
+    private int at, end;
+    private boolean straight;
     private Vec3 was = Vec3.ZERO;
 
     Life(Resident r) {
@@ -81,6 +90,11 @@ final class Life {
     void tick() {
         if ((r.tickCount + r.getId()) % 20 == 0) second((ServerLevel) r.level());
         if (there && deed != null && !r.isSleeping()) act();
+        if (route != null && !there && guest == null && end < route.size() - 1 && reached(route.get(end), 1.5)) { // следующий отрезок — на ходу, без остановки
+            at = end;
+            end = Routes.leg(route, at);
+            blocked(route.get(end));
+        }
     }
 
     // ---------------------------------------------------------------- решение
@@ -161,6 +175,20 @@ final class Life {
         spot = to;
         there = false;
         stuck = travel = dead = tries = 0;
+        forgetRoute();
+    }
+
+    private void forgetRoute() {
+        if (search != null) search.cancelled = true;
+        search = null;
+        route = null;
+        straight = false;
+    }
+
+    /** Кровать другая: дело начинается заново, уже от нового дома. */
+    void moved() {
+        rise();
+        key = NONE;
     }
 
     private void rise() {
@@ -172,6 +200,8 @@ final class Life {
 
     @Nullable
     private Spots.Spot find(ServerLevel level, Deed d, RandomSource random) {
+        Spots.Spot marked = marked(level, d, random);
+        if (marked != null) return marked;
         for (Deed.Place p : d.places) {
             Spots.Spot s = switch (p) {
                 case HOME -> new Spots.Spot(Population.home(level, r.who()), null);
@@ -200,6 +230,23 @@ final class Life {
         return null;
     }
 
+    /** Место в отмеченном здании нужного типа. Такого нет — null, и место ищется само, по блокам. */
+    @Nullable
+    private Spots.Spot marked(ServerLevel level, Deed d, RandomSource random) {
+        Marks.Kind kind = d.building();
+        if (kind == null) return null;
+        List<List<BoundingBox>> all = Marks.buildings(level.getServer(), kind);
+        if (all.isEmpty() && kind == Marks.Kind.BANK) all = Marks.buildings(level.getServer(), Marks.Kind.SHOP);
+        if (all.isEmpty() || d == Deed.WALK && random.nextInt(3) != 0 && Population.spots.count(Deed.Place.PATH) > 0) return null; // гуляют и просто по дорожкам
+        Spots.Spot free = null;
+        for (int i = 0; i < 6 && (free == null || Population.busy(level, r, free.stand())); i++) {
+            List<BoundingBox> boxes = all.get(random.nextInt(all.size()));
+            Spots.Spot next = kind == Marks.Kind.SIGHT ? Population.spots.view(level, boxes, random) : Population.spots.pick(level, boxes, d.places.getFirst(), random);
+            if (next != null) free = next;
+        }
+        return free;
+    }
+
     @Nullable
     private Spots.Spot animal(ServerLevel level, RandomSource random) {
         List<Animal> near = level.getEntitiesOfClass(Animal.class, new AABB(r.blockPosition()).inflate(32, 6, 32),
@@ -221,11 +268,60 @@ final class Life {
         }
         stuck = r.position().distanceToSqr(was) < 0.25 ? stuck + 1 : 0;
         was = r.position();
+        if (search != null && !search.done) stuck = 0; // ждёт очереди на маршрут
         if (stuck >= ResidentConfig.get(ResidentConfig.STUCK_SECONDS) || ++travel >= ResidentConfig.get(ResidentConfig.TRAVEL_SECONDS)) {
             lost(level);
             return;
         }
-        if (r.getNavigation().isDone() && blocked(to)) giveUp(level);
+        if (!routed(level, to)) return;
+        BlockPos next = route == null ? to : route.get(end);
+        if (r.getNavigation().isDone() && blocked(next)) {
+            if (route == null) giveUp(level);
+            else direct();
+        }
+    }
+
+    /** Маршрут готов или не нужен; false — ещё ищется. Заодно смотрит на восемь клеток вперёд: перегородили — ищем заново. */
+    private boolean routed(ServerLevel level, BlockPos to) {
+        if (search == null) {
+            if (to.closerThan(r.blockPosition(), 6)) return true;
+            search = Population.routes.ask(r.blockPosition(), to, hurry);
+        }
+        if (!search.done) return false;
+        if (search.route != null && route == null && !straight) {
+            route = search.route;
+            at = 0;
+            end = Routes.leg(route, 0);
+        }
+        if (route == null) return true;
+        for (int i = near(); i < Math.min(route.size(), near() + 9); i++) {
+            if (Routes.holds(level, route.get(i))) continue;
+            Population.routes.forget();
+            r.getNavigation().stop();
+            forgetRoute();
+            return false;
+        }
+        if (!reached(route.get(end), 16)) forgetRoute(); // унесло далеко в сторону
+        return route != null;
+    }
+
+    /** По маршруту навигация не прошла (блок, которого поиск не понял): дальше — напрямик, как раньше. */
+    private void direct() {
+        straight = true;
+        route = null;
+        dead = 0;
+    }
+
+    /** Ближайшая к жителю клетка текущего отрезка. */
+    private int near() {
+        int best = at;
+        for (int i = at; i <= end; i++) if (route.get(i).distSqr(r.blockPosition()) < route.get(best).distSqr(r.blockPosition())) best = i;
+        return best;
+    }
+
+    private boolean reached(BlockPos p, double d) {
+        double dx = r.getX() - p.getX() - 0.5, dz = r.getZ() - p.getZ() - 0.5;
+        return dx * dx + dz * dz < d * d && Math.abs(r.getY() - p.getY()) < Math.max(1.6, d);
     }
 
     /** Проложить путь. Три раза подряд он кончается там же, где житель стоит, — дороги нет. */
