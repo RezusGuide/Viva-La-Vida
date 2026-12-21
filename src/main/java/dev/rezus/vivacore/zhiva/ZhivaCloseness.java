@@ -169,9 +169,18 @@ public final class ZhivaCloseness {
         int n = 0;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (present(p) && level(p) >= VivaConfig.bondWarnLevel()
-                    && ZhivaVoice.dialog(p, "worried", "vivacore.zhiva.event." + kind)) n++;
+                    && ZhivaVoice.dialog(p, eventFace(kind), "vivacore.zhiva.event." + kind)) n++;
         }
         return n;
+    }
+
+    /** Лицо Живы, когда событие началось: на машины ОРИОНа она злится, внезапной беды пугается, непогода её тревожит. */
+    static String eventFace(String kind) {
+        return switch (kind) {
+            case "noticed", "army" -> "anger";
+            case "nuke", "outbreak", "meteor", "marauders" -> "fear";
+            default -> "worried";
+        };
     }
 
     /** Предупредить одного игрока, если уровень дорос и Жива на связи. */

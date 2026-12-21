@@ -49,8 +49,9 @@ __pycache__/
 /art/village/private/
 /src/main/resources/assets/vivacore/textures/gui/village/
 
-# временный портрет Живы — картинка Батыра, тоже только на диске и в jar
+# портреты Живы — картинки Батыра, тоже только на диске и в jar
 /art/zhiva/private/
+/src/main/resources/assets/vivacore/textures/gui/zhiva/face/
 /src/main/resources/assets/vivacore/textures/gui/zhiva/all.png*
 
 # личные настройки Claude Code

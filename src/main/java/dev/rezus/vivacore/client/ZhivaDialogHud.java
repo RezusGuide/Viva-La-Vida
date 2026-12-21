@@ -6,6 +6,7 @@ import dev.rezus.vivacore.VivaRegistries;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.Util;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -20,10 +21,10 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 
 /**
  * Реплика Живы окном визуальной новеллы (задача 19, п. 12; номера в «09 Тесты» нет): портрет слева, текст печатается
- * по буквам, окно уходит само. Не перехватывает мышь и клавиши — игра идёт. Портрет — по поводу реплики:
- * {@code textures/gui/zhiva/<before|after>/<повод>.png}; «after» — после правды (REVEALED), если игрок не выбрал старый
- * облик (attachment vivacore:zhiva_bond, {@code /viva zhiva look old|new}). Нет картинки повода — берётся neutral.
- * Картинки-заглушки рисует {@code python art/zhiva/make_portraits.py}; настоящие кладутся поверх с теми же именами.
+ * по буквам, окно уходит само. Не перехватывает мышь и клавиши — игра идёт. Портрет — по поводу реплики, см. {@link #FACES}.
+ * Без картинок Батыра (клон с GitHub) — заглушки {@code textures/gui/zhiva/<before|after>/<повод>.png}, рисует
+ * {@code python art/zhiva/make_portraits.py}; «after» — после правды (REVEALED), если игрок не выбрал старый облик
+ * (attachment vivacore:zhiva_bond, {@code /viva zhiva look old|new}): от облика зависит и цвет рамки.
  */
 public final class ZhivaDialogHud {
     private ZhivaDialogHud() {}
@@ -37,10 +38,12 @@ public final class ZhivaDialogHud {
     static void init(IEventBus modBus, IEventBus gameBus) {
         modBus.addListener((RegisterGuiLayersEvent e) ->
                 e.registerAboveAll(ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "zhiva_dialog"), ZhivaDialogHud::render));
-        gameBus.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
-            QUEUE.clear();
-            current = null;
-        });
+        gameBus.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> clear());
+    }
+
+    static void clear() {
+        QUEUE.clear();
+        current = null;
     }
 
     public static void show(String occasion, Component text) {
@@ -48,14 +51,27 @@ public final class ZhivaDialogHud {
         QUEUE.add(new Line(occasion, text));
     }
 
-    /** Одна картинка на все поводы и оба облика (временная, от Батыра); файла нет — портреты по поводам. */
-    private static final ResourceLocation ALL = ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "textures/gui/zhiva/all.png");
+    /**
+     * Лица Живы (листы Батыра, 21.12): {@code textures/gui/zhiva/face/<before|after>/<эмоция>.png}. До правды — живая, после —
+     * голограмма: игрок уже знает, что она программа импланта. Картинок в git нет, готовит {@code art/zhiva/make_faces.ps1}.
+     * Повода нет в таблице — calm; файла нет — заглушки по поводам.
+     */
+    static final Map<String, String> FACES = Map.of("happy", "joy", "gift", "joy", "warm", "joy", "care", "sad", "worried", "sad",
+            "fear", "fear", "anger", "anger");
 
     static ResourceLocation portrait(String look, String occasion) {
-        if (Minecraft.getInstance().getResourceManager().getResource(ALL).isPresent()) return ALL;
-        ResourceLocation rl = ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "textures/gui/zhiva/" + look + "/" + occasion + ".png");
-        if (Minecraft.getInstance().getResourceManager().getResource(rl).isPresent()) return rl;
-        return ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "textures/gui/zhiva/" + look + "/neutral.png");
+        ResourceLocation face = texture("face/" + look + "/" + FACES.getOrDefault(occasion, "calm"));
+        if (exists(face)) return face;
+        ResourceLocation rl = texture(look + "/" + occasion);
+        return exists(rl) ? rl : texture(look + "/neutral");
+    }
+
+    private static ResourceLocation texture(String name) {
+        return ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "textures/gui/zhiva/" + name + ".png");
+    }
+
+    private static boolean exists(ResourceLocation rl) {
+        return Minecraft.getInstance().getResourceManager().getResource(rl).isPresent();
     }
 
     private static void render(GuiGraphics g, DeltaTracker delta) {

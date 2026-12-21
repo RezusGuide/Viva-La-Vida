@@ -292,11 +292,12 @@ OneDrive больше не рабочая). Рядом в OneDrive остали�
   и Нексуса — по разу на игрока, близость не нужна. Новая реплика — ключ в `next()` и в `docs/lore/new-texts.md`. После правды
   (REVEALED) `ZhivaVoice.dialog` сам берёт ключ с `.after`, если он есть в lang. Пока открыт экран, окно реплик ждёт.
 - Окно реплик Живы (визуальная новелла): пакет `ZhivaNetwork.Dialog(повод, текст)`, клиент `client/ZhivaDialogHud`
-  (сверху экрана, печать по буквам, не ловит ввод; клиентский конфиг `zhivaDialog.*`). Портреты
-  `textures/gui/zhiva/<before|after>/<повод>.png` (сейчас заглушки `art/zhiva/make_portraits.py`), нет повода → neutral.
-  С 19.12 все поводы и оба облика закрывает одна картинка Батыра `textures/gui/zhiva/all.png` (в git нет, готовит `art/zhiva/make_all.ps1`);
-  убрать файл — вернутся портреты по поводам.
-  Сцена: `-PvivaDevAction=zhiva -PvivaDevShots=150,250,350,430` (430 — терминал импланта).
+  (сверху экрана, печать по буквам, не ловит ввод; клиентский конфиг `zhivaDialog.*`). Портреты с 21.12 — листы Батыра
+  `textures/gui/zhiva/face/<before|after>/<calm|joy|sad|fear|anger>.png`: до правды живая, после — голограмма (в git нет, режет
+  `art/zhiva/make_faces.ps1` из `art/zhiva/private/`); повод → лицо — `ZhivaDialogHud.FACES`, лицо события — `ZhivaCloseness.eventFace`. Нет картинок (клон) —
+  заглушки `<before|after>/<повод>.png` (`art/zhiva/make_portraits.py`).
+  Сцена: `-PvivaDevAction=zhiva -PvivaQuickPlay=<мир> -PvivaDevShots=115,175,235,295,355,415,475,535,595,655,730` (без мира клиент
+  останется в меню; 730 — терминал импланта).
 - Магазин (`shop/`, задача 19, п. 5): `/viva shop place [<x y z> <сторона>] | remove | list` — ряд
   `numismatics:creative_vendor` (бесконечный запас). Товары — конфиг `shop.entries` (`sell|buy|предмет|штук|шпор|сделок в
   день`); раз в `shop.syncSeconds` Viva Core переписывает автоматам NBT (ключи Numismatics 1.1.0: `Filter`, `Mode` 0 = SELL /
