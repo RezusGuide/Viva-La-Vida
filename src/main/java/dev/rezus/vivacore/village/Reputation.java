@@ -87,7 +87,9 @@ public final class Reputation {
         Long last = d.day.get(id);
         if (last == null || today > last) {
             int cap = VivaConfig.REPUTATION_DAILY_CAP.get();
-            if (last != null && v < cap && frozenDays(server, id) == 0) v = (int) Math.min(cap, v + (today - last) * VivaConfig.REPUTATION_DAILY.get());
+            Long until = d.frozen.get(id); // дни заморозки после кражи из банка не считаются, даже если игрока не было
+            long from = last == null ? today : until == null ? last : Math.max(last, until);
+            if (v < cap && today > from) v = (int) Math.min(cap, v + (today - from) * VivaConfig.REPUTATION_DAILY.get());
             d.value.put(id, v);
             d.day.put(id, today);
             d.setDirty();

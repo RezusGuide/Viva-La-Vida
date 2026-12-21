@@ -161,6 +161,11 @@ public final class VillageSeatGameTests {
             h.assertTrue(Reputation.get(p) == 0 && Reputation.frozenDays(p.server, p.getUUID()) == 10, "кража в банке: " + Reputation.get(p) + ", дней " + Reputation.frozenDays(p.server, p.getUUID()));
             Reputation.add(p, 10, "тест");
             h.assertTrue(Reputation.get(p) == 0, "после банка репутация растёт");
+            long time = t.level.getDayTime(); // игрока не было 12 дней: плюс только за 2 дня после заморозки
+            t.level.setDayTime(time + 12 * 24000L);
+            int daily = dev.rezus.vivacore.VivaConfig.REPUTATION_DAILY.get();
+            h.assertTrue(Reputation.get(p) == 2 * daily, "плюс за дни заморозки: " + Reputation.get(p) + ", в день " + daily);
+            t.level.setDayTime(time);
 
             p.setGameMode(net.minecraft.world.level.GameType.CREATIVE); // творческий — не кража
             m = ChestMenu.threeRows(4, p.getInventory(), hc);
