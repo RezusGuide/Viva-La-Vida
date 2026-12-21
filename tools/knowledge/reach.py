@@ -2,7 +2,7 @@
 # горелку для нагрева, знания на ингредиенты и станки, рецепты, которых мод не видит (кузнечный стол, сборка по шагам).
 # Наименьшая неподвижная точка: если А нужно для Б, а Б для А, оба останутся недостижимыми.
 #
-#   python -I tools/knowledge/reach.py [стадии] [--instant] [--lost]
+#   python -I tools/knowledge/reach.py [стадии] [--instant] [--lost]   (в конце — сверка рецептов-ключей знаний с сервером)
 #
 # Нужны run/tmp-task18/pack.json и viva_dump.json — рецепты, какими их видит мод на сервере полной сборки (снимает скрипт
 # KubeJS tools/knowledge/dump.js; в git данных нет). --instant: что откроется само в минуту открытия стадии.
@@ -199,6 +199,24 @@ class World:
         return None
 
 
+def check_keys():
+    """Рецепт-ключ знания есть на сервере и делает предмет этого знания (иначе мод пишет «рецепт не найден»)."""
+    with open(DUMP, encoding="utf-8") as f:
+        made = collections.defaultdict(set)
+        for r in json.load(f)["recipes"]:
+            made[r[0]].add(r[2])
+    bad = 0
+    for name in sorted(os.listdir(DATA)):
+        with open(os.path.join(DATA, name), encoding="utf-8") as f:
+            k = json.load(f)
+        for rule in k.get("learn", ()):
+            rid = rule.get("recipe") if rule.get("type") == "ingredients" else None
+            if rid and not made.get(rid, set()) & set(k.get("items", ())):
+                bad += 1
+                print(f"   ключ {name[:-5]}: рецепт {rid} " + ("не найден" if rid not in made else f"делает {', '.join(sorted(made[rid]))}"))
+    print(f"== рецепты-ключи: ошибок {bad}")
+
+
 def main():
     w = World()
     stages = [int(a) for a in sys.argv[1:] if a.isdigit()] or [1, 2, 3, 4, 5]
@@ -221,6 +239,7 @@ def main():
             print(f"   хватит запасов прошлой стадии ({len(now)}):")
             for a, b in now:
                 print("     ", a, "—", b)
+    check_keys()
 
 
 if __name__ == "__main__":

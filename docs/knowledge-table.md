@@ -269,7 +269,7 @@
 | hiveminds | Разум роя | 4 | proto, hindenburg, howitzer, sieger, gazenbreacher, hohlfresser, leviathan, kraken, usurper, verfall, mound, reconstructor, hivetumor, vigil, nuclea, grober, gastgaber, braurei, brot, inquisitor, hevoker, claw | look, pickup | Заражённые идут вместе, будто ими кто-то командует. |
 | spore_lab | Лаборатория заражения | 39 |  | ingredients, ingredients, pickup, pickup, look | В заброшенной лаборатории остались записи и пробирки. |
 | spore_weapons | Оружие из плоти | 26 |  | ingredients, look_player | Кость заражённого острее стали. |
-| spore_armor | Живая броня | 32 |  | ingredients, ingredients, ingredients, ingredients, look_player | Панцирь развитого не пробила даже стрела. |
+| spore_armor | Живая броня | 32 |  | ingredients, ingredients, look_player | Панцирь развитого не пробила даже стрела. |
 | inquisition | Инквизиция | 24 |  | ingredients, pickup | На снегу заражённому явно хуже. А если принести холод с собой? |
 | orion_machines | Машины ОРИОНа | 9 | scout_drone, infantry_light, infantry_heavy, sniper, tank, helicopter, mech_walker, swarm_unit, core_guardian | look, pickup | Над лесом жужжит дрон. На нём тот же знак, что на обломках. |
 | ac_toxic | Токсичные пещеры | 32 | nucleeper, radgill, brainiac, gammaroach, raycat, nuclear_bomb | pickup, pickup, pickup, pickup, look | Под землёй светится зелёным, и в горле першит. |

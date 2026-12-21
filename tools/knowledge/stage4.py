@@ -665,7 +665,7 @@ def build(b, S):
       ("Flesh Weapons", "Blades of the infected's bones and claws: they grow and mend themselves.", "An infected bone is sharper than steel."))
     k("spore_armor", S, ["spore:inf_*", "spore:plated_*", "spore:living_*", "spore:flesh_horse_armor", "spore:armor_plate",
                          "spore:compound_plate"],
-      recipe("spore:dense_muscle_from_biomass", "spore:dense_muscle", "create:compacting/armor_plate", "spore:armor_plate_recipe_surgery")
+      recipe("create:compacting/armor_plate", "spore:armor_plate_recipe_surgery")
       + [{"type": "look_player"}],
       ("Живая броня", "Пластины и панцири заражённых: броня, которая срастается после удара.", "Панцирь развитого не пробила даже стрела."),
       ("Living Armor", "Plates and shells of the infected: armor that knits together after a blow.", "Not even an arrow pierced the evolved one's shell."),
