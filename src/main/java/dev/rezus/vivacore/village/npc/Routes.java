@@ -199,6 +199,7 @@ final class Routes {
         byte c = KNOWN;
         boolean door = door(level.getBlockState(at)) && door(level.getBlockState(at.above()));
         if (door) c |= DOOR;
+        if (PlayerHomes.inside(level, at)) return c; // в дом игрока маршрут не ведёт
         if (door || Spots.free(level, at)) c |= OPEN;
         else return c;
         BlockPos below = at.below();

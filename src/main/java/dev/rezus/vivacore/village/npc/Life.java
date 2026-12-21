@@ -6,15 +6,19 @@ import dev.rezus.vivacore.village.Marks;
 import dev.rezus.vivacore.village.Village;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -24,6 +28,7 @@ import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.pathfinder.Path;
@@ -60,6 +65,17 @@ final class Life {
     @Nullable
     private List<BlockPos> route;
     private int at, end;
+    /** Маршрут к близкому месту попросили, потому что напрямую не прошли. */
+    private boolean closeAsk;
+    /** Визит (часть 3.3): к кому, что сейчас — идёт, стучит, в гостях, уходит, — и когда это началось или кончится. */
+    @Nullable
+    private PlayerHomes.Home visit;
+    private enum Phase { GO, KNOCK, IN, OUT }
+    private Phase phase = Phase.GO;
+    private long phaseAt, until, knockAt;
+    private int knocks;
+    /** Тесты: сколько секунд сидеть в гостях вместо {@code visitMinSeconds}…{@code visitMaxSeconds}; 0 — как в конфиге. */
+    static int visitSeconds;
     private boolean straight;
     private Vec3 was = Vec3.ZERO;
 
@@ -130,6 +146,10 @@ final class Life {
         if (Elder.isElder(r) && (!ResidentConfig.get(ResidentConfig.ELDER_WALKS) || Elder.awaited(level.getServer()))) want = WAIT;
         else if (now.slot() != Schedule.Slot.SLEEP && (Population.alarm(level) || time < e.home)) want = HIDE;
         else want = now.key();
+        if (visit != null) { // визит не прерывают ни следующее дело, ни час — только тревога, ночь или хозяин ушёл
+            if (want < 0 || now.slot() == Schedule.Slot.SLEEP || !(level.getPlayerByUUID(visit.owner) instanceof Player p) || p.isRemoved()) endVisit(false);
+            else want = key;
+        }
         if (want != key && (key == NONE || !Population.rushing() || want < 0)) begin(level, want, now, file);
         if (spot == null) return;
         if (there) stay(level, e);
@@ -138,7 +158,7 @@ final class Life {
 
     private void begin(ServerLevel level, long want, Schedule.Now now, ResidentFile file) {
         key = want;
-        Deed next = want == WAIT ? Deed.WAIT : want == HIDE ? Deed.REST : choose(now, file);
+        Deed next = want == WAIT ? Deed.WAIT : want == HIDE ? Deed.REST : choose(level, now, file);
         start(next, find(level, next, RandomSource.create(r.who().hashCode() * 31L + want)));
         hurry = want == HIDE || want >= 0 && now.late() > 250; // опоздал больше чем на 15 игровых минут
         boolean snap = (fresh || Population.justCalmed(level)) && level.getNearestPlayer(r, ResidentConfig.get(ResidentConfig.SNAP_RADIUS)) == null;
@@ -149,7 +169,7 @@ final class Life {
         }
     }
 
-    private Deed choose(Schedule.Now now, ResidentFile file) {
+    private Deed choose(ServerLevel level, Schedule.Now now, ResidentFile file) {
         return switch (now.slot()) {
             case EXERCISE -> Deed.EXERCISE;
             case MEAL -> Deed.MEAL;
@@ -158,6 +178,11 @@ final class Life {
             case EVENING -> Deed.EVENING;
             case SLEEP -> Deed.SLEEP;
             case PERSONAL -> {
+                visit = Population.visitFor(level, r, now);
+                if (visit != null) {
+                    phase = Phase.GO;
+                    yield Deed.VISIT;
+                }
                 Deed d = file.pick(r.who(), now.key(), now.hour(), last);
                 if (d == null) yield Deed.WALK;
                 last.add(d);
@@ -183,6 +208,7 @@ final class Life {
         search = null;
         route = null;
         straight = false;
+        closeAsk = false;
     }
 
     /** Кровать другая: дело начинается заново, уже от нового дома. */
@@ -200,6 +226,7 @@ final class Life {
 
     @Nullable
     private Spots.Spot find(ServerLevel level, Deed d, RandomSource random) {
+        if (d == Deed.VISIT) return visit == null ? null : new Spots.Spot(visit.outside, visit.door);
         Spots.Spot marked = marked(level, d, random);
         if (marked != null) return marked;
         for (Deed.Place p : d.places) {
@@ -268,6 +295,10 @@ final class Life {
         }
         stuck = r.position().distanceToSqr(was) < 0.25 ? stuck + 1 : 0;
         was = r.position();
+        if (stuck >= 5 && dx * dx + dz * dz < 9 && Math.abs(r.getY() - to.getY()) < 1.6) { // у самого места, а подойти не дают соседи — уже на месте
+            arrive();
+            return;
+        }
         if (search != null && !search.done) stuck = 0; // ждёт очереди на маршрут
         if (stuck >= ResidentConfig.get(ResidentConfig.STUCK_SECONDS) || ++travel >= ResidentConfig.get(ResidentConfig.TRAVEL_SECONDS)) {
             lost(level);
@@ -276,13 +307,19 @@ final class Life {
         if (!routed(level, to)) return;
         BlockPos next = route == null ? to : route.get(end);
         if (r.getNavigation().isDone() && blocked(next)) {
-            if (route == null) giveUp(level);
+            if (route == null && search == null && !straight && (visit == null || phase == Phase.GO)) { // близко, а напрямую не пройти — просим маршрут
+                search = Population.routes.ask(r.blockPosition(), to, hurry);
+                closeAsk = true;
+                dead = 0;
+            } else if (route == null && closeAsk) lost(level); // и маршрута нет: рядом всё закрыто, другие места там же — сразу домой
+            else if (route == null) giveUp(level);
             else direct();
         }
     }
 
     /** Маршрут готов или не нужен; false — ещё ищется. Заодно смотрит на восемь клеток вперёд: перегородили — ищем заново. */
     private boolean routed(ServerLevel level, BlockPos to) {
+        if (visit != null && phase != Phase.GO) return true; // в доме игрока маршрутов нет: шаг-другой обычной навигацией
         if (search == null) {
             if (to.closerThan(r.blockPosition(), 6)) return true;
             search = Population.routes.ask(r.blockPosition(), to, hurry);
@@ -326,7 +363,8 @@ final class Life {
 
     /** Проложить путь. Три раза подряд он кончается там же, где житель стоит, — дороги нет. */
     private boolean blocked(BlockPos to) {
-        Path path = r.getNavigation().createPath(to, 0);
+        // клетка маршрута — уже та, где стоят: обычный createPath(BlockPos) поднял бы цель с двери (дверь для него твёрдая) на крышу
+        Path path = r.getNavigation().createPath(Set.of(to), 0);
         boolean nowhere = path == null || !path.canReach() && (path.getEndNode() == null || path.getEndNode().asBlockPos().distSqr(r.blockPosition()) < 3);
         dead = nowhere ? dead + 1 : 0;
         if (!nowhere) r.getNavigation().moveTo(path, ResidentConfig.get(hurry ? ResidentConfig.HURRY : ResidentConfig.WALK));
@@ -348,7 +386,9 @@ final class Life {
 
     /** Не дошёл: облачко, дома. Сон — всё равно сон; остальное — отдыхает до следующего дела. */
     private void lost(ServerLevel level) {
-        VivaCore.LOGGER.debug("Viva Core: житель {} не дошёл ({}): стоит {}, шёл в {}", r.who(), deed.id(), r.blockPosition().toShortString(), spot.stand().toShortString());
+        VivaCore.LOGGER.debug("Viva Core: житель {} не дошёл ({}): стоит {}, шёл в {}, {}", r.who(), deed.id(), r.blockPosition().toShortString(), spot.stand().toShortString(),
+                route != null ? "по маршруту" : straight ? "напрямик после маршрута" : search != null && search.done ? "пути нет" : "без маршрута");
+        if (visit != null) endVisit(true);
         Deed next = deed == Deed.SLEEP || deed == Deed.WAIT ? deed : Deed.REST;
         puff(level);
         start(next, find(level, next, r.getRandom()));
@@ -398,6 +438,10 @@ final class Life {
     /** Раз в секунду на месте: сон, прогулка дальше, вернуться, если столкнули. */
     private void stay(ServerLevel level, ResidentData.Entry e) {
         if (r.isSleeping()) return;
+        if (deed == Deed.VISIT && visit != null) {
+            visiting(level);
+            return;
+        }
         if (deed == Deed.SLEEP && e.bed != null && level.isLoaded(e.bed)) {
             BlockState s = level.getBlockState(e.bed);
             if (!Population.isBed(s)) return;
@@ -413,6 +457,96 @@ final class Life {
         if (!r.isSleeping() && spot != null && r.position().distanceToSqr(Vec3.atBottomCenterOf(spot.stand())) > 6) start(deed, spot);
     }
 
+    // ---------------------------------------------------------------- в гостях
+
+    /** Раз в секунду на месте: стучит, ждёт, заходит, сидит, выходит. */
+    private void visiting(ServerLevel level) {
+        long now = level.getGameTime();
+        boolean open = level.getBlockState(visit.door).getBlock() instanceof DoorBlock && level.getBlockState(visit.door).getValue(DoorBlock.OPEN);
+        switch (phase) {
+            case GO -> {
+                phase = Phase.KNOCK;
+                phaseAt = now;
+                knock(now);
+                say(level, "knock");
+            }
+            case KNOCK -> {
+                if (open) {
+                    say(level, "enter");
+                    phase = Phase.IN;
+                    int min = ResidentConfig.get(ResidentConfig.VISIT_MIN), max = Math.max(min, ResidentConfig.get(ResidentConfig.VISIT_MAX));
+                    until = now + 20L * (visitSeconds > 0 ? visitSeconds : min + r.getRandom().nextInt(max - min + 1));
+                    walk(inside(level));
+                } else if (now - phaseAt >= ResidentConfig.get(ResidentConfig.KNOCK_WAIT) * 20L) {
+                    say(level, "away"); // не открыли — ничего не стоит, просто уходит
+                    endVisit(true);
+                } else if (now - knockAt >= ResidentConfig.get(ResidentConfig.KNOCK_EVERY) * 20L) {
+                    knock(now);
+                }
+            }
+            case IN -> {
+                if (level.getPlayerByUUID(visit.owner) instanceof Player owner) r.getLookControl().setLookAt(owner);
+                if (!open || now >= until) { // закрыли дверь — выходит сам, сам её и откроет
+                    if (open) say(level, "leave");
+                    phase = Phase.OUT;
+                    walk(new Spots.Spot(visit.outside, null));
+                } else if (r.getRandom().nextInt(10) == 0) {
+                    walk(inside(level)); // осматривается
+                } else if (r.getRandom().nextInt(25) == 0) {
+                    say(level, "chat" + (1 + r.getRandom().nextInt(3)));
+                }
+            }
+            case OUT -> endVisit(true);
+        }
+    }
+
+    private void knock(long now) {
+        knockAt = now;
+        knocks = 3;
+    }
+
+    /** Свободное место в доме; нет такого — у двери изнутри. */
+    private Spots.Spot inside(ServerLevel level) {
+        long[] cells = visit.cells.toLongArray();
+        for (int i = 0; i < 40 && cells.length > 0; i++) {
+            BlockPos at = BlockPos.of(cells[r.getRandom().nextInt(cells.length)]);
+            if (Spots.floor(level, at)) return new Spots.Spot(at, null);
+        }
+        return new Spots.Spot(visit.door.relative(Direction.getNearest(visit.door.getX() - visit.outside.getX(), 0, visit.door.getZ() - visit.outside.getZ())), null);
+    }
+
+    /** Пойти внутри визита: дело то же, место другое. */
+    private void walk(Spots.Spot to) {
+        forgetRoute();
+        r.setPose(Pose.STANDING);
+        spot = to;
+        there = false;
+        stuck = travel = dead = 0;
+    }
+
+    /** Визит кончился. again — сразу взяться за дело по часам; нет — житель уже чем-то занят (облачком дома). */
+    private void endVisit(boolean again) {
+        if (visit == null) return;
+        visit = null;
+        if (r.who().equals(Population.visitor)) Population.visitor = null;
+        if (again) key = NONE;
+    }
+
+    /** Слова хозяину, если он рядом. Сами реплики — у писателя (часть 3.4). */
+    private void say(ServerLevel level, String what) {
+        if (level.getPlayerByUUID(visit.owner) instanceof Player p && p.distanceToSqr(r) < 24 * 24)
+            p.sendSystemMessage(Component.translatable("vivacore.resident.visit.say", r.getDisplayName(), Component.translatable("vivacore.resident.visit." + what)));
+    }
+
+    boolean visiting() {
+        return visit != null;
+    }
+
+    /** Для тестов: что сейчас в визите — go, knock, in, out; пусто — не в гостях. */
+    String visitPhase() {
+        return visit == null ? "" : phase.name().toLowerCase(java.util.Locale.ROOT);
+    }
+
     private static boolean taken(ServerLevel level, BlockPos bed) {
         return !level.getEntitiesOfClass(LivingEntity.class, new AABB(bed).inflate(2), LivingEntity::isSleeping).isEmpty();
     }
@@ -425,6 +559,12 @@ final class Life {
             if (beat == 0) r.getJumpControl().jump();
             if (beat == 15) r.setPose(Pose.CROUCHING);
             if (beat == 25) r.setPose(Pose.STANDING);
+            return;
+        }
+        if (knocks > 0 && visit != null && (r.tickCount + r.getId()) % 6 == 0) { // тук-тук-тук: как зомби в деревянную дверь, но тише
+            knocks--;
+            r.swing(InteractionHand.MAIN_HAND, true);
+            r.level().playSound(null, visit.door, SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, SoundSource.NEUTRAL, 0.3f, 1.3f + random.nextFloat() * 0.2f);
             return;
         }
         if (random.nextInt(50) != 0) return;

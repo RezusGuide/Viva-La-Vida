@@ -12,6 +12,7 @@
 | `/viva admin village forget <игроки>` | дорога к деревне начнётся у них заново |
 | `/viva admin elder place` / `remove` | староста там, где стоит оператор; он один на сервер |
 | `/viva admin residents` / `residents reset` | жители: кто где, что делает, чья кровать, нагрузка / расселить заново |
+| `/viva admin residents homes` / `residents home remove <игрок>` | дома игроков: дверь, клеток, дней с визита / снять отметку |
 | `/viva admin village building <угол> <угол> [имя]` | разметить дом деревни (ломать его — минус репутации); `building list`, `building remove <имя>` |
 | `/viva admin village building type <имя> <тип>` | зачем здание, для жителей: `house`, `tavern`, `shop`, `bank`, `elder`, `sight`, `other`; `none` — снять тип |
 | `/viva admin village building home <имя> <житель…>` | кто живёт в доме (`house` или `elder`): `counter`, `elder`, `fisher`, `gardener`, `grumbler`, `painter`, `reader`, `trader`; без жителей — выселить |
@@ -22,7 +23,8 @@
 | `/viva admin village reputation <игрок> [число]` | показать или поставить репутацию игрока |
 | `/viva admin shop place` / `remove` / `list` | лавка одним блоком перед оператором; `remove` уберёт и лавку, и старые творческие автоматы |
 
-Игроку: `/viva village` — где деревня. Метка «Деревня» — на первой странице Летописи и в журнале.
+Игроку: `/viva village` — где деревня; `/viva village home` — отметить свой дом (смотреть на дверь; репутация от 45, не дальше 100 блоков), жители придут в
+гости и постучат, без хозяина не войдут; `/viva village home remove` — снять. Метка «Деревня» — на первой странице Летописи и в журнале.
 
 ## Как устроено
 
@@ -37,10 +39,9 @@
   деревне, но незнакомого игрока ждёт на своём месте. С 21.12 не неуязвим,
   а бессмертен, как все коты-жители (ниже). Заказы открывает те же, что доска (`docs/orders.md`).
   Сказания — записи журнала `tale_1…5` по стадиям сервера.
-- **Портреты** — `textures/gui/village/`: `elder.png` и семь жителей (`small/resident_N.png`, рядом с просьбами). Одна картинка на все эмоции.
-  Это чужие персонажи (их дал Батыр), а репозиторий открытый, поэтому **в git их нет**: исходники в `art/village/private/`,
-  готовит `art/village/make_portraits.ps1`. Jar для игры собирать в `C:\dev\viva-core`. В другой копии у старосты будет наша
-  картинка `gui/elder/neutral.png`, а у просьб — ничего.
+- **Портреты** — с 22.12 рисунки Батыра к жителям, в git: `textures/gui/resident/elder.png` (окно старосты) и `small/<житель>.png` (рядом с просьбами;
+  чей заказ — пока по номеру, автора даст часть 3.4 жителей). Одна картинка на все эмоции. Готовит `art/village/residents/make_portraits.ps1`.
+  Прежние `gui/village/` и `art/village/private/` игра больше не читает.
 
 ## Магия: Drawn Magic (`glyphcast` 1.1.0)
 

@@ -37,8 +37,6 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 /**
  * День жителей (Д1, часть 3.1): кровати, распорядок, тревога, урон, староста. Деревня одна на мир, поэтому у каждого теста с
  * ней — своя batch: параллельно они бы мешали друг другу.
- * <p>Имена пачек busy и walks не случайны: порядок пачек зависит от имени, а малый щит из {@code missile_shield_small} остаётся включённым и
- * накрывает соседей. Наши пачки должны идти после {@code army_stuck}, пока кодер не выключит тот щит.
  */
 @GameTestHolder(VivaCore.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -69,7 +67,9 @@ public final class VillageLifeGameTests {
             chunks(true);
             // мобы прежних тестов подняли бы тревогу
             for (Entity e : level.getEntities((Entity) null, new AABB(h.absolutePos(BlockPos.ZERO)).inflate(150), x -> x instanceof Enemy)) e.discard();
-            for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) h.setBlock(x, 0, z, Blocks.STONE);
+            // два слоя камня: гравий дорожек сверху не осыплется, даже если тест стоит на склоне или над пустотой
+            // площадка шире шаблона: тесты прошлых пачек на тех же местах оставляют свои дома — убрать
+            for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) for (int y = -1; y <= 5; y++) h.setBlock(x, y, z, y <= 0 ? Blocks.STONE : Blocks.AIR);
             for (int i = 0; i < beds; i++) bed(1 + i * 4);
             level.getDataStorage().set(VillageData.ID, new VillageData());
             level.getDataStorage().set(ResidentData.ID, new ResidentData());
@@ -92,8 +92,11 @@ public final class VillageLifeGameTests {
                     + ", кроватей найдено: " + Population.beds(level, h.absolutePos(new BlockPos(8, 1, 8))).size()));
         }
 
+        /** Первый житель. Нет его — тест падает сам, а не роняет сервер исключением в тике. */
         Resident first() {
-            return settle().get(0);
+            List<Resident> all = settle();
+            h.assertTrue(!all.isEmpty(), "жителей нет");
+            return all.get(0);
         }
 
         /** Расселить сейчас, не дожидаясь пяти секунд. */
@@ -122,6 +125,7 @@ public final class VillageLifeGameTests {
             level.getDataStorage().set(ResidentData.ID, wasResidents);
             level.getDataStorage().set(ReputationData.ID, wasMarks);
             Population.reset();
+            Life.visitSeconds = 0;
             level.setDayTime(time);
             chunks(false);
             if (guest != null) level.players().remove(guest);

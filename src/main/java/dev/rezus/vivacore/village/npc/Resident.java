@@ -106,7 +106,12 @@ public final class Resident extends Cat {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new OpenDoorGoal(this, true));
+        goalSelector.addGoal(1, new OpenDoorGoal(this, true) {
+            @Override
+            public boolean canUse() { // дверь дома игрока сам не открывает: только выходя изнутри
+                return super.canUse() && Population.mayOpen(Resident.this, doorPos);
+            }
+        });
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8) {
             @Override
             public boolean canUse() {

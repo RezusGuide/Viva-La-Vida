@@ -101,6 +101,12 @@ public final class Marks {
         return false;
     }
 
+    /** Блок в каком-нибудь здании деревни. */
+    public static boolean village(MinecraftServer server, BlockPos at) {
+        for (List<BoundingBox> boxes : ReputationData.get(server).buildings.values()) if (inside(boxes, at)) return true;
+        return false;
+    }
+
     // ---------------------------------------------------------------- дорожки
 
     /** Сколько блоков дорожек отмечено: сменилось — маршруты пора считать заново. */

@@ -10,11 +10,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Портреты жителей деревни: один на жителя, на все эмоции. Картинки Батыра — чужие персонажи, в git их нет (репозиторий
- * открытый), в jar их кладёт сборка с диска: art/village/make_portraits.ps1. Без них у старосты — наша картинка, у просьб — ничего.
+ * Портреты жителей деревни: один на жителя, на все эмоции — рисунки Батыра к жителям (21.12), в git:
+ * {@code textures/gui/resident/<житель>.png} и {@code small/<житель>.png}, готовит art/village/residents/make_portraits.ps1.
+ * Чей заказ — пока по номеру заказа; автора заказа даст часть 3.4.
  */
 final class VillagePortraits {
-    private static final int RESIDENTS = 7;
+    /** Все, кроме старосты: просьбы на доске — их. */
+    private static final String[] RESIDENTS = {"counter", "fisher", "gardener", "grumbler", "painter", "reader", "trader"};
     private static final ResourceLocation SPARE = id("elder/neutral");
 
     private VillagePortraits() {}
@@ -28,7 +30,7 @@ final class VillagePortraits {
     }
 
     static ResourceLocation elder() {
-        ResourceLocation id = id("village/elder");
+        ResourceLocation id = id("resident/elder");
         return has(id) ? id : SPARE;
     }
 
@@ -37,10 +39,10 @@ final class VillagePortraits {
         Map<String, ResourceLocation> faces = new HashMap<>();
         Set<Integer> taken = new HashSet<>();
         for (String order : orders) {
-            int who = Math.floorMod(order.hashCode(), RESIDENTS);
-            if (taken.size() == RESIDENTS) taken.clear();
-            while (!taken.add(who)) who = (who + 1) % RESIDENTS;
-            ResourceLocation id = id("village/small/resident_" + (who + 1));
+            int who = Math.floorMod(order.hashCode(), RESIDENTS.length);
+            if (taken.size() == RESIDENTS.length) taken.clear();
+            while (!taken.add(who)) who = (who + 1) % RESIDENTS.length;
+            ResourceLocation id = id("resident/small/" + RESIDENTS[who]);
             if (has(id)) faces.put(order, id);
         }
         return faces;

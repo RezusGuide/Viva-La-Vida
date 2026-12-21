@@ -1,11 +1,13 @@
 package dev.rezus.vivacore.village.npc;
 
+import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.context.CommandContext;
 import dev.rezus.vivacore.VivaConfig;
 import dev.rezus.vivacore.VivaCore;
 import dev.rezus.vivacore.army.OrionMachine;
 import dev.rezus.vivacore.village.Elder;
 import dev.rezus.vivacore.village.Marks;
+import dev.rezus.vivacore.village.Reputation;
 import dev.rezus.vivacore.village.Village;
 import dev.rezus.vivacore.village.VillageCats;
 import java.util.ArrayList;
@@ -18,8 +20,10 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -33,11 +37,14 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -83,6 +90,8 @@ public final class Population {
     static void reset() {
         spots = new Spots();
         routes = new Routes();
+        visitor = null;
+        alwaysVisit = false;
         MISSING.clear();
         lastDay = calmAt = alarmUntil = NEVER;
         rushing = false;
@@ -100,6 +109,43 @@ public final class Population {
     /** Время только что перестало бежать или его сменили командой: житель может сразу оказаться на месте. */
     static boolean justCalmed(ServerLevel level) {
         return calmAt != NEVER && level.getGameTime() - calmAt < 100;
+    }
+
+    /** Кто сейчас в гостях: в деревне один визит одновременно. */
+    @Nullable
+    static String visitor;
+    /** Тесты: визит, как только всё сходится, без шанса. */
+    static boolean alwaysVisit;
+
+    /** Дверь дома игрока житель открывает, только если он внутри этого дома и выходит. */
+    static boolean mayOpen(Resident r, BlockPos door) {
+        if (!(r.level() instanceof ServerLevel level)) return true;
+        PlayerHomes.Home h = PlayerHomes.of(level, door, true);
+        return h == null || h.inside(r.blockPosition()) || h.inside(r.blockPosition().above());
+    }
+
+    /** Чей дом позвать в гости: хозяин в сети и дома, репутация, часы и «не чаще раза в два дня». null — сейчас никого. */
+    @Nullable
+    static PlayerHomes.Home visitFor(ServerLevel level, Resident r, Schedule.Now now) {
+        if (visitor != null && !(find(level, visitor) instanceof Resident v && v.life().visiting())) visitor = null; // гость выгрузился посреди визита
+        if (!ResidentConfig.get(ResidentConfig.VISITS) || Elder.isElder(r) || visitor != null || alarm(level)) return null;
+        if (now.hour() < ResidentConfig.get(ResidentConfig.VISIT_FROM) || now.hour() >= ResidentConfig.get(ResidentConfig.VISIT_TO)) return null;
+        ResidentData data = ResidentData.get(level.getServer());
+        long day = level.getDayTime() / 24000;
+        List<PlayerHomes.Home> homes = new ArrayList<>(data.homes.values());
+        homes.sort(Comparator.comparingLong(h -> h.visitDay));
+        for (PlayerHomes.Home h : homes) {
+            if (day - h.visitDay < ResidentConfig.get(ResidentConfig.VISIT_DAYS)) continue;
+            if (!(level.getPlayerByUUID(h.owner) instanceof ServerPlayer p) || p.isSpectator() || !h.inside(p.blockPosition())) continue;
+            if (Reputation.get(p) < ResidentConfig.get(ResidentConfig.VISIT_REPUTATION)) continue;
+            if (!(level.getBlockState(h.door).getBlock() instanceof DoorBlock) || !Spots.floor(level, h.outside)) continue;
+            if (!alwaysVisit && level.random.nextDouble() >= ResidentConfig.get(ResidentConfig.VISIT_CHANCE)) return null;
+            h.visitDay = day;
+            data.setDirty();
+            visitor = r.who();
+            return h;
+        }
+        return null;
     }
 
     static boolean alarm(ServerLevel level) {
@@ -315,6 +361,32 @@ public final class Population {
 
     /** /viva admin residents — кто где живёт и что делает; reset — расселить заново. */
     private static void onCommands(RegisterCommandsEvent e) {
+        // игрок: свой дом — дверь под взглядом; remove — снять
+        e.getDispatcher().register(Commands.literal("viva").then(Commands.literal("village").then(Commands.literal("home").executes(ctx -> {
+            ServerPlayer p = ctx.getSource().getPlayerOrException();
+            BlockPos looked = p.pick(6, 0, false) instanceof BlockHitResult b && b.getType() == HitResult.Type.BLOCK ? b.getBlockPos() : null;
+            PlayerHomes.Result res = PlayerHomes.mark(p, looked);
+            Component text = Component.translatable("vivacore.resident.home." + res.key(), res.arg());
+            if (res.key().equals("marked")) ctx.getSource().sendSuccess(() -> text, false);
+            else ctx.getSource().sendFailure(text);
+            return res.key().equals("marked") ? 1 : 0;
+        }).then(Commands.literal("remove").executes(ctx -> {
+            ServerPlayer p = ctx.getSource().getPlayerOrException();
+            boolean had = unmark(ctx.getSource().getServer(), p.getUUID());
+            ctx.getSource().sendSuccess(() -> Component.translatable(had ? "vivacore.resident.home.removed" : "vivacore.resident.home.none"), false);
+            return had ? 1 : 0;
+        })))));
+        // оператор: дома игроков и снять отметку с чужого
+        e.getDispatcher().register(Commands.literal("viva").then(Commands.literal("admin").then(Commands.literal("residents")
+                .requires(s -> s.hasPermission(VivaConfig.homeCommandPermission()))
+                .then(Commands.literal("homes").executes(Population::homes))
+                .then(Commands.literal("home").then(Commands.literal("remove").then(Commands.argument("player", GameProfileArgument.gameProfile()).executes(ctx -> {
+                    int n = 0;
+                    for (var profile : GameProfileArgument.getGameProfiles(ctx, "player")) if (unmark(ctx.getSource().getServer(), profile.getId())) n++;
+                    int done = n;
+                    ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.resident.home.admin_removed", done), true);
+                    return n;
+                })))))));
         e.getDispatcher().register(Commands.literal("viva").then(Commands.literal("admin").then(Commands.literal("residents")
                 .requires(s -> s.hasPermission(VivaConfig.homeCommandPermission()))
                 .executes(Population::list)
@@ -323,6 +395,27 @@ public final class Population {
                     ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.resident.command.reset", n), true);
                     return n;
                 })))));
+    }
+
+    static boolean unmark(MinecraftServer server, UUID owner) {
+        ResidentData d = ResidentData.get(server);
+        boolean had = d.homes.remove(owner) != null;
+        if (had) d.homesChanged();
+        return had;
+    }
+
+    private static int homes(CommandContext<CommandSourceStack> ctx) {
+        CommandSourceStack src = ctx.getSource();
+        ResidentData d = ResidentData.get(src.getServer());
+        if (d.homes.isEmpty()) src.sendSuccess(() -> Component.translatable("vivacore.resident.home.list_none"), false);
+        long day = src.getServer().overworld().getDayTime() / 24000;
+        d.homes.values().forEach(h -> {
+            String who = src.getServer().getProfileCache() == null ? h.owner.toString()
+                    : src.getServer().getProfileCache().get(h.owner).map(GameProfile::getName).orElse(h.owner.toString());
+            String visit = h.visitDay < 0 ? "—" : String.valueOf(day - h.visitDay);
+            src.sendSuccess(() -> Component.translatable("vivacore.resident.home.line", who, h.door.toShortString(), h.cells.size(), visit), false);
+        });
+        return d.homes.size();
     }
 
     /** Убрать всех, кроме старосты, и забыть кровати. Через несколько секунд заселятся снова. */

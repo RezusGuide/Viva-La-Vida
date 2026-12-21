@@ -21,6 +21,8 @@ enum Deed {
     REST(Pose.SIT, null, null, false, Place.HOME),
     SLEEP(Pose.STAND, null, null, false, Place.BED, Place.HOME),
     WAIT(Pose.STAND, null, null, false, Place.OWN),
+    /** В гости к игроку: место — у его двери, дальше ведёт {@link Life}. */
+    VISIT(Pose.STAND, null, null, true, Place.HOME),
     // личные: id — в файле жителя
     FISHING(Pose.STAND, "minecraft:fishing_rod", SoundEvents.FISHING_BOBBER_SPLASH, true, Place.WATER, Place.FIRE, Place.HOME),
     GARDENING(Pose.CROUCH, "minecraft:stone_hoe", SoundEvents.CROP_PLANTED, true, Place.CROPS, Place.FLOWERS, Place.HOME),

@@ -32,6 +32,19 @@ public final class ResidentConfig {
             .defineInRange("groundCost", 3.0, 1, 10);
     static final ModConfigSpec.IntValue ROUTE_STEPS = B.comment("Сколько клеток смотрит поиск маршрутов за тик на всю деревню").defineInRange("routeSteps", 150, 10, 5000);
     static final ModConfigSpec.IntValue ROUTE_CELLS = B.comment("Предел одного поиска, клеток: дальше — идёт напрямик, как получится").defineInRange("routeCells", 12000, 500, 100000);
+    static final ModConfigSpec.IntValue HOME_REPUTATION = B.comment("Отметить свой дом (/viva village home) можно с такой репутации").defineInRange("homeReputation", 45, 0, 100);
+    static final ModConfigSpec.IntValue HOME_DISTANCE = B.comment("Дом игрока — не дальше стольких блоков от деревни").defineInRange("homeDistance", 100, 0, 512);
+    static final ModConfigSpec.IntValue HOME_CELLS = B.comment("Самый большой дом игрока, пустых клеток внутри. Больше — считаем, что дом не закрыт").defineInRange("homeCells", 4000, 50, 50000);
+    static final ModConfigSpec.BooleanValue VISITS = B.comment("Жители ходят в гости к игрокам").define("visits", true);
+    static final ModConfigSpec.IntValue VISIT_REPUTATION = B.comment("В гости ходят к игрокам с такой репутацией").defineInRange("visitReputation", 30, 0, 100);
+    static final ModConfigSpec.IntValue VISIT_FROM = B.comment("С какого часа ходят в гости").defineInRange("visitFrom", 10, 0, 23);
+    static final ModConfigSpec.IntValue VISIT_TO = B.comment("До какого часа ходят в гости").defineInRange("visitTo", 18, 1, 24);
+    static final ModConfigSpec.IntValue VISIT_DAYS = B.comment("К одному дому — не чаще, чем раз в столько игровых дней").defineInRange("visitDays", 2, 0, 100);
+    static final ModConfigSpec.DoubleValue VISIT_CHANCE = B.comment("Шанс, что личное дело жителя станет визитом, если всё сходится").defineInRange("visitChance", 0.5, 0, 1);
+    static final ModConfigSpec.IntValue KNOCK_EVERY = B.comment("Стучит снова через столько секунд").defineInRange("knockEvery", 8, 2, 60);
+    static final ModConfigSpec.IntValue KNOCK_WAIT = B.comment("Ждёт у двери столько секунд, потом уходит").defineInRange("knockWait", 25, 5, 300);
+    static final ModConfigSpec.IntValue VISIT_MIN = B.comment("Сколько секунд самое меньшее сидит в гостях").defineInRange("visitMinSeconds", 60, 5, 600);
+    static final ModConfigSpec.IntValue VISIT_MAX = B.comment("Сколько секунд самое большее сидит в гостях").defineInRange("visitMaxSeconds", 90, 5, 600);
     static final ModConfigSpec SPEC = B.build();
 
     /** В тестах и до загрузки мира файла ещё нет — тогда значение по умолчанию. */

@@ -24,6 +24,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -96,6 +97,7 @@ final class Spots {
                 if (Math.abs(m.getX() - center.getX()) > r || Math.abs(m.getZ() - center.getZ()) > r || !inside(level, m)) continue;
                 if (kind == Deed.Place.WATER && !shore(level, m) || kind == Deed.Place.PATH && !free(level, m.above())) continue;
                 if (level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, m.getX(), m.getZ()) - m.getY() > DEEP) continue; // подвал или пещера
+                if (PlayerHomes.covers(level, m)) continue; // в чужом доме: без хозяина не заходят
                 keep(kind, m.immutable());
             }
         }
@@ -235,7 +237,7 @@ final class Spots {
             for (int dx = -d; dx <= d; dx++) for (int dz = -d; dz <= d; dz++) for (int dy = -1; dy <= 1; dy++) {
                 if (Math.max(Math.abs(dx), Math.abs(dz)) != d) continue;
                 BlockPos p = at.offset(dx, dy, dz);
-                if (level.isLoaded(p) && floor(level, p)) can.add(p);
+                if (level.isLoaded(p) && floor(level, p) && !PlayerHomes.inside(level, p)) can.add(p);
             }
         }
         return can.isEmpty() ? null : can.get(random.nextInt(can.size()));
@@ -245,12 +247,12 @@ final class Spots {
         return free(level, p) && solid(level, p.below());
     }
 
-    /** На этом блоке можно стоять. Выше целого блока (забор, калитка) и узкое (фонарь, цепь) — нет. */
+    /** На этом блоке можно стоять. Выше целого блока (забор, калитка), узкое (фонарь, цепь) и на ножках (стол, кровать) — нет. */
     static boolean solid(ServerLevel level, BlockPos at) {
         BlockState below = level.getBlockState(at);
         VoxelShape shape = below.getCollisionShape(level, at);
         return !shape.isEmpty() && shape.max(Direction.Axis.Y) >= 0.5 && shape.max(Direction.Axis.Y) <= 1 && below.getFluidState().isEmpty()
-                && shape.max(Direction.Axis.X) - shape.min(Direction.Axis.X) >= 0.75 && shape.max(Direction.Axis.Z) - shape.min(Direction.Axis.Z) >= 0.75
+                && Block.isFaceFull(shape.getFaceShape(Direction.DOWN), Direction.DOWN)
                 && !below.is(BlockTags.CAMPFIRES) && !below.is(BlockTags.FENCES) && !below.is(BlockTags.WALLS) && !below.is(BlockTags.BEDS)
                 && !below.is(Blocks.FARMLAND) && !below.is(Blocks.MAGMA_BLOCK) && !below.is(Blocks.CACTUS);
     }
