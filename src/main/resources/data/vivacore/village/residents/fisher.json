@@ -1,0 +1,15 @@
+{
+  "look": {
+    "coat": "ginger",
+    "iris": "#6fc25a",
+    "face": "happy",
+    "tail": "straight",
+    "size": 0.92,
+    "clothes": [
+      "overalls",
+      "straw_hat",
+      "creel"
+    ],
+    "hand": "minecraft:fishing_rod"
+  }
+}

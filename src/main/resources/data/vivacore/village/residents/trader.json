@@ -1,0 +1,15 @@
+{
+  "look": {
+    "coat": "bengal",
+    "iris": "#b8d048",
+    "face": "happy",
+    "tail": "straight",
+    "size": 0.93,
+    "clothes": [
+      "vest#7a2f3a",
+      "cap",
+      "belt"
+    ],
+    "hand": "minecraft:emerald"
+  }
+}

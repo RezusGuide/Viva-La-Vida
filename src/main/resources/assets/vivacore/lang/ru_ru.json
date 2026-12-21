@@ -1780,5 +1780,14 @@
   "vivacore.village.command.path_full": "Дорожка длиннее предела: взято только %s. Подними reputation.pathMax и повтори команду.",
   "vivacore.village.command.path_unmarked": "Этот блок не отмечен как дорожка.",
   "vivacore.village.command.path_removed": "Отметка снята: блоков %s.",
-  "vivacore.village.command.intro_reset": "%s: первое пробуждение начнётся заново при следующем входе. Проснётся у спавна мира. Знания, вещи и репутация на месте."
+  "vivacore.village.command.intro_reset": "%s: первое пробуждение начнётся заново при следующем входе. Проснётся у спавна мира. Знания, вещи и репутация на месте.",
+  "entity.vivacore.resident": "Житель деревни",
+  "vivacore.resident.fisher.name": "Рыбак",
+  "vivacore.resident.counter.name": "Счетовод",
+  "vivacore.resident.grumbler.name": "Ворчун",
+  "vivacore.resident.gardener.name": "Садовница",
+  "vivacore.resident.painter.name": "Художник",
+  "vivacore.resident.reader.name": "Книгочей",
+  "vivacore.resident.trader.name": "Торговец",
+  "vivacore.resident.elder.name": "Староста"
 }

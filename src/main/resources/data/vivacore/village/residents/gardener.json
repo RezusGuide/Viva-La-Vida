@@ -1,0 +1,15 @@
+{
+  "look": {
+    "coat": "maine_coon",
+    "iris": "#8cc84a",
+    "face": "happy",
+    "tail": "fluffy",
+    "size": 0.95,
+    "clothes": [
+      "apron",
+      "bandana#c8553d",
+      "flower"
+    ],
+    "hand": "minecraft:stone_hoe"
+  }
+}

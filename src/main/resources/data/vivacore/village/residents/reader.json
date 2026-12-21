@@ -1,0 +1,14 @@
+{
+  "look": {
+    "coat": "angora",
+    "iris": "#58b0c0",
+    "face": "sleepy",
+    "tail": "fluffy",
+    "size": 0.84,
+    "clothes": [
+      "glasses",
+      "scarf#2f5fa0"
+    ],
+    "hand": "minecraft:book"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "look": {
+    "coat": "british",
+    "iris": "#f0c040",
+    "face": "sleepy",
+    "tail": "fluffy",
+    "size": 1.0,
+    "clothes": [
+      "robe#5a4632",
+      "cloak",
+      "pompom_hat",
+      "beard",
+      "eyebrows",
+      "staff"
+    ]
+  }
+}

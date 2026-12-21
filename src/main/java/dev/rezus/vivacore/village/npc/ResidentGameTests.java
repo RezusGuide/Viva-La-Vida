@@ -1,0 +1,84 @@
+package dev.rezus.vivacore.village.npc;
+
+import dev.rezus.vivacore.VivaCore;
+import dev.rezus.vivacore.gametest.TestPlayers;
+import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** Жители деревни: кто есть, что от кота осталось и что выключено (Д1). Номера в «09 Тесты» нет. */
+@GameTestHolder(VivaCore.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class ResidentGameTests {
+    private ResidentGameTests() {}
+
+    private static Resident spawn(GameTestHelper h, String id, int x, int z) {
+        return Residents.spawn(h.getLevel(), id, Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(x, 1, z))), 0);
+    }
+
+    private static void floor(GameTestHelper h, int size) {
+        for (int x = 0; x < size; x++) for (int z = 0; z < size; z++) h.setBlock(x, 0, z, Blocks.STONE);
+    }
+
+    /** Файлы всех восьми прочитаны, облик у каждого свой. */
+    @GameTest(template = "empty")
+    public static void residentFilesLoad(GameTestHelper h) {
+        Set<String> want = Set.of("elder", "fisher", "counter", "grumbler", "gardener", "painter", "reader", "trader");
+        h.assertTrue(Residents.ids().containsAll(want), "прочитаны не все жители: " + Residents.ids());
+        long coats = want.stream().map(i -> Residents.look(i).coat()).distinct().count();
+        h.assertTrue(coats == want.size(), "у жителей повторяется шерсть: разных " + coats);
+        h.succeed();
+    }
+
+    /** Сохранение и загрузка: тот же житель, облик и предмет — из файла. */
+    @GameTest(template = "empty")
+    public static void residentSurvivesReload(GameTestHelper h) {
+        floor(h, 3);
+        Resident a = spawn(h, "fisher", 1, 1);
+        CompoundTag tag = new CompoundTag();
+        h.assertTrue(a.save(tag), "житель не сохранился");
+        a.discard();
+        h.assertTrue(EntityType.loadEntityRecursive(tag, h.getLevel(), e -> e) instanceof Resident b && b.who().equals("fisher")
+                && b.look().equals(Residents.look("fisher")) && b.getItemBySlot(EquipmentSlot.MAINHAND).is(Items.FISHING_ROD)
+                && b.isPersistenceRequired(), "после загрузки это уже не рыбак");
+        h.succeed();
+    }
+
+    /** Кошачье выключено: не приручить рыбой, не увести на поводке, не усадить в лодку. */
+    @GameTest(template = "empty")
+    public static void residentIsNotAPet(GameTestHelper h) {
+        floor(h, 3);
+        Resident r = spawn(h, "reader", 1, 1);
+        var p = TestPlayers.player(h, new BlockPos(1, 1, 2));
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.COD, 64));
+        for (int i = 0; i < 20; i++) p.interactOn(r, net.minecraft.world.InteractionHand.MAIN_HAND);
+        h.assertFalse(r.isTame(), "жителя приручили рыбой");
+        h.assertTrue(p.getMainHandItem().getCount() == 64, "житель съел рыбу игрока");
+        h.assertFalse(r.canBeLeashed(), "жителя можно взять на поводок");
+        var boat = EntityType.BOAT.create(h.getLevel());
+        h.assertFalse(r.startRiding(boat, true), "жителя можно усадить в лодку");
+        h.succeed();
+    }
+
+    /** Крипер убегает от жителя сам: житель — наследник ванильного кота. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void creeperFleesResident(GameTestHelper h) {
+        floor(h, 16);
+        Resident r = spawn(h, "grumbler", 2, 2);
+        r.setNoAi(true);
+        var creeper = h.spawn(EntityType.CREEPER, new BlockPos(4, 1, 4));
+        creeper.setPersistenceRequired();
+        h.succeedWhen(() -> h.assertTrue(creeper.isAlive() && creeper.distanceTo(r) > 5.5, "крипер не ушёл: " + creeper.distanceTo(r)));
+    }
+}

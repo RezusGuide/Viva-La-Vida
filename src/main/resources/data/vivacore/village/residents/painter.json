@@ -1,0 +1,16 @@
+{
+  "look": {
+    "coat": "siamese",
+    "iris": "#4aa0e8",
+    "face": "normal",
+    "tail": "straight",
+    "size": 0.9,
+    "clothes": [
+      "smock",
+      "beret",
+      "neckerchief",
+      "paintbrush",
+      "palette"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "look": {
+    "coat": "calico",
+    "iris": "#5ab8d8",
+    "face": "normal",
+    "tail": "fluffy",
+    "size": 0.86,
+    "clothes": [
+      "scarf#9a78c8",
+      "satchel"
+    ],
+    "hand": "minecraft:writable_book"
+  }
+}

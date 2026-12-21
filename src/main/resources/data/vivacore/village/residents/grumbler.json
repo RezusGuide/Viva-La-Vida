@@ -1,0 +1,13 @@
+{
+  "look": {
+    "coat": "tuxedo",
+    "iris": "#e0a030",
+    "face": "grumpy",
+    "tail": "short",
+    "size": 0.94,
+    "clothes": [
+      "vest",
+      "beanie"
+    ]
+  }
+}

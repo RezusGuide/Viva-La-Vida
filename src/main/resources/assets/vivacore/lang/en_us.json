@@ -1780,5 +1780,14 @@
   "vivacore.village.command.path_full": "The path is longer than the limit: only %s taken. Raise reputation.pathMax and run the command again.",
   "vivacore.village.command.path_unmarked": "This block is not marked as a path.",
   "vivacore.village.command.path_removed": "Path unmarked: %s blocks.",
-  "vivacore.village.command.intro_reset": "%s: the first awakening will start over at the next login, at the world spawn. Knowledge, items and reputation are kept."
+  "vivacore.village.command.intro_reset": "%s: the first awakening will start over at the next login, at the world spawn. Knowledge, items and reputation are kept.",
+  "entity.vivacore.resident": "Villager Felyne",
+  "vivacore.resident.fisher.name": "Fisher",
+  "vivacore.resident.counter.name": "Counter",
+  "vivacore.resident.grumbler.name": "Grumbler",
+  "vivacore.resident.gardener.name": "Gardener",
+  "vivacore.resident.painter.name": "Painter",
+  "vivacore.resident.reader.name": "Bookworm",
+  "vivacore.resident.trader.name": "Trader",
+  "vivacore.resident.elder.name": "Elder"
 }

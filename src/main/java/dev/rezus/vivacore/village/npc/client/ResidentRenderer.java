@@ -1,0 +1,67 @@
+package dev.rezus.vivacore.village.npc.client;
+
+import dev.rezus.vivacore.VivaCore;
+import dev.rezus.vivacore.village.npc.Resident;
+import dev.rezus.vivacore.village.npc.Residents;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+
+/**
+ * Рисует жителя. Слои модели — свои: паки сборки через EMF подменяют модель игрока, и коту форка это уже ломало лицо.
+ * Шерсть — по ссылке на текстуру мода кота (в этот репозиторий её класть нельзя, All Rights Reserved); мода нет — своя простая.
+ */
+@EventBusSubscriber(modid = VivaCore.MOD_ID, value = Dist.CLIENT)
+public final class ResidentRenderer extends HumanoidMobRenderer<Resident, ResidentModel> {
+    private static final ModelLayerLocation BODY = layer("main"), FACE = layer("face"), CLOTHES = layer("clothes");
+    private static final ResourceLocation SPARE = ResidentFace.texture("coat");
+    private static final Map<String, ResourceLocation> COATS = new HashMap<>();
+
+    private static ModelLayerLocation layer(String name) {
+        return new ModelLayerLocation(Residents.ID, name);
+    }
+
+    ResidentRenderer(EntityRendererProvider.Context ctx) {
+        super(ctx, new ResidentModel(ctx.bakeLayer(BODY)), 0.4f);
+        addLayer(new ResidentFace(this, ctx.bakeLayer(FACE)));
+        addLayer(new ResidentClothes(this, ctx.bakeLayer(CLOTHES)));
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(Resident r) {
+        return COATS.computeIfAbsent(r.look().coat(), ResidentRenderer::coat);
+    }
+
+    private static ResourceLocation coat(String name) {
+        ResourceLocation id = "borya".equals(name) ? ResourceLocation.tryParse("mcfriend:textures/entity/borya2.png")
+                : ResourceLocation.tryParse("borya_local:textures/entity/coats/" + name + ".png");
+        return id != null && Minecraft.getInstance().getResourceManager().getResource(id).isPresent() ? id : SPARE;
+    }
+
+    @SubscribeEvent
+    static void renderers(EntityRenderersEvent.RegisterRenderers e) {
+        e.registerEntityRenderer(Residents.type(), ResidentRenderer::new);
+    }
+
+    @SubscribeEvent
+    static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) {
+        e.registerLayerDefinition(BODY, ResidentModel::mesh);
+        e.registerLayerDefinition(FACE, ResidentFace::mesh);
+        e.registerLayerDefinition(CLOTHES, ResidentClothes::mesh);
+    }
+
+    @SubscribeEvent
+    static void reload(RegisterClientReloadListenersEvent e) {
+        e.registerReloadListener((ResourceManagerReloadListener) m -> COATS.clear());
+    }
+}
