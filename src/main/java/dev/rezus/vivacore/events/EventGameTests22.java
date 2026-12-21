@@ -46,6 +46,30 @@ public final class EventGameTests22 {
         for (int dx = -chunks; dx <= chunks; dx++) for (int dz = -chunks; dz <= chunks; dz++) level.getChunk((at.getX() >> 4) + dx, (at.getZ() >> 4) + dz);
     }
 
+    private static void force(ServerLevel level, BlockPos at, int chunks, boolean on) {
+        for (int dx = -chunks; dx <= chunks; dx++) for (int dz = -chunks; dz <= chunks; dz++) level.setChunkForced((at.getX() >> 4) + dx, (at.getZ() >> 4) + dz, on);
+    }
+
+    /**
+     * Дождаться чанков вокруг и выполнить. {@link #loadAround} хватает для блоков, но не для поиска сущностей: getChunk отдаёт чанк
+     * раньше, чем игра открывает его сущностей (ждёт соседей), и последний загруженный «пуст» до следующих тиков — на этом иногда
+     * падал {@link #outbreak}.
+     */
+    private static void whenLoaded(GameTestHelper h, BlockPos at, int chunks, Runnable then) {
+        ServerLevel level = h.getLevel();
+        force(level, at, chunks, true);
+        h.startSequence().thenWaitUntil(() -> {
+            for (int dx = -chunks; dx <= chunks; dx++) for (int dz = -chunks; dz <= chunks; dz++)
+                h.assertTrue(level.isPositionEntityTicking(at.offset(dx * 16, 0, dz * 16)), "чанк ещё не готов: " + dx + ", " + dz);
+        }).thenExecute(() -> {
+            try {
+                then.run();
+            } finally {
+                force(level, at, chunks, false);
+            }
+        });
+    }
+
     private static List<OrionMachine> machines(ServerLevel level, BlockPos at, int r) {
         return level.getEntitiesOfClass(OrionMachine.class, new AABB(at).inflate(r));
     }
@@ -138,54 +162,56 @@ public final class EventGameTests22 {
     }
 
     // 5. Заражение рядом: до Spore — заражённые машины
-    @GameTest(template = "empty", batch = "events22_outbreak", timeoutTicks = 100)
+    @GameTest(template = "empty", batch = "events22_outbreak", timeoutTicks = 1200)
     public static void outbreak(GameTestHelper h) {
-        MinecraftServer server = clean(h);
-        ServerLevel level = h.getLevel();
-        ServerPlayer p = TestPlayers.player(h, new BlockPos(1, 1, 1));
-        loadAround(level, p.blockPosition(), 3);
-        boolean spore = OutbreakEvent.sporeOpen(server);
-        h.assertTrue(spore == (ServerStage.get(server) >= VivaConfig.sporeOpenStage()), "Spore — по стадии");
-        int n = OutbreakEvent.wave(p);
-        if (!spore) {
-            List<OrionMachine> got = machines(level, p.blockPosition(), VivaConfig.outbreakMaxDistance() + 4);
-            h.assertTrue(n == VivaConfig.outbreakCount() && got.size() >= n && got.stream().allMatch(m -> m.machine().infected), "заражённые машины: " + n + " / " + got.size());
-            h.assertTrue(got.stream().allMatch(m -> m.distanceTo(p) >= VivaConfig.outbreakMinDistance() - 3), "не вплотную к игроку");
-            got.forEach(OrionMachine::discard);
-        }
-        h.assertTrue(EventManager.start(server, EventKind.OUTBREAK, EventText.DAY, new CompoundTag()).event() != null, "запускается");
-        h.assertTrue(EventManager.start(server, EventKind.SPRING, 100, new CompoundTag()).error() != null, "весна и заражение — конфликт");
-        clean(h);
-        h.succeed();
+        whenLoaded(h, h.absolutePos(new BlockPos(1, 1, 1)), 3, () -> {
+            MinecraftServer server = clean(h);
+            ServerLevel level = h.getLevel();
+            ServerPlayer p = TestPlayers.player(h, new BlockPos(1, 1, 1));
+            boolean spore = OutbreakEvent.sporeOpen(server);
+            h.assertTrue(spore == (ServerStage.get(server) >= VivaConfig.sporeOpenStage()), "Spore — по стадии");
+            int n = OutbreakEvent.wave(p);
+            if (!spore) {
+                List<OrionMachine> got = machines(level, p.blockPosition(), VivaConfig.outbreakMaxDistance() + 4);
+                h.assertTrue(n == VivaConfig.outbreakCount() && got.size() >= n && got.stream().allMatch(m -> m.machine().infected), "заражённые машины: " + n + " / " + got.size());
+                h.assertTrue(got.stream().allMatch(m -> m.distanceTo(p) >= VivaConfig.outbreakMinDistance() - 3), "не вплотную к игроку");
+                got.forEach(OrionMachine::discard);
+            }
+            h.assertTrue(EventManager.start(server, EventKind.OUTBREAK, EventText.DAY, new CompoundTag()).event() != null, "запускается");
+            h.assertTrue(EventManager.start(server, EventKind.SPRING, 100, new CompoundTag()).error() != null, "весна и заражение — конфликт");
+            clean(h);
+            h.succeed();
+        });
     }
 
     // 6. Фабрика заметила: тревога и волна, только при активной армии
-    @GameTest(template = "empty", batch = "events22_noticed", timeoutTicks = 100)
+    @GameTest(template = "empty", batch = "events22_noticed", timeoutTicks = 1200)
     public static void noticed(GameTestHelper h) {
-        MinecraftServer server = clean(h);
-        ServerLevel level = h.getLevel();
-        Orion.reset(server);
-        ServerPlayer p = TestPlayers.player(h, new BlockPos(1, 1, 1));
-        loadAround(level, p.blockPosition(), 3);
-        if (!Army.isActive(server)) {
-            h.assertTrue(NoticedEvent.start(server, p, 5).error() != null, "армия выключена — отказ");
-            h.succeed();
-            return;
-        }
-        Alarm.set(level, p.blockPosition(), 0);
-        ActiveEvent e = NoticedEvent.start(server, p, 5).event();
-        h.assertTrue(e != null && e.total() == 5 * 1200, "запущено на 5 минут");
-        h.assertTrue(Alarm.get(level, p.blockPosition()) >= VivaConfig.noticedAlarm(), "тревога участка: " + Alarm.get(level, p.blockPosition()));
-        h.assertTrue(NoticedEvent.start(server, p, 5).error() != null, "тот же игрок — отказ");
-        h.assertTrue(!machines(level, p.blockPosition(), 96).isEmpty(), "волна вышла");
-        Orion.cancel(server, "test");
-        h.runAfterDelay(25, () -> {
-            h.assertTrue(!EventManager.isActive(server, EventKind.NOTICED), "программа отменена — тревога снята");
+        whenLoaded(h, h.absolutePos(new BlockPos(1, 1, 1)), 3, () -> {
+            MinecraftServer server = clean(h);
+            ServerLevel level = h.getLevel();
             Orion.reset(server);
+            ServerPlayer p = TestPlayers.player(h, new BlockPos(1, 1, 1));
+            if (!Army.isActive(server)) {
+                h.assertTrue(NoticedEvent.start(server, p, 5).error() != null, "армия выключена — отказ");
+                h.succeed();
+                return;
+            }
             Alarm.set(level, p.blockPosition(), 0);
-            machines(level, p.blockPosition(), 128).forEach(OrionMachine::discard);
-            clean(h);
-            h.succeed();
+            ActiveEvent e = NoticedEvent.start(server, p, 5).event();
+            h.assertTrue(e != null && e.total() == 5 * 1200, "запущено на 5 минут");
+            h.assertTrue(Alarm.get(level, p.blockPosition()) >= VivaConfig.noticedAlarm(), "тревога участка: " + Alarm.get(level, p.blockPosition()));
+            h.assertTrue(NoticedEvent.start(server, p, 5).error() != null, "тот же игрок — отказ");
+            h.assertTrue(!machines(level, p.blockPosition(), 96).isEmpty(), "волна вышла");
+            Orion.cancel(server, "test");
+            h.runAfterDelay(25, () -> {
+                h.assertTrue(!EventManager.isActive(server, EventKind.NOTICED), "программа отменена — тревога снята");
+                Orion.reset(server);
+                Alarm.set(level, p.blockPosition(), 0);
+                machines(level, p.blockPosition(), 128).forEach(OrionMachine::discard);
+                clean(h);
+                h.succeed();
+            });
         });
     }
 

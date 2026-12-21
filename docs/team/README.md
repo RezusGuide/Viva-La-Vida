@@ -8,11 +8,12 @@
 | Кодер | `src/` (код), конфиги, `build.gradle`, инстанс, форк кота | `C:\dev\viva-core`, `C:\dev\borya-fork` | заметка 18 | `docs/roles/coder.md` |
 | Геймдизайнер | данные знаний, числа стадий и испытаний | `C:\dev\viva-design` | заметка 23 | `docs/roles/designer.md` |
 | Писатель | все тексты и лор | `C:\dev\viva-writing` | заметка 22 | `docs/roles/writer.md` |
+| Агент деревни | жители кото-деревни: `village/npc/`, их данные, облик и портреты | `C:\dev\viva-village` | заметка 25 | `docs/roles/village.md` |
 
 **Главное правило:** в чужую зону не лезть. Нужно что-то от другого — задача в его входящие.
 
 - `log.md` — общий журнал. Каждая законченная сессия — запись в конец, чужие записи не править.
-- `inbox/coder.md`, `designer.md`, `writer.md` — задачи ролям; `inbox/thinker.md` — вопросы Мыслителю и Батыру.
+- `inbox/coder.md`, `designer.md`, `writer.md`, `village.md` — задачи ролям; `inbox/thinker.md` — вопросы Мыслителю и Батыру.
 
 ## Начало сессии
 

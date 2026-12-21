@@ -239,6 +239,10 @@ public final class MissileGameTests {
             h.runAfterDelay(ticks + 15, () -> {
                 h.assertTrue(NukeEvent.phase(e) == NukeEvent.FALLOUT, "взрыв был: фаза " + NukeEvent.phase(e));
                 boolean whole = !level.getBlockState(house).isAir();
+                // выгрузка чанка щит не гасит (так и задумано), поэтому убираем сами: иначе он накрывает соседние тесты
+                level.setBlock(motor.above(), Blocks.AIR.defaultBlockState(), 3);
+                level.setBlock(motor, Blocks.AIR.defaultBlockState(), 3);
+                h.assertFalse(dev.rezus.vivacore.shield.Shields.covers(level, target), tier + ": щит убран за собой");
                 ServerStage.set(server, stage);
                 config(false);
                 clean(h);

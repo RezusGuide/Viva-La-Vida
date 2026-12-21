@@ -6,8 +6,9 @@ OneDrive больше не рабочая). Рядом в OneDrive остали�
 `C:\Users\batyr\OneDrive\Документы\Minecraft Projects\Viva La Vida\vlv-models` (исходники моделей агента).
 
 ## Команда
-Агентов трое, эта сессия — **Кодер** (`docs/roles/coder.md`). Порядок обмена — `docs/team/README.md`. Если папка — `C:\dev\viva-design` или
-`C:\dev\viva-writing`, ты геймдизайнер (`docs/roles/designer.md`) или писатель (`docs/roles/writer.md`), и читать надо свою роль.
+Агентов четверо. Роль — **по папке**: `C:\dev\viva-core` — **Кодер** (`docs/roles/coder.md`), `C:\dev\viva-design` — геймдизайнер
+(`docs/roles/designer.md`), `C:\dev\viva-writing` — писатель (`docs/roles/writer.md`), `C:\dev\viva-village` — агент деревни
+(`docs/roles/village.md`). Читать свою роль и свои входящие; порядок обмена — `docs/team/README.md`. Ниже — для кодера.
 - **Начало сессии:** `git pull origin main` → `docs/roles/coder.md` → новые записи `docs/team/log.md` → `docs/team/inbox/coder.md` → заметка 18.
 - **Конец сессии:** `./gradlew checkLang build runServer runGameTestServer` → запись в `log.md` → входящие (сделанное отметить, задачи другим) →
   `git pull`, слить → push. Красное — не пушить, записать в отчёт и `inbox/thinker.md`.
