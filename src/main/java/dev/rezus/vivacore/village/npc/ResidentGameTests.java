@@ -9,8 +9,10 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -22,6 +24,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class ResidentGameTests {
     private ResidentGameTests() {}
 
+    private static final String BATCH = "residents";
+
     private static Resident spawn(GameTestHelper h, String id, int x, int z) {
         return Residents.spawn(h.getLevel(), id, Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(x, 1, z))), 0);
     }
@@ -31,7 +35,7 @@ public final class ResidentGameTests {
     }
 
     /** Файлы всех восьми прочитаны, облик у каждого свой. */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = BATCH)
     public static void residentFilesLoad(GameTestHelper h) {
         Set<String> want = Set.of("elder", "fisher", "counter", "grumbler", "gardener", "painter", "reader", "trader");
         h.assertTrue(Residents.ids().containsAll(want), "прочитаны не все жители: " + Residents.ids());
@@ -41,7 +45,7 @@ public final class ResidentGameTests {
     }
 
     /** Сохранение и загрузка: тот же житель, облик и предмет — из файла. */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = BATCH)
     public static void residentSurvivesReload(GameTestHelper h) {
         floor(h, 3);
         Resident a = spawn(h, "fisher", 1, 1);
@@ -55,7 +59,7 @@ public final class ResidentGameTests {
     }
 
     /** Кошачье выключено: не приручить рыбой, не увести на поводке, не усадить в лодку. */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = BATCH)
     public static void residentIsNotAPet(GameTestHelper h) {
         floor(h, 3);
         Resident r = spawn(h, "reader", 1, 1);
@@ -71,14 +75,31 @@ public final class ResidentGameTests {
         h.succeed();
     }
 
-    /** Крипер убегает от жителя сам: житель — наследник ванильного кота. */
-    @GameTest(template = "empty", timeoutTicks = 200)
+    /** Соседние чанки держим активными: тест включает только свой, а за его краем мобы стоят. */
+    private static void chunks(GameTestHelper h, boolean on) {
+        ChunkPos c = new ChunkPos(h.absolutePos(BlockPos.ZERO));
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) h.getLevel().setChunkForced(c.x + x, c.z + z, on);
+    }
+
+    /** Крипер убегает от жителя сам: житель — наследник ванильного кота. Далеко ли он уйдёт, решает случай, поэтому смотрим на саму цель бегства. */
+    @GameTest(template = "empty", batch = "residents_creeper", timeoutTicks = 200)
     public static void creeperFleesResident(GameTestHelper h) {
+        chunks(h, true);
         floor(h, 16);
         Resident r = spawn(h, "grumbler", 2, 2);
         r.setNoAi(true);
         var creeper = h.spawn(EntityType.CREEPER, new BlockPos(4, 1, 4));
         creeper.setPersistenceRequired();
-        h.succeedWhen(() -> h.assertTrue(creeper.isAlive() && creeper.distanceTo(r) > 5.5, "крипер не ушёл: " + creeper.distanceTo(r)));
+        double start = creeper.distanceTo(r);
+        boolean[] fled = {false};
+        h.onEachTick(() -> {
+            fled[0] |= creeper.goalSelector.getAvailableGoals().stream().anyMatch(g -> g.isRunning() && g.getGoal() instanceof AvoidEntityGoal<?>);
+            if (h.getTick() == 190) chunks(h, false); // не успел — чанки всё равно отпускаем
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(creeper.isAlive() && fled[0] && creeper.distanceTo(r) > start + 1,
+                    "крипер не убегает: жив " + creeper.isAlive() + ", бежал " + fled[0] + ", " + creeper.distanceTo(r));
+            chunks(h, false);
+        });
     }
 }
