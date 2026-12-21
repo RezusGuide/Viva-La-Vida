@@ -19,6 +19,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "crafting_table"
+  ],
   "hint": "vivacore.knowledge.bread.hint",
   "text": "vivacore.knowledge.bread.text"
 }

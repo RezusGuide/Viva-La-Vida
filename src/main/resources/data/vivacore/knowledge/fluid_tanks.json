@@ -23,6 +23,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "pipes_and_pumps"
+  ],
   "hint": "vivacore.knowledge.fluid_tanks.hint",
   "text": "vivacore.knowledge.fluid_tanks.text"
 }

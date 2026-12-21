@@ -35,6 +35,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "northstar_life_support"
+  ],
   "hint": "vivacore.knowledge.northstar_air.hint",
   "text": "vivacore.knowledge.northstar_air.text"
 }

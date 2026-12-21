@@ -29,6 +29,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "iron_tools"
+  ],
   "hint": "vivacore.knowledge.redstone_basics.hint",
   "text": "vivacore.knowledge.redstone_basics.text"
 }

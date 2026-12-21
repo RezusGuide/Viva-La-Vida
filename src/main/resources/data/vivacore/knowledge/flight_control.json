@@ -49,6 +49,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "ship_controls"
+  ],
   "hint": "vivacore.knowledge.flight_control.hint",
   "text": "vivacore.knowledge.flight_control.text"
 }

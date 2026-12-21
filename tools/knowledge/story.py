@@ -16,11 +16,16 @@ spec = importlib.util.spec_from_file_location("coverage", os.path.join(HERE, "co
 cov = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cov)
 
-TRIAL = {1: 80, 2: 50, 3: 60, 4: 60}
-WAS = [(1, 50, "fullmoon"), (2, 30, "zombie"), (2, 70, "boss:yeti"), (3, 40, "meteor"), (3, 80, "marauders"),
-       (4, 20, "noticed"), (4, 50, "outbreak"), (4, 80, "army")]
-NEW = [(1, 50, "fullmoon"), (2, 37, "zombie"), (2, 48, "boss:yeti"), (3, 50, "meteor"), (3, 60, "marauders"),
+sys.path.insert(0, HERE)
+import kinds  # noqa: E402
+
+# было — доля всех знаний стадии (пороги Г2, 21.12); стало — доля умений, без встреч (часть Б, Батыр 22.12)
+TRIAL_WAS = {1: 80, 2: 50, 3: 60, 4: 60}
+TRIAL_NEW = {1: 80, 2: 65, 3: 65, 4: 60}
+WAS = [(1, 50, "fullmoon"), (2, 37, "zombie"), (2, 48, "boss:yeti"), (3, 50, "meteor"), (3, 60, "marauders"),
        (4, 40, "noticed"), (4, 49, "outbreak"), (4, 57, "army")]
+NEW = [(1, 50, "fullmoon"), (2, 50, "zombie"), (2, 63, "boss:yeti"), (3, 58, "meteor"), (3, 64, "marauders"),
+       (4, 41, "noticed"), (4, 51, "outbreak"), (4, 57, "army")]
 HOME = "приятный дом"
 # шаг → после каких шагов он возможен
 AFTER = {"дерево": ["очнулись в отсеке, дорога за котом"], "инструменты, камень, уголь": ["дерево"], "шахта без железа": ["инструменты, камень, уголь"],
@@ -42,7 +47,7 @@ def need(total, percent):
     return max(1, total * percent // 100)
 
 
-def play(rng, table, skip, know, steps, gives, total):
+def play(rng, table, skip, know, steps, gives, total, TRIAL, counts):
     todo = [t for t in steps if steps[t][1] == "must" or rng.random() > skip]
     must = {s: {t for t in steps if steps[t][0] == s and steps[t][1] == "must"} for s in total}
     done, pos, cur = set(), {}, []
@@ -55,7 +60,8 @@ def play(rng, table, skip, know, steps, gives, total):
             for k in know.values():
                 if k.stage <= stage and k.id not in learned and k.how(seen, looked):
                     learned.add(k.id)
-                    count[k.stage] += 1
+                    if counts(k):
+                        count[k.stage] += 1
             marks.setdefault(f"открылась стадия {stage}", count[stage])
             fired = [e for s, pc, e in table if e not in events and stage >= s and count[s] >= need(total[s], pc)]
             for e in fired:
@@ -102,12 +108,14 @@ def main():
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 300
     pack = cov.Pack()
     know = cov.load(pack)
-    total = {s: sum(k.stage == s for k in know.values()) for s in range(1, 6)}
+    every = {s: sum(k.stage == s for k in know.values()) for s in range(1, 6)}
+    skills = {s: sum(k.stage == s and k.id not in kinds.ENCOUNTERS for k in know.values()) for s in range(1, 6)}
     steps = {t: (s, tier, [cov.parse(w, pack, []) for w in x.split()]) for s, l in cov.routes().items() for tier, t, x in l if t not in SKIP}
     gives = {e: cov.parse(x, pack, []) for e, x in GIVES.items()}
-    for title, table in (("было", WAS), ("стало", NEW)):
+    for title, table, total, trial, counts in (("было: все знания", WAS, every, TRIAL_WAS, lambda k: True),
+                                               ("стало: только умения", NEW, skills, TRIAL_NEW, lambda k: k.id not in kinds.ENCOUNTERS)):
         rng = random.Random(11)
-        runs = [play(rng, table, rng.choice([0, .3, .6, .9]), know, steps, gives, total) for _ in range(n)]
+        runs = [play(rng, table, rng.choice([0, .3, .6, .9]), know, steps, gives, total, trial, counts) for _ in range(n)]
         print(f"\n== {title}; прогонов {n}, до стадии 4 дошли {100 * sum(r[0] == 4 for r in runs) // n} %")
         for s, pc, e in table:
             got = [r[1][e] for r in runs if e in r[1]]
@@ -119,7 +127,7 @@ def main():
             print(f"{s}|{pc} ({need(total[s], pc)} из {total[s]}) {e}: приходит {100 * len(got) // n} %; к этому времени есть: {have or '—'}; уже на следующей стадии {late} %")
             at = sorted(r[3][e] for r in runs if e in r[3])
             print(f"      знаний стадии в этот миг: {at[0]}–{at[-1]}, обычно {at[len(at) // 2]}")
-        if title == "стало":
+        if title.startswith("стало"):
             for m, s in (("открылась стадия 2", 2), ("перед железом", 2), ("открылась стадия 3", 3), ("открылась стадия 4", 4)):
                 v = sorted(r[2][m] for r in runs if m in r[2])
                 print(f"{m}: знаний стадии {s} уже {v[0]}–{v[-1]}, обычно {v[len(v) // 2]} ({100 * v[len(v) // 2] // total[s]} %)")

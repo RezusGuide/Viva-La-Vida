@@ -23,6 +23,9 @@
       "type": "ingredients"
     }
   ],
+  "requires": [
+    "furnace"
+  ],
   "hint": "vivacore.knowledge.copper_craft.hint",
   "text": "vivacore.knowledge.copper_craft.text"
 }

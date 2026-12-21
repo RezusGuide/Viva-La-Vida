@@ -28,6 +28,7 @@
       "type": "look"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.ender_dragon.hint",
   "text": "vivacore.knowledge.ender_dragon.text"
 }

@@ -35,6 +35,7 @@
       "type": "look"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.aether_creatures.hint",
   "text": "vivacore.knowledge.aether_creatures.text"
 }

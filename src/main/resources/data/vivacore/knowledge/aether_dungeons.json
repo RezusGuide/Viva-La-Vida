@@ -98,6 +98,7 @@
       "type": "look"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.aether_dungeons.hint",
   "text": "vivacore.knowledge.aether_dungeons.text"
 }

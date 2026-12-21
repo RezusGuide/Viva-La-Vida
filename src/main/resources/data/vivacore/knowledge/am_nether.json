@@ -35,6 +35,7 @@
       "type": "pickup"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.am_nether.hint",
   "text": "vivacore.knowledge.am_nether.text"
 }

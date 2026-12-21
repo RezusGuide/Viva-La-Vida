@@ -30,6 +30,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "crafting_table"
+  ],
   "hint": "vivacore.knowledge.writing.hint",
   "text": "vivacore.knowledge.writing.text"
 }

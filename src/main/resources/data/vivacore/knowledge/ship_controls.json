@@ -102,6 +102,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "physics_assembly"
+  ],
   "hint": "vivacore.knowledge.ship_controls.hint",
   "text": "vivacore.knowledge.ship_controls.text"
 }

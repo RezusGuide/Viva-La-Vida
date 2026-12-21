@@ -50,6 +50,7 @@
       "type": "look"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.deep_aether_storm.hint",
   "text": "vivacore.knowledge.deep_aether_storm.text"
 }

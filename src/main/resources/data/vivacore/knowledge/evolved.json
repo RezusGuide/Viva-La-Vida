@@ -101,6 +101,7 @@
       "type": "pickup"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.evolved.hint",
   "text": "vivacore.knowledge.evolved.text"
 }

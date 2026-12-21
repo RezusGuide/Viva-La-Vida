@@ -26,6 +26,7 @@
       "type": "pickup"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.bf_helvar.hint",
   "text": "vivacore.knowledge.bf_helvar.text"
 }

@@ -18,6 +18,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "crafting_table"
+  ],
   "hint": "vivacore.knowledge.archery.hint",
   "text": "vivacore.knowledge.archery.text"
 }

@@ -14,6 +14,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "press_and_basin"
+  ],
   "hint": "vivacore.knowledge.mixer.hint",
   "text": "vivacore.knowledge.mixer.text"
 }

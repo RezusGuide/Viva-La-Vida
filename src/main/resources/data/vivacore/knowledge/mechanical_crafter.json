@@ -14,6 +14,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "precision_parts"
+  ],
   "hint": "vivacore.knowledge.mechanical_crafter.hint",
   "text": "vivacore.knowledge.mechanical_crafter.text"
 }

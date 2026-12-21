@@ -21,6 +21,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "shafts_and_cogs"
+  ],
   "hint": "vivacore.knowledge.farm_machines.hint",
   "text": "vivacore.knowledge.farm_machines.text"
 }

@@ -24,6 +24,7 @@
       "type": "pickup"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.am_sky.hint",
   "text": "vivacore.knowledge.am_sky.text"
 }

@@ -143,6 +143,7 @@
       "type": "look"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.northstar_planets.hint",
   "text": "vivacore.knowledge.northstar_planets.text"
 }

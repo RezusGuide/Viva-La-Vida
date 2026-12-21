@@ -21,6 +21,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "iron_tools"
+  ],
   "hint": "vivacore.knowledge.cutting_board.hint",
   "text": "vivacore.knowledge.cutting_board.text"
 }

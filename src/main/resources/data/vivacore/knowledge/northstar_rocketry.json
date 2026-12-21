@@ -25,6 +25,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "northstar_circuits"
+  ],
   "hint": "vivacore.knowledge.northstar_rocketry.hint",
   "text": "vivacore.knowledge.northstar_rocketry.text"
 }

@@ -20,6 +20,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "ship_controls"
+  ],
   "hint": "vivacore.knowledge.air_freight.hint",
   "text": "vivacore.knowledge.air_freight.text"
 }

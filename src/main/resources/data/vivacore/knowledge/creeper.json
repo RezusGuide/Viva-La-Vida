@@ -15,6 +15,7 @@
       "type": "pickup"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.creeper.hint",
   "text": "vivacore.knowledge.creeper.text"
 }

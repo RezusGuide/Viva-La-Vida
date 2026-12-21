@@ -61,6 +61,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "backpack"
+  ],
   "hint": "vivacore.knowledge.backpack_upgrades.hint",
   "text": "vivacore.knowledge.backpack_upgrades.text"
 }

@@ -24,6 +24,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "physics_assembly"
+  ],
   "hint": "vivacore.knowledge.propellers.hint",
   "text": "vivacore.knowledge.propellers.text"
 }

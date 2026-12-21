@@ -24,6 +24,7 @@
       "type": "pickup"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.ln_mushlins.hint",
   "text": "vivacore.knowledge.ln_mushlins.text"
 }

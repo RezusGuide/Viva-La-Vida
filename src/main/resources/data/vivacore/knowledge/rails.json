@@ -25,6 +25,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "iron_tools"
+  ],
   "hint": "vivacore.knowledge.rails.hint",
   "text": "vivacore.knowledge.rails.text"
 }

@@ -20,6 +20,7 @@
       "type": "pickup"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.deep_dark.hint",
   "text": "vivacore.knowledge.deep_dark.text"
 }

@@ -64,6 +64,7 @@
       "type": "look"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.ac_toxic.hint",
   "text": "vivacore.knowledge.ac_toxic.text"
 }

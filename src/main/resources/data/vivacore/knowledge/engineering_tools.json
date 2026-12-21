@@ -21,6 +21,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "shafts_and_cogs"
+  ],
   "hint": "vivacore.knowledge.engineering_tools.hint",
   "text": "vivacore.knowledge.engineering_tools.text"
 }

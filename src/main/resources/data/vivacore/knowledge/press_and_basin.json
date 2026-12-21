@@ -18,6 +18,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "shafts_and_cogs"
+  ],
   "hint": "vivacore.knowledge.press_and_basin.hint",
   "text": "vivacore.knowledge.press_and_basin.text"
 }

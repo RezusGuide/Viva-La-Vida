@@ -16,6 +16,7 @@
       "type": "look"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.wither.hint",
   "text": "vivacore.knowledge.wither.text"
 }

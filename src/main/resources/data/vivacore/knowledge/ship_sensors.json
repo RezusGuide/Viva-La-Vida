@@ -27,6 +27,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "ship_controls"
+  ],
   "hint": "vivacore.knowledge.ship_sensors.hint",
   "text": "vivacore.knowledge.ship_sensors.text"
 }

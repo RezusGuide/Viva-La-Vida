@@ -16,6 +16,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "iron_tools"
+  ],
   "hint": "vivacore.knowledge.anvil.hint",
   "text": "vivacore.knowledge.anvil.text"
 }

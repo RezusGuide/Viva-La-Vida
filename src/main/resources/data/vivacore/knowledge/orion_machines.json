@@ -36,6 +36,7 @@
       "type": "pickup"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.orion_machines.hint",
   "text": "vivacore.knowledge.orion_machines.text"
 }

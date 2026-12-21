@@ -34,6 +34,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "northstar_telescope"
+  ],
   "hint": "vivacore.knowledge.northstar_circuits.hint",
   "text": "vivacore.knowledge.northstar_circuits.text"
 }

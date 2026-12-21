@@ -12,6 +12,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "diamond_tools"
+  ],
   "hint": "vivacore.knowledge.enchanting.hint",
   "text": "vivacore.knowledge.enchanting.text"
 }

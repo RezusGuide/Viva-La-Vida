@@ -58,6 +58,7 @@
       "type": "look"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.ac_primordial.hint",
   "text": "vivacore.knowledge.ac_primordial.text"
 }

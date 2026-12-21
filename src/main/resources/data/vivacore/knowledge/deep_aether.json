@@ -81,6 +81,7 @@
       "type": "look"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.deep_aether.hint",
   "text": "vivacore.knowledge.deep_aether.text"
 }

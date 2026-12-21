@@ -26,6 +26,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "cannon_foundry"
+  ],
   "hint": "vivacore.knowledge.cannon_shells.hint",
   "text": "vivacore.knowledge.cannon_shells.text"
 }

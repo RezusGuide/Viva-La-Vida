@@ -34,6 +34,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "precision_parts"
+  ],
   "hint": "vivacore.knowledge.brass_gadgets.hint",
   "text": "vivacore.knowledge.brass_gadgets.text"
 }

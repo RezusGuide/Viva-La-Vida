@@ -32,6 +32,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "crafting_table"
+  ],
   "hint": "vivacore.knowledge.leather_armor.hint",
   "text": "vivacore.knowledge.leather_armor.text"
 }

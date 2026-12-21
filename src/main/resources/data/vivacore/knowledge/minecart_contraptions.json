@@ -20,6 +20,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "bearings_and_pistons"
+  ],
   "hint": "vivacore.knowledge.minecart_contraptions.hint",
   "text": "vivacore.knowledge.minecart_contraptions.text"
 }

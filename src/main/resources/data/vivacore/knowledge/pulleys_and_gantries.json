@@ -21,6 +21,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "bearings_and_pistons"
+  ],
   "hint": "vivacore.knowledge.pulleys_and_gantries.hint",
   "text": "vivacore.knowledge.pulleys_and_gantries.text"
 }

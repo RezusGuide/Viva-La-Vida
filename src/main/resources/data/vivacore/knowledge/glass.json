@@ -48,6 +48,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "furnace"
+  ],
   "hint": "vivacore.knowledge.glass.hint",
   "text": "vivacore.knowledge.glass.text"
 }

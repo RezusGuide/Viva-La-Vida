@@ -12,6 +12,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "end_portal"
+  ],
   "hint": "vivacore.knowledge.ender_chest.hint",
   "text": "vivacore.knowledge.ender_chest.text"
 }

@@ -83,6 +83,7 @@
       "type": "look"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.ac_candy.hint",
   "text": "vivacore.knowledge.ac_candy.text"
 }

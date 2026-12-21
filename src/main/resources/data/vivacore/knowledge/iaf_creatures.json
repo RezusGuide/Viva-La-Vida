@@ -70,6 +70,7 @@
       "type": "pickup"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.iaf_creatures.hint",
   "text": "vivacore.knowledge.iaf_creatures.text"
 }

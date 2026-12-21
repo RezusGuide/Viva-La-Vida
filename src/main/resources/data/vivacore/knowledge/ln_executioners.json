@@ -18,6 +18,7 @@
       "type": "pickup"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.ln_executioners.hint",
   "text": "vivacore.knowledge.ln_executioners.text"
 }

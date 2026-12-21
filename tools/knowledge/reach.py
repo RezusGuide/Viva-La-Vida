@@ -110,12 +110,15 @@ class World:
         for x in j.get("items", ()):
             items |= self.members(x[1:]) if x.startswith("#") else {x}
         self.know[id_] = dict(id=id_, stage=NUM[j["stage"]], items=items, blocks=set(j.get("blocks", ())), entities=set(j.get("entities", ())),
-                              rules=j.get("learn", [{"type": t} for t in ("ingredients", "pickup", "look", "look_player")]))
+                              rules=j.get("learn", [{"type": t} for t in ("ingredients", "pickup", "look", "look_player")]),
+                              kind=j.get("kind", "skill"), requires=set(j.get("requires", ())))
 
     def index(self):
         self.idx = collections.defaultdict(list)
         self.keys = {}
         for k in self.know.values():
+            if k["kind"] == "encounter":
+                continue  # встреча ничего не запирает: её предметы открыты со стадией (Батыр 22.12)
             for i in k["items"]:
                 self.idx[i].append(k["id"])
             rs = [r.get("recipe") for r in k["rules"] if r["type"] == "ingredients"]
@@ -169,7 +172,7 @@ class World:
                     rest.append(r)
             todo = rest
             for k in self.know.values():
-                if k["stage"] <= S and k["id"] not in known and self.learn(k, have, use):
+                if k["stage"] <= S and k["id"] not in known and k["requires"] <= known and self.learn(k, have, use):
                     known.add(k["id"])
                     ch = True
             if not ch:

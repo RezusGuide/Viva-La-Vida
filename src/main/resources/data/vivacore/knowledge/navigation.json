@@ -44,6 +44,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "redstone_basics"
+  ],
   "hint": "vivacore.knowledge.navigation.hint",
   "text": "vivacore.knowledge.navigation.text"
 }

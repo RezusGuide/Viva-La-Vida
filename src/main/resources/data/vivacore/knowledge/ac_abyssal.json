@@ -59,6 +59,7 @@
       "type": "look"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.ac_abyssal.hint",
   "text": "vivacore.knowledge.ac_abyssal.text"
 }

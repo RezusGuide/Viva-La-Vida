@@ -12,6 +12,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "precision_parts"
+  ],
   "hint": "vivacore.knowledge.deployer.hint",
   "text": "vivacore.knowledge.deployer.text"
 }

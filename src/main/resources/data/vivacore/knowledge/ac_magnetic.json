@@ -52,6 +52,7 @@
       "type": "look"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.ac_magnetic.hint",
   "text": "vivacore.knowledge.ac_magnetic.text"
 }

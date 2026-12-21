@@ -43,6 +43,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "andesite_alloy"
+  ],
   "hint": "vivacore.knowledge.shafts_and_cogs.hint",
   "text": "vivacore.knowledge.shafts_and_cogs.text"
 }

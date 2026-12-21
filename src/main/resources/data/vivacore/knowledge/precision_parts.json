@@ -18,6 +18,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "brass"
+  ],
   "hint": "vivacore.knowledge.precision_parts.hint",
   "text": "vivacore.knowledge.precision_parts.text"
 }

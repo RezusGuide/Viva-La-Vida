@@ -12,6 +12,9 @@
       "type": "look"
     }
   ],
+  "requires": [
+    "crafting_table"
+  ],
   "hint": "vivacore.knowledge.composter.hint",
   "text": "vivacore.knowledge.composter.text"
 }

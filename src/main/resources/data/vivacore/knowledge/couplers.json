@@ -45,6 +45,9 @@
       "type": "look_player"
     }
   ],
+  "requires": [
+    "trains"
+  ],
   "hint": "vivacore.knowledge.couplers.hint",
   "text": "vivacore.knowledge.couplers.text"
 }

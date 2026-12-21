@@ -33,6 +33,7 @@
       "type": "pickup"
     }
   ],
+  "kind": "encounter",
   "hint": "vivacore.knowledge.infection.hint",
   "text": "vivacore.knowledge.infection.text"
 }
