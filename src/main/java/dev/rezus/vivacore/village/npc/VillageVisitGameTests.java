@@ -116,6 +116,7 @@ public final class VillageVisitGameTests {
             h.assertTrue(PlayerHomes.mark(p[0], h.absolutePos(DOOR)).key().equals("marked"), "дом не отмечен");
             rep[0] = Reputation.get(p[0]);
             Population.alwaysVisit = true;
+            Population.quiet = true;
             t.level.setDayTime(24000 + AFTERNOON);
         }).thenWaitUntil(() -> h.assertTrue(t.first().life().visitPhase().equals("knock"), "не стучит: " + t.first().life().doing() + " " + t.first().life().visitPhase()))
                 .thenExecute(() -> h.assertTrue(t.first().blockPosition().distSqr(h.absolutePos(DOOR)) <= 2, "стучит не у двери: " + t.first().blockPosition()))
@@ -137,6 +138,7 @@ public final class VillageVisitGameTests {
             ServerPlayer p = owner(t, 50);
             h.assertTrue(PlayerHomes.mark(p, h.absolutePos(DOOR)).key().equals("marked"), "дом не отмечен");
             Population.alwaysVisit = true;
+            Population.quiet = true;
             Life.visitSeconds = 600;
             t.level.setDayTime(24000 + AFTERNOON);
         }).thenWaitUntil(() -> h.assertTrue(t.first().life().visitPhase().equals("knock"), "не стучит: " + t.first().life().doing())).thenExecute(() -> door(t, true))

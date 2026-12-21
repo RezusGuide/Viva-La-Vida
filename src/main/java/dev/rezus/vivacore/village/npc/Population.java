@@ -94,6 +94,7 @@ public final class Population {
         routes = new Routes();
         visitor = null;
         alwaysVisit = false;
+        quiet = false;
         Theft.reset();
         MISSING.clear();
         lastDay = calmAt = alarmUntil = NEVER;
@@ -119,6 +120,8 @@ public final class Population {
     static String visitor;
     /** Тесты: визит, как только всё сходится, без шанса. */
     static boolean alwaysVisit;
+    /** Для тестов: мобы соседних тестов (армия, ивенты) не поднимают тревогу — тест не про неё. */
+    static boolean quiet;
 
     /** Дверь дома игрока житель открывает, только если он внутри этого дома и выходит. */
     static boolean mayOpen(Resident r, BlockPos door) {
@@ -182,7 +185,7 @@ public final class Population {
         int t = e.getServer().getTickCount();
         if (t % 20 == 0) {
             time(level);
-            if (danger(level, point)) {
+            if (!quiet && danger(level, point)) {
                 if (!alarm(level)) feel(level, point, 128, Emotion.SCARED, null); // тревога началась: все пугаются
                 alarmUntil = level.getGameTime() + 20 + ResidentConfig.get(ResidentConfig.ALARM_SECONDS) * 20L;
             }

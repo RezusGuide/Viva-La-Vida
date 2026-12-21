@@ -65,6 +65,7 @@ public final class VillageSeatGameTests {
                 .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
         t.building("shop", new BlockPos(9, 0, 8), new BlockPos(14, 3, 13));
         t.run("viva admin village building type shop shop");
+        Population.quiet = true;
         t.start(1).thenExecute(() -> {
             Population.spots.scanAll(t.level, h.absolutePos(new BlockPos(8, 1, 8)));
             h.assertTrue(Population.spots.count(Deed.Place.SHOP) > 0, "прилавок не найден");
@@ -94,6 +95,7 @@ public final class VillageSeatGameTests {
         h.setBlock(new BlockPos(10, 1, 10), Blocks.BARREL);
         t.building("tavern", new BlockPos(9, 0, 8), new BlockPos(14, 3, 13));
         t.run("viva admin village building type tavern tavern");
+        Population.quiet = true;
         t.start(1).thenExecute(() -> {
             h.assertFalse(Spots.solid(t.level, h.absolutePos(new BlockPos(10, 1, 10))), "на бочке можно стоять");
             h.assertTrue(Spots.seat(h.getBlockState(new BlockPos(11, 1, 10))), "сиденья нет: " + h.getBlockState(new BlockPos(11, 1, 10)));
@@ -119,6 +121,7 @@ public final class VillageSeatGameTests {
         h.setBlock(new BlockPos(12, 1, 11), seat());
         t.building("tavern", new BlockPos(10, 1, 9), new BlockPos(13, 2, 12));
         t.run("viva admin village building type tavern tavern");
+        Population.quiet = true;
         t.start(1).thenExecute(() -> {
             h.assertTrue(Routes.hatch(t.level, h.absolutePos(hatch)), "люк не считается входом");
             Population.spots.scanAll(t.level, h.absolutePos(new BlockPos(8, 1, 8)));
@@ -139,6 +142,7 @@ public final class VillageSeatGameTests {
         for (int x = 10; x <= 12; x++) h.setBlock(new BlockPos(x, 0, 6), Blocks.WATER); // пруд перед скамейкой
         t.building("view", sit, sit);
         t.run("viva admin village building type view sight");
+        Population.quiet = true;
         t.start(1).thenExecute(() -> {
             h.assertTrue(Spots.bench(t.level, h.absolutePos(sit)) && Spots.front(t.level, h.absolutePos(sit)) == Direction.NORTH, "скамейку не видно");
             t.level.setDayTime(24000 + 7300); // прогулка
