@@ -234,9 +234,10 @@ public final class ArmyBehaviorGameTests {
         h.assertTrue(h.getLevel().noCollision(heli) && h.getLevel().noCollision(tank), "машина появилась в блоках");
         h.runAfterDelay(100, () -> {
             boolean ok = heli.getHealth() == heli.getMaxHealth() && tank.getHealth() == tank.getMaxHealth();
+            String why = "вертолёт " + heli.getHealth() + " " + heli.getLastDamageSource() + ", танк " + tank.getHealth() + " " + tank.getLastDamageSource();
             heli.discard();
             tank.discard();
-            h.assertTrue(ok, "техника пострадала у стены");
+            h.assertTrue(ok, "техника пострадала у стены: " + why);
             h.succeed();
         });
     }

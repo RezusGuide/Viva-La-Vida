@@ -91,7 +91,8 @@ public final class ShieldGameTests {
             ShieldBlockEntity be = (ShieldBlockEntity) h.getBlockEntity(shieldRel);
             h.assertTrue(be.active(), "щит " + tier + " поднят (скорость " + be.getSpeed() + ")");
             h.assertTrue(Shields.covers(level, new Vec3(edge - 0.5, c.y, c.z)), "точка у края внутри зоны");
-            h.assertFalse(Shields.covers(level, new Vec3(edge + 0.5, c.y, c.z)), "точка за краем вне зоны");
+            h.assertFalse(Shields.covers(level, new Vec3(edge + 0.5, c.y, c.z)), "точка за краем вне зоны: щит " + center.toShortString() + ", край x " + edge
+                    + ", все щиты: " + Shields.describe(level));
             h.assertTrue(Shields.covers(level, c.add(0, 150, 0)) && Shields.covers(level, c.add(0, -40, 0)),
                     "зона на всю высоту — и небо, и под землёй");
             h.assertTrue(be.changedAt() > 0, "время включения записано (анимация)");
@@ -107,7 +108,7 @@ public final class ShieldGameTests {
             // успех — убираем за собой
             drone.discard();
             archer.discard();
-            Shields.clear(level, center);
+            takeDown(h, motorRel, shieldRel, center);
             ServerStage.set(server, stageBefore);
         });
     }
@@ -173,9 +174,20 @@ public final class ShieldGameTests {
                 h.assertTrue(be.heat() == 0, "нагрев сброшен: " + be.heat());
                 h.assertTrue(Shields.covers(level, center), "зона снова под защитой");
             }
-            Shields.clear(level, center);
+            takeDown(h, motorRel, shieldRel, center);
             ServerStage.set(server, stageBefore);
         });
+    }
+
+    /**
+     * Убрать за собой щит и мотор. Одного {@link Shields#clear} мало: мотор крутит дальше, и на следующем тике щит снова
+     * включает зону. Площадка теста остаётся в мире, пока идут другие пачки, — оставленный щит накрывал соседние тесты
+     * (shieldMedium: «точка за краем вне зоны», bigMachineLeavesBlocks: вертолёт ранен молнией щита).
+     */
+    private static void takeDown(GameTestHelper h, BlockPos motorRel, BlockPos shieldRel, BlockPos center) {
+        h.setBlock(shieldRel, Blocks.AIR);
+        h.setBlock(motorRel, Blocks.AIR);
+        Shields.clear(h.getLevel(), center);
     }
 
     /** Правило включения: стадия, перегрузка, скорость. */

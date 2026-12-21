@@ -97,6 +97,15 @@ public final class Shields {
         INSIDE.clear();
     }
 
+    /** Включённые щиты измерения — для сообщений тестов: «блок радиус; …». Тест — ShieldGameTests (номера в «09 Тесты» нет). */
+    static String describe(Level level) {
+        Map<BlockPos, Zone> m = ACTIVE.get(level.dimension());
+        if (m == null || m.isEmpty()) return "нет";
+        StringBuilder b = new StringBuilder();
+        for (var e : m.entrySet()) b.append(e.getKey().toShortString()).append(" r").append(e.getValue().radius).append("; ");
+        return b.toString();
+    }
+
     /** Мин. X блока зоны (включительно). Зона: [minX, maxX) × [minZ, maxZ), вся высота. */
     public static int minX(BlockPos center, int chunkRadius) {
         return ((center.getX() >> 4) - chunkRadius) << 4;
