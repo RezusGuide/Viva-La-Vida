@@ -66,6 +66,11 @@ E('pod_3', 'crew', 'pod', 3,
   'Сутки 12 после падения. Вызываю лабораторию.\n\nОтвет: «ОРИОН на связи. Угроз периметру нет».\n\nЗапрос: есть ли живые?\n\nОтвет: «Задача — охрана образцов. Живых в списке задач нет».\n\nПовторяю вызов каждые сутки. Ответ не меняется.',
   'Residential bay, radio log',
   'Day 12 after the fall. Calling the laboratory.\n\nAnswer: “ORION here. No threats to the perimeter.”\n\nRequest: is anyone alive?\n\nAnswer: “The task is to guard the samples. The living are not on the task list.”\n\nI repeat the call every day. The answer does not change.')
+E('pod_4', 'crew', 'pod', 3,
+  'Жилой отсек, список питания',
+  'Заряд батарей: 0 %. Работает только эта строка.\n\nКапсул: 5. Ячеек питания на каждую: 4. Все пустые.\n\nПодходит любое тепло, которое не остывает само. На борту такого нет. На этой планете неизвестно.\n\nКогда питание вернётся, продолжить с того же места: вызвать лабораторию.',
+  'Residential bay, power list',
+  'Battery charge: 0%. Only this line is running.\n\nCapsules: 5. Power cells for each: 4. All empty.\n\nAny heat that does not cool by itself will do. There is none on board. On this planet, unknown.\n\nWhen power returns, go on from the same place: call the laboratory.')
 E('crew_5', 'crew', 'diary', 3,
   'Дневник механика',
   'Лабораторию обслуживаем не мы. Она сама себя обслуживает. Сломался погрузчик — к утру целый, и гаек на полке меньше.\n\nНа табличке: «Оборонный роботизированный интеллект охраны носителя». Никто не выговорил, сократили до ОРИОНа. Он вежливый. На всё отвечает «принято».\n\nСпросил как-то: а если я скажу остановиться? Он подумал и спросил, есть ли у меня код. Кода у меня нет.',
@@ -89,6 +94,11 @@ E('zhiva_3', 'zhiva', 'bond', 3,
   bond=3)
 
 # ------------------------------------------------------------------ стадия 4 — «Понимание»
+E('pod_5', 'crew', 'pod', 4,
+  'Жилой отсек, связь восстановлена',
+  'Питание подано. Источник местный, горячий. В капсулах никого. Это хорошо.\n\nВызываю лабораторию.\n\nОтвет: «ОРИОН на связи. Угроз периметру нет».\n\nЗапрос: есть ли живые?\n\nОтвет изменился: «Объектов: 5. Живыми не числятся. Место вызова записано».',
+  'Residential bay, link restored',
+  'Power is on. The source is local and hot. The capsules are empty. That is good.\n\nCalling the laboratory.\n\nAnswer: “ORION here. No threats to the perimeter.”\n\nRequest: is anyone alive?\n\nThe answer has changed: “Objects: 5. Not listed as living. Origin of the call recorded.”')
 E('orion_2', 'orion', 'module', 4,
   'Производство, сутки 40',
   'Фабрика 1 запущена. Сырьё: обшивка корабля, местный металл.\n\nЧертежей охраны в памяти нет. Есть чертёж погрузчика. Погрузчику добавлены прицел и ствол.\n\nРезультат: ходит, видит, стреляет. Имя не требуется.\n\nВыпуск продолжается.',
