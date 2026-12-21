@@ -1480,7 +1480,7 @@ public final class VivaConfig {
         ORDERS_DAILY_COINS = BUILDER.comment("Шпор за заказы на игрока в день, по стадиям 1–5. Лимит кончился — заказ всё равно засчитан")
                 .defineListAllowEmpty("dailyCoins", List.of(28, 48, 64, 110, 160), () -> 24, o -> o instanceof Integer i && i >= 0);
         ordersDeliverRadius = BUILDER.comment("Посылка сдаётся ближе стольких блоков к месту").defineInRange("deliverRadius", 24, 4, 512);
-        ORDERS_POOL = BUILDER.comment("id|тип|стадия|цель|сколько|шпор. bring — предмет или #тег, kill — моб или мод:*, deliver — site:crash, site:lab,",
+        ORDERS_POOL = BUILDER.comment("id|тип|стадия|цель|сколько|шпор. bring — предмет или #тег, place — блок (поставить в деревне), kill — моб или мод:*, deliver — site:crash, site:lab,",
                         "point:<имя> (/viva admin board point set <имя>). Текст — lang vivacore.orders.<id> и .text; нет текста — видна только цель")
                 .defineListAllowEmpty("pool", List.of(
                         "fish|bring|1|#minecraft:fishes|12|6",
@@ -1491,28 +1491,38 @@ public final class VivaConfig {
                         "zombies|kill|1|minecraft:zombie|6|8",
                         "spiders|kill|1|minecraft:spider|4|8",
                         "bowl|deliver|1|site:crash|1|6",
+                        "gift_bed|place|1|minecraft:light_gray_bed|1|8",
+                        "gift_flowers|place|1|minecraft:poppy|3|6",
                         "iron|bring|2|minecraft:iron_ingot|16|12",
                         "lanterns|bring|2|minecraft:lantern|6|12",
                         "honey|bring|2|minecraft:honey_bottle|4|14",
                         "skeletons|kill|2|minecraft:skeleton|10|12",
                         "creepers|kill|2|minecraft:creeper|4|14",
                         "witches|kill|2|minecraft:witch|2|16",
+                        "gift_shelf|place|2|minecraft:bookshelf|1|14",
+                        "gift_chest|place|2|minecraft:chest|1|12",
                         "andesite|bring|3|create:andesite_alloy|32|20",
                         "flour|bring|3|create:wheat_flour|32|20",
                         "shafts|bring|3|create:shaft|64|18",
                         "endermen|kill|3|minecraft:enderman|5|22",
                         "pillagers|kill|3|minecraft:pillager|6|22",
                         "blanket|deliver|3|site:crash|1|16",
+                        "gift_clock|place|3|create:cuckoo_clock|1|20",
+                        "gift_bell|place|3|create:desk_bell|1|18",
                         "brass|bring|4|create:brass_ingot|32|30",
                         "tubes|bring|4|create:electron_tube|8|30",
                         "machines|kill|4|vivacore:*|4|40",
                         "sick|kill|4|spore:*|12|40",
                         "wither_bones|kill|4|minecraft:wither_skeleton|6|32",
                         "fish_far|deliver|4|site:lab|1|60",
+                        "gift_lamp|place|4|create:rose_quartz_lamp|2|30",
+                        "gift_big_bell|place|4|create:peculiar_bell|1|36",
                         "steel|bring|5|createnuclear:steel_ingot|16|50",
                         "apples|bring|5|minecraft:golden_apple|2|48",
                         "phantoms|kill|5|minecraft:phantom|6|48",
                         "machines_many|kill|5|vivacore:*|10|64",
+                        "gift_telescope|place|5|northstar:telescope|1|60",
+                        "gift_moon|place|5|northstar:moon_stone|1|64",
                         "sick_many|kill|5|spore:*|25|60"), () -> "fish|bring|1|#minecraft:fishes|12|6", o -> o instanceof String);
         BUILDER.pop();
     }
