@@ -87,7 +87,7 @@ public final class Reputation {
         Long last = d.day.get(id);
         if (last == null || today > last) {
             int cap = VivaConfig.REPUTATION_DAILY_CAP.get();
-            if (last != null && v < cap) v = (int) Math.min(cap, v + (today - last) * VivaConfig.REPUTATION_DAILY.get());
+            if (last != null && v < cap && frozenDays(server, id) == 0) v = (int) Math.min(cap, v + (today - last) * VivaConfig.REPUTATION_DAILY.get());
             d.value.put(id, v);
             d.day.put(id, today);
             d.setDirty();
@@ -109,6 +109,11 @@ public final class Reputation {
     /** Изменить и показать игроку (значок слева вверху). reason — для журнала сервера. */
     public static void add(ServerPlayer p, int delta, String reason) {
         if (!enabled() || delta == 0) return;
+        int frozen = delta > 0 ? frozenDays(p.server, p.getUUID()) : 0;
+        if (frozen > 0) { // после кражи из банка не растёт
+            p.displayClientMessage(Component.translatable("vivacore.reputation.frozen", frozen), true);
+            return;
+        }
         int was = get(p);
         int now = set(p.server, p.getUUID(), was + delta);
         if (now == was) return;
@@ -117,6 +122,19 @@ public final class Reputation {
         if (level(was) != level(now)) {
             p.sendSystemMessage(Component.translatable("vivacore.reputation.level", Component.translatable("vivacore.reputation.name." + level(now).key())));
         }
+    }
+
+    /** Сколько ещё дней репутация не растёт (кража из банка); 0 — растёт. */
+    public static int frozenDays(MinecraftServer server, UUID id) {
+        Long until = ReputationData.get(server).frozen.get(id);
+        return until == null ? 0 : (int) Math.max(0, until - today(server));
+    }
+
+    /** Не расти столько игровых дней; сегодняшний — первый из них. */
+    public static void freeze(MinecraftServer server, UUID id, int days) {
+        ReputationData d = ReputationData.get(server);
+        d.frozen.merge(id, today(server) + days, Math::max);
+        d.setDirty();
     }
 
     /** Без показа: для офлайн-игрока и команд. Вернёт новое значение. */

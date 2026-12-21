@@ -34,11 +34,15 @@ import net.minecraft.world.level.Level;
  */
 public final class Resident extends Cat {
     private static final EntityDataAccessor<CompoundTag> LOOK = SynchedEntityData.defineId(Resident.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<Byte> EMOTION = SynchedEntityData.defineId(Resident.class, EntityDataSerializers.BYTE);
 
     /** Кто это: id файла жителя. */
     private String who = "";
     private ResidentLook look = ResidentLook.DEFAULT;
     private final Life life = new Life(this);
+    /** Когда чувство пройдёт (время мира); и можно ли сесть на сиденье: обычно житель ни на что не садится. */
+    private long feelUntil;
+    boolean seating;
 
     public Resident(EntityType<? extends Resident> type, Level level) {
         super(type, level);
@@ -59,12 +63,29 @@ public final class Resident extends Cat {
     protected void defineSynchedData(SynchedEntityData.Builder data) {
         super.defineSynchedData(data);
         data.define(LOOK, new CompoundTag());
+        data.define(EMOTION, (byte) 0);
     }
 
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (LOOK.equals(key)) look = ResidentLook.fromTag(entityData.get(LOOK));
+    }
+
+    /** Что чувствует сейчас; на клиенте — тоже. */
+    public Emotion emotion() {
+        return Emotion.of(entityData.get(EMOTION));
+    }
+
+    /** Почувствовать на seconds секунд (0 — сколько обычно). Значок над головой — сразу. Спит — не замечает. */
+    public void feel(Emotion e, int seconds) {
+        if (!(level() instanceof ServerLevel level) || isSleeping() && e != Emotion.SCARED) return;
+        entityData.set(EMOTION, (byte) e.ordinal());
+        feelUntil = level.getGameTime() + 20L * (seconds > 0 ? seconds : e.seconds);
+    }
+
+    public void feel(Emotion e) {
+        feel(e, 0);
     }
 
     public String who() {
@@ -130,6 +151,10 @@ public final class Resident extends Cat {
 
     @Override
     public void customServerAiStep() { // не super: кот приседает и бежит по скорости, позы жителя ставит его дело
+        if (feelUntil != 0 && level().getGameTime() >= feelUntil) {
+            feelUntil = 0;
+            entityData.set(EMOTION, (byte) 0);
+        }
         life.tick();
     }
 
@@ -189,7 +214,7 @@ public final class Resident extends Cat {
 
     @Override
     public boolean startRiding(Entity vehicle, boolean force) {
-        return false; // лодка, вагонетка и сиденье не увезут
+        return seating && super.startRiding(vehicle, force); // лодка и вагонетка не увезут; садится сам, когда дело велит (сиденье Create)
     }
 
     @Override

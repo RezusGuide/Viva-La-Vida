@@ -3,6 +3,7 @@ package dev.rezus.vivacore.village;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -105,6 +106,20 @@ public final class Marks {
     public static boolean village(MinecraftServer server, BlockPos at) {
         for (List<BoundingBox> boxes : ReputationData.get(server).buildings.values()) if (inside(boxes, at)) return true;
         return false;
+    }
+
+    /** Тип здания деревни, где стоит блок; null — не в здании или тип не задан. */
+    @Nullable
+    public static Kind kindAt(MinecraftServer server, BlockPos at) {
+        ReputationData d = ReputationData.get(server);
+        for (var e : d.buildings.entrySet()) if (inside(e.getValue(), at) && d.kinds.get(e.getKey()) != null) return d.kinds.get(e.getKey());
+        return null;
+    }
+
+    /** Блок поставил сам этот игрок и деревне его не дарил. */
+    public static boolean own(MinecraftServer server, BlockPos at, UUID who) {
+        ReputationData d = ReputationData.get(server);
+        return who.equals(d.placed.get(at.asLong())) && !d.gifts.containsKey(at.asLong());
     }
 
     // ---------------------------------------------------------------- дорожки

@@ -34,6 +34,7 @@ import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -85,6 +86,7 @@ public final class Population {
         });
         bus.addListener(Population::onCommands);
         bus.addListener((ServerStoppedEvent e) -> reset());
+        Theft.register(bus);
     }
 
     static void reset() {
@@ -92,6 +94,7 @@ public final class Population {
         routes = new Routes();
         visitor = null;
         alwaysVisit = false;
+        Theft.reset();
         MISSING.clear();
         lastDay = calmAt = alarmUntil = NEVER;
         rushing = false;
@@ -179,7 +182,10 @@ public final class Population {
         int t = e.getServer().getTickCount();
         if (t % 20 == 0) {
             time(level);
-            if (danger(level, point)) alarmUntil = level.getGameTime() + 20 + ResidentConfig.get(ResidentConfig.ALARM_SECONDS) * 20L;
+            if (danger(level, point)) {
+                if (!alarm(level)) feel(level, point, 128, Emotion.SCARED, null); // тревога началась: все пугаются
+                alarmUntil = level.getGameTime() + 20 + ResidentConfig.get(ResidentConfig.ALARM_SECONDS) * 20L;
+            }
             if (t % 100 == 0) settle(level, point);
         }
         routes.tick(level);
@@ -355,8 +361,24 @@ public final class Population {
 
     /** Тревога: случайный удар игрока по жителю ничего не значит — ни урона, ни репутации (решение Батыра 21.12, п. 6). */
     private static void onDamage(LivingIncomingDamageEvent e) {
-        if (e.getEntity() instanceof Resident r && r.level() instanceof ServerLevel level && alarm(level)
-                && e.getSource().getEntity() instanceof ServerPlayer && owns(r)) e.setCanceled(true);
+        if (!(e.getEntity() instanceof Resident r) || !(r.level() instanceof ServerLevel level) || !owns(r)) return;
+        if (alarm(level) && e.getSource().getEntity() instanceof ServerPlayer) {
+            e.setCanceled(true);
+            return;
+        }
+        if (e.getSource().getEntity() instanceof Player p) { // ударили: сам сердится, соседи удивляются
+            feel(level, r.blockPosition(), 12, Emotion.SCARED, p);
+            r.feel(Emotion.ANGRY);
+        }
+    }
+
+    /** Все жители ближе radius к месту что-то почувствовали; cause — на кого посмотреть. */
+    static void feel(ServerLevel level, BlockPos at, int radius, Emotion e, @Nullable Player cause) {
+        for (Resident r : level.getEntitiesOfClass(Resident.class, new AABB(at).inflate(radius))) {
+            if (!owns(r) || r.isSleeping()) continue;
+            r.feel(e);
+            if (cause != null) r.getLookControl().setLookAt(cause);
+        }
     }
 
     /** /viva admin residents — кто где живёт и что делает; reset — расселить заново. */
