@@ -60,6 +60,11 @@ public record Order(String id, Type type, int stage, String target, int count, i
         return tag != null && stack.is(TagKey.create(Registries.ITEM, tag));
     }
 
+    /** Подарок деревне: своё место в списке, раз за игру на игрока. */
+    boolean gift() {
+        return type == Type.PLACE;
+    }
+
     /** Заказ «поставь»: этот ли блок. */
     boolean builds(net.minecraft.world.level.block.state.BlockState s) {
         return type == Type.PLACE && matches(BuiltInRegistries.BLOCK.getKey(s.getBlock()));

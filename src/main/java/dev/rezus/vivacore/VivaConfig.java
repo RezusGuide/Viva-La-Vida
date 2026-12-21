@@ -860,7 +860,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> KNOWLEDGE_TRIAL_PERCENT;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> KNOWLEDGE_AUTO_ADVANCE;
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_RECIPE_STAGES;
-    private static final ModConfigSpec.BooleanValue DESIGN_A_ONCE, DESIGN_B_ONCE;
+    private static final ModConfigSpec.BooleanValue DESIGN_A_ONCE, DESIGN_B_ONCE, GIFTS_ONCE;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> KNOWLEDGE_NATURAL_ITEMS;
     public static final ModConfigSpec.IntValue KNOWLEDGE_RECIPE_STAGE_ITERATIONS;
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_INGREDIENT_CHECK;
@@ -1062,6 +1062,9 @@ public final class VivaConfig {
         DESIGN_B_ONCE = BUILDER
                 .comment("Служебное: конфиг уже перенесён под знания Г2 и баланс 21.12. Не менять")
                 .define("designBOnce", false);
+        GIFTS_ONCE = BUILDER
+                .comment("Служебное: заказы-подарки (gift_*) уже дописаны в orders.pool. Не менять")
+                .define("giftsOnce", false);
         KNOWLEDGE_AUTO_ADVANCE = BUILDER
                 .comment("Стадии, которые открывают следующую сами, без команды, как только пройден порог trialPercent",
                         "(Батыр 16.12: стадия 1; с 20.12 порог 80 %). У остальных стадий своё испытание")
@@ -1484,7 +1487,7 @@ public final class VivaConfig {
         ORDERS_DAILY_COINS = BUILDER.comment("Шпор за заказы на игрока в день, по стадиям 1–5. Лимит кончился — заказ всё равно засчитан")
                 .defineListAllowEmpty("dailyCoins", List.of(28, 48, 64, 110, 160), () -> 24, o -> o instanceof Integer i && i >= 0);
         ordersDeliverRadius = BUILDER.comment("Посылка сдаётся ближе стольких блоков к месту").defineInRange("deliverRadius", 24, 4, 512);
-        ORDERS_POOL = BUILDER.comment("id|тип|стадия|цель|сколько|шпор. bring — предмет или #тег, place — блок (поставить в деревне), kill — моб или мод:*, deliver — site:crash, site:lab,",
+        ORDERS_POOL = BUILDER.comment("id|тип|стадия|цель|сколько|шпор. bring — предмет или #тег, place — блок (поставить в деревне; подарок — сверх perDay, раз за игру на игрока), kill — моб или мод:*, deliver — site:crash, site:lab,",
                         "point:<имя> (/viva admin board point set <имя>). Текст — lang vivacore.orders.<id> и .text; нет текста — видна только цель")
                 .defineListAllowEmpty("pool", List.of(
                         "fish|bring|1|#minecraft:fishes|12|6",
@@ -1991,6 +1994,24 @@ public final class VivaConfig {
         value.set(next);
     }
 
+    /** Строки gift_* из списка по умолчанию — после последнего заказа их стадии. Нет заказов этой стадии (список свой) — не дописываем. */
+    private static void addGifts() {
+        List<String> next = new java.util.ArrayList<>(ORDERS_POOL.get());
+        for (String line : ORDERS_POOL.getDefault()) {
+            if (!line.startsWith("gift_")) continue;
+            String[] g = line.split("\\|");
+            int at = -1;
+            boolean have = false;
+            for (int n = 0; n < next.size(); n++) {
+                String[] x = next.get(n).split("\\|");
+                have |= x[0].trim().equals(g[0]);
+                if (x.length > 2 && x[2].trim().equals(g[2])) at = n;
+            }
+            if (!have && at >= 0) next.add(at + 1, line);
+        }
+        ORDERS_POOL.set(next);
+    }
+
     private static boolean same(double a, double b) {
         return Math.abs(a - b) < 1e-9;
     }
@@ -2102,6 +2123,12 @@ public final class VivaConfig {
             insert(SHOP_ENTRIES, "sell|", "sell|minecraft:ender_pearl|", "4|16|2");
             insert(SHOP_ENTRIES, "sell|", "sell|rubberworks:rubber|", "16|8|4");
         }
+        if (!GIFTS_ONCE.get()) {
+            // один раз (21.12): заказы-подарки. Потом уберут строку руками — не вернётся
+            changed = true;
+            GIFTS_ONCE.set(true);
+            addGifts();
+        }
         if (!KNOWLEDGE_NATURAL_ITEMS.get().contains(MODS_22_5_NATURAL.get(0))) {
             List<String> shots = new java.util.ArrayList<>(SHIELD_HOSTILE_PROJECTILES.get());
             for (String i : IAF_CHARGES) if (!shots.contains(i)) shots.add(i);
@@ -2147,6 +2174,11 @@ public final class VivaConfig {
     /** То же для переноса под Г2 и баланс 21.12. */
     public static void designBMigrationForTests(boolean done) {
         DESIGN_B_ONCE.set(done);
+    }
+
+    /** То же для заказов-подарков. */
+    public static void giftsMigrationForTests(boolean done) {
+        GIFTS_ONCE.set(done);
     }
 
     /** Загрузка серверного конфига — перенос старых значений. */

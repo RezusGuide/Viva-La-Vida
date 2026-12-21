@@ -81,15 +81,39 @@ public final class Orders {
         OrdersData d = OrdersData.get(server);
         if (d.day != day(server)) reroll(server);
         List<Order> out = new ArrayList<>();
-        for (String id : d.today) if (pool().containsKey(id)) out.add(pool().get(id));
+        for (String id : d.today) if (pool().containsKey(id) && !pool().get(id).gift()) out.add(pool().get(id));
         return out;
     }
 
-    /** Заказы дня, которые видит игрок: по репутации в деревне на один меньше или ни одного. */
+    /** Заказы дня, которые видит игрок: по репутации в деревне на один меньше или ни одного; последним — его подарок деревне. */
     public static List<Order> today(ServerPlayer p) {
         List<Order> all = today(p.server);
         int n = dev.rezus.vivacore.village.Reputation.orders(p, all.size());
-        return n >= all.size() ? all : new ArrayList<>(all.subList(0, n));
+        List<Order> out = n >= all.size() ? all : new ArrayList<>(all.subList(0, n));
+        // «Холодно» отнимает один обычный заказ, но не подарок: это способ помириться. Кому заказов нет вовсе — нет и подарка
+        Order gift = dev.rezus.vivacore.village.Reputation.orders(p, 2) > 0 ? gift(p) : null;
+        if (gift != null) out.add(gift);
+        return out;
+    }
+
+    /**
+     * Подарок деревне на сегодня — сверх {@code perDay}, не больше одного в день, каждый раз за игру (геймдизайнер, 21.12: иначе
+     * деревню завалит). У каждого игрока свой; начатый предлагается, пока не сдан. null — всё подарено.
+     */
+    @Nullable
+    static Order gift(ServerPlayer p) {
+        today(p.server); // новый день — сначала новый набор: вчерашнее «сдано» относится к прежнему
+        OrderProgress pr = progress(p);
+        int stage = ServerStage.get(p.server);
+        List<Order> left = new ArrayList<>();
+        for (Order o : pool().values()) {
+            if (!o.gift()) continue;
+            if (pr.done().contains(o.id())) return o; // сегодняшний уже сдан — виден до завтра, второго нет
+            if (o.stage() <= stage && !pr.given().contains(o.id()) && o.possible(p.server)) left.add(o);
+        }
+        if (left.isEmpty()) return null;
+        for (Order o : left) if (pr.placed().containsKey(o.id())) return o;
+        return left.get(new Random(p.getUUID().getLeastSignificantBits() ^ pr.roll() * 31L).nextInt(left.size()));
     }
 
     /**
@@ -100,9 +124,9 @@ public final class Orders {
         for (Order o : today(p)) {
             if (!o.builds(s)) continue;
             OrderProgress pr = progress(p);
-            int n = pr.count().getOrDefault(o.id(), 0);
+            int n = pr.placed().getOrDefault(o.id(), 0);
             if (n >= o.count() || pr.done().contains(o.id())) continue;
-            p.setData(OrdersRegistry.PROGRESS, pr.withCount(o.id(), n + 1));
+            p.setData(OrdersRegistry.PROGRESS, pr.withPlaced(o.id()));
             p.displayClientMessage(Component.translatable(n + 1 == o.count() ? "vivacore.orders.kill.ready" : "vivacore.orders.kill",
                     Component.translatable("vivacore.orders." + o.id()), n + 1, o.count()), true);
             return true;
@@ -116,7 +140,7 @@ public final class Orders {
         int stage = ServerStage.get(server), want = VivaConfig.ordersPerDay();
         List<Order> own = new ArrayList<>(), rest = new ArrayList<>();
         for (Order o : pool().values()) {
-            if (o.stage() <= stage && o.possible(server)) (o.stage() == stage ? own : rest).add(o);
+            if (!o.gift() && o.stage() <= stage && o.possible(server)) (o.stage() == stage ? own : rest).add(o);
         }
         RandomSource random = server.overworld().random;
         shuffle(own, d.today, random);
@@ -170,6 +194,7 @@ public final class Orders {
     }
 
     private static int have(ServerPlayer p, Order o, OrderProgress pr) {
+        if (o.gift()) return pr.done().contains(o.id()) ? o.count() : pr.placed().getOrDefault(o.id(), 0);
         if (o.type() != Order.Type.BRING) return pr.count().getOrDefault(o.id(), 0);
         int n = 0;
         Inventory inv = p.getInventory();
@@ -249,7 +274,8 @@ public final class Orders {
         OrderProgress pr = progress(p);
         int pay = Math.clamp(cap(p.server) - pr.coins(), 0, o.spurs());
         if (!Coins.give(p, pay)) pay = 0;
-        p.setData(OrdersRegistry.PROGRESS, pr.finish(o.id(), pay));
+        OrderProgress next = pr.finish(o.id(), pay);
+        p.setData(OrdersRegistry.PROGRESS, o.gift() ? next.gave(o.id()) : next);
         p.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5f, 1.4f);
         Component name = Component.translatable("vivacore.orders." + o.id());
         p.sendSystemMessage(pay > 0 ? Component.translatable("vivacore.orders.done", name, pay) : Component.translatable("vivacore.orders.done.no_coins", name));

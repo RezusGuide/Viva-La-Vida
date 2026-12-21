@@ -65,9 +65,10 @@ public final class OrdersGameTests {
             }
             for (int s = 1; s <= 5; s++) {
                 int stage = s;
-                h.assertTrue(Orders.pool().values().stream().filter(o -> o.stage() == stage).count() >= 5, "заказов стадии " + s);
+                h.assertTrue(Orders.pool().values().stream().filter(o -> o.stage() == stage && !o.gift()).count() >= 5, "заказов стадии " + s);
             }
             List<Order> a = Orders.today(server);
+            h.assertTrue(a.stream().noneMatch(Order::gift), "подарки — не в общем наборе");
             h.assertTrue(a.size() == VivaConfig.ordersPerDay() && a.stream().allMatch(o -> o.stage() <= 3) && a.stream().anyMatch(o -> o.stage() == 3),
                     "набор стадии 3: " + a);
             h.assertTrue(Orders.today(server).equals(a), "в тот же день набор тот же");
@@ -169,6 +170,75 @@ public final class OrdersGameTests {
             h.assertTrue(Orders.total(p) == 1, "сдан");
             h.assertTrue(dev.rezus.vivacore.village.Reputation.get(p) == Math.min(100, rep + VivaConfig.REPUTATION_ORDER.get()), "плюс к репутации");
         });
+    }
+
+    /**
+     * Подарки (геймдизайнер, 21.12): сверх обычных заказов, один в день, каждый раз за игру; поставленное не сгорает с новым днём;
+     * у другого игрока — свои; закрытые стадией не предлагаются; «чужаку» — нет. Номера нет.
+     */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void giftOncePerGame(GameTestHelper h) {
+        with(h, 1, List.of("a|bring|1|minecraft:bread|1|1", "b|bring|1|minecraft:coal|1|1", "c|bring|1|minecraft:stick|1|1", "d|bring|1|minecraft:apple|1|1",
+                "g1|place|1|minecraft:hay_block|2|1", "g2|place|1|minecraft:hay_block|2|1", "g3|place|2|minecraft:hay_block|1|1"), () -> {
+            ServerPlayer p = TestPlayers.player(h), other = TestPlayers.player(h);
+            var hay = net.minecraft.world.level.block.Blocks.HAY_BLOCK.defaultBlockState();
+            java.util.Set<String> given = new java.util.HashSet<>();
+            for (int n = 1; n <= 2; n++) {
+                Order gift = Orders.gift(p);
+                h.assertTrue(gift != null && gift.stage() == 1 && given.add(gift.id()), "новый подарок стадии 1: " + gift);
+                h.assertTrue(Orders.today(p).size() == VivaConfig.ordersPerDay() + 1 && Orders.today(p).getLast().equals(gift), "пятым, сверх набора");
+                h.assertTrue(Orders.placed(p, hay), "первый блок");
+                Orders.testDay++;
+                h.assertTrue(gift.equals(Orders.gift(p)) && Orders.progress(p).placed().get(gift.id()) == 1, "новый день — начатый подарок тот же");
+                h.assertTrue(Orders.placed(p, hay) && !Orders.placed(p, hay), "второй — да, третий — нет");
+                Orders.press(p, gift.id());
+                Orders.press(p, gift.id());
+                h.assertTrue(Orders.total(p) == n && gift.equals(Orders.gift(p)), "сдан один раз; второго сегодня нет");
+                h.assertFalse(Orders.placed(p, hay), "и не засчитывается");
+                Orders.testDay++;
+            }
+            var saved = OrderProgress.CODEC.encodeStart(NbtOps.INSTANCE, p.getData(OrdersRegistry.PROGRESS)).getOrThrow();
+            h.assertTrue(OrderProgress.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow().equals(p.getData(OrdersRegistry.PROGRESS)), "хранение");
+            ((net.minecraft.nbt.CompoundTag) saved).remove("given");
+            ((net.minecraft.nbt.CompoundTag) saved).remove("placed");
+            h.assertTrue(OrderProgress.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow().total() == 2, "прежнее сохранение читается");
+            for (int i = 0; i < 10; i++, Orders.testDay++) h.assertTrue(Orders.gift(p) == null && Orders.today(p).size() == VivaConfig.ordersPerDay(), "всё подарено");
+            h.assertTrue(Orders.gift(other) != null, "у другого игрока — свои");
+            int rep = dev.rezus.vivacore.village.Reputation.get(other);
+            dev.rezus.vivacore.village.Reputation.set(other.server, other.getUUID(), 10);
+            h.assertTrue(Orders.today(other).isEmpty(), "«чужаку» ни заказов, ни подарка");
+            dev.rezus.vivacore.village.Reputation.set(other.server, other.getUUID(), 20);
+            h.assertTrue(Orders.today(other).size() == VivaConfig.ordersPerDay(), "«холодно» — на один обычный меньше, подарок есть");
+            dev.rezus.vivacore.village.Reputation.set(other.server, other.getUUID(), rep);
+            ServerStage.set(p.server, 2);
+            h.assertTrue(Orders.gift(p) != null && Orders.gift(p).id().equals("g3"), "стадия 2 — новый подарок");
+        });
+    }
+
+    /** Подарки в уже созданном конфиге: дописаны один раз по своим стадиям; убранная руками строка не возвращается. Номера нет. */
+    @GameTest(template = "empty", batch = "design_migration")
+    public static void giftsAddedToOldConfig(GameTestHelper h) {
+        List<? extends String> was = VivaConfig.ORDERS_POOL.get();
+        List<String> gifts = VivaConfig.ORDERS_POOL.getDefault().stream().filter(x -> x.startsWith("gift_")).map(String::valueOf).toList();
+        List<String> old = VivaConfig.ORDERS_POOL.getDefault().stream().filter(x -> !x.startsWith("gift_")).map(String::valueOf).toList();
+        try {
+            VivaConfig.ORDERS_POOL.set(old);
+            VivaConfig.giftsMigrationForTests(false);
+            h.assertTrue(VivaConfig.migrateForTests(), "перенос сработал");
+            List<? extends String> now = VivaConfig.ORDERS_POOL.get();
+            h.assertTrue(gifts.size() == 10 && now.containsAll(gifts) && now.size() == old.size() + 10, "все десять: " + now);
+            h.assertTrue(now.stream().filter(x -> !x.startsWith("gift_")).toList().equals(old), "остальное на месте");
+            h.assertTrue(now.stream().map(x -> Order.parse(x).stage()).sorted().toList().equals(now.stream().map(x -> Order.parse(x).stage()).toList()), "по стадиям");
+            List<String> less = new java.util.ArrayList<>(now);
+            less.removeIf(x -> x.startsWith("gift_moon"));
+            VivaConfig.ORDERS_POOL.set(less);
+            VivaConfig.migrateForTests();
+            h.assertTrue(VivaConfig.ORDERS_POOL.get().equals(less), "убранное руками не вернулось");
+        } finally {
+            VivaConfig.giftsMigrationForTests(true);
+            VivaConfig.ORDERS_POOL.set(was);
+        }
+        h.succeed();
     }
 
     /** Охота: считаются только мобы из заказа и только убитые игроком. */
