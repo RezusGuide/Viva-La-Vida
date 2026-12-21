@@ -742,6 +742,33 @@ public final class KnowledgeGameTests {
         h.succeed();
     }
 
+    /** Перенос под баланс 22.12 (заметка 26): 128 стержней → 64, пороги репутации 60 → 70; свои числа Батыра остаются. Номера в «09 Тесты» нет. */
+    @GameTest(template = EMPTY, batch = "design_migration")
+    public static void oldConfigMovesToBalanceC(GameTestHelper h) {
+        var needs = VivaConfig.PROJECT_NEEDS.get();
+        var levels = VivaConfig.REPUTATION_LEVELS.get();
+        try {
+            VivaConfig.balanceCMigrationForTests(false);
+            VivaConfig.PROJECT_NEEDS.set(VivaConfig.PROJECT_NEEDS.getDefault().stream().map(x -> x.replace("blaze_rod|64", "blaze_rod|128")).toList());
+            VivaConfig.REPUTATION_LEVELS.set(List.of(60, 30, 15, 5));
+            h.assertTrue(VivaConfig.migrateForTests(), "перенос сработал");
+            h.assertTrue(VivaConfig.PROJECT_NEEDS.get().equals(VivaConfig.PROJECT_NEEDS.getDefault()) && VivaConfig.PROJECT_NEEDS.get().contains("engine|minecraft:blaze_rod|64"),
+                    "стержней 64: " + VivaConfig.PROJECT_NEEDS.get());
+            h.assertTrue(VivaConfig.REPUTATION_LEVELS.get().equals(List.of(70, 30, 15, 5)), "пороги 70/30/15/5: " + VivaConfig.REPUTATION_LEVELS.get());
+            VivaConfig.balanceCMigrationForTests(false);
+            VivaConfig.PROJECT_NEEDS.set(List.of("engine|minecraft:blaze_rod|100"));
+            VivaConfig.REPUTATION_LEVELS.set(List.of(80, 40, 20, 5));
+            VivaConfig.migrateForTests();
+            h.assertTrue(VivaConfig.PROJECT_NEEDS.get().equals(List.of("engine|minecraft:blaze_rod|100")) && VivaConfig.REPUTATION_LEVELS.get().equals(List.of(80, 40, 20, 5)),
+                    "свои числа Батыра остались");
+        } finally {
+            VivaConfig.balanceCMigrationForTests(true);
+            VivaConfig.PROJECT_NEEDS.set(needs);
+            VivaConfig.REPUTATION_LEVELS.set(levels);
+        }
+        h.succeed();
+    }
+
     /** Стадия 1 открывает вторую сама, как пройден порог испытания (Батыр 16.12), без команды; стадия 2 — нет (у неё своё испытание). */
     @GameTest(template = EMPTY, batch = BATCH)
     public static void stageOneOpensItself(GameTestHelper h) {

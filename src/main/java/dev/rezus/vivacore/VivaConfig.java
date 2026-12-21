@@ -860,7 +860,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> KNOWLEDGE_TRIAL_PERCENT;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> KNOWLEDGE_AUTO_ADVANCE;
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_RECIPE_STAGES;
-    private static final ModConfigSpec.BooleanValue DESIGN_A_ONCE, DESIGN_B_ONCE, GIFTS_ONCE;
+    private static final ModConfigSpec.BooleanValue DESIGN_A_ONCE, DESIGN_B_ONCE, GIFTS_ONCE, BALANCE_C_ONCE;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> KNOWLEDGE_NATURAL_ITEMS;
     public static final ModConfigSpec.IntValue KNOWLEDGE_RECIPE_STAGE_ITERATIONS;
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_INGREDIENT_CHECK;
@@ -1065,6 +1065,9 @@ public final class VivaConfig {
         GIFTS_ONCE = BUILDER
                 .comment("Служебное: заказы-подарки (gift_*) уже дописаны в orders.pool. Не менять")
                 .define("giftsOnce", false);
+        BALANCE_C_ONCE = BUILDER
+                .comment("Служебное: конфиг уже перенесён под баланс 22.12 (стержни Всполоха в проекте, пороги репутации). Не менять")
+                .define("balanceCOnce", false);
         KNOWLEDGE_AUTO_ADVANCE = BUILDER
                 .comment("Стадии, которые открывают следующую сами, без команды, как только пройден порог trialPercent",
                         "(Батыр 16.12: стадия 1; с 20.12 порог 80 %). У остальных стадий своё испытание")
@@ -1355,7 +1358,7 @@ public final class VivaConfig {
                         "foundation|create:brass_casing|256", "foundation|create:andesite_alloy|512", "foundation|#c:concretes|1024", "foundation|create:iron_sheet|512",
                         "foundation|create:sturdy_sheet|64",
                         "engine|iceandfire:fire_dragon_heart|1", "engine|iceandfire:ice_dragon_heart|1", "engine|iceandfire:lightning_dragon_heart|1",
-                        "engine|minecraft:blaze_rod|128", "engine|create:precision_mechanism|64", "engine|aeronautics:levitite|32",
+                        "engine|minecraft:blaze_rod|64", "engine|create:precision_mechanism|64", "engine|aeronautics:levitite|32",
                         "navigation|create_radar:radar_bearing|2", "navigation|create_radar:radar_receiver_block|4", "navigation|create_radar:radar_dish_block|8",
                         "navigation|vivacore:combat_chip|16", "navigation|vivacore:servo|32", "navigation|create:brass_ingot|512",
                         "defense|vivacore:shield_medium|1", "defense|vivacore:interceptor_round|8", "defense|createbigcannons:he_shell|32",
@@ -1428,7 +1431,7 @@ public final class VivaConfig {
         REPUTATION_START = BUILDER.comment("С какой репутации начинает новый игрок").defineInRange("start", 50, 0, 100);
         REPUTATION_MAX = BUILDER.comment("Потолок репутации").defineInRange("max", 100, 1, 100);
         REPUTATION_LEVELS = BUILDER.comment("Пороги уровней, по убыванию: «Друг» от первого, «Свой» от второго, «Холодно» от третьего, «Чужак» от четвёртого, ниже — «Изгой»")
-                .defineList("levels", java.util.List.of(60, 30, 15, 5), () -> 0, o -> o instanceof Integer);
+                .defineList("levels", java.util.List.of(70, 30, 15, 5), () -> 0, o -> o instanceof Integer);
         REPUTATION_PRICES = BUILDER.comment("Цены лавки по уровням «Друг», «Свой», «Холодно», «Чужак» (множитель; у «Изгоя» лавка закрыта)")
                 .defineList("prices", java.util.List.of(0.9, 1.0, 1.25, 1.5), () -> 1.0, o -> o instanceof Double);
         REPUTATION_STRANGER_ITEMS = BUILDER.comment("Что лавка продаёт «Чужаку» (сырьё первой стадии): id предмета")
@@ -2138,6 +2141,14 @@ public final class VivaConfig {
             KNOWLEDGE_NATURAL_ITEMS.set(nat);
             changed = true;
         }
+        if (!BALANCE_C_ONCE.get()) {
+            // один раз (22.12, заметка 26, баланс геймдизайнера): 64 стержня Всполоха в проекте вместо 128 (сразу за испытанием
+            // на 20 — одна и та же ферма), «Друг» от 70 вместо 60 (60 при старте 50 — первый же вечер). Только прежние значения
+            changed = true;
+            BALANCE_C_ONCE.set(true);
+            swap(PROJECT_NEEDS, "engine|minecraft:blaze_rod|128", "engine|minecraft:blaze_rod|64");
+            if (List.of(60, 30, 15, 5).equals(List.copyOf(REPUTATION_LEVELS.get()))) REPUTATION_LEVELS.set(REPUTATION_LEVELS.getDefault());
+        }
         List<? extends String> bosses = BOSS_TYPES.get();
         if (bosses.stream().noneMatch(s -> s.startsWith("yeti="))) {
             // один раз (метка — yeti): Bosses'Rise и пропущенные старыми конфигами Джауза и вертолёт
@@ -2174,6 +2185,11 @@ public final class VivaConfig {
     /** То же для переноса под Г2 и баланс 21.12. */
     public static void designBMigrationForTests(boolean done) {
         DESIGN_B_ONCE.set(done);
+    }
+
+    /** То же для баланса 22.12. */
+    public static void balanceCMigrationForTests(boolean done) {
+        BALANCE_C_ONCE.set(done);
     }
 
     /** То же для заказов-подарков. */
