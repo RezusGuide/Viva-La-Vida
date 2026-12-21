@@ -2,7 +2,7 @@
 #
 #   python -I tools/knowledge/gen.py [путь к registry.json]
 #
-# registry.json — предметы и теги полной сборки «Viva La Vida 2» (лежит рядом, 19.12.2026; появились новые моды —
+# registry.json — предметы и теги полной сборки «Viva La Vida» (лежит рядом, 19.12.2026; появились новые моды —
 # обновляет кодер). Нужен для шаблонов «мод:*_knife» и для проверки id.
 # Пишет: src/main/resources/data/vivacore/knowledge/<id>.json (свои файлы — только из списка, чужие не трогает,
 # старые свои с пометкой в manifest.txt удаляет), ключи vivacore.knowledge.* в lang (ru_ru, en_us),

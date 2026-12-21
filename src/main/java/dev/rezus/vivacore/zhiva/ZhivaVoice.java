@@ -29,12 +29,20 @@ public final class ZhivaVoice {
         return say(player, player.serverLevel().getGameTime(), key, args);
     }
 
-    /** То же с явным временем — для тестов антиспама. Повод портрета — «забота» (сейчас так говорит только помощь). */
+    /** То же с явным временем — для тестов антиспама. Повод портрета — «забота», для низкого здоровья — «страх» ({@link #sayOccasion}). */
     public static boolean say(ServerPlayer player, long gameTime, String key, Object... args) {
         if (!canSpeak(player)) {
             return false;
         }
-        return speak(player, gameTime, "care", key, args);
+        return speak(player, gameTime, sayOccasion(key), key, args);
+    }
+
+    /**
+     * Повод лица для фразы помощи: «Пульс срывается. Назад!» — страх, остальное — забота (inbox писателя 22.12).
+     * Тест — ZhivaStoryGameTests.zhivaFacesMatchWords (номера в «09 Тесты» нет).
+     */
+    static String sayOccasion(String key) {
+        return ZhivaHelp.LOW_HEALTH.equals(key) ? "fear" : "care";
     }
 
     /**

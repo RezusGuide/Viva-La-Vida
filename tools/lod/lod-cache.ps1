@@ -19,7 +19,7 @@
   powershell -ExecutionPolicy Bypass -File lod-cache.ps1 -From "127.0.0.1:25565" -To "d2pt.ru:25565" -Clean
 #>
 param(
-    [string]$Instance = (Join-Path $env:APPDATA "PrismLauncher\instances\Viva La Vida 2"),
+    [string]$Instance = (Join-Path $env:APPDATA "PrismLauncher\instances\Viva La Vida"),
     [string]$World = "",
     [string]$From = "",
     [string]$To = "d2pt.ru:25565",

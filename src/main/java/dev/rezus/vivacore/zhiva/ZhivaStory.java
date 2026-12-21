@@ -192,11 +192,12 @@ public final class ZhivaStory {
                 && !p.level().isRaining() && EventData.get(p.server).events().isEmpty();
     }
 
-    private static String occasion(String key) {
+    /** Повод лица Живы для сюжетной фразы. Тест — ZhivaStoryGameTests.zhivaFacesMatchWords (номера в «09 Тесты» нет). */
+    static String occasion(String key) {
         return switch (key) {
             case "first.outside", "first.friend", "stage.2", "stage.5" -> "happy";
             case "first.house", "first.village", "back", "quiet", "stage.3", "nexus.destroyed" -> "warm";
-            case "first.night", "first.death", "long_work" -> "care";
+            case "first.night", "first.death", "long_work", "orion.cancelled" -> "care";
             case "stage.4" -> "worried";
             default -> "neutral";
         };

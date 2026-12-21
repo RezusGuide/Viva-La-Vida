@@ -30,9 +30,9 @@ OneDrive больше не рабочая). Рядом в OneDrive остали�
   All Rights Reserved; `/*.jar` в .gitignore) и временно класть в `run/mods`.
 - GeckoLib 4.9.3: `software.bernie.geckolib:geckolib-neoforge-1.21.1:4.9.3` с
   `https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/` (sha1 совпадает с jar инстанса).
-- Инстансы Prism: `C:\Users\batyr\AppData\Roaming\PrismLauncher\instances\`. Основной — «Viva La Vida 2» (`minecraft\mods`
+- Инстансы Prism: `C:\Users\batyr\AppData\Roaming\PrismLauncher\instances\`. Основной — «Viva La Vida» (`minecraft\mods`
   клиента, `сервер` — серверная сборка, `убрано` — вынутые jar и конфиги); старый «Viva La Vida» не трогать.
-  Jar для сборки ищутся в корне проекта, потом в `gradle.properties: viva_instance_mods` (= моды «Viva La Vida 2»).
+  Jar для сборки ищутся в корне проекта, потом в `gradle.properties: viva_instance_mods` (= моды «Viva La Vida»).
   Если зависимости нет на maven — бери jar оттуда (`compileOnly` / `localRuntime`), не качай с непонятных сайтов.
 - Хранилище Obsidian (заметки о сборке): `C:\Users\batyr\OneDrive\Документы\Obsidian\Viva La Vida` — **только читать, ничего не менять**.
   Главные: «06 Viva Core», «03 Этап 1 — Земля», «07 Книга знаний», «16 Враги-армия», «17 Три стороны конфликта», «09 Тесты».
@@ -347,11 +347,11 @@ OneDrive больше не рабочая). Рядом в OneDrive остали�
   (папка `C:\Users\batyr\OneDrive\Документы\Minecraft Projects\Viva La Vida\Borya Fork`, только локальный git; автор оригинала разрешил форки). Мод ARR: его jar, код и фразы в этот
   репозиторий не кладём. Связь — только `compat/BoryaBridge` (рефлексия; реплики своего кота — через `BoryaApi`
   форка). `completeAttributes` нужен только старому jar через Connector. Реакции на сюжет — `companion/CatReactions`.
-- Деревня, староста, Drawn Magic (`village/`, задача 24) — `docs/village.md`. Портреты жителей — чужие персонажи, в git не кладём
-  (`art/village/private/`, `textures/gui/village/` в .gitignore); jar для игры собирать в `C:\dev\viva-core`, где они есть.
+- Деревня, староста, Drawn Magic (`village/`, задача 24) — `docs/village.md`. Портреты жителей — рисунки Батыра
+  (`art/village/residents/`, в git). Прежние чужие картинки лежат только локально в `art/village/private/` (в .gitignore), в jar не идут.
 - Проверка полной сборки в настоящем клиенте: из копии убирать e4mc (при открытии мира для LAN он сразу выдаёт публичный
   адрес) и EuphoriaPatcher (меняет буфер обмена); тестовый сервер — только `server-ip=127.0.0.1`.
-- Серверная сборка (папка `сервер` инстанса «Viva La Vida 2»), отличия клиента и сервера, скины в офлайне (Quick Skin —
+- Серверная сборка (папка `сервер` инстанса «Viva La Vida»), отличия клиента и сервера, скины в офлайне (Quick Skin —
   и на сервере), aeroclaims на FTB Teams / FTB Chunks (OPAC в сборке нет), замер MSPT — `docs/server-pack.md`.
 - Конфиги NeoForge 21.1.264 (и наш, и чужие) лежат в `config/` (в dev — `run/config/`), не в `world/serverconfig/`.
 - Миксины: `src/main/resources/vivacore.mixins.json`, классы в `dev.rezus.vivacore.mixin`:

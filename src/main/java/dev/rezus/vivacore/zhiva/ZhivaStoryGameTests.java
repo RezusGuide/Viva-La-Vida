@@ -147,4 +147,13 @@ public final class ZhivaStoryGameTests {
         h.assertTrue(ZhivaCloseness.gift(p) && said(p, "gift.confession"), "первый подарок после правды — признание");
         h.succeed();
     }
+
+    /** Лицо Живы совпадает со смыслом слов (inbox писателя 22.12): намёк уровня 5, пульс, Орион, признание. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void zhivaFacesMatchWords(GameTestHelper h) {
+        h.assertTrue(ZhivaCloseness.levelOccasion(5).equals("worried") && ZhivaCloseness.levelOccasion(2).equals("happy"), "уровень 5 — грусть, другие — радость");
+        h.assertTrue(ZhivaVoice.sayOccasion(ZhivaHelp.LOW_HEALTH).equals("fear") && ZhivaVoice.sayOccasion("vivacore.zhiva.phrase.raid_incoming").equals("care"), "низкое здоровье — страх");
+        h.assertTrue(ZhivaStory.occasion("orion.cancelled").equals("care"), "Орион отменён — грусть");
+        h.succeed();
+    }
 }

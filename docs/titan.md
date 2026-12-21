@@ -8,7 +8,7 @@
 
 - Яйцо призыва (вкладка Viva Core) или `/summon vivacore:mech_titan`.
 - Ивент «Охота на босса»: строка `mech_titan=vivacore:mech_titan|1` в `events.boss.types`. В новых конфигах она
-  есть по умолчанию. В инстанс «Viva La Vida 2» (`minecraft/config/vivacore-server.toml`) добавлена вручную.
+  есть по умолчанию. В инстанс «Viva La Vida» (`minecraft/config/vivacore-server.toml`) добавлена вручную.
   У сервера свой конфиг появится при первом запуске уже со строкой титана.
 - В волны и лаборатории титан не входит: их состав задаётся конфигом.
 

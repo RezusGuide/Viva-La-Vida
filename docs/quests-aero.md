@@ -1,4 +1,4 @@
-# Квесты и крафты Aero SMP 2 — разбор для «Viva La Vida 2» (задача 17)
+# Квесты и крафты Aero SMP 2 — разбор для «Viva La Vida» (задача 17)
 
 Разобрано 15.12.2026 по файлам инстанса Aero SMP 2 1.0.7 (`config/ftbquests/quests`, `kubejs`, `datapacks`). Квесты
 **не правились** — сначала решение Батыра. Номера теста в «09 Тесты» нет.
@@ -83,7 +83,7 @@
 - WELCOME заменена главой `viva_welcome` (тот же id главы): «Ты очнулся», «Летопись», «Кот», «Если мало FPS» —
   тексты в `lang/en_us.snbt` и новом `lang/ru_ru.snbt`. Батыр правит.
 - Убраны главы Minecolonies, NEW AGE, Trading Floor и их строки lang; квест «мегафакел» (Torchmaster убран из сборки).
-  Копия квестов до правок — `Viva La Vida 2/убрано/config/ftbquests-15.12/`.
+  Копия квестов до правок — `Viva La Vida/убрано/config/ftbquests-15.12/`.
 - 4 рецепта Create из таблицы выше были в формате 1.20 (`item`, `processingTime`, жидкость без `type`) и не грузились —
   переписаны под Create 6 (`id`, `processing_time`, `neoforge:single`). Старые — `убрано/kubejs-create-recipes-1.20/`.
 - Квесты и kubejs одинаковые в клиенте и в папке `сервер`.

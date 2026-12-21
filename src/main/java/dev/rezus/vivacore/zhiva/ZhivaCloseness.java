@@ -78,7 +78,16 @@ public final class ZhivaCloseness {
     private static void levelUp(ServerPlayer p, int level) {
         p.displayClientMessage(Component.translatable("vivacore.zhiva.bond.level", level), true);
         String words = levelWords(Zhiva.state(p), level);
-        if (words != null) ZhivaVoice.dialog(p, level >= VivaConfig.bondLevels().size() - 1 ? "warm" : "happy", words);
+        if (words != null) ZhivaVoice.dialog(p, levelOccasion(level), words);
+    }
+
+    /**
+     * Лицо Живы на новом уровне. Уровень 5 — намёк «узнаешь обо мне что-то плохое», лицо грустное (inbox писателя 22.12);
+     * последний уровень — тёплое, остальные — радость. Тест — ZhivaStoryGameTests.zhivaFacesMatchWords (номера в «09 Тесты» нет).
+     */
+    static String levelOccasion(int level) {
+        if (level == 5) return "worried";
+        return level >= VivaConfig.bondLevels().size() - 1 ? "warm" : "happy";
     }
 
     /** Слова уровня; после правды — свои ({@code .after}), если есть. Нет в lang — null. */
@@ -133,7 +142,7 @@ public final class ZhivaCloseness {
         if (loot.isEmpty()) return false;
         for (ItemStack s : loot) if (!p.getInventory().add(s)) p.drop(s, false);
         // первый подарок после правды — признание, откуда они брались
-        if (Zhiva.state(p) != ZhivaState.REVEALED || !ZhivaStory.once(p, "gift", "gift.confession")) ZhivaVoice.dialog(p, "gift", "vivacore.zhiva.bond.gift");
+        if (Zhiva.state(p) != ZhivaState.REVEALED || !ZhivaStory.once(p, "neutral", "gift.confession")) ZhivaVoice.dialog(p, "gift", "vivacore.zhiva.bond.gift");
         return true;
     }
 
