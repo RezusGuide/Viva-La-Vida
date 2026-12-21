@@ -32,6 +32,7 @@ import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -278,6 +279,25 @@ final class Spots {
                 && Block.isFaceFull(shape.getFaceShape(Direction.DOWN), Direction.DOWN) && !below.hasBlockEntity() && !seat(below) // не на сундуке, бочке, прилавке, сиденье
                 && !below.is(BlockTags.CAMPFIRES) && !below.is(BlockTags.FENCES) && !below.is(BlockTags.WALLS) && !below.is(BlockTags.BEDS)
                 && !below.is(Blocks.FARMLAND) && !below.is(Blocks.MAGMA_BLOCK) && !below.is(Blocks.CACTUS);
+    }
+
+    /**
+     * У прилавка лавки есть лицо ({@code HORIZONTAL_FACING} — к покупателю): покупатель встаёт перед ним, торговец — за ним, глядя на прилавок.
+     * Клетки — прямо напротив, потом наискосок; занятые ({@code taken}) пропускаются. Не прилавок или встать негде — место как было.
+     */
+    static Spot atStall(ServerLevel level, @Nullable Spot s, boolean behind, java.util.function.Predicate<BlockPos> taken) {
+        if (s == null || s.block() == null) return s;
+        BlockState st = level.getBlockState(s.block());
+        if (!st.is(Stall.BLOCK.get()) || !st.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) return s;
+        Direction face = st.getValue(BlockStateProperties.HORIZONTAL_FACING), side = behind ? face.getOpposite() : face;
+        BlockPos front = s.block().relative(side);
+        for (BlockPos c : new BlockPos[]{front, front.relative(face.getClockWise()), front.relative(face.getCounterClockWise())}) {
+            for (int dy : new int[]{0, -1, 1}) {
+                BlockPos p = c.above(dy);
+                if (level.isLoaded(p) && floor(level, p) && !PlayerHomes.inside(level, p) && !taken.test(p)) return new Spot(p, s.block(), s.block());
+            }
+        }
+        return s;
     }
 
     /** Сиденье Create: на него садятся ({@link SeatBlock#sitDown}). */

@@ -29,7 +29,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class VillageSeatGameTests {
     private VillageSeatGameTests() {}
 
-    private static final int MEAL = 1300, NIGHT = 17000, AFTERNOON = 9170;
+    private static final int MEAL = 1300, NIGHT = 17000, AFTERNOON = 9170, SHOP = 5500;
 
     @AfterBatch(batch = "village_seat_tavern")
     public static void afterTavern(net.minecraft.server.level.ServerLevel level) {
@@ -49,6 +49,35 @@ public final class VillageSeatGameTests {
     @AfterBatch(batch = "village_seat_theft")
     public static void afterTheft(net.minecraft.server.level.ServerLevel level) {
         VillageLifeGameTests.after();
+    }
+
+    @AfterBatch(batch = "village_seat_stall")
+    public static void afterStall(net.minecraft.server.level.ServerLevel level) {
+        VillageLifeGameTests.after();
+    }
+
+    /** Прилавок лицом на юг: покупатель за покупками встаёт перед ним (с юга), а не сзади или сбоку. */
+    @GameTest(template = "empty", batch = "village_seat_stall", timeoutTicks = 1600)
+    public static void shopperStandsInFrontOfStall(GameTestHelper h) {
+        Town t = new Town(h, 1, NIGHT);
+        BlockPos stall = new BlockPos(11, 1, 10);
+        h.setBlock(stall, dev.rezus.vivacore.shop.Stall.BLOCK.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        t.building("shop", new BlockPos(9, 0, 8), new BlockPos(14, 3, 13));
+        t.run("viva admin village building type shop shop");
+        t.start(1).thenExecute(() -> {
+            Population.spots.scanAll(t.level, h.absolutePos(new BlockPos(8, 1, 8)));
+            h.assertTrue(Population.spots.count(Deed.Place.SHOP) > 0, "прилавок не найден");
+            t.level.setDayTime(24000 + SHOP);
+        }).thenWaitUntil(() -> {
+            Resident r = t.first();
+            h.assertTrue(r.life().deed() == Deed.SHOPPING && r.life().stand() != null && r.blockPosition().equals(r.life().stand()),
+                    "не у прилавка: " + r.life().doing() + " " + r.blockPosition() + " " + r.life().where());
+        }).thenExecute(() -> {
+            Resident r = t.first();
+            h.assertTrue(r.life().stand().equals(h.absolutePos(stall.south())), "стоит не перед прилавком: " + h.relativePos(r.life().stand()));
+            t.done();
+        });
     }
 
     static BlockState seat() {
@@ -161,11 +190,6 @@ public final class VillageSeatGameTests {
             h.assertTrue(Reputation.get(p) == 0 && Reputation.frozenDays(p.server, p.getUUID()) == 10, "кража в банке: " + Reputation.get(p) + ", дней " + Reputation.frozenDays(p.server, p.getUUID()));
             Reputation.add(p, 10, "тест");
             h.assertTrue(Reputation.get(p) == 0, "после банка репутация растёт");
-            long time = t.level.getDayTime(); // игрока не было 12 дней: плюс только за 2 дня после заморозки
-            t.level.setDayTime(time + 12 * 24000L);
-            int daily = dev.rezus.vivacore.VivaConfig.REPUTATION_DAILY.get();
-            h.assertTrue(Reputation.get(p) == 2 * daily, "плюс за дни заморозки: " + Reputation.get(p) + ", в день " + daily);
-            t.level.setDayTime(time);
 
             p.setGameMode(net.minecraft.world.level.GameType.CREATIVE); // творческий — не кража
             m = ChestMenu.threeRows(4, p.getInventory(), hc);

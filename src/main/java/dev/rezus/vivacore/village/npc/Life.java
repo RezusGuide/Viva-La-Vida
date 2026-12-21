@@ -261,6 +261,11 @@ final class Life {
     @Nullable
     private Spots.Spot find(ServerLevel level, Deed d, RandomSource random) {
         if (d == Deed.VISIT) return visit == null ? null : new Spots.Spot(visit.outside, visit.door);
+        Spots.Spot found = place(level, d, random);
+        return d == Deed.SHOPPING || d == Deed.TRADING ? Spots.atStall(level, found, d == Deed.TRADING, p -> Population.busy(level, r, p)) : found;
+    }
+
+    private Spots.Spot place(ServerLevel level, Deed d, RandomSource random) {
         Spots.Spot marked = marked(level, d, random);
         if (marked != null) return marked;
         for (Deed.Place p : d.places) {
