@@ -1,15 +1,16 @@
 {
-  "look": {
-    "coat": "ginger",
-    "iris": "#6fc25a",
-    "face": "happy",
-    "tail": "straight",
-    "size": 0.92,
-    "clothes": [
-      "overalls",
-      "straw_hat",
-      "creel"
-    ],
-    "hand": "minecraft:fishing_rod"
-  }
+  "look": {"coat": "ginger", "iris": "#6fc25a", "face": "happy", "tail": "straight", "size": 0.92, "clothes": ["overalls", "straw_hat", "creel"], "hand": "minecraft:fishing_rod"},
+  "shift": -20,
+  "personal": [
+    {"do": "fishing", "weight": 5},
+    {"do": "cooking", "weight": 2},
+    {"do": "nap", "weight": 2, "from": 12, "to": 17},
+    {"do": "chatting", "weight": 2},
+    {"do": "repair", "weight": 2},
+    {"do": "trading", "weight": 1},
+    {"do": "sweeping", "weight": 1},
+    {"do": "stargazing", "weight": 1, "from": 15, "to": 20},
+    {"do": "counting", "weight": 1},
+    {"do": "flowers", "weight": 1}
+  ]
 }

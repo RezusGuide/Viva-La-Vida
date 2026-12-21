@@ -1,13 +1,16 @@
 {
-  "look": {
-    "coat": "tuxedo",
-    "iris": "#e0a030",
-    "face": "grumpy",
-    "tail": "short",
-    "size": 0.94,
-    "clothes": [
-      "vest",
-      "beanie"
-    ]
-  }
+  "look": {"coat": "tuxedo", "iris": "#e0a030", "face": "grumpy", "tail": "short", "size": 0.94, "clothes": ["vest", "beanie"]},
+  "shift": 25,
+  "personal": [
+    {"do": "grumbling", "weight": 4},
+    {"do": "repair", "weight": 3},
+    {"do": "sweeping", "weight": 3},
+    {"do": "nap", "weight": 2, "from": 12, "to": 17},
+    {"do": "board", "weight": 1},
+    {"do": "fishing", "weight": 1},
+    {"do": "counting", "weight": 1},
+    {"do": "cooking", "weight": 1},
+    {"do": "reading", "weight": 1},
+    {"do": "stargazing", "weight": 1, "from": 15, "to": 20}
+  ]
 }

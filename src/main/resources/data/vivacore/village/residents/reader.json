@@ -1,14 +1,16 @@
 {
-  "look": {
-    "coat": "angora",
-    "iris": "#58b0c0",
-    "face": "sleepy",
-    "tail": "fluffy",
-    "size": 0.84,
-    "clothes": [
-      "glasses",
-      "scarf#2f5fa0"
-    ],
-    "hand": "minecraft:book"
-  }
+  "look": {"coat": "angora", "iris": "#58b0c0", "face": "sleepy", "tail": "fluffy", "size": 0.84, "clothes": ["glasses", "scarf#2f5fa0"], "hand": "minecraft:book"},
+  "shift": 30,
+  "personal": [
+    {"do": "reading", "weight": 5},
+    {"do": "stargazing", "weight": 3, "from": 15, "to": 20},
+    {"do": "board", "weight": 2},
+    {"do": "counting", "weight": 2},
+    {"do": "nap", "weight": 2, "from": 12, "to": 17},
+    {"do": "flowers", "weight": 1},
+    {"do": "chatting", "weight": 1},
+    {"do": "fishing", "weight": 1},
+    {"do": "painting", "weight": 1},
+    {"do": "cooking", "weight": 1}
+  ]
 }

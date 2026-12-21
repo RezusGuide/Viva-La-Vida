@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -40,6 +41,11 @@ public final class ResidentRenderer extends HumanoidMobRenderer<Resident, Reside
     @Override
     public ResourceLocation getTextureLocation(Resident r) {
         return COATS.computeIfAbsent(r.look().coat(), ResidentRenderer::coat);
+    }
+
+    @Override
+    public Vec3 getRenderOffset(Resident r, float partial) {
+        return r.isInSittingPose() ? new Vec3(0, -0.58 * r.getScale(), 0) : super.getRenderOffset(r, partial);
     }
 
     private static ResourceLocation coat(String name) {

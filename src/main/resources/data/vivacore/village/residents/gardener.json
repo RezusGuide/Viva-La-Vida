@@ -1,15 +1,16 @@
 {
-  "look": {
-    "coat": "maine_coon",
-    "iris": "#8cc84a",
-    "face": "happy",
-    "tail": "fluffy",
-    "size": 0.95,
-    "clothes": [
-      "apron",
-      "bandana#c8553d",
-      "flower"
-    ],
-    "hand": "minecraft:stone_hoe"
-  }
+  "look": {"coat": "maine_coon", "iris": "#8cc84a", "face": "happy", "tail": "fluffy", "size": 0.95, "clothes": ["apron", "bandana#c8553d", "flower"], "hand": "minecraft:stone_hoe"},
+  "shift": -30,
+  "personal": [
+    {"do": "gardening", "weight": 5},
+    {"do": "flowers", "weight": 4},
+    {"do": "livestock", "weight": 3},
+    {"do": "cooking", "weight": 2},
+    {"do": "chatting", "weight": 2},
+    {"do": "trading", "weight": 1},
+    {"do": "reading", "weight": 1},
+    {"do": "sweeping", "weight": 1},
+    {"do": "painting", "weight": 1},
+    {"do": "nap", "weight": 1, "from": 12, "to": 17}
+  ]
 }

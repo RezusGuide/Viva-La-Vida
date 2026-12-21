@@ -1789,5 +1789,11 @@
   "vivacore.resident.painter.name": "Painter",
   "vivacore.resident.reader.name": "Bookworm",
   "vivacore.resident.trader.name": "Trader",
-  "vivacore.resident.elder.name": "Elder"
+  "vivacore.resident.elder.name": "Elder",
+  "vivacore.resident.command.line": "%1$s: %2$s, now at %3$s, bed %4$s",
+  "vivacore.resident.command.away": "%1$s: not in the village, bed %2$s",
+  "vivacore.resident.command.no_bed": "none",
+  "vivacore.resident.command.total": "Light gray beds in the village: %1$s. All residents together: %2$s ms per tick.",
+  "vivacore.resident.command.reset": "Residents removed: %s. They will settle again in a few seconds.",
+  "vivacore.resident.command.off": "Residents are disabled: vivacore-village-server.toml, enabled."
 }

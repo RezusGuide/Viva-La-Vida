@@ -7,14 +7,20 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.player.Player;
@@ -24,7 +30,7 @@ import net.minecraft.world.level.Level;
 /**
  * Житель деревни: фелин на двух лапах. Наследник ванильного {@link Cat} ради трёх вещей: криперы убегают от класса
  * {@code Cat}, фантомы его боятся, а {@code VillageCats} уже делает таких котов бессмертными. Остальное кошачье
- * (приручение, котята, охота, поводок, кормление) выключено. Расписание — следующая часть, пока житель стоит и смотрит на игрока.
+ * (приручение, котята, охота, поводок, кормление) выключено. День жителя — {@link Life}.
  */
 public final class Resident extends Cat {
     private static final EntityDataAccessor<CompoundTag> LOOK = SynchedEntityData.defineId(Resident.class, EntityDataSerializers.COMPOUND_TAG);
@@ -32,10 +38,21 @@ public final class Resident extends Cat {
     /** Кто это: id файла жителя. */
     private String who = "";
     private ResidentLook look = ResidentLook.DEFAULT;
+    private final Life life = new Life(this);
 
     public Resident(EntityType<? extends Resident> type, Level level) {
         super(type, level);
         setPersistenceRequired();
+        if (getNavigation() instanceof GroundPathNavigation nav) nav.setCanOpenDoors(true);
+    }
+
+    Life life() {
+        return life;
+    }
+
+    /** Набрал урона: {@code VillageCats} уносит его домой. */
+    public void sentHome() {
+        if (level() instanceof ServerLevel level) life.sentHome(level);
     }
 
     @Override
@@ -89,18 +106,60 @@ public final class Resident extends Cat {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8));
+        goalSelector.addGoal(1, new OpenDoorGoal(this, true));
+        goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8) {
+            @Override
+            public boolean canUse() {
+                return !hasPose(Pose.SLEEPING) && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return !hasPose(Pose.SLEEPING) && super.canContinueToUse();
+            }
+        });
     }
 
     @Override
     protected void reassessTameGoals() {} // дикий кот бегает от игроков, житель — нет
 
     @Override
-    public void customServerAiStep() {} // кот приседает и бежит по скорости, позы жителя ставит его дело
+    public void customServerAiStep() { // не super: кот приседает и бежит по скорости, позы жителя ставит его дело
+        life.tick();
+    }
+
+    @Override
+    public void tick() {
+        if (level().isClientSide()) {
+            super.tick();
+            return;
+        }
+        long from = System.nanoTime();
+        super.tick();
+        Population.spend(System.nanoTime() - from);
+    }
+
+    @Override
+    public void aiStep() {
+        updateSwingTime();
+        super.aiStep();
+    }
+
+    /** Кровать освобождаем, только если жителя убирают насовсем: при выгрузке чанка он в ней и остаётся. */
+    @Override
+    public void remove(RemovalReason reason) {
+        if (reason.shouldDestroy() && isSleeping() && !level().isClientSide()) stopSleeping();
+        super.remove(reason);
+    }
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
-        return InteractionResult.PASS;
+        if (hand != InteractionHand.MAIN_HAND || hasPose(Pose.SLEEPING)) return InteractionResult.PASS;
+        if (!level().isClientSide()) { // разговор — часть 3.4, пока житель оборачивается и мяукает
+            life.talk(player);
+            playSound(SoundEvents.CAT_AMBIENT, 0.6f, getVoicePitch());
+        }
+        return InteractionResult.sidedSuccess(level().isClientSide());
     }
 
     @Override
@@ -128,8 +187,13 @@ public final class Resident extends Cat {
         return false; // лодка, вагонетка и сиденье не увезут
     }
 
+    @Override
+    public boolean canUsePortal(boolean allowPassengers) {
+        return false;
+    }
+
     static net.minecraft.world.entity.ai.attributes.AttributeSupplier attributes() {
-        return Cat.createAttributes().build();
+        return Cat.createAttributes().add(Attributes.FOLLOW_RANGE, 64).add(Attributes.STEP_HEIGHT, 1).build(); // 64 — отрезок пути: меньше — не хватает на выход из дома и обход, дальше идёт частями
     }
 
     static EntityType<Resident> type(String id) {

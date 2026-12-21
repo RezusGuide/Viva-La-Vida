@@ -1,0 +1,48 @@
+package dev.rezus.vivacore.village.npc;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
+import java.util.List;
+import javax.annotation.Nullable;
+import net.minecraft.util.RandomSource;
+
+/**
+ * Файл жителя {@code data/<мод>/village/residents/<id>.json}.
+ *
+ * @param shift    сдвиг распорядка в игровых минутах, чтобы все не шли разом
+ * @param personal личные дела с весами и, по желанию, часами
+ */
+record ResidentFile(ResidentLook look, int shift, List<Chore> personal) {
+    static final ResidentFile DEFAULT = new ResidentFile(ResidentLook.DEFAULT, 0, List.of());
+
+    record Chore(Deed deed, int weight, double from, double to) {
+        private static final Codec<Deed> DEED = Codec.STRING.comapFlatMap(s -> {
+            Deed d = Deed.personal(s);
+            return d == null ? DataResult.error(() -> "нет личного дела «" + s + "»") : DataResult.success(d);
+        }, Deed::id);
+        static final Codec<Chore> CODEC = RecordCodecBuilder.create(i -> i.group(
+                DEED.fieldOf("do").forGetter(Chore::deed),
+                Codec.intRange(1, 100).optionalFieldOf("weight", 1).forGetter(Chore::weight),
+                Codec.doubleRange(0, 24).optionalFieldOf("from", 0.0).forGetter(Chore::from),
+                Codec.doubleRange(0, 24).optionalFieldOf("to", 24.0).forGetter(Chore::to)
+        ).apply(i, Chore::new));
+    }
+
+    static final Codec<ResidentFile> CODEC = RecordCodecBuilder.create(i -> i.group(
+            ResidentLook.CODEC.fieldOf("look").forGetter(ResidentFile::look),
+            Codec.intRange(-120, 120).optionalFieldOf("shift", 0).forGetter(ResidentFile::shift),
+            Chore.CODEC.listOf().optionalFieldOf("personal", List.of()).forGetter(ResidentFile::personal)
+    ).apply(i, ResidentFile::new));
+
+    /** Личное дело: по весам, для одного отрезка всегда одно; last — недавние, их не повторяем. */
+    @Nullable
+    Deed pick(String who, long key, double hour, List<Deed> last) {
+        List<Chore> can = new ArrayList<>(personal.stream().filter(c -> hour >= c.from && hour < c.to && !last.contains(c.deed)).toList());
+        if (can.isEmpty()) return null;
+        int roll = RandomSource.create(who.hashCode() * 31L + key * 7919).nextInt(can.stream().mapToInt(Chore::weight).sum());
+        for (Chore c : can) if ((roll -= c.weight) < 0) return c.deed;
+        return null;
+    }
+}

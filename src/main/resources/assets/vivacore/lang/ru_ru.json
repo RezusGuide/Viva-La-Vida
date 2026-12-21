@@ -1789,5 +1789,11 @@
   "vivacore.resident.painter.name": "Художник",
   "vivacore.resident.reader.name": "Книгочей",
   "vivacore.resident.trader.name": "Торговец",
-  "vivacore.resident.elder.name": "Староста"
+  "vivacore.resident.elder.name": "Староста",
+  "vivacore.resident.command.line": "%1$s: %2$s, сейчас %3$s, кровать %4$s",
+  "vivacore.resident.command.away": "%1$s: в деревне нет, кровать %2$s",
+  "vivacore.resident.command.no_bed": "нет",
+  "vivacore.resident.command.total": "Светло-серых кроватей в деревне: %1$s. Нагрузка всех жителей: %2$s мс на тик.",
+  "vivacore.resident.command.reset": "Жителей убрано: %s. Через несколько секунд расселятся заново.",
+  "vivacore.resident.command.off": "Жители выключены: vivacore-village-server.toml, enabled."
 }

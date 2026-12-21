@@ -50,7 +50,7 @@ final class ResidentFace extends RenderLayer<Resident, ResidentModel> {
     private static final List<String> EARS = List.of("right_ear", "left_ear");
 
     private static boolean blinks(Resident r, float age) {
-        return r.isSleeping() || (int) (age + r.getId() * 37) % 97 < 4;
+        return r.hasPose(net.minecraft.world.entity.Pose.SLEEPING) || (int) (age + r.getId() * 37) % 97 < 4;
     }
 
     @Override

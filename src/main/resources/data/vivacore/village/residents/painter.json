@@ -1,16 +1,16 @@
 {
-  "look": {
-    "coat": "siamese",
-    "iris": "#4aa0e8",
-    "face": "normal",
-    "tail": "straight",
-    "size": 0.9,
-    "clothes": [
-      "smock",
-      "beret",
-      "neckerchief",
-      "paintbrush",
-      "palette"
-    ]
-  }
+  "look": {"coat": "siamese", "iris": "#4aa0e8", "face": "normal", "tail": "straight", "size": 0.9, "clothes": ["smock", "beret", "neckerchief", "paintbrush", "palette"]},
+  "shift": 15,
+  "personal": [
+    {"do": "painting", "weight": 5},
+    {"do": "flowers", "weight": 3},
+    {"do": "stargazing", "weight": 2, "from": 15, "to": 20},
+    {"do": "chatting", "weight": 2},
+    {"do": "reading", "weight": 1},
+    {"do": "fishing", "weight": 1},
+    {"do": "trading", "weight": 1},
+    {"do": "cooking", "weight": 1},
+    {"do": "nap", "weight": 1, "from": 12, "to": 17},
+    {"do": "repair", "weight": 1}
+  ]
 }

@@ -186,8 +186,11 @@ public final class Village {
 
     /** Куда ведёт кот: к старосте, а без него — к точке деревни. */
     static BlockPos target(MinecraftServer server) {
-        VillageData d = VillageData.get(server);
-        return d.elder != null && d.elderHome != null ? d.elderHome : d.point;
+        BlockPos home = Elder.home(server);
+        if (home == null) return VillageData.get(server).point;
+        // староста гуляет: загружен — ведём к нему самому. Незнакомого он ждёт на своём месте, туда и ведём
+        net.minecraft.world.entity.Entity elder = Elder.awaited(server) ? null : Elder.entity(server);
+        return elder != null ? elder.blockPosition() : home;
     }
 
     private static double away(ServerPlayer p, BlockPos to) {

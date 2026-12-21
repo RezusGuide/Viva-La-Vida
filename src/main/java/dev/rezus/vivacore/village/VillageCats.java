@@ -51,9 +51,14 @@ public final class VillageCats {
 
     /** Отметить кота жителем: дом — где он сейчас. */
     static void resident(Cat cat) {
+        resident(cat, cat.blockPosition());
+    }
+
+    /** То же с заданным домом: жители {@code village.npc} (дом — у своей кровати). */
+    public static void resident(Cat cat, BlockPos home) {
         cat.addTag(RESIDENT);
         cat.setPersistenceRequired();
-        cat.getPersistentData().putLong(HOME, cat.blockPosition().asLong());
+        cat.getPersistentData().putLong(HOME, home.asLong());
     }
 
     @Nullable
@@ -103,6 +108,7 @@ public final class VillageCats {
 
     static void goHome(LivingEntity cat) {
         ServerLevel level = (ServerLevel) cat.level();
+        if (cat instanceof dev.rezus.vivacore.village.npc.Resident r) r.sentHome(); // до утра не выйдет
         level.sendParticles(ParticleTypes.POOF, cat.getX(), cat.getY() + 0.4, cat.getZ(), 20, 0.3, 0.3, 0.3, 0.02);
         level.playSound(null, cat.blockPosition(), SoundEvents.CAT_HISS, SoundSource.NEUTRAL, 0.8f, 1.0f);
         cat.getPersistentData().remove(HURT);

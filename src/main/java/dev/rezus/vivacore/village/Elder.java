@@ -6,21 +6,20 @@ import dev.rezus.vivacore.orders.Orders;
 import dev.rezus.vivacore.orion.Orion;
 import dev.rezus.vivacore.stage.ServerStage;
 import dev.rezus.vivacore.structures.Structures;
+import dev.rezus.vivacore.village.npc.Resident;
+import dev.rezus.vivacore.village.npc.Residents;
 import dev.rezus.vivacore.zhiva.ZhivaStory;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -29,7 +28,8 @@ import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
- * Староста деревни (задача 24, п. 3): обычный кот с именем — неуязвимый, без ИИ. ПКМ открывает разговор: заказы деревни,
+ * Староста деревни (задача 24, п. 3): житель {@code elder} ({@code village.npc}) — бессмертный, гуляет по расписанию, но пока рядом
+ * незнакомый игрок, ждёт на своём месте: сюда ведёт кот. ПКМ открывает разговор: заказы деревни,
  * сказания (записи журнала с источником {@code elder}) и знаки (знание «Дружба — это магия», {@link Magic}). О корабле,
  * импланте и Живе он не знает и не говорит. Староста один: новый отменяет прежнего, даже если тот в незагруженном чанке.
  */
@@ -37,7 +37,7 @@ public final class Elder {
     private Elder() {}
 
     public static final String TAG = "vivacore_elder";
-    private static final double REACH = 8;
+    private static final double REACH = 8, WAITS = 64;
     /** Варианты приветствия: {@code vivacore.elder.hello.<стадия>.1..N}. */
     static final int HELLOS = 2;
 
@@ -61,6 +61,13 @@ public final class Elder {
                 d.elderHome = e.getEntity().blockPosition();
                 d.setDirty();
             }
+            // староста до части 3.1 — ванильный кот: на его место встаёт житель (после загрузки чанка, не посреди неё)
+            if (!e.isCanceled() && !(e.getEntity() instanceof Resident)) {
+                Entity old = e.getEntity();
+                level.getServer().tell(new net.minecraft.server.TickTask(level.getServer().getTickCount() + 1, () -> {
+                    if (!old.isRemoved() && old.getUUID().equals(VillageData.get(level.getServer()).elder)) place(level, old.position(), old.getYRot());
+                }));
+            }
         });
     }
 
@@ -69,26 +76,44 @@ public final class Elder {
         return e instanceof Cat && e.getTags().contains(TAG);
     }
 
+    /** Место старосты: где его поставил оператор; null — старосты нет. */
+    @Nullable
+    public static BlockPos home(MinecraftServer server) {
+        VillageData d = VillageData.get(server);
+        return d.elder == null ? null : d.elderHome;
+    }
+
+    /** Сам староста; null — нет или его чанк не загружен. */
+    @Nullable
+    public static Entity entity(MinecraftServer server) {
+        VillageData d = VillageData.get(server);
+        return d.elder == null ? null : server.overworld().getEntity(d.elder);
+    }
+
+    /** Рядом с его местом есть игрок, с которым он ещё не знаком: такого староста ждёт на месте. */
+    public static boolean awaited(MinecraftServer server) {
+        VillageData d = VillageData.get(server);
+        if (d.elder == null || d.elderHome == null) return false;
+        for (ServerPlayer p : server.overworld().players()) {
+            if (!d.met.contains(p.getUUID()) && !p.isSpectator() && !p.isCreative()
+                    && p.blockPosition().distSqr(d.elderHome) < WAITS * WAITS) return true;
+        }
+        return false;
+    }
+
     // ---------------------------------------------------------------- поставить и убрать
 
     static Cat place(ServerLevel level, Vec3 at, float yaw) {
         remove(level);
-        Cat cat = EntityType.CAT.create(level);
-        if (cat == null) throw new IllegalStateException("cat");
-        cat.moveTo(at.x, at.y, at.z, yaw, 0);
-        cat.setYHeadRot(yaw);
-        cat.setYBodyRot(yaw);
+        Cat cat = Residents.create(level, "elder", at, yaw);
         cat.addTag(TAG);
-        cat.setNoAi(true);
         cat.setInvulnerable(false); // бессмертие — VillageCats: удар доходит до события, но не до здоровья
         cat.setPersistenceRequired();
         cat.setCustomName(Component.translatable("vivacore.elder.name"));
         cat.setCustomNameVisible(true);
-        BuiltInRegistries.CAT_VARIANT.getHolder(ResourceKey.create(Registries.CAT_VARIANT, ResourceLocation.withDefaultNamespace("british_shorthair")))
-                .ifPresent(cat::setVariant);
         VillageData d = VillageData.get(level.getServer());
         d.elder = cat.getUUID(); // до появления: чужого старосту мир не пустит
-        d.elderHome = net.minecraft.core.BlockPos.containing(at);
+        d.elderHome = BlockPos.containing(at);
         d.setDirty();
         level.addFreshEntity(cat);
         return cat;

@@ -1,15 +1,16 @@
 {
-  "look": {
-    "coat": "bengal",
-    "iris": "#b8d048",
-    "face": "happy",
-    "tail": "straight",
-    "size": 0.93,
-    "clothes": [
-      "vest#7a2f3a",
-      "cap",
-      "belt"
-    ],
-    "hand": "minecraft:emerald"
-  }
+  "look": {"coat": "bengal", "iris": "#b8d048", "face": "happy", "tail": "straight", "size": 0.93, "clothes": ["vest#7a2f3a", "cap", "belt"], "hand": "minecraft:emerald"},
+  "shift": -10,
+  "personal": [
+    {"do": "trading", "weight": 5},
+    {"do": "counting", "weight": 3},
+    {"do": "board", "weight": 2},
+    {"do": "chatting", "weight": 3},
+    {"do": "sweeping", "weight": 1},
+    {"do": "cooking", "weight": 1},
+    {"do": "repair", "weight": 1},
+    {"do": "livestock", "weight": 1},
+    {"do": "fishing", "weight": 1},
+    {"do": "nap", "weight": 1, "from": 12, "to": 17}
+  ]
 }

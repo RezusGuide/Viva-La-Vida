@@ -98,7 +98,7 @@ public final class ResidentGameTests {
         });
         h.succeedWhen(() -> {
             h.assertTrue(creeper.isAlive() && fled[0] && creeper.distanceTo(r) > start + 1,
-                    "крипер не убегает: жив " + creeper.isAlive() + ", бежал " + fled[0] + ", " + creeper.distanceTo(r));
+                    "крипер не убегает: жив " + creeper.isAlive() + " (" + creeper.getRemovalReason() + ", урон " + creeper.getLastDamageSource() + ")" + ", бежал " + fled[0] + ", " + creeper.distanceTo(r));
             chunks(h, false);
         });
     }

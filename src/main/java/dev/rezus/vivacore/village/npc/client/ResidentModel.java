@@ -48,6 +48,8 @@ final class ResidentModel extends HumanoidModel<Resident> {
 
     @Override
     public void setupAnim(Resident r, float walk, float speed, float age, float yaw, float pitch) {
+        riding = r.isInSittingPose(); // сидит на земле, ноги вперёд; вниз его опускает ResidentRenderer
+        crouching = r.hasPose(net.minecraft.world.entity.Pose.CROUCHING);
         super.setupAnim(r, walk, speed, age, yaw, pitch);
         hat.visible = false;
         float t = age + r.getId() * 17;

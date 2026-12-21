@@ -218,14 +218,14 @@ public final class VillageGameTests {
         h.succeed();
     }
 
-    /** Староста: неуязвим, без ИИ, один; рыба и бирка его не берут; знакомство — один раз; сказание попадает в журнал. */
+    /** Староста: житель, неуязвим, один; рыба и бирка его не берут; знакомство — один раз; сказание попадает в журнал. */
     @GameTest(template = "empty")
     public static void elderTalks(GameTestHelper h) {
         ServerPlayer p = TestPlayers.player(h, new BlockPos(1, 2, 1));
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.NAME_TAG));
         with(h, () -> {
             Cat first = Elder.place(h.getLevel(), p.position(), 0);
-            h.assertTrue(first.isNoAi() && first.isPersistenceRequired() && first.hasCustomName(), "стоит и неуязвим");
+            h.assertTrue(first instanceof dev.rezus.vivacore.village.npc.Resident && first.isPersistenceRequired() && first.hasCustomName(), "житель с именем");
             h.assertFalse(first.hurt(h.getLevel().damageSources().playerAttack(p), 100), "удар не действует");
             Cat second = Elder.place(h.getLevel(), p.position(), 0);
             h.assertTrue(first.isRemoved() && !second.isRemoved(), "староста один");

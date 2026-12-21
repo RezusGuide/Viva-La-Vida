@@ -29,7 +29,7 @@ public final class Residents {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "resident");
     @Nullable
     private static EntityType<Resident> type;
-    private static volatile Map<String, ResidentLook> looks = Map.of();
+    private static volatile Map<String, ResidentFile> files = Map.of();
 
     public static EntityType<Resident> type() {
         if (type == null) throw new IllegalStateException("resident type is not registered yet");
@@ -37,21 +37,31 @@ public final class Residents {
     }
 
     public static Set<String> ids() {
-        return looks.keySet();
+        return files.keySet();
     }
 
     static ResidentLook look(String id) {
-        return looks.getOrDefault(id, ResidentLook.DEFAULT);
+        return file(id).look();
     }
 
-    /** Поставить жителя. Кто уже есть, не проверяет — это дело расписания (следующая часть). */
+    static ResidentFile file(String id) {
+        return files.getOrDefault(id, ResidentFile.DEFAULT);
+    }
+
+    /** Житель в мире, но не в деревне: без распорядка, для тестов и dev-сцены. Селит в деревню {@link Population}. */
     public static Resident spawn(ServerLevel level, String id, Vec3 at, float yaw) {
+        Resident r = create(level, id, at, yaw);
+        level.addFreshEntity(r);
+        return r;
+    }
+
+    /** Ещё не в мире: перед появлением его надо записать, иначе мир примет его за двойника. */
+    public static Resident create(ServerLevel level, String id, Vec3 at, float yaw) {
         Resident r = new Resident(type(), level);
         r.become(id, look(id));
         r.moveTo(at.x, at.y, at.z, yaw, 0);
         r.setYHeadRot(yaw);
         r.setYBodyRot(yaw);
-        level.addFreshEntity(r);
         return r;
     }
 
@@ -62,14 +72,10 @@ public final class Residents {
 
         @Override
         protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
-            Map<String, ResidentLook> out = new TreeMap<>();
-            files.forEach((id, json) -> {
-                JsonElement look = json.isJsonObject() ? json.getAsJsonObject().get("look") : null;
-                if (look == null) VivaCore.LOGGER.warn("Viva Core: житель {} — нет раздела look", id);
-                else ResidentLook.CODEC.parse(JsonOps.INSTANCE, look).resultOrPartial(e -> VivaCore.LOGGER.warn("Viva Core: житель {} — {}", id, e))
-                        .ifPresent(l -> out.put(id.getPath(), l));
-            });
-            looks = Map.copyOf(out);
+            Map<String, ResidentFile> out = new TreeMap<>();
+            files.forEach((id, json) -> ResidentFile.CODEC.parse(JsonOps.INSTANCE, json).resultOrPartial(e -> VivaCore.LOGGER.warn("Viva Core: житель {} — {}", id, e))
+                    .ifPresent(f -> out.put(id.getPath(), f)));
+            Residents.files = Map.copyOf(out);
         }
     }
 
