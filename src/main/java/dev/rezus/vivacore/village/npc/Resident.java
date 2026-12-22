@@ -228,9 +228,10 @@ public final class Resident extends Cat {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND || hasPose(Pose.SLEEPING)) return InteractionResult.PASS;
-        if (!level().isClientSide()) { // разговор — часть 3.4, пока житель оборачивается и мяукает
-            life.talk(player);
+        if (!level().isClientSide()) { // окно разговора (Р3); «Чужак» и «Изгой» — молчит и не оборачивается
+            if (!(player instanceof net.minecraft.server.level.ServerPlayer sp) || !Talks.silent(sp)) life.talk(player);
             playSound(SoundEvents.CAT_AMBIENT, 0.6f, getVoicePitch());
+            if (player instanceof net.minecraft.server.level.ServerPlayer sp && Population.owns(this)) Talks.open(sp, this);
         }
         return InteractionResult.sidedSuccess(level().isClientSide());
     }

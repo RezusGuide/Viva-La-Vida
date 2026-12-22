@@ -1,0 +1,128 @@
+package dev.rezus.vivacore.village.npc;
+
+import dev.rezus.vivacore.VivaCore;
+import dev.rezus.vivacore.gametest.TestPlayers;
+import dev.rezus.vivacore.orders.Order;
+import dev.rezus.vivacore.village.Builds;
+import dev.rezus.vivacore.village.Reputation;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** Р3: разговор с жителем — дружба, подарки, история и вещь на память, молчание чужака, автор просьбы, слова на каждый случай. */
+@GameTestHolder(VivaCore.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class VillageTalkGameTests {
+    private VillageTalkGameTests() {}
+
+    private static final String BATCH = "village_talk";
+
+    private static Resident fisher(GameTestHelper h) {
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) h.setBlock(x, 0, z, Blocks.STONE);
+        Resident r = Residents.spawn(h.getLevel(), "fisher", Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(2, 1, 2))), 0);
+        r.setNoAi(true);
+        return r;
+    }
+
+    /** Игрок «Свой»: жители с ним говорят. Новый игрок — новая дружба (у каждого свой uuid). */
+    private static ServerPlayer own(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.player(h, new BlockPos(2, 1, 3));
+        Reputation.add(p, 60 - Reputation.get(p), "тест");
+        return p;
+    }
+
+    static String key(Component c) {
+        return c.getContents() instanceof TranslatableContents t ? t.getKey() : "?";
+    }
+
+    /** Подарок раз в день; любимый — вдвое дружбы; на 3 сердцах — история и вещь на память, один раз. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void giftsMakeFriends(GameTestHelper h) {
+        Resident r = fisher(h);
+        ServerPlayer p = own(h);
+        Friends f = Friends.get(h.getLevel().getServer());
+        Friends.Bond b = f.bond(p.getUUID(), "fisher");
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NAUTILUS_SHELL));
+        String love = key(Talks.gift(p, r));
+        h.assertTrue(love.startsWith("vivacore.resident.fisher.gift.love."), "раковина — любимое: " + love);
+        h.assertTrue(b.points == 2 && p.getMainHandItem().isEmpty(), "очки " + b.points + ", раковину взял");
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT, 3));
+        h.assertTrue(key(Talks.gift(p, r)).startsWith("vivacore.resident.fisher.gift.enough."), "второй подарок за день");
+        h.assertTrue(p.getMainHandItem().getCount() == 3 && b.points == 2, "второй подарок не взят");
+        b.giftDay = -1; // назавтра
+        b.points = 8;
+        Component line = Talks.gift(p, r);
+        h.assertTrue(b.points == 9 && b.hearts() == 3 && key(line).startsWith("vivacore.resident.fisher.gift.fine."), "обычный подарок: " + b.points);
+        h.assertTrue(line.getSiblings().stream().anyMatch(c -> key(c).equals("vivacore.resident.fisher.story.3")), "на 3 сердцах — история: " + line);
+        ItemStack keep = ItemStack.EMPTY;
+        for (ItemStack s : p.getInventory().items) if (s.is(Builds.KEEPSAKE.get())) keep = s;
+        h.assertTrue(!keep.isEmpty() && key(keep.get(DataComponents.ITEM_NAME)).equals("vivacore.resident.fisher.keepsake.3"), "вещь на память на 3 сердца");
+        h.assertFalse(key(Talks.hello(p, r)).contains("story"), "история второй раз не звучит");
+        h.assertTrue(key(Talks.hello(p, r)).startsWith("vivacore.resident.fisher.hello.friend."), "на 3 сердцах — как другу");
+        h.succeed();
+    }
+
+    /** «Чужак» — молчит, вопросов нет. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void strangerGetsSilence(GameTestHelper h) {
+        Resident r = fisher(h);
+        ServerPlayer p = TestPlayers.player(h, new BlockPos(2, 1, 3));
+        Reputation.add(p, 5 - Reputation.get(p), "тест");
+        h.assertTrue(Talks.silent(p), "чужак не молчаливый: " + Reputation.level(p));
+        h.assertTrue(key(Talks.hello(p, r)).startsWith("vivacore.resident.silent."), "чужаку — молчание: " + key(Talks.hello(p, r)));
+        h.succeed();
+    }
+
+    /** У просьбы есть автор; сдал — автор рад: «спасибо» при встрече (один раз), «уже сделано» на вопрос о просьбе. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void orderHasAuthor(GameTestHelper h) {
+        Resident r = fisher(h);
+        ServerPlayer p = own(h);
+        h.assertTrue("fisher".equals(Talks.author("fish")) && "elder".equals(Talks.author("coal")) && Talks.author("nobody") == null, "авторы заказов");
+        Talks.orderDone(p, new Order("fish", Order.Type.BRING, 1, "minecraft:cod", 8, 2));
+        Friends.Bond b = Friends.get(h.getLevel().getServer()).bond(p.getUUID(), "fisher");
+        h.assertTrue(b.points == 3 && b.thanks, "дружба за просьбу");
+        h.assertTrue(key(Talks.hello(p, r)).startsWith("vivacore.resident.fisher.order.thanks."), "первая встреча — спасибо");
+        h.assertTrue(key(Talks.hello(p, r)).startsWith("vivacore.resident.fisher.hello."), "потом — обычное приветствие");
+        h.assertTrue(key(Talks.order(p, r)).startsWith("vivacore.resident.fisher.order.done."), "о просьбе — уже сделано");
+        h.succeed();
+    }
+
+    /** «Что делаешь?»: личное дело — своё, обед — как обедает, в гостях — сидит, чужое дело — вечерние слова. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void doingWords(GameTestHelper h) {
+        h.assertTrue(Talks.doingKey("fisher", Deed.FISHING).equals("doing.fishing"), "рыбалка");
+        h.assertTrue(Talks.doingKey("fisher", Deed.EXERCISE).equals("doing.exercise"), "зарядка");
+        h.assertTrue(Talks.doingKey("fisher", Deed.MEAL).equals("feel.meal"), "обед");
+        h.assertTrue(Talks.doingKey("fisher", Deed.VISIT).equals("visit.chat"), "в гостях");
+        h.assertTrue(Talks.doingKey("fisher", Deed.GARDENING).equals("doing.evening"), "чужое дело");
+        h.assertTrue(Talks.doingKey("fisher", null).equals("doing.evening"), "без дела");
+        h.succeed();
+    }
+
+    /** Слова на каждый случай есть у всех семерых: приветствия, личные дела и распорядок, просьбы, подарки, истории, вещи на память, имя. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void everyResidentHasWords(GameTestHelper h) {
+        for (String who : List.of("fisher", "counter", "grumbler", "gardener", "painter", "reader", "trader")) {
+            List<String> need = new java.util.ArrayList<>(List.of("hello.1", "hello.friend.1", "hello.cold.1", "order.ask.1", "order.none.1", "order.done.1",
+                    "order.thanks.1", "gift.love.1", "gift.fine.1", "gift.enough.1", "feel.meal.1", "visit.chat.1", "story.3", "story.5", "keepsake",
+                    "keepsake.lore", "keepsake.3", "keepsake.3.lore", "name", "doing.exercise.1", "doing.shopping.1", "doing.walk.1", "doing.evening.1", "doing.sleep.1"));
+            for (ResidentFile.Chore c : Residents.file(who).personal()) need.add("doing." + c.deed().id() + ".1");
+            for (String n : need) h.assertTrue(Talks.known("vivacore.resident." + who + "." + n), "нет слов: " + who + "." + n);
+            h.assertFalse(Residents.file(who).orders().isEmpty() || Residents.file(who).gifts().isEmpty(), who + ": нет просьб или любимых подарков");
+        }
+        h.succeed();
+    }
+}

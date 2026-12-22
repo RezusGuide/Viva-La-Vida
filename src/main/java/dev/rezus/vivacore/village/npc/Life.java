@@ -225,10 +225,6 @@ final class Life {
         }
         guest = p;
         talkUntil = r.level().getGameTime() + TALKS;
-        if (p instanceof net.minecraft.server.level.ServerPlayer sp) { // беда в деревне (Р1): кому есть что сказать, говорит
-            net.minecraft.network.chat.Component line = dev.rezus.vivacore.village.Builds.voice(sp.server, r.who());
-            if (line != null) sp.sendSystemMessage(r.getDisplayName().copy().append(": ").append(line));
-        }
         if (p instanceof net.minecraft.server.level.ServerPlayer sp) { // знакомому рад, чужому удивляется, ворчун ворчит
             int rep = dev.rezus.vivacore.village.Reputation.get(sp);
             r.feel("grumbler".equals(r.who()) && r.getRandom().nextInt(3) == 0 ? Emotion.ANGRY : rep >= 45 ? Emotion.HAPPY : rep < 20 ? Emotion.SCARED : Emotion.NONE);

@@ -13,9 +13,11 @@ import net.minecraft.util.RandomSource;
  *
  * @param shift    сдвиг распорядка в игровых минутах, чтобы все не шли разом
  * @param personal личные дела с весами и, по желанию, часами
+ * @param orders   чьи это просьбы: id заказов (Р3), у каждого заказа один автор
+ * @param gifts    любимые подарки: id предмета или {@code #тег}
  */
-record ResidentFile(ResidentLook look, int shift, List<Chore> personal) {
-    static final ResidentFile DEFAULT = new ResidentFile(ResidentLook.DEFAULT, 0, List.of());
+record ResidentFile(ResidentLook look, int shift, List<Chore> personal, List<String> orders, List<String> gifts) {
+    static final ResidentFile DEFAULT = new ResidentFile(ResidentLook.DEFAULT, 0, List.of(), List.of(), List.of());
 
     record Chore(Deed deed, int weight, double from, double to) {
         private static final Codec<Deed> DEED = Codec.STRING.comapFlatMap(s -> {
@@ -33,7 +35,9 @@ record ResidentFile(ResidentLook look, int shift, List<Chore> personal) {
     static final Codec<ResidentFile> CODEC = RecordCodecBuilder.create(i -> i.group(
             ResidentLook.CODEC.fieldOf("look").forGetter(ResidentFile::look),
             Codec.intRange(-120, 120).optionalFieldOf("shift", 0).forGetter(ResidentFile::shift),
-            Chore.CODEC.listOf().optionalFieldOf("personal", List.of()).forGetter(ResidentFile::personal)
+            Chore.CODEC.listOf().optionalFieldOf("personal", List.of()).forGetter(ResidentFile::personal),
+            Codec.STRING.listOf().optionalFieldOf("orders", List.of()).forGetter(ResidentFile::orders),
+            Codec.STRING.listOf().optionalFieldOf("gifts", List.of()).forGetter(ResidentFile::gifts)
     ).apply(i, ResidentFile::new));
 
     /** Личное дело: по весам, для одного отрезка всегда одно; last — недавние, их не повторяем. */

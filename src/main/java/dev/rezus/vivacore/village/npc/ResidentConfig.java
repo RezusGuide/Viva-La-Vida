@@ -40,6 +40,11 @@ public final class ResidentConfig {
             .defineInRange("dangerMargin", 1, 0, 3);
     static final ModConfigSpec.ConfigValue<List<? extends String>> KEEP_OUT = B.comment("Табличка с этими словами у двери, калитки или люка — житель туда не ходит (регистр не важен)")
             .defineListAllowEmpty("keepOutWords", List.of("не входить", "не входи", "вход запрещён", "keep out", "no entry", "do not enter"), () -> "", o -> o instanceof String);
+    static final ModConfigSpec.ConfigValue<List<? extends Integer>> FRIEND_HEARTS = B.comment("Дружба с жителем (Р3): сколько очков нужно на 1, 2, 3, 4 и 5 сердец")
+            .defineList("friendHearts", List.of(2, 5, 9, 14, 20), () -> 1, o -> o instanceof Integer i && i >= 0);
+    static final ModConfigSpec.IntValue FRIEND_GIFT = B.comment("Очков дружбы за подарок (раз в день)").defineInRange("friendGift", 1, 0, 100);
+    static final ModConfigSpec.IntValue FRIEND_LOVE = B.comment("Очков дружбы за любимый подарок").defineInRange("friendLove", 2, 0, 100);
+    static final ModConfigSpec.IntValue FRIEND_ORDER = B.comment("Очков дружбы за сданную просьбу этого жителя").defineInRange("friendOrder", 3, 0, 100);
     static final ModConfigSpec.BooleanValue VISITS = B.comment("Жители ходят в гости к игрокам").define("visits", true);
     static final ModConfigSpec.IntValue VISIT_REPUTATION = B.comment("В гости ходят к игрокам с такой репутацией").defineInRange("visitReputation", 30, 0, 100);
     static final ModConfigSpec.IntValue VISIT_FROM = B.comment("С какого часа ходят в гости").defineInRange("visitFrom", 10, 0, 23);

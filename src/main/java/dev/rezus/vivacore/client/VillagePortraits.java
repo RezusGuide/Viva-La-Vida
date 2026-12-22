@@ -34,6 +34,12 @@ final class VillagePortraits {
         return has(id) ? id : SPARE;
     }
 
+    /** Портрет жителя для окна разговора; нет картинки — запасной. */
+    static ResourceLocation resident(String who) {
+        ResourceLocation id = id("resident/" + who);
+        return has(id) ? id : SPARE;
+    }
+
     /** Кто просит: заказы дня — по разным жителям, пока хватает семерых. Пусто — картинок в сборке нет. */
     static Map<String, ResourceLocation> residents(List<String> orders) {
         Map<String, ResourceLocation> faces = new HashMap<>();

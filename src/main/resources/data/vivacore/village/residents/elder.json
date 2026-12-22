@@ -12,5 +12,7 @@
     {"do": "cooking", "weight": 1},
     {"do": "stargazing", "weight": 1, "from": 15, "to": 20},
     {"do": "gardening", "weight": 1}
-  ]
+  ],
+  "orders": ["coal", "bowl", "blanket", "brass", "apples", "machines_many", "gift_telescope", "gift_moon"],
+  "gifts": ["minecraft:candle"]
 }

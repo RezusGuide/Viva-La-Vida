@@ -61,6 +61,8 @@ public final class Builds {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(VivaCore.MOD_ID);
     /** Колышек: два щелчка по земле — два угла участка. Даёт староста. */
     public static final DeferredItem<Item> STAKE = ITEMS.registerSimpleItem("stake", new Item.Properties().stacksTo(16));
+    /** Вещь на память от жителя (Р3, дружба 3 и 5): имя и надпись — компоненты стека, сам предмет один на всех. */
+    public static final DeferredItem<Item> KEEPSAKE = ITEMS.registerSimpleItem("keepsake", new Item.Properties().stacksTo(1));
 
     /** Отказ в участке: причина (для тестов) и что сказать игроку. */
     public record Refusal(String reason, Component text) {}
@@ -81,7 +83,10 @@ public final class Builds {
         });
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> CORNER.remove(e.getEntity().getUUID()));
         Orders.urgent = Builds::urgent;
-        Orders.finished = Builds::finished;
+        Orders.finished = (p, o) -> { // срочные заказы стройки и автор просьбы (Р3)
+            finished(p, o);
+            dev.rezus.vivacore.village.npc.Talks.orderDone(p, o);
+        };
         Works.handler = new Works.Handler() {
             @Override
             public List<Works.Work> pending(MinecraftServer server) {

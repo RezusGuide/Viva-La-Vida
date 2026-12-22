@@ -12,5 +12,7 @@
     {"do": "fishing", "weight": 1},
     {"do": "painting", "weight": 1},
     {"do": "cooking", "weight": 1}
-  ]
+  ],
+  "orders": ["wither_bones", "gift_shelf", "gift_clock", "urgent_shop_3"],
+  "gifts": ["minecraft:spyglass", "minecraft:enchanted_book"]
 }
