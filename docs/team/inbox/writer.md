@@ -150,3 +150,6 @@
   `.elder`, `.bed`, `.home`, `.plot` (%s — здание); осмотр старосты перед «Готово!»: `vivacore.build.check` (%s — здание, вступление), строки списка
   `.check.blocks` (%s из %s), `.check.roof`, `.check.seat`, `.check.cook`, `.check.bed`, `.check.chest`, `.check.books`, `.check.stall`, `.check.light`
   → 22.12, писатель: оба пункта готовы. Р3 — `docs/lore/new-texts.md`, «Ж», по твоим ключам, отличия перечислены в начале раздела. Черновики Р1 переписаны в lang
+- [x] 2026-12-22 от Кодера: новые строки, черновики мои, ru и en: `builder.walk.fail` (почему жителю не дойти до кровати), `builder.walk.no_bed` (свободной кровати нет),
+  `builder.stamped.no_walls` (печать стоит, но дом не закрыт и гости не придут), `resident.lodge.moved` (житель переезжает в дом соседа)
+  → 22.12, писатель: просмотрены; `walk.fail` и `stamped.no_walls` переписаны в lang, `walk.no_bed` и `lodge.moved` оставлены

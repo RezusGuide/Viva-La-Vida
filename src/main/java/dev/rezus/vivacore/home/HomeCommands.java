@@ -5,6 +5,8 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.rezus.vivacore.VivaConfig;
+import dev.rezus.vivacore.village.npc.PlayerHomes;
+import dev.rezus.vivacore.village.npc.Population;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -95,6 +97,7 @@ public final class HomeCommands {
 
         switch (outcome.result()) {
             case OK -> {
+                walls(src, outcome.home());
                 Component names = Component.literal(joinNames(src.getServer(), data, ids));
                 src.sendSuccess(() -> Component.translatable("vivacore.home.approved", names, formatPos(pos)), true);
                 return 1;
@@ -128,6 +131,12 @@ public final class HomeCommands {
             return null;
         }
         return GlobalPos.of(src.getLevel().dimension(), BlockPos.containing(src.getPosition()));
+    }
+
+    /** Одобренному дому — стены, чтобы туда ходили гости; маршруты жителей — заново. */
+    private static void walls(CommandSourceStack src, HomeData.Home home) {
+        PlayerHomes.attach(src.getServer().overworld(), home);
+        Population.rebuilt(src.getServer().overworld());
     }
 
     // ---------------------------------------------------------------- добавить
@@ -183,6 +192,7 @@ public final class HomeCommands {
             src.sendFailure(Component.translatable("vivacore.home.error.not_housed", player.getName()));
             return 0;
         }
+        data.homeOf(player.getId()).ifPresent(h -> walls(src, h));
         GlobalPos finalPos = pos;
         src.sendSuccess(() -> Component.translatable("vivacore.home.pos_set", player.getName(), formatPos(finalPos)), true);
         return 1;
@@ -200,6 +210,7 @@ public final class HomeCommands {
             src.sendFailure(Component.translatable("vivacore.home.error.not_housed", profile.getName()));
             return 0;
         }
+        Population.rebuilt(src.getServer().overworld());
         src.sendSuccess(() -> Component.translatable("vivacore.home.removed", profile.getName()), true);
         return 1;
     }

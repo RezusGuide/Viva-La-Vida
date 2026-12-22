@@ -41,7 +41,7 @@ public final class BuildGameTests {
     private static final BlockPos A = new BlockPos(1, 1, 1), C = new BlockPos(7, 1, 7), OLD = new BlockPos(3, 2, 3), HOUSE = new BlockPos(11, 1, 11);
 
     /** Своя деревня, стадия 2, пустая разметка и ни одной стройки; потом всё как было. */
-    private static void with(GameTestHelper h, Runnable body) {
+    static void with(GameTestHelper h, Runnable body) {
         MinecraftServer server = h.getLevel().getServer();
         HolderLookup.Provider reg = server.registryAccess();
         VillageData v = VillageData.get(server);
@@ -94,13 +94,21 @@ public final class BuildGameTests {
         h.succeed();
     }
 
-    private static Plot start(GameTestHelper h) {
+    static Plot start(GameTestHelper h) {
         String why = why(h, A, C);
         h.assertTrue(why == null, "стройка не началась: " + why);
         return Builds.active(h.getLevel().getServer());
     }
 
     /** Причина отказа участку a…c под таверну; null — стройка началась. */
+    /** Крыша и стены, которых хватает старосте. */
+    static void walls(GameTestHelper h) {
+        for (int x = 1; x <= 7; x++) for (int z = 1; z <= 7; z++) {
+            h.setBlock(x, 6, z, Blocks.SPRUCE_PLANKS); // крыша
+            if (x == 1 || x == 7 || z == 1 || z == 7) for (int y = 4; y <= 5; y++) h.setBlock(x, y, z, Blocks.SPRUCE_LOG); // стены под ней
+        }
+    }
+
     private static String why(GameTestHelper h, BlockPos a, BlockPos c) {
         Builds.Refusal r = Builds.start(h.getLevel(), null, Builds.building("tavern"), h.absolutePos(a), h.absolutePos(c));
         return r == null ? null : r.reason();
@@ -315,10 +323,7 @@ public final class BuildGameTests {
             List<String> keys = empty.stream().map(c -> c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t ? t.getKey() : "?").toList();
             h.assertTrue(keys.equals(List.of("vivacore.build.check.blocks", "vivacore.build.check.roof", "vivacore.build.check.seat", "vivacore.build.check.cook")),
                     "на пустом участке: " + keys);
-            for (int x = 1; x <= 7; x++) for (int z = 1; z <= 7; z++) {
-                h.setBlock(x, 6, z, Blocks.SPRUCE_PLANKS); // крыша
-                if (x == 1 || x == 7 || z == 1 || z == 7) for (int y = 4; y <= 5; y++) h.setBlock(x, y, z, Blocks.SPRUCE_LOG); // стены под ней
-            }
+            walls(h);
             h.assertTrue(Builds.missing(h.getLevel(), plot).size() == 2, "крыша и стены есть, нет скамьи и огня: " + Builds.missing(h.getLevel(), plot).size());
             h.setBlock(6, 1, 6, Blocks.CAMPFIRE);
             h.setBlock(5, 1, 6, Blocks.OAK_STAIRS);

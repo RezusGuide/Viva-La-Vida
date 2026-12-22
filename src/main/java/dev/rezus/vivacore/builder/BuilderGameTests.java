@@ -35,14 +35,14 @@ public final class BuilderGameTests {
 
     private BuilderGameTests() {}
 
-    static ServerPlayer player(GameTestHelper h) {
+    public static ServerPlayer player(GameTestHelper h) {
         ServerPlayer p = TestPlayers.player(h, new BlockPos(1, 1, 1));
         p.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
         return p;
     }
 
     /** Свои ники строителя на время теста. */
-    static void nicks(List<String> list, Runnable body) {
+    public static void nicks(List<String> list, Runnable body) {
         var before = VivaConfig.BUILDER_NICKS.get();
         VivaConfig.BUILDER_NICKS.set(list);
         try {
@@ -52,7 +52,7 @@ public final class BuilderGameTests {
         }
     }
 
-    static String nick(ServerPlayer p) {
+    public static String nick(ServerPlayer p) {
         return p.getGameProfile().getName();
     }
 

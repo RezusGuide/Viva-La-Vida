@@ -52,6 +52,7 @@ public final class VillageLifeGameTests {
         private final VillageData was;
         private final ResidentData wasResidents;
         private final ReputationData wasMarks;
+        private final dev.rezus.vivacore.home.HomeData wasHomes;
         private final long time;
         private boolean closed;
         private ServerPlayer guest;
@@ -63,10 +64,12 @@ public final class VillageLifeGameTests {
             was = VillageData.get(level.getServer());
             wasResidents = ResidentData.get(level.getServer());
             wasMarks = ReputationData.get(level.getServer());
+            wasHomes = dev.rezus.vivacore.home.HomeData.get(level.getServer());
             time = level.getDayTime();
             chunks(true);
             // мобы прежних тестов подняли бы тревогу
             for (Entity e : level.getEntities((Entity) null, new AABB(h.absolutePos(BlockPos.ZERO)).inflate(150), x -> x instanceof Enemy)) e.discard();
+            sweep();
             // два слоя камня: гравий дорожек сверху не осыплется, даже если тест стоит на склоне или над пустотой
             // площадка шире шаблона: тесты прошлых пачек на тех же местах оставляют свои дома — убрать
             for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) for (int y = -1; y <= 5; y++) h.setBlock(x, y, z, y <= 0 ? Blocks.STONE : Blocks.AIR);
@@ -74,10 +77,26 @@ public final class VillageLifeGameTests {
             level.getDataStorage().set(VillageData.ID, new VillageData());
             level.getDataStorage().set(ResidentData.ID, new ResidentData());
             level.getDataStorage().set(ReputationData.ID, new ReputationData());
+            level.getDataStorage().set(dev.rezus.vivacore.home.HomeData.ID, new dev.rezus.vivacore.home.HomeData());
             Population.reset();
             level.setDayTime(dayTime);
             BlockPos at = h.absolutePos(new BlockPos(8, 1, 8));
             run("viva admin village set " + text(at));
+        }
+
+        /** Постройки прежних тестов вокруг: их кровати, прилавки и крыши жители принимают за свои (от этого тесты падали через раз). */
+        private void sweep() {
+            int r = ResidentConfig.get(ResidentConfig.RADIUS) + 8;
+            BlockPos o = h.absolutePos(new BlockPos(8, 1, 8));
+            BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+            for (int cx = o.getX() - r >> 4; cx <= o.getX() + r >> 4; cx++) for (int cz = o.getZ() - r >> 4; cz <= o.getZ() + r >> 4; cz++) {
+                var chunk = level.getChunk(cx, cz);
+                int top = Math.min(o.getY() + 40, chunk.getHighestFilledSectionIndex() < 0 ? o.getY() - 1
+                        : level.getSectionYFromSectionIndex(chunk.getHighestFilledSectionIndex()) * 16 + 15);
+                for (int y = top; y >= o.getY(); y--) for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
+                    if (!chunk.getBlockState(m.set(cx * 16 + x, y, cz * 16 + z)).isAir()) level.setBlock(m, Blocks.AIR.defaultBlockState(), 2 | 16 | 32);
+                }
+            }
         }
 
         void bed(int x) {
@@ -124,6 +143,7 @@ public final class VillageLifeGameTests {
             level.getDataStorage().set(VillageData.ID, was);
             level.getDataStorage().set(ResidentData.ID, wasResidents);
             level.getDataStorage().set(ReputationData.ID, wasMarks);
+            level.getDataStorage().set(dev.rezus.vivacore.home.HomeData.ID, wasHomes);
             Population.reset();
             Life.visitSeconds = 0;
             level.setDayTime(time);

@@ -1,5 +1,6 @@
 package dev.rezus.vivacore.village.npc;
 
+import dev.rezus.vivacore.home.HomeData;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -10,13 +11,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.LongArrayTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 
 /** Кто из жителей живёт в мире: сущность, кровать и до какого времени он дома. Двойников не бывает: чужой uuid мир не пустит. */
 final class ResidentData extends SavedData {
     static final String ID = "vivacore_residents";
-    /** Ключ домов игроков среди жителей: у жителя такого id не бывает. */
+    /** Дома игроков лежали здесь до Р2 (теперь — {@link HomeData}): у жителя такого id не бывает. */
     private static final String HOMES = "@homes", AVOID = "@avoid";
     private static final SavedData.Factory<ResidentData> FACTORY = new SavedData.Factory<>(ResidentData::new, ResidentData::load, null);
 
@@ -27,36 +29,39 @@ final class ResidentData extends SavedData {
         BlockPos bed;
         /** Время мира, до которого он сидит дома (сильно досталось); 0 — не сидит. */
         long home;
-        /** Р7: живёт в доме этого игрока (кровать — там); null — в деревне. */
+        /** Р7: живёт в этом доме ({@link HomeData.Home#id}, кровать — там); 0 — в деревне. */
+        int lodge;
+        /** То же из записей до Р2: у какого игрока. */
         @Nullable
-        UUID lodge;
+        private UUID host;
     }
 
     /** Р7: здесь житель попал в механизм — сюда больше не ходят. */
     final LongOpenHashSet avoid = new LongOpenHashSet();
 
     final Map<String, Entry> all = new TreeMap<>();
-    /** Дома игроков (часть 3.3): чей — дом. */
-    final Map<UUID, PlayerHomes.Home> homes = new LinkedHashMap<>();
-    @Nullable
-    private LongOpenHashSet homeCells;
-
-    /** Все клетки всех домов игроков: маршруты и места их обходят. */
-    LongOpenHashSet homeCells() {
-        if (homeCells == null) {
-            homeCells = new LongOpenHashSet();
-            homes.values().forEach(h -> homeCells.addAll(h.cells));
-        }
-        return homeCells;
-    }
-
-    void homesChanged() {
-        homeCells = null;
-        setDirty();
-    }
+    /** Отметки домов, записанные до Р2: чей — дом. Переезжают в {@link HomeData} при первом обращении. */
+    private final Map<UUID, PlayerHomes.Home> old = new LinkedHashMap<>();
+    private boolean moved = true;
 
     static ResidentData get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, ID);
+        ResidentData d = server.overworld().getDataStorage().computeIfAbsent(FACTORY, ID);
+        if (!d.moved) d.move(HomeData.get(server));
+        return d;
+    }
+
+    /** Старые отметки — в общую запись; жилец остаётся в том же доме. */
+    void move(HomeData homes) {
+        moved = true;
+        Map<UUID, Integer> ids = new LinkedHashMap<>();
+        old.forEach((owner, walls) -> ids.put(owner, homes.adopt(owner, walls)));
+        for (Entry e : all.values()) {
+            if (e.host != null) e.lodge = ids.getOrDefault(e.host, 0);
+            e.host = null;
+        }
+        dev.rezus.vivacore.VivaCore.LOGGER.info("Viva Core: отметок домов перенесено в общую запись: {}", old.size());
+        old.clear();
+        setDirty();
     }
 
     Entry entry(String who) {
@@ -70,19 +75,15 @@ final class ResidentData extends SavedData {
             if (e.uuid != null) t.putUUID("uuid", e.uuid);
             if (e.bed != null) t.putLong("bed", e.bed.asLong());
             t.putLong("home", e.home);
-            if (e.lodge != null) t.putUUID("lodge", e.lodge);
+            if (e.host != null) t.putUUID("lodge", e.host);
+            else if (e.lodge != 0) t.putInt("lodge", e.lodge);
             tag.put(who, t);
         });
-        CompoundTag hs = new CompoundTag();
-        homes.forEach((owner, h) -> {
-            CompoundTag t = new CompoundTag();
-            t.putLong("door", h.door.asLong());
-            t.putLong("outside", h.outside.asLong());
-            t.put("cells", new LongArrayTag(h.cells.toLongArray()));
-            t.putLong("visit", h.visitDay);
-            hs.put(owner.toString(), t);
-        });
-        tag.put(HOMES, hs);
+        if (!old.isEmpty()) {
+            CompoundTag hs = new CompoundTag();
+            old.forEach((owner, h) -> hs.put(owner.toString(), h.save()));
+            tag.put(HOMES, hs);
+        }
         if (!avoid.isEmpty()) tag.put(AVOID, new LongArrayTag(avoid.toLongArray()));
         return tag;
     }
@@ -91,13 +92,8 @@ final class ResidentData extends SavedData {
         ResidentData d = new ResidentData();
         d.avoid.addAll(it.unimi.dsi.fastutil.longs.LongArrayList.wrap(tag.getLongArray(AVOID)));
         CompoundTag hs = tag.getCompound(HOMES);
-        for (String owner : hs.getAllKeys()) {
-            CompoundTag t = hs.getCompound(owner);
-            PlayerHomes.Home h = new PlayerHomes.Home(UUID.fromString(owner), BlockPos.of(t.getLong("door")), BlockPos.of(t.getLong("outside")),
-                    new LongOpenHashSet(t.getLongArray("cells")));
-            h.visitDay = t.getLong("visit");
-            d.homes.put(h.owner, h);
-        }
+        for (String owner : hs.getAllKeys()) d.old.put(UUID.fromString(owner), PlayerHomes.Home.load(hs.getCompound(owner)));
+        d.moved = d.old.isEmpty();
         for (String who : tag.getAllKeys()) {
             if (who.equals(HOMES) || who.equals(AVOID)) continue;
             CompoundTag t = tag.getCompound(who);
@@ -105,7 +101,11 @@ final class ResidentData extends SavedData {
             if (t.hasUUID("uuid")) e.uuid = t.getUUID("uuid");
             if (t.contains("bed")) e.bed = BlockPos.of(t.getLong("bed"));
             e.home = t.getLong("home");
-            if (t.hasUUID("lodge")) e.lodge = t.getUUID("lodge");
+            if (t.contains("lodge", Tag.TAG_INT)) e.lodge = t.getInt("lodge");
+            else if (t.hasUUID("lodge")) {
+                e.host = t.getUUID("lodge");
+                d.moved = false;
+            }
         }
         return d;
     }

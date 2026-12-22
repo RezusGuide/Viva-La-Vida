@@ -92,7 +92,7 @@ public final class VillageLodgeGameTests {
             h.setBlock(GATE.above(), Blocks.AIR);
             PlayerHomes.Result marked = PlayerHomes.mark(p, h.absolutePos(GATE));
             h.assertTrue(marked.key().equals("marked"), "калитка — не вход: " + marked);
-            PlayerHomes.Home home = ResidentData.get(t.level.getServer()).homes.get(p.getUUID());
+            PlayerHomes.Home home = PlayerHomes.homes(t.level.getServer()).marked(p.getUUID()).walls();
             h.assertTrue(home.inside(h.absolutePos(new BlockPos(12, 1, 14))) && home.inside(h.absolutePos(UPSTAIRS)), "мастерская за дверью и второй этаж — не дом");
             Resident r = t.first();
             who[0] = r.who();
@@ -362,7 +362,7 @@ public final class VillageLodgeGameTests {
     }
 
     private static PlayerHomes.Home lodge(Town t) {
-        return ResidentData.get(t.level.getServer()).homes.values().iterator().next();
+        return PlayerHomes.homes(t.level.getServer()).walled().getFirst().walls();
     }
 
     private static Resident r(Town t, String who) {

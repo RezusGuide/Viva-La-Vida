@@ -70,6 +70,18 @@ public final class PapersData extends SavedData {
         for (String n : nicks) seen.put(UUID.nameUUIDFromBytes(n.getBytes()), System.currentTimeMillis());
     }
 
+    /** Сколько заявок ждёт строителя. */
+    public int open() {
+        return requests.size();
+    }
+
+    /** Бумага с печатью на эту стройку; null — нет. */
+    @Nullable
+    public Paper paper(String target) {
+        for (Entry e : papers) if (e.paper().kind() == Paper.Kind.BUILDING && e.paper().stamped() && e.target().equals(target)) return e.paper();
+        return null;
+    }
+
     @Nullable
     Request request(int id) {
         for (Request r : requests) if (r.id() == id) return r;

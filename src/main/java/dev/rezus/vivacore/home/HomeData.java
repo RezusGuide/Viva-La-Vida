@@ -1,5 +1,7 @@
 package dev.rezus.vivacore.home;
 
+import dev.rezus.vivacore.village.npc.PlayerHomes;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -12,6 +14,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -23,10 +26,13 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 
 /**
- * Одобренные дома игроков (испытание «Приятный дом», заметка «03 Этап 1 — Земля»).
- * Хранится в overworld, игроки — по UUID, переживает перезапуск сервера.
+ * Дома игроков — одна запись и для печати, и для жителей деревни (Р2, шаг 5). Хранится в overworld, игроки — по UUID.
  * <p>
- * Правила: в доме от 1 до maxMembers игроков (конфиг home.maxMembers); игрок — только в одном доме.
+ * Дом одобрен (печать строителя или команда) — он идёт в стадию 3, к нему идут рейд и босс. У дома есть стены ({@link Home#walls}) — в него
+ * ходят гости и подселяются жители. Стены одобренного дома находятся сами, неодобренный дом игрок отмечает у двери.
+ * <p>
+ * Правила: в одобренном доме от 1 до maxMembers игроков (конфиг home.maxMembers); у игрока один одобренный дом и, пока он переезжает, ещё
+ * один отмеченный. Дом без игроков — построен для соседа.
  */
 public final class HomeData extends SavedData {
     public static final String ID = "vivacore_homes";
@@ -39,6 +45,8 @@ public final class HomeData extends SavedData {
     /** Последние известные ники игроков: для списка и для оффлайн-игроков. */
     private final Map<UUID, String> knownNames = new LinkedHashMap<>();
     private int nextId = 1;
+    @Nullable
+    private LongOpenHashSet cells;
 
     public static HomeData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, ID);
@@ -77,10 +85,177 @@ public final class HomeData extends SavedData {
                 return new ApproveOutcome(Result.ALREADY_HOUSED, member, null);
             }
         }
-        Home home = new Home(nextId++, new ArrayList<>(members), pos);
-        homes.put(home.id(), home);
+        return new ApproveOutcome(Result.OK, null, stamp(members, pos, null));
+    }
+
+    /**
+     * Дом одобрен: эти игроки живут здесь. Тот же дом (стены те же) остаётся той же записью — и с жильцами из деревни; сосед, у которого своя
+     * печать на этот дом, остаётся. Прежние дома этих игроков больше не их.
+     *
+     * @param walls стены, если нашлись; нет — их поищут позже ({@link PlayerHomes#refresh})
+     */
+    public Home stamp(List<UUID> members, @Nullable GlobalPos pos, @Nullable PlayerHomes.Home walls) {
+        Home at = walls == null ? around(pos) : overlapping(walls);
+        for (UUID who : members) {
+            for (Home h : List.copyOf(homes.values())) if (h != at && h.members.remove(who) && h.members.isEmpty()) homes.remove(h.id);
+        }
+        if (at == null) {
+            at = new Home(nextId++, new ArrayList<>(), pos);
+            homes.put(at.id, at);
+        } else if (!at.approved) {
+            at.members.clear(); // кто здесь живёт, решил строитель
+        }
+        for (UUID who : members) if (!at.members.contains(who)) at.members.add(who);
+        at.approved = true;
+        at.closed = false;
+        if (pos != null) at.pos = pos;
+        if (walls != null) at.walls(walls);
+        touch();
+        return at;
+    }
+
+    // ---------------------------------------------------------------- стены
+
+    /** Дом, чьи стены пересекаются с этими; одобренный — первым. null — место свободно. */
+    @Nullable
+    public Home overlapping(PlayerHomes.Home walls) {
+        Home found = null;
+        for (Home h : homes.values()) {
+            if (h.walls == null || found != null && !h.approved || !h.walls.overlaps(walls)) continue;
+            if (h.approved) return h;
+            found = h;
+        }
+        return found;
+    }
+
+    /** Дом, внутри которого это место или у чьей стены оно. */
+    @Nullable
+    public Home around(@Nullable GlobalPos pos) {
+        if (pos == null || pos.dimension() != net.minecraft.world.level.Level.OVERWORLD) return null;
+        for (Home h : homes.values()) if (h.walls != null && h.walls.near(pos.pos(), 2)) return h;
+        return null;
+    }
+
+    /** Дом с такой записью; null — его нет. */
+    @Nullable
+    public Home byId(int id) {
+        return homes.get(id);
+    }
+
+    /** Все дома со стенами: сюда ходят гости, здесь живут подселённые. */
+    public List<Home> walled() {
+        return homes.values().stream().filter(h -> h.walls != null).toList();
+    }
+
+    /** Все дома, одобренные и нет. */
+    public Collection<Home> all() {
+        return Collections.unmodifiableCollection(homes.values());
+    }
+
+    /** Все клетки внутри всех домов: чужие маршруты и места жителей их обходят. */
+    public LongOpenHashSet cells() {
+        if (cells == null) {
+            cells = new LongOpenHashSet();
+            for (Home h : homes.values()) if (h.walls != null) cells.addAll(h.walls.cells());
+        }
+        return cells;
+    }
+
+    /** Стены или жильцы сменились. */
+    public void touch() {
+        cells = null;
         setDirty();
-        return new ApproveOutcome(Result.OK, null, home);
+    }
+
+    /** Дом, который игрок отметил сам и у которого печати нет. */
+    @Nullable
+    public Home marked(UUID player) {
+        for (Home h : homes.values()) if (!h.approved && h.members.contains(player)) return h;
+        return null;
+    }
+
+    /** Игрок отметил свой дом у двери: свой прежний, свой одобренный без стен рядом или новый. */
+    public Home mark(UUID player, PlayerHomes.Home walls) {
+        Home at = overlapping(walls);
+        if (at == null || !at.members.contains(player)) at = null;
+        Home stamped = homeOf(player).orElse(null);
+        if (at == null && stamped != null && stamped.walls == null && (stamped.pos == null
+                || stamped.pos.dimension() == net.minecraft.world.level.Level.OVERWORLD && walls.near(stamped.pos.pos(), 24))) at = stamped;
+        if (at == null) at = marked(player);
+        if (at == null) {
+            at = new Home(nextId++, new ArrayList<>(List.of(player)), null);
+            at.approved = false;
+            homes.put(at.id, at);
+        }
+        at.closed = false;
+        at.walls(walls);
+        touch();
+        return at;
+    }
+
+    /** Больше не звать в этот дом гостей: отмеченный забыть, у одобренного убрать стены. false — нечего. */
+    public boolean unmark(UUID player) {
+        Home h = marked(player);
+        if (h != null) {
+            h.members.remove(player);
+            if (h.members.isEmpty()) homes.remove(h.id);
+        } else {
+            h = homeOf(player).orElse(null);
+            if (h == null || h.walls == null) return false;
+            h.walls = null;
+            h.closed = true;
+        }
+        touch();
+        return true;
+    }
+
+    /** У одобренного дома нашлись стены. Там уже отмечен дом тех же игроков или одобрен другой жилец — это один дом. false — место чужое. */
+    public boolean attach(Home home, PlayerHomes.Home walls) {
+        Home there = overlapping(walls);
+        if (there == null || there == home) {
+            home.walls(walls);
+        } else if (there.approved || home.members.containsAll(there.members)) {
+            for (UUID who : home.members) if (!there.members.contains(who)) there.members.add(who);
+            if (!there.approved) there.pos = home.pos;
+            there.approved = true;
+            homes.remove(home.id);
+        } else {
+            return false;
+        }
+        touch();
+        return true;
+    }
+
+    /** Дом для соседа: стены есть, игроков нет. */
+    public Home house(PlayerHomes.Home walls) {
+        Home at = overlapping(walls);
+        if (at == null) {
+            at = new Home(nextId++, new ArrayList<>(), null);
+            at.approved = false;
+            at.walls(walls);
+            homes.put(at.id, at);
+            touch();
+        }
+        return at;
+    }
+
+    /** Отметка из записей жителей до Р2: отдельный дом игрока или стены его одобренного дома. @return id дома */
+    public int adopt(UUID owner, PlayerHomes.Home walls) {
+        Home there = overlapping(walls);
+        if (there != null) return there.id; // уже перенесён
+        Home stamped = homeOf(owner).orElse(null);
+        if (stamped != null && stamped.walls == null && stamped.pos != null && stamped.pos.dimension() == net.minecraft.world.level.Level.OVERWORLD
+                && walls.near(stamped.pos.pos(), 6)) {
+            stamped.walls(walls);
+            touch();
+            return stamped.id;
+        }
+        Home h = new Home(nextId++, new ArrayList<>(List.of(owner)), null);
+        h.approved = false;
+        h.walls(walls);
+        homes.put(h.id, h);
+        touch();
+        return h.id;
     }
 
     /**
@@ -105,7 +280,7 @@ public final class HomeData extends SavedData {
             return Result.FULL;
         }
         home.members.add(player);
-        setDirty();
+        touch();
         return Result.OK;
     }
 
@@ -115,8 +290,13 @@ public final class HomeData extends SavedData {
         if (found.isEmpty()) {
             return false;
         }
-        found.get().pos = pos;
-        setDirty();
+        Home home = found.get();
+        home.pos = pos;
+        if (home.walls != null && pos != null && !home.walls.near(pos.pos(), 24)) { // дом теперь в другом месте
+            home.walls = null;
+            home.rooms.clear();
+        }
+        touch();
         return true;
     }
 
@@ -131,21 +311,23 @@ public final class HomeData extends SavedData {
         if (home.members.isEmpty()) {
             homes.remove(home.id());
         }
-        setDirty();
+        touch();
         return true;
     }
 
+    /** Одобренный дом игрока. */
     public Optional<Home> homeOf(UUID player) {
         for (Home home : homes.values()) {
-            if (home.members.contains(player)) {
+            if (home.approved && home.members.contains(player)) {
                 return Optional.of(home);
             }
         }
         return Optional.empty();
     }
 
+    /** Одобренные дома. */
     public Collection<Home> homes() {
-        return Collections.unmodifiableCollection(homes.values());
+        return homes.values().stream().filter(h -> h.approved).toList();
     }
 
     public void rememberName(UUID player, String name) {
@@ -177,6 +359,10 @@ public final class HomeData extends SavedData {
                 GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, home.pos())
                         .ifSuccess(posTag -> homeTag.put("pos", posTag));
             }
+            if (!home.approved) homeTag.putBoolean("marked", true); // записи до Р2 — все одобренные
+            if (home.closed) homeTag.putBoolean("closed", true);
+            if (home.walls != null) homeTag.put("walls", home.walls.save());
+            if (!home.rooms.isEmpty()) homeTag.putLongArray("rooms", home.rooms.stream().mapToLong(BlockPos::asLong).toArray());
             homeList.add(homeTag);
         }
         tag.put("homes", homeList);
@@ -206,6 +392,10 @@ public final class HomeData extends SavedData {
                 pos = GlobalPos.CODEC.parse(NbtOps.INSTANCE, homeTag.get("pos")).result().orElse(null);
             }
             Home home = new Home(homeTag.getInt("id"), members, pos);
+            home.approved = !homeTag.getBoolean("marked");
+            home.closed = homeTag.getBoolean("closed");
+            if (homeTag.contains("walls")) home.walls(PlayerHomes.Home.load(homeTag.getCompound("walls")));
+            for (long room : homeTag.getLongArray("rooms")) home.rooms.add(BlockPos.of(room));
             data.homes.put(home.id(), home);
             data.nextId = Math.max(data.nextId, home.id() + 1);
         }
@@ -230,6 +420,13 @@ public final class HomeData extends SavedData {
         private final List<UUID> members;
         @Nullable
         private GlobalPos pos;
+        private boolean approved = true;
+        /** Хозяин попросил гостей не звать: стены сами не ищем. */
+        private boolean closed;
+        @Nullable
+        private PlayerHomes.Home walls;
+        /** Кровати, на которые строитель поставил печать «для соседа»: ещё никем не заняты. */
+        private final List<BlockPos> rooms = new ArrayList<>();
 
         Home(int id, List<UUID> members, @Nullable GlobalPos pos) {
             this.id = id;
@@ -245,6 +442,32 @@ public final class HomeData extends SavedData {
             return Collections.unmodifiableList(members);
         }
 
+        /** Есть печать или одобрение командой; нет — игрок отметил дом сам или дом построен для соседа. */
+        public boolean approved() {
+            return approved;
+        }
+
+        public boolean closed() {
+            return closed;
+        }
+
+        /** Дверь и клетки внутри; null — ещё не нашлись (дом не закрыт) или гостей не звать. */
+        @Nullable
+        public PlayerHomes.Home walls() {
+            return walls;
+        }
+
+        private void walls(PlayerHomes.Home w) {
+            if (walls != null && w != walls) w.visited(walls);
+            w.home = this;
+            walls = w;
+        }
+
+        /** Свободные кровати для соседа; после правки — {@link HomeData#touch}. */
+        public List<BlockPos> rooms() {
+            return rooms;
+        }
+
         /** Место дома (позиция одобрившего игрока или из «/viva admin home setpos»); null — не задано. Для набегов. */
         @Nullable
         public GlobalPos pos() {
@@ -253,7 +476,8 @@ public final class HomeData extends SavedData {
 
         @Override
         public boolean equals(Object o) {
-            return o instanceof Home h && id == h.id && members.equals(h.members) && Objects.equals(pos, h.pos);
+            return o instanceof Home h && id == h.id && members.equals(h.members) && Objects.equals(pos, h.pos) && approved == h.approved
+                    && closed == h.closed && rooms.equals(h.rooms) && Objects.equals(walls, h.walls);
         }
 
         @Override
