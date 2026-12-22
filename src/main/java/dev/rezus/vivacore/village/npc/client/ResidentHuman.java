@@ -2,6 +2,7 @@ package dev.rezus.vivacore.village.npc.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.rezus.vivacore.VivaCore;
+import dev.rezus.vivacore.village.npc.Emotion;
 import dev.rezus.vivacore.village.npc.Resident;
 import java.util.HashMap;
 import java.util.Map;
@@ -23,7 +24,9 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Житель не кот (Р5): люди и демоны — тело игрока со своим скином {@code textures/entity/resident/<имя>.png}. Демону — рога и хвост; их
- * текстура — в свободных клетках того же скина: рога (0,0) и (24,0), хвост (56,16)–(64,27). Мод кота таких не берёт (у них {@code coat} —
+ * текстура — в свободных клетках того же скина: рога (0,0) и (24,0), хвост (56,16)–(64,27). Глаза живые, не нарисованные: белок (цвет с
+ * (56,0)–(60,1)), радужка (с (60,0)–(62,1)) смотрит на игрока рядом или по сторонам, веко (цвет кожи с (56,1)–(60,2); плоская деталь видна с обеих сторон, поэтому каждый образец — двойной) моргает, прикрыто у уставшего,
+ * сердитого, закрыто у спящего. Строка глаз на лице — {@code look.eyes}. Мод кота таких не берёт (у них {@code coat} —
  * {@code skin:<имя>}), их рисует этот отрисовщик.
  */
 final class ResidentHuman extends HumanoidMobRenderer<Resident, ResidentHuman.Model> {
@@ -68,6 +71,12 @@ final class ResidentHuman extends HumanoidMobRenderer<Resident, ResidentHuman.Mo
                     PartPose.offsetAndRotation(2.6f * s, -7.6f, -1.5f, -0.35f, 0, 0.45f * s));
             horn.addOrReplaceChild("tip", CubeListBuilder.create().texOffs(0, 0).addBox(-0.5f, -2.5f, -0.5f, 1, 3, 1), PartPose.offsetAndRotation(0, -1.6f, 0, -0.55f, 0, 0));
         }
+        for (int s : new int[]{-1, 1}) { // живые глаза: белок, радужка, веко — плоские, чуть впереди лица; место ставит setupAnim
+            String side = s < 0 ? "right" : "left";
+            head.addOrReplaceChild(side + "_white", CubeListBuilder.create().texOffs(56, 0).addBox(0, 0, 0, 2, 1, 0), PartPose.ZERO);
+            head.addOrReplaceChild(side + "_iris", CubeListBuilder.create().texOffs(60, 0).addBox(0, 0, 0, 1, 1, 0), PartPose.ZERO);
+            head.addOrReplaceChild(side + "_lid", CubeListBuilder.create().texOffs(56, 1).addBox(0, 0, 0, 2, 1, 0), PartPose.ZERO);
+        }
         PartDefinition p = mesh.getRoot().getChild("body");
         for (int i = 0; i < 3; i++) { // хвост: два звена и кисточка-наконечник
             boolean tip = i == 2;
@@ -79,12 +88,15 @@ final class ResidentHuman extends HumanoidMobRenderer<Resident, ResidentHuman.Mo
 
     /** Тело игрока: сидит — ноги вперёд, присел — как игрок; у демона рога и хвост, хвост покачивается. */
     static final class Model extends PlayerModel<Resident> {
-        private final ModelPart[] horns, tail = new ModelPart[3];
+        private final ModelPart[] horns, tail = new ModelPart[3], whites, irises, lids;
         boolean demon;
 
         Model(ModelPart root, boolean slim) {
             super(root, slim);
             horns = new ModelPart[]{head.getChild("right_horn"), head.getChild("left_horn")};
+            whites = new ModelPart[]{head.getChild("right_white"), head.getChild("left_white")};
+            irises = new ModelPart[]{head.getChild("right_iris"), head.getChild("left_iris")};
+            lids = new ModelPart[]{head.getChild("right_lid"), head.getChild("left_lid")};
             ModelPart p = body;
             for (int i = 0; i < 3; i++) tail[i] = p = p.getChild("tail" + i);
         }
@@ -95,12 +107,48 @@ final class ResidentHuman extends HumanoidMobRenderer<Resident, ResidentHuman.Mo
             crouching = r.hasPose(net.minecraft.world.entity.Pose.CROUCHING);
             super.setupAnim(r, walk, speed, age, yaw, pitch);
             for (ModelPart h : horns) h.visible = demon;
+            eyes(r, age);
             tail[0].visible = demon;
             float t = age + r.getId() * 17;
             for (int i = 0; i < 3; i++) {
                 tail[i].xRot = (i == 0 ? -0.9f : 0.45f) + Mth.sin(t * 0.05f - i * 0.6f) * 0.06f - speed * 0.1f;
                 tail[i].yRot = Mth.sin(t * 0.08f - i * 0.8f) * (0.12f + 0.08f * i);
             }
+        }
+
+        /**
+         * Глаза: столбцы 1–2 и 5–6 строки {@code look.eyes}. Радужка — на ту сторону, где игрок (если он рядом и не прямо перед лицом), иначе
+         * раз в пару секунд переводит взгляд. Веко: моргает раз в четыре-пять секунд; устал — наполовину; сердит — наполовину и наискось;
+         * спит или отдыхает — закрыто; боится — не моргает.
+         */
+        private void eyes(Resident r, float age) {
+            int row = r.look().eyes();
+            Emotion feel = r.emotion();
+            boolean sleeping = r.hasPose(net.minecraft.world.entity.Pose.SLEEPING) || feel == Emotion.REST;
+            boolean blink = feel != Emotion.SCARED && (int) (age + r.getId() * 37) % 93 < 3;
+            float lid = sleeping || blink ? 1 : feel == Emotion.TIRED ? 0.55f : feel == Emotion.ANGRY ? 0.45f : 0;
+            int look = gaze(r, age);
+            for (int i = 0; i < 2; i++) {
+                float x = i == 0 ? -3 : 1; // правый глаз (слева для смотрящего) и левый
+                whites[i].setPos(x, -8 + row, -4.02f);
+                irises[i].setPos(x + look, -8 + row, -4.04f);
+                lids[i].setPos(x, -8 + row, -4.06f);
+                lids[i].visible = lid > 0;
+                lids[i].yScale = Math.max(0.01f, lid);
+                irises[i].visible = whites[i].visible = !sleeping;
+            }
+        }
+
+        /** 0 или 1: в какой половине белка радужка. */
+        private static int gaze(Resident r, float age) {
+            var me = net.minecraft.client.Minecraft.getInstance().player;
+            if (me != null && me.distanceToSqr(r) < 64) {
+                double dx = me.getX() - r.getX(), dz = me.getZ() - r.getZ();
+                float to = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90;
+                float d = Mth.wrapDegrees(to - r.getYHeadRot());
+                if (Math.abs(d) > 6) return d > 0 ? 1 : 0;
+            }
+            return (int) ((age + r.getId() * 53) / 50) % 2;
         }
     }
 }

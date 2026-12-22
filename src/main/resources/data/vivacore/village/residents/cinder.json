@@ -2,10 +2,11 @@
   "look": {
     "coat": "skin:cinder",
     "body": "demon",
-    "slim": true,
+    "slim": false,
     "iris": "#ffb22e",
     "size": 0.96,
-    "hand": "minecraft:coal"
+    "hand": "minecraft:coal",
+    "eyes": 4
   },
   "invited": true,
   "race": "demon",

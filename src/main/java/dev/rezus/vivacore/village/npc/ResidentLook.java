@@ -20,9 +20,10 @@ import net.minecraft.nbt.Tag;
  * @param body    тело (Р5): {@code cat} — кот (рисует мод кота или свой кот); {@code human} — тело игрока со скином
  *                {@code textures/entity/resident/<coat>.png}; {@code demon} — то же с рогами и хвостом. Не кот — {@code coat} вида {@code skin:<имя>}
  * @param slim    тонкие руки (как у Алекс)
+ * @param eyes    не кот: в какой строке лица (0–7, сверху) живые глаза
  */
-public record ResidentLook(String coat, String iris, String face, String tail, double size, List<String> clothes, String hand, String body, boolean slim) {
-    public static final ResidentLook DEFAULT = new ResidentLook("british", "#e8c25a", "normal", "straight", 0.9, List.of(), "", "cat", false);
+public record ResidentLook(String coat, String iris, String face, String tail, double size, List<String> clothes, String hand, String body, boolean slim, int eyes) {
+    public static final ResidentLook DEFAULT = new ResidentLook("british", "#e8c25a", "normal", "straight", 0.9, List.of(), "", "cat", false, 4);
 
     public static final Codec<ResidentLook> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.optionalFieldOf("coat", DEFAULT.coat).forGetter(ResidentLook::coat),
@@ -33,7 +34,8 @@ public record ResidentLook(String coat, String iris, String face, String tail, d
             Codec.STRING.listOf().optionalFieldOf("clothes", DEFAULT.clothes).forGetter(ResidentLook::clothes),
             Codec.STRING.optionalFieldOf("hand", DEFAULT.hand).forGetter(ResidentLook::hand),
             Codec.STRING.optionalFieldOf("body", DEFAULT.body).forGetter(ResidentLook::body),
-            Codec.BOOL.optionalFieldOf("slim", DEFAULT.slim).forGetter(ResidentLook::slim)
+            Codec.BOOL.optionalFieldOf("slim", DEFAULT.slim).forGetter(ResidentLook::slim),
+            Codec.intRange(0, 7).optionalFieldOf("eyes", DEFAULT.eyes).forGetter(ResidentLook::eyes)
     ).apply(i, ResidentLook::new));
 
     /** Кот: мяукает, мурчит, шипит; рисует его кот. */

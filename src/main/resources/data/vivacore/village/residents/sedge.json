@@ -5,7 +5,8 @@
     "slim": true,
     "iris": "#3c6a3a",
     "size": 0.98,
-    "hand": "minecraft:bread"
+    "hand": "minecraft:bread",
+    "eyes": 5
   },
   "invited": true,
   "race": "human",

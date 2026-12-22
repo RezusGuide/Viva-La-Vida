@@ -4,7 +4,9 @@
     "body": "demon",
     "iris": "#f5d24a",
     "size": 1.12,
-    "hand": "minecraft:lantern"
+    "hand": "minecraft:lantern",
+    "slim": false,
+    "eyes": 4
   },
   "invited": true,
   "race": "demon",

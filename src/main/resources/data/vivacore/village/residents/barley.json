@@ -4,7 +4,9 @@
     "body": "human",
     "iris": "#5a4632",
     "size": 1.0,
-    "hand": "minecraft:wheat"
+    "hand": "minecraft:wheat",
+    "slim": false,
+    "eyes": 4
   },
   "invited": true,
   "race": "human",

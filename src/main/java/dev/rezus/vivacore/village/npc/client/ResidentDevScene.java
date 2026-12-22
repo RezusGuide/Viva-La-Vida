@@ -85,7 +85,15 @@ final class ResidentDevScene {
                 look(mc, 0, 5.5, 0.2, 0, 4);
             });
             case 580 -> look(mc, 0, -5.5, 0.2, 180, 4);
-            case 620 -> look(mc, -0.85, 2.4, 0.3, 0, 3);
+            case 620 -> { // живые глаза вблизи: устал — веко наполовину, сердит — прищур, спокоен — смотрит на игрока
+                server(mc, (level, p) -> {
+                    for (Entity one : level.getEntities((Entity) null, new AABB(-20, Y - 5, -20, 20, Y + 10, 20), x -> x instanceof Resident)) {
+                        Resident r = (Resident) one;
+                        r.feel(switch (r.who()) { case "barley", "sedge" -> Emotion.TIRED; case "cinder" -> Emotion.ANGRY; default -> Emotion.NONE; }, 600);
+                    }
+                });
+                look(mc, -0.85, 2.4, 0.3, 0, 3);
+            }
             default -> { }
         }
     }
