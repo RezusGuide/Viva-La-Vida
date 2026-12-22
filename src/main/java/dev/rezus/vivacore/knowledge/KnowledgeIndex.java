@@ -22,8 +22,12 @@ public final class KnowledgeIndex {
     public static final KnowledgeIndex EMPTY = new KnowledgeIndex(List.of());
 
     private final Map<String, Knowledge> byId = new TreeMap<>();
+    // только умения: встреча и подвиг ничего не запирают
     private final Map<Item, List<Knowledge>> byItem = new IdentityHashMap<>();
     private final Map<Block, List<Knowledge>> byBlock = new IdentityHashMap<>();
+    // все виды: о чём предмет или блок рассказывает
+    private final Map<Item, List<Knowledge>> aboutItem = new IdentityHashMap<>();
+    private final Map<Block, List<Knowledge>> aboutBlock = new IdentityHashMap<>();
     private final Map<EntityType<?>, List<Knowledge>> byEntity = new IdentityHashMap<>();
     // способы изучения
     private final Map<Item, List<Knowledge>> pickupItem = new IdentityHashMap<>();
@@ -35,8 +39,14 @@ public final class KnowledgeIndex {
     public KnowledgeIndex(Collection<Knowledge> all) {
         for (Knowledge k : all) {
             byId.put(k.id(), k);
-            for (Item i : k.items()) put(byItem, i, k);
-            for (Block b : k.blocks()) put(byBlock, b, k);
+            for (Item i : k.items()) {
+                put(aboutItem, i, k);
+                if (k.skill()) put(byItem, i, k);
+            }
+            for (Block b : k.blocks()) {
+                put(aboutBlock, b, k);
+                if (k.skill()) put(byBlock, b, k);
+            }
             for (EntityType<?> e : k.entities()) put(byEntity, e, k);
             for (LearnRule r : k.learn()) {
                 switch (r.type()) {
@@ -81,8 +91,18 @@ public final class KnowledgeIndex {
         return byId.values().stream().filter(k -> k.stage() == stage).toList();
     }
 
+    /** Умения стадии — только они идут в испытание и в пороги событий. */
+    public List<Knowledge> skillsOf(int stage) {
+        return byId.values().stream().filter(k -> k.skill() && k.stage() == stage).toList();
+    }
+
+    /** Что запирает предмет (умения). */
     public List<Knowledge> of(Item item) { return list(byItem, item); }
     public List<Knowledge> of(Block block) { return list(byBlock, block); }
+    /** Знания любого вида, в которые входит предмет: запись в кристалл, стадия добычи. */
+    public List<Knowledge> about(Item item) { return list(aboutItem, item); }
+    public List<Knowledge> about(Block block) { return list(aboutBlock, block); }
+    /** Знания о мобе: и умения, и встречи — до изучения он «???». */
     public List<Knowledge> of(EntityType<?> type) { return list(byEntity, type); }
     public List<Knowledge> byPickup(Item item) { return list(pickupItem, item); }
     public List<Knowledge> byPickup(Block block) { return list(pickupBlock, block); }

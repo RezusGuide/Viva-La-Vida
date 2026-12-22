@@ -82,6 +82,10 @@ public final class KnowledgeLoader extends SimpleJsonResourceReloadListener {
         int stage = Stages.parse(stageName);
         if (stage == 0) throw new JsonParseException("неизвестная стадия «" + stageName + "», есть: " + Stages.NAMES);
 
+        String kindName = GsonHelper.getAsString(o, "kind", Knowledge.Kind.SKILL.id());
+        Knowledge.Kind kind = Knowledge.Kind.byName(kindName);
+        if (kind == null) throw new JsonParseException("неизвестный вид «" + kindName + "», есть: skill, encounter, feat");
+
         Set<Item> items = ids(id, o, "items", BuiltInRegistries.ITEM);
         items.remove(Items.AIR);
         Set<Block> blocks = ids(id, o, "blocks", BuiltInRegistries.BLOCK);
@@ -93,7 +97,15 @@ public final class KnowledgeLoader extends SimpleJsonResourceReloadListener {
             warn(id, "знание пустое: ни одного существующего предмета, блока или сущности");
         }
         return new Knowledge(id, GsonHelper.getAsString(o, "name"), GsonHelper.getAsString(o, "text", ""),
-                GsonHelper.getAsString(o, "hint", ""), stage, items, blocks, entities, rules(id, o));
+                GsonHelper.getAsString(o, "hint", ""), stage, items, blocks, entities, rules(id, o), kind, requires(o));
+    }
+
+    private static List<String> requires(JsonObject o) {
+        List<String> out = new ArrayList<>();
+        if (o.has("requires")) {
+            for (JsonElement e : GsonHelper.getAsJsonArray(o, "requires")) out.add(GsonHelper.convertToString(e, "requires"));
+        }
+        return List.copyOf(out);
     }
 
     private static List<LearnRule> rules(String id, JsonObject o) {

@@ -14,16 +14,44 @@ import net.minecraft.world.level.block.Block;
 /**
  * Знание — группа предметов, блоков и мобов под одним названием (заметка «07 Книга знаний»).
  * Файл: data/vivacore/knowledge/&lt;id&gt;.json, формат — docs/knowledge.md. Хранится у игрока как личная стадия
- * AStages {@link #stageKey()}. name, text и hint — ключ lang или готовый текст.
+ * AStages {@link #stageKey()}. name, text и hint — ключ lang или готовый текст. Вид ({@link Kind}) и цепочки
+ * ({@code requires}) — docs/knowledge/part-b.md, раздел 8.
  */
 public record Knowledge(String id, String name, String text, String hint, int stage, Set<Item> items, Set<Block> blocks,
-                        Set<EntityType<?>> entities, List<LearnRule> learn, String stageKey) {
+                        Set<EntityType<?>> entities, List<LearnRule> learn, Kind kind, List<String> requires, String stageKey) {
     public static final String PREFIX = "vk_";
     public static final Component HIDDEN = Component.literal("???");
 
+    /** Вид знания: умение запирает предметы и идёт в испытание; встреча и подвиг — нет. */
+    public enum Kind {
+        SKILL("skill"), ENCOUNTER("encounter"), FEAT("feat");
+
+        private final String id;
+
+        Kind(String id) {
+            this.id = id;
+        }
+
+        public String id() {
+            return id;
+        }
+
+        /** null — такого вида нет. */
+        @javax.annotation.Nullable
+        public static Kind byName(String name) {
+            for (Kind k : values()) if (k.id.equals(name)) return k;
+            return null;
+        }
+    }
+
     public Knowledge(String id, String name, String text, String hint, int stage, Set<Item> items, Set<Block> blocks,
-                     Set<EntityType<?>> entities, List<LearnRule> learn) {
-        this(id, name, text, hint, stage, items, blocks, entities, learn, PREFIX + id);
+                     Set<EntityType<?>> entities, List<LearnRule> learn, Kind kind, List<String> requires) {
+        this(id, name, text, hint, stage, items, blocks, entities, learn, kind, requires, PREFIX + id);
+    }
+
+    /** Умение: запирает свои предметы и блоки, считается в испытании стадии и в порогах событий. */
+    public boolean skill() {
+        return kind == Kind.SKILL;
     }
 
     public Component title() {

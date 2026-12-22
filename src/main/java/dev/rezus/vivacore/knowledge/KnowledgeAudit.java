@@ -91,7 +91,7 @@ public final class KnowledgeAudit {
             changed = false;
             for (Knowledge k : index.all()) {
                 if (k.stage() > stage || learnable.contains(k)) continue;
-                if (canLearn(k, byResult, obtainable, stage)) {
+                if (requiresMet(k, index, learnable) && canLearn(k, byResult, obtainable, stage)) {
                     learnable.add(k);
                     changed = true;
                 }
@@ -112,12 +112,21 @@ public final class KnowledgeAudit {
         List<DeadEnd> dead = new ArrayList<>();
         List<Orphan> orphans = new ArrayList<>();
         for (Knowledge k : index.all()) {
-            if (k.stage() != stage) continue;
+            if (k.stage() != stage || k.kind() == Knowledge.Kind.FEAT) continue; // подвиг ничего не держит
             checked.add(k);
             if (!learnable.contains(k)) dead.add(new DeadEnd(k, reason(k, byResult, obtainable)));
             for (Item i : k.items()) if (!obtainable.contains(i)) orphans.add(new Orphan(k, i));
         }
         return new Result(stage, checked, dead, orphans);
+    }
+
+    /** Цепочка: всё из requires уже изучаемо (знания, которых нет в сборке, не ждём — как в игре). */
+    private static boolean requiresMet(Knowledge k, KnowledgeIndex index, Set<Knowledge> learnable) {
+        for (String id : k.requires()) {
+            Knowledge r = index.get(id);
+            if (r != null && !learnable.contains(r)) return false;
+        }
+        return true;
     }
 
     private static boolean usable(Item item, KnowledgeIndex index, Set<Knowledge> learnable, int stage) {

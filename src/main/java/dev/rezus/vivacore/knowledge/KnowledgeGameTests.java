@@ -177,7 +177,7 @@ public final class KnowledgeGameTests {
         for (Knowledge k : index.all()) {
             Knowledge g = got.get(k.id());
             h.assertTrue(g != null && g.items().equals(k.items()) && g.blocks().equals(k.blocks()) && g.entities().equals(k.entities())
-                    && g.stage() == k.stage() && g.name().equals(k.name()), "потеряно при передаче: " + k.id());
+                    && g.stage() == k.stage() && g.kind() == k.kind() && g.requires().equals(k.requires()) && g.name().equals(k.name()), "потеряно при передаче: " + k.id());
         }
         h.succeed();
     }
@@ -666,9 +666,9 @@ public final class KnowledgeGameTests {
                     "4|80|army|", "5|0|nuke|nuke*0.2"));
             VivaConfig.KNOWLEDGE_ITEM_STAGES.set(stages.stream().filter(s -> !s.startsWith("ntgl=")).toList());
             h.assertTrue(VivaConfig.migrateForTests(), "перенос сработал");
-            h.assertTrue(VivaConfig.KNOWLEDGE_TRIAL_PERCENT.get().equals(List.of(80, 50, 60, 60, 60)), "испытания 80 и 50 %");
+            h.assertTrue(VivaConfig.KNOWLEDGE_TRIAL_PERCENT.get().equals(List.of(80, 65, 65, 60, 60)), "испытания 80 и 65 %");
             h.assertTrue(VivaConfig.CYBER_KNOWLEDGE_TENTHS.get() == 4 && VivaConfig.BOND_POINTS_PER_KNOWLEDGE.get() == 2, "вместимость и близость");
-            h.assertTrue(VivaConfig.STORY_TABLE.get().equals(VivaConfig.STORY_TABLE.getDefault()) && VivaConfig.STORY_TABLE.get().contains("2|48|boss:yeti|boss"), "пороги событий");
+            h.assertTrue(VivaConfig.STORY_TABLE.get().equals(VivaConfig.STORY_TABLE.getDefault()) && VivaConfig.STORY_TABLE.get().contains("2|63|boss:yeti|boss"), "пороги событий");
             h.assertTrue(VivaConfig.PROJECT_MODE.get() == dev.rezus.vivacore.project.Project.Mode.PART, "Пуск — вместе со знаниями");
             h.assertTrue(VivaConfig.KNOWLEDGE_ITEM_STAGES.get().contains("ntgl=ponimanie"), "оружейная библиотека — стадия 4");
             VivaConfig.CYBER_KNOWLEDGE_TENTHS.set(3);
@@ -712,7 +712,9 @@ public final class KnowledgeGameTests {
             VivaConfig.ORDERS_DAILY_COINS.set(List.of(24, 40, 64, 110, 160));
             VivaConfig.VILLAGE_MAGIC_ORDERS.set(10);
             // как было в файле до 21.12
-            VivaConfig.STORY_TABLE.set(VivaConfig.STORY_TABLE.getDefault().stream().map(x -> x.replace("4|40|", "4|58|").replace("4|49|", "4|62|").replace("4|57|", "4|68|")).toList());
+            VivaConfig.STORY_TABLE.set(List.of("1|50|fullmoon|fullmoon", "2|37|zombie|zombie,bloodmoon", "2|48|boss:yeti|boss",
+                    "3|50|meteor|meteor,weather:rain", "3|60|marauders|marauders", "4|58|noticed|noticed", "4|62|outbreak|outbreak,weather:snow",
+                    "4|68|army|", "5|0|nuke|nuke*0.2"));
             VivaConfig.ORDERS_POOL.set(VivaConfig.ORDERS_POOL.getDefault().stream().map(x -> x.replace("wheat_flour|32|", "wheat_flour|16|").replace("shaft|64|", "shaft|32|")).toList());
             VivaConfig.PROJECT_NEEDS.set(VivaConfig.PROJECT_NEEDS.getDefault().stream().filter(x -> !x.contains("sturdy_sheet") && !x.contains("levitite"))
                     .map(x -> x.replace("andesite_alloy|512", "andesite_alloy|1024").replace("dish_block|8", "dish_block|16")).toList());
@@ -800,7 +802,7 @@ public final class KnowledgeGameTests {
 
     /**
      * Испытание стадии 3 (21.12, часть C): 19 стержней при знаниях — нет; 20 стержней без порога знаний — нет; 20 и порог —
-     * стадия 4. Порог — knowledge.trialPercent стадии 3 (60 %): 5 знаний, нужно 3. Воронка берёт только стержни.
+     * стадия 4. Порог — knowledge.trialPercent стадии 3 (65 %): 5 знаний, нужно 3. Воронка берёт только стержни.
      */
     @GameTest(template = EMPTY, batch = BATCH)
     public static void rodTrialOpensStageFour(GameTestHelper h) {
@@ -851,7 +853,7 @@ public final class KnowledgeGameTests {
         h.assertTrue(StageTrial.required(1, 60) == 1, "хотя бы одно знание");
         h.assertTrue(!StageTrial.ready(0, 0, 60), "стадия без знаний открыла испытание");
         // значение по умолчанию, а не из файла: в старом run/config остаётся 60
-        h.assertTrue(VivaConfig.KNOWLEDGE_TRIAL_PERCENT.getDefault().equals(List.of(80, 50, 60, 60, 60)), "по умолчанию 80, 50, 60 %");
+        h.assertTrue(VivaConfig.KNOWLEDGE_TRIAL_PERCENT.getDefault().equals(List.of(80, 65, 65, 60, 60)), "по умолчанию 80, 65, 65, 60, 60 %");
         h.succeed();
     }
 

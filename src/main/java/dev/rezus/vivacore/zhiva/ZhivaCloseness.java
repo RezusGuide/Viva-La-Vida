@@ -58,8 +58,12 @@ public final class ZhivaCloseness {
     }
 
     /** Новое знание: очки (всегда), новый уровень и монеты (если Жива на связи). Зовёт {@code Learning.learn}. */
-    public static void onLearned(ServerPlayer p) {
-        add(p, VivaConfig.bondPointsPerKnowledge());
+    public static void onLearned(ServerPlayer p, dev.rezus.vivacore.knowledge.Knowledge.Kind kind) {
+        add(p, switch (kind) {
+            case SKILL -> VivaConfig.bondPointsPerKnowledge();
+            case ENCOUNTER -> VivaConfig.bondPointsPerEncounter();
+            case FEAT -> VivaConfig.bondPointsPerFeat();
+        });
         if (present(p)) coins(p, level(p));
     }
 

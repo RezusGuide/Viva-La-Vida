@@ -82,7 +82,7 @@ public final class MemoryCrystalItem extends Item {
 
     private static void writeFromOtherHand(ServerPlayer p, ItemStack crystal, InteractionHand hand) {
         ItemStack other = p.getItemInHand(hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
-        for (Knowledge k : KnowledgeManager.index(p.server).of(other.getItem())) {
+        for (Knowledge k : KnowledgeManager.index(p.server).about(other.getItem())) {
             if (write(p, crystal, k) == Write.OK) return;
         }
         p.displayClientMessage(Component.translatable("vivacore.knowledge.crystal.hold_item"), true);

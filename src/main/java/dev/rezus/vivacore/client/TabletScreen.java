@@ -608,7 +608,7 @@ public final class TabletScreen extends Screen {
     private void renderTrial(GuiGraphics g, TabletTheme t) {
         int x = left + PAD, width = w - 2 * PAD;
         t.draw(g, "panel", x, areaY, width, areaH);
-        int stage = data.stage(), total = ClientKnowledge.index().ofStage(stage).size(), found = Math.max(0, total - data.missing().size());
+        int stage = data.stage(), total = ClientKnowledge.index().skillsOf(stage).size(), found = Math.max(0, total - data.missing().size());
         t.draw(g, "stage_" + stage, x + 8, areaY + 6, 16, 16);
         line(g, Component.translatable("vivacore.tablet.trial.title", Stages.title(stage)), x + 29, areaY + 5, width - 38, t.title);
         line(g, Component.translatable("vivacore.tablet.trial.count", found, total, data.required()), x + 29, areaY + 15, width - 38, t.dim);

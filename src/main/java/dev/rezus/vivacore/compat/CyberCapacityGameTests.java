@@ -20,14 +20,16 @@ public final class CyberCapacityGameTests {
         if (!ok) h.fail(what);
     }
 
-    /** Формула: старт, +0,3 за знание вниз до целого, бонус стадии, доля бонуса Create. */
+    /** Формула: старт, доля за умение, встречу и подвиг вниз до целого, бонус стадии, доля бонуса Create. */
     @GameTest(template = "empty", batch = "cyber_capacity")
     public static void cyberCapacityFormula(GameTestHelper h) {
         int start = VivaConfig.cyberStart(), tenths = VivaConfig.cyberKnowledgeTenths();
         var stages = VivaConfig.cyberStageBonus();
         check(h, CyberCapacity.base(0, 1) == start + stages.get(0), "старт на стадии 1");
-        check(h, CyberCapacity.base(10, 1) == start + 10 * tenths / 10 + stages.get(0), "10 знаний");
-        check(h, CyberCapacity.base(2, 1) == start + 2 * tenths / 10 + stages.get(0), "дробная часть отбрасывается");
+        check(h, CyberCapacity.base(CyberCapacity.tenths(10, 0, 0), 1) == start + 10 * tenths / 10 + stages.get(0), "10 умений");
+        check(h, CyberCapacity.base(CyberCapacity.tenths(2, 0, 0), 1) == start + 2 * tenths / 10 + stages.get(0), "дробная часть отбрасывается");
+        check(h, VivaConfig.CYBER_ENCOUNTER_TENTHS.getDefault() == 1 && VivaConfig.CYBER_FEAT_TENTHS.getDefault() == 10, "встреча +0,1, подвиг +1");
+        check(h, CyberCapacity.tenths(3, 5, 2) == 3 * tenths + 5 * VivaConfig.cyberEncounterTenths() + 2 * VivaConfig.cyberFeatTenths(), "виды весят по-разному");
         check(h, CyberCapacity.base(0, 5) == start + stages.get(stages.size() - 1), "стадия 5");
         check(h, CyberCapacity.base(0, 99) == start + stages.get(stages.size() - 1), "стадия выше списка — последний бонус");
         check(h, CyberCapacity.createBonus(68) == 68 * CyberCapacity.CHROMEWARE_PER_TASK * VivaConfig.cyberCreatePercent() / 100,
@@ -52,7 +54,7 @@ public final class CyberCapacityGameTests {
         int tasks = ChromewareCompat.createCapacityTasks(p);
         check(h, tasks >= 0, "Chromeware: задачи Create читаются (мост не сломан)");
         CyberCapacity.sync(p);
-        int expected = CyberCapacity.base(CyberCapacity.knowledges(p), ServerStage.get(p.server)) + CyberCapacity.createBonus(tasks);
+        int expected = CyberCapacity.base(CyberCapacity.tenths(p), ServerStage.get(p.server)) + CyberCapacity.createBonus(tasks);
         int limit = ChromewareCompat.capacityLimit(p);
         check(h, limit == expected, "вместимость Chromeware " + limit + ", ждали " + expected);
         check(h, !CyberCapacity.sync(p), "второй пересчёт ничего не меняет");

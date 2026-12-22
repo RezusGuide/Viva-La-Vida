@@ -15,15 +15,15 @@ import net.minecraft.server.MinecraftServer;
 
 /**
  * Испытание стадии: открывается, когда серверу (хотя бы одному игроку, считая тех, кто не в игре) известно не меньше
- * {@code knowledge.trialPercent} % знаний стадии (Батыр 15.12, задача 19, п. 10; раньше по заметке 07 — каждое
- * знание). Так у игроков есть выбор, что изучать. Номера теста в «09 Тесты» нет — GameTest {@code stageTrial*}.
+ * {@code knowledge.trialPercent} % умений стадии (Батыр 15.12, задача 19, п. 10; с 22.12 — только умения, без встреч
+ * и подвигов: docs/knowledge/part-b.md; раньше по заметке 07 — каждое знание). Так у игроков есть выбор, что изучать. Номера теста в «09 Тесты» нет — GameTest {@code stageTrial*}.
  */
 public final class StageTrial {
     private StageTrial() {}
 
-    /** Знания стадии, которых нет ни у кого. */
+    /** Умения стадии, которых нет ни у кого. */
     public static List<Knowledge> missing(MinecraftServer server, int stage) {
-        return missing(KnowledgeManager.index(server).ofStage(stage), AStagesBridge.knownPlayers());
+        return missing(KnowledgeManager.index(server).skillsOf(stage), AStagesBridge.knownPlayers());
     }
 
     static List<Knowledge> missing(List<Knowledge> ofStage, Collection<UUID> players) {
@@ -78,15 +78,15 @@ public final class StageTrial {
         return percentReached(server, stage, VivaConfig.knowledgeTrialPercent(stage));
     }
 
-    /** Известно ли percent % знаний стадии — пороги событий (задача 23, п. 1). */
+    /** Известно ли percent % умений стадии — пороги событий (задача 23, п. 1). */
     public static boolean percentReached(MinecraftServer server, int stage, int percent) {
-        int total = KnowledgeManager.index(server).ofStage(stage).size();
+        int total = KnowledgeManager.index(server).skillsOf(stage).size();
         return ready(total - missing(server, stage).size(), total, percent);
     }
 
     /** Сейчас известно, %. */
     public static int percent(MinecraftServer server, int stage) {
-        int total = KnowledgeManager.index(server).ofStage(stage).size();
+        int total = KnowledgeManager.index(server).skillsOf(stage).size();
         return total == 0 ? 0 : (total - missing(server, stage).size()) * 100 / total;
     }
 }

@@ -63,12 +63,15 @@ public final class KnowledgeNetwork {
         ids(buf, k.items(), BuiltInRegistries.ITEM);
         ids(buf, k.blocks(), BuiltInRegistries.BLOCK);
         ids(buf, k.entities(), BuiltInRegistries.ENTITY_TYPE);
+        buf.writeEnum(k.kind());
+        buf.writeCollection(k.requires(), net.minecraft.network.FriendlyByteBuf::writeUtf);
     }
 
     private static Knowledge read(RegistryFriendlyByteBuf buf) {
         // способы изучения клиенту не нужны: изучение считает сервер
         return new Knowledge(buf.readUtf(), buf.readUtf(), buf.readUtf(), buf.readUtf(), buf.readVarInt(),
-                ids(buf, BuiltInRegistries.ITEM), ids(buf, BuiltInRegistries.BLOCK), ids(buf, BuiltInRegistries.ENTITY_TYPE), List.of());
+                ids(buf, BuiltInRegistries.ITEM), ids(buf, BuiltInRegistries.BLOCK), ids(buf, BuiltInRegistries.ENTITY_TYPE), List.of(),
+                buf.readEnum(Knowledge.Kind.class), buf.readList(net.minecraft.network.FriendlyByteBuf::readUtf));
     }
 
     private static <T> void ids(RegistryFriendlyByteBuf buf, Set<T> set, Registry<T> registry) {
@@ -87,7 +90,7 @@ public final class KnowledgeNetwork {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("2").playToClient(SyncIndex.TYPE, SyncIndex.CODEC,
+        event.registrar("3").playToClient(SyncIndex.TYPE, SyncIndex.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> KnowledgeClient.onIndex(new KnowledgeIndex(payload.all()), payload.recipeStages())));
     }
 

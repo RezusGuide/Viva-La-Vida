@@ -34,11 +34,16 @@ public final class CyberCapacity {
         bus.addListener(CyberCapacity::onServerTick);
     }
 
+    /** Знания игрока, в десятых долях вместимости: умение, встреча и подвиг весят по-разному. */
+    public static int tenths(int skills, int encounters, int feats) {
+        return skills * VivaConfig.cyberKnowledgeTenths() + encounters * VivaConfig.cyberEncounterTenths() + feats * VivaConfig.cyberFeatTenths();
+    }
+
     /** База: старт + знания (в десятых, вниз) + бонус стадии. */
-    public static int base(int knowledges, int stage) {
+    public static int base(int tenths, int stage) {
         List<Integer> stages = VivaConfig.cyberStageBonus();
         int stageBonus = stages.isEmpty() ? 0 : stages.get(Math.max(0, Math.min(stages.size(), stage) - 1));
-        return VivaConfig.cyberStart() + knowledges * VivaConfig.cyberKnowledgeTenths() / 10 + stageBonus;
+        return VivaConfig.cyberStart() + tenths / 10 + stageBonus;
     }
 
     /** Оставленная доля бонуса Chromeware за задачи Create. */
@@ -46,10 +51,11 @@ public final class CyberCapacity {
         return Math.max(0, tasks) * CHROMEWARE_PER_TASK * VivaConfig.cyberCreatePercent() / 100;
     }
 
-    public static int knowledges(ServerPlayer p) {
-        int n = 0;
-        for (Knowledge k : KnowledgeManager.index(p.server).all()) if (KnowledgeManager.knows(p.getUUID(), k)) n++;
-        return n;
+    /** {@link #tenths(int, int, int)} того, что игрок знает. */
+    public static int tenths(ServerPlayer p) {
+        int[] n = new int[Knowledge.Kind.values().length];
+        for (Knowledge k : KnowledgeManager.index(p.server).all()) if (KnowledgeManager.knows(p.getUUID(), k)) n[k.kind().ordinal()]++;
+        return tenths(n[Knowledge.Kind.SKILL.ordinal()], n[Knowledge.Kind.ENCOUNTER.ordinal()], n[Knowledge.Kind.FEAT.ordinal()]);
     }
 
     /** Пересчитать игрока. @return изменилось ли у Chromeware */
@@ -57,7 +63,7 @@ public final class CyberCapacity {
         if (!(player instanceof ServerPlayer p) || !VivaConfig.cyberEnabled() || !ChromewareCompat.isLoaded()) return false;
         int tasks = ChromewareCompat.createCapacityTasks(p);
         if (tasks < 0) return false;
-        return ChromewareCompat.setCapacity(p, base(knowledges(p), ServerStage.get(p.server)), createBonus(tasks));
+        return ChromewareCompat.setCapacity(p, base(tenths(p), ServerStage.get(p.server)), createBonus(tasks));
     }
 
     private static void onServerTick(ServerTickEvent.Post event) {

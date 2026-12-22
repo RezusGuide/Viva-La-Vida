@@ -97,7 +97,7 @@ public final class KnowledgePages {
         KnowledgeIndex index = KnowledgeManager.index(server);
         for (int stage = ServerStage.get(server); stage >= ServerStage.MIN; stage--) {
             List<Knowledge> left = new ArrayList<>();
-            for (Knowledge k : index.ofStage(stage)) {
+            for (Knowledge k : index.skillsOf(stage)) { // встречи приходят взглядом, подвиги — делом
                 if (!k.elderOnly() && !except.contains(k.id()) && (player == null || !KnowledgeManager.knows(player, k))) left.add(k);
             }
             if (!left.isEmpty()) return left.get(random.nextInt(left.size()));

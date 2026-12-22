@@ -65,7 +65,7 @@ public final class Shop {
     /** Предмет можно продавать на этой стадии: ни одно знание с ним не выше стадии сервера (знаний нет — открыт). */
     public static boolean open(MinecraftServer server, Item item) {
         int stage = ServerStage.get(server);
-        List<Knowledge> ks = KnowledgeManager.index(server).of(item);
+        List<Knowledge> ks = KnowledgeManager.index(server).about(item);
         if (ks.isEmpty()) return true;
         for (Knowledge k : ks) if (k.stage() <= stage) return true;
         return false;

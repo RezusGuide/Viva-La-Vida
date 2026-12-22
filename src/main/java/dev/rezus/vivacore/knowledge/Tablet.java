@@ -52,7 +52,7 @@ public final class Tablet {
             }
         }
         List<String> missing = StageTrial.missing(p.server, stage).stream().map(Knowledge::id).toList();
-        int required = StageTrial.requiredFor(index.ofStage(stage).size(), stage);
+        int required = StageTrial.requiredFor(index.skillsOf(stage).size(), stage);
         dev.rezus.vivacore.journal.Journal.checkBond(p);
         var opened = dev.rezus.vivacore.journal.Journal.opened(p);
         List<TabletNetwork.Page> journal = new ArrayList<>();

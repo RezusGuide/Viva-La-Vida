@@ -860,7 +860,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> KNOWLEDGE_TRIAL_PERCENT;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> KNOWLEDGE_AUTO_ADVANCE;
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_RECIPE_STAGES;
-    private static final ModConfigSpec.BooleanValue DESIGN_A_ONCE, DESIGN_B_ONCE, GIFTS_ONCE, BALANCE_C_ONCE;
+    private static final ModConfigSpec.BooleanValue DESIGN_A_ONCE, DESIGN_B_ONCE, GIFTS_ONCE, BALANCE_C_ONCE, PART_B_ONCE;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> KNOWLEDGE_NATURAL_ITEMS;
     public static final ModConfigSpec.IntValue KNOWLEDGE_RECIPE_STAGE_ITERATIONS;
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_INGREDIENT_CHECK;
@@ -1051,10 +1051,10 @@ public final class VivaConfig {
                 .defineInRange("noteLength", 30, 1, 100);
         KNOWLEDGE_TRIAL_PERCENT = BUILDER
                 .comment("Испытание стадии (Батыр 15.12, 20:37): открыто, когда серверу (хотя бы одному игроку) известно не меньше",
-                        "этой доли знаний стадии, %; нужное число округляется вниз (102 × 60 % = 61,2 → 61), но не меньше 1.",
+                        "этой доли умений стадии, %; встречи (существа) и подвиги не считаются. Нужное число округляется вниз, но не меньше 1.",
                         "По порядку — стадии 1…5; нет числа для стадии — берётся последнее.",
-                        "Г1 (20.12): стадия 1 — 25 из 32, стадия 2 — 38 из 76: боссы и Незер не обязательны")
-                .defineList("trialPercent", java.util.List.of(80, 50, 60, 60, 60), () -> 60,
+                        "Часть Б (22.12): 17 из 22, 33 из 52, 31 из 48, 46 из 77, 12 из 20 — docs/knowledge/part-b.md, раздел 2")
+                .defineList("trialPercent", java.util.List.of(80, 65, 65, 60, 60), () -> 60,
                         o -> o instanceof Integer n && n >= 1 && n <= 100);
         DESIGN_A_ONCE = BUILDER
                 .comment("Служебное: конфиг уже перенесён под знания Г1, часть А (20.12). Не менять")
@@ -1068,6 +1068,9 @@ public final class VivaConfig {
         BALANCE_C_ONCE = BUILDER
                 .comment("Служебное: конфиг уже перенесён под баланс 22.12 (стержни Всполоха в проекте, пороги репутации). Не менять")
                 .define("balanceCOnce", false);
+        PART_B_ONCE = BUILDER
+                .comment("Служебное: конфиг уже перенесён под виды знаний (часть Б, 22.12): доли испытания и пороги событий — от умений. Не менять")
+                .define("partBOnce", false);
         KNOWLEDGE_AUTO_ADVANCE = BUILDER
                 .comment("Стадии, которые открывают следующую сами, без команды, как только пройден порог trialPercent",
                         "(Батыр 16.12: стадия 1; с 20.12 порог 80 %). У остальных стадий своё испытание")
@@ -1092,8 +1095,12 @@ public final class VivaConfig {
     public static final ModConfigSpec.IntValue SPRING_DAYS, SPRING_RADIUS, SPRING_GROWTH_TRIES;
 
     private static final ModConfigSpec.IntValue eventVillageMargin;
-    /** Объявлены до блока настроек — он их читает. Пороги под Г1, часть А (tools/knowledge/story.py, docs/knowledge/proposal.md «Сюжетные события»); OLD — задачи 23, для переноса. */
-    private static final List<String> STORY_TABLE_DEFAULT = List.of("1|50|fullmoon|fullmoon", "2|37|zombie|zombie,bloodmoon", "2|48|boss:yeti|boss",
+    /** Объявлены до блока настроек — он их читает. Пороги — доля умений, часть Б (tools/knowledge/story.py, docs/knowledge/part-b.md, раздел 2); OLD — задачи 23, для переноса. */
+    private static final List<String> STORY_TABLE_DEFAULT = List.of("1|50|fullmoon|fullmoon", "2|50|zombie|zombie,bloodmoon", "2|63|boss:yeti|boss",
+            "3|58|meteor|meteor,weather:rain", "3|64|marauders|marauders", "4|41|noticed|noticed", "4|51|outbreak|outbreak,weather:snow",
+            "4|57|army|", "5|0|nuke|nuke*0.2");
+    /** Пороги с 21.12 по 22.12: доля всех знаний, а не умений. */
+    private static final List<String> STORY_TABLE_B = List.of("1|50|fullmoon|fullmoon", "2|37|zombie|zombie,bloodmoon", "2|48|boss:yeti|boss",
             "3|50|meteor|meteor,weather:rain", "3|60|marauders|marauders", "4|40|noticed|noticed", "4|49|outbreak|outbreak,weather:snow",
             "4|57|army|", "5|0|nuke|nuke*0.2");
     /** Пороги стадии 4 с 20.12 по 21.12, до данных Г2. */
@@ -1284,7 +1291,7 @@ public final class VivaConfig {
 
         BUILDER.comment("События по порогам знаний (заметка 20, п. 4). Условия считаются при изучении знания и раз в игровой день").push("story");
         storyOn = BUILDER.comment("Выключить совсем; на вечер — /viva admin event pause").define("enabled", true);
-        STORY_TABLE = BUILDER.comment("стадия|процент знаний стадии|первый раз|пул случайных через запятую (*вес, по умолчанию 1)",
+        STORY_TABLE = BUILDER.comment("стадия|процент умений стадии|первый раз|пул случайных через запятую (*вес, по умолчанию 1)",
                         "Виды: zombie, bloodmoon, fullmoon, meteor, outbreak, noticed, marauders, raid, spring, nuke, boss или boss:<id>,",
                         "weather:rain, weather:snow; army — включить армию ОРИОНа. 0 % — сразу при открытии стадии")
                 .defineListAllowEmpty("table", STORY_TABLE_DEFAULT, () -> "1|50|fullmoon|fullmoon", o -> o instanceof String);
@@ -1663,7 +1670,7 @@ public final class VivaConfig {
     public static int zhivaHomeRadius() { return i(zhivaHomeRadius); }
 
     // --- zhivaBond: близость с Живой (задача 19, п. 11) ---
-    public static final ModConfigSpec.IntValue BOND_POINTS_PER_KNOWLEDGE, BOND_WARN_LEVEL, BOND_GIFT_LEVEL, BOND_GIFT_CHECK_SECONDS,
+    public static final ModConfigSpec.IntValue BOND_POINTS_PER_KNOWLEDGE, BOND_POINTS_PER_ENCOUNTER, BOND_POINTS_PER_FEAT, BOND_WARN_LEVEL, BOND_GIFT_LEVEL, BOND_GIFT_CHECK_SECONDS,
             BOND_COIN_LEVEL, BOND_COINS_PER_LEVEL, BOND_COIN_DAILY_CAP;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> BOND_LEVELS;
     public static final ModConfigSpec.ConfigValue<String> BOND_COIN_ITEM;
@@ -1671,7 +1678,9 @@ public final class VivaConfig {
     static {
         BUILDER.comment("Близость с Живой: растёт с каждым новым знанием. Пока имплант вынут — Жива молчит,",
                 "не дарит и не платит, но очки копятся").push("zhivaBond");
-        BOND_POINTS_PER_KNOWLEDGE = BUILDER.comment("Очков за каждое новое знание").defineInRange("pointsPerKnowledge", 2, 0, 1000);
+        BOND_POINTS_PER_KNOWLEDGE = BUILDER.comment("Очков за каждое новое умение").defineInRange("pointsPerKnowledge", 2, 0, 1000);
+        BOND_POINTS_PER_ENCOUNTER = BUILDER.comment("Очков за встречу (знание о существе)").defineInRange("pointsPerEncounter", 1, 0, 1000);
+        BOND_POINTS_PER_FEAT = BUILDER.comment("Очков за подвиг").defineInRange("pointsPerFeat", 5, 0, 1000);
         BOND_LEVELS = BUILDER.comment("Сколько очков нужно для уровня 1, 2, 3… (по возрастанию)")
                 .defineList("levels", java.util.List.of(5, 20, 60, 140, 230, 330), () -> 10, o -> o instanceof Integer i && i > 0);
         BOND_WARN_LEVEL = BUILDER.comment("С какого уровня Жива предупреждает о ивенте, запущенном с задержкой")
@@ -1725,18 +1734,20 @@ public final class VivaConfig {
 
     // --- cyberCapacity: вместимость Chromeware от знаний и стадий (задача 19, п. 13) ---
     public static final ModConfigSpec.BooleanValue CYBER_ENABLED;
-    public static final ModConfigSpec.IntValue CYBER_START, CYBER_KNOWLEDGE_TENTHS, CYBER_CREATE_PERCENT, CYBER_SYNC_SECONDS;
+    public static final ModConfigSpec.IntValue CYBER_START, CYBER_KNOWLEDGE_TENTHS, CYBER_ENCOUNTER_TENTHS, CYBER_FEAT_TENTHS, CYBER_CREATE_PERCENT, CYBER_SYNC_SECONDS;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> CYBER_STAGE_BONUS;
 
     static {
         BUILDER.comment("Вместимость имплантов Chromeware: Viva Core сам ставит игроку базу и бонус.",
-                "База = start + знания × knowledgeTenths / 10 (вниз до целого) + stageBonus[стадия сервера − 1].",
+                "База = start + (умения × knowledgeTenths + встречи × encounterTenths + подвиги × featTenths) / 10 (вниз до целого) + stageBonus[стадия сервера − 1].",
                 "Бонус = задачи Create × 5 (так считает Chromeware) × createPercent / 100.",
                 "Конечности, компрессор хрома, навык и прочее Chromeware прибавляет сверху сам").push("cyberCapacity");
         CYBER_ENABLED = BUILDER.comment("Выкл — вместимостью снова управляет только Chromeware (starting_capacity)").define("enabled", true);
         CYBER_START = BUILDER.comment("Стартовая вместимость").defineInRange("start", 15, 0, 10000);
-        CYBER_KNOWLEDGE_TENTHS = BUILDER.comment("Десятых долей за каждое знание (4 = +0,4; 280 знаний → +112)")
+        CYBER_KNOWLEDGE_TENTHS = BUILDER.comment("Десятых долей за каждое умение (4 = +0,4)")
                 .defineInRange("knowledgeTenths", 4, 0, 1000);
+        CYBER_ENCOUNTER_TENTHS = BUILDER.comment("Десятых долей за встречу (1 = +0,1)").defineInRange("encounterTenths", 1, 0, 1000);
+        CYBER_FEAT_TENTHS = BUILDER.comment("Десятых долей за подвиг (10 = +1)").defineInRange("featTenths", 10, 0, 1000);
         CYBER_STAGE_BONUS = BUILDER.comment("Бонус на стадиях 1, 2, 3, 4, 5 (не накопительно: значение для текущей стадии)")
                 .defineList("stageBonus", java.util.List.of(0, 5, 15, 35, 55), () -> 0, o -> o instanceof Integer i && i >= 0);
         CYBER_CREATE_PERCENT = BUILDER.comment("Сколько процентов бонуса Chromeware за задачи Create оставить (68 задач × 5 = до 340)")
@@ -2149,6 +2160,13 @@ public final class VivaConfig {
             swap(PROJECT_NEEDS, "engine|minecraft:blaze_rod|128", "engine|minecraft:blaze_rod|64");
             if (List.of(60, 30, 15, 5).equals(List.copyOf(REPUTATION_LEVELS.get()))) REPUTATION_LEVELS.set(REPUTATION_LEVELS.getDefault());
         }
+        if (!PART_B_ONCE.get()) {
+            // один раз (22.12, часть Б): доли испытания и пороги событий считаются от умений — только вместе со счётом. Свои числа Батыра остаются
+            changed = true;
+            PART_B_ONCE.set(true);
+            if (List.of(80, 50, 60, 60, 60).equals(List.copyOf(KNOWLEDGE_TRIAL_PERCENT.get()))) KNOWLEDGE_TRIAL_PERCENT.set(KNOWLEDGE_TRIAL_PERCENT.getDefault());
+            if (STORY_TABLE_B.equals(List.copyOf(STORY_TABLE.get()))) STORY_TABLE.set(STORY_TABLE_DEFAULT);
+        }
         List<? extends String> bosses = BOSS_TYPES.get();
         if (bosses.stream().noneMatch(s -> s.startsWith("yeti="))) {
             // один раз (метка — yeti): Bosses'Rise и пропущенные старыми конфигами Джауза и вертолёт
@@ -2190,6 +2208,11 @@ public final class VivaConfig {
     /** То же для баланса 22.12. */
     public static void balanceCMigrationForTests(boolean done) {
         BALANCE_C_ONCE.set(done);
+    }
+
+    /** То же для видов знаний (часть Б). */
+    public static void partBMigrationForTests(boolean done) {
+        PART_B_ONCE.set(done);
     }
 
     /** То же для заказов-подарков. */
@@ -2366,11 +2389,15 @@ public final class VivaConfig {
     public static boolean cyberEnabled() { return c(CYBER_ENABLED); }
     public static int cyberStart() { return i(CYBER_START); }
     public static int cyberKnowledgeTenths() { return i(CYBER_KNOWLEDGE_TENTHS); }
+    public static int cyberEncounterTenths() { return i(CYBER_ENCOUNTER_TENTHS); }
+    public static int cyberFeatTenths() { return i(CYBER_FEAT_TENTHS); }
     @SuppressWarnings("unchecked")
     public static java.util.List<Integer> cyberStageBonus() { return (java.util.List<Integer>) (java.util.List<?>) c(CYBER_STAGE_BONUS); }
     public static int cyberCreatePercent() { return i(CYBER_CREATE_PERCENT); }
     public static int cyberSyncSeconds() { return i(CYBER_SYNC_SECONDS); }
     public static int bondPointsPerKnowledge() { return i(BOND_POINTS_PER_KNOWLEDGE); }
+    public static int bondPointsPerEncounter() { return i(BOND_POINTS_PER_ENCOUNTER); }
+    public static int bondPointsPerFeat() { return i(BOND_POINTS_PER_FEAT); }
     @SuppressWarnings("unchecked")
     public static java.util.List<Integer> bondLevels() { return (java.util.List<Integer>) (java.util.List<?>) c(BOND_LEVELS); }
     public static int bondWarnLevel() { return i(BOND_WARN_LEVEL); }
@@ -2382,7 +2409,7 @@ public final class VivaConfig {
     public static String bondCoinItem() { return c(BOND_COIN_ITEM); }
     @SuppressWarnings("unchecked")
     public static java.util.List<String> shieldHostileProjectiles() { return (java.util.List<String>) (java.util.List<?>) SHIELD_HOSTILE_PROJECTILES.get(); }
-    /** Доля знаний стадии для испытания, %. */
+    /** Доля умений стадии для испытания, %. */
     public static int knowledgeTrialPercent(int stage) {
         java.util.List<? extends Integer> list = c(KNOWLEDGE_TRIAL_PERCENT);
         if (list.isEmpty()) return 100;

@@ -165,7 +165,7 @@ public final class KnowledgeCommands {
 
     private static int status(CommandContext<CommandSourceStack> ctx, int stage) {
         var server = ctx.getSource().getServer();
-        int total = index(ctx).ofStage(stage).size();
+        int total = index(ctx).skillsOf(stage).size();
         List<Knowledge> missing = StageTrial.missing(server, stage);
         int required = StageTrial.requiredFor(total, stage);
         ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.knowledge.command.status",
