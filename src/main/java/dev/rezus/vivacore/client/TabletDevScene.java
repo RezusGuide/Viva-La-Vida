@@ -54,6 +54,8 @@ final class TabletDevScene {
         switch (t) {
             case 40 -> server(mc, server, p -> {
                 command(p, "time set noon");
+                VivaCore.LOGGER.info("Viva Core: режим игрока в этом мире: {}", p.gameMode.getGameModeForPlayer());
+                command(p, "gamemode creative @s"); // наблюдателю ПКМ не работает
                 command(p, "viva admin stage set 2");
                 command(p, "viva admin zhiva state @p implanted");
                 p.getInventory().clearContent();
@@ -117,7 +119,6 @@ final class TabletDevScene {
                 mc.setScreen(null);
                 mc.player.getInventory().selected = 1;
             }
-            case 546 -> VivaCore.LOGGER.info("Viva Core: в руке перед ПКМ: {}, слоты {}", mc.player.getMainHandItem(), mc.player.getInventory().items.subList(0, 9));
             case 547 -> mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND);
             case 555 -> {
                 check("ПКМ планшетом", mc.screen instanceof TabletScreen);

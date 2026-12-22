@@ -295,7 +295,9 @@ public final class PartBGameTests {
             cow.hurt(level.damageSources().playerAttack(a), 1);
             cow.invulnerableTime = 0;
             cow.hurt(level.damageSources().playerAttack(b), 1000);
-            h.assertTrue(cow.isDeadOrDying() && knows(a, one) && knows(b, one) && !knows(idle, one), "победа — обоим, кто ранил, и больше никому");
+            h.assertTrue(cow.isDeadOrDying(), "корова жива: " + cow.getHealth());
+            h.assertTrue(knows(a, one) && knows(b, one) && !knows(idle, one), "победа — обоим, кто ранил, и больше никому: " + knows(a, one) + " " + knows(b, one)
+                    + " " + knows(idle, one) + ", счёт " + Feats.value(a, one) + " " + Feats.value(b, one) + ", ранили " + cow.getPersistentData());
             h.assertTrue(!knows(a, set) && Feats.value(a, set) == 1, "один из двух");
             mob(h, EntityType.COW).hurt(level.damageSources().playerAttack(a), 1000);
             h.assertTrue(Feats.value(a, set) == 1, "вторая корова — не новая");
@@ -550,6 +552,85 @@ public final class PartBGameTests {
                 Feats.OFF_LIST.clear();
                 shell.discard();
             }
+        });
+    }
+
+    /**
+     * Только в полной сборке (без Sable и Big Cannons проходит сразу): 32 подвига на месте, возраст дракона и импланты
+     * читаются, корабль Sable под сущностью виден и меряется, настоящий снаряд большой пушки засчитан стрелку.
+     */
+    @GameTest(template = "wheels", batch = "knowledge_b_full", timeoutTicks = 260)
+    public static void featsFullPack(GameTestHelper h) {
+        var mods = net.neoforged.fml.ModList.get();
+        if (!mods.isLoaded("sable") || !mods.isLoaded("createbigcannons") || !mods.isLoaded("iceandfire")) {
+            h.succeed();
+            return;
+        }
+        var level = h.getLevel();
+        KnowledgeIndex index = KnowledgeManager.index(level.getServer());
+        h.assertTrue(index.feats().size() == 32, "подвигов загружено: " + index.feats().size());
+        var dragon = (net.minecraft.world.entity.LivingEntity) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                .get(net.minecraft.resources.ResourceLocation.parse("iceandfire:fire_dragon")).create(level);
+        int stage = dev.rezus.vivacore.compat.DragonCompat.stage(dragon);
+        h.assertTrue(stage >= 1 && stage <= 5, "возраст дракона: " + stage);
+        ServerPlayer p = player(h);
+        h.assertTrue(dev.rezus.vivacore.compat.ChromewareCompat.implantCount(p) == 0 && !dev.rezus.vivacore.compat.ChromewareCompat.isBroken(), "импланты читаются");
+
+        for (int x = 0; x < 12; x++) for (int z = 0; z < 14; z++) h.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.OBSIDIAN);
+        // площадка полной сборки стоит в настоящем мире: убрать рельеф, чтобы было куда падать
+        for (int x = 0; x < 12; x++) for (int z = 0; z < 14; z++) for (int y = 1; y < 18; y++) h.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.AIR);
+        var at = net.minecraft.world.phys.Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(6, 12, 7)));
+        var src = level.getServer().createCommandSourceStack().withPosition(at).withLevel(level).withPermission(4);
+        level.getServer().getCommands().performPrefixedCommand(src, "sable spawn platform 3 minecraft:oak_planks");
+        var rider = h.spawn(EntityType.PILLAGER, new BlockPos(6, 14, 7));
+        rider.setPersistenceRequired();
+        dev.rezus.vivacore.compat.SableCompat.Ship[] seen = new dev.rezus.vivacore.compat.SableCompat.Ship[1];
+        boolean[] flew = new boolean[1];
+        h.onEachTick(() -> {
+            var ship = dev.rezus.vivacore.compat.SableCompat.ship(rider);
+            if (ship == null) return;
+            flew[0] |= MachineFeats.airborne(level, ship.box());
+            seen[0] = ship;
+        });
+        // пушка: снаряд с места игрока летит в зомби за 9 блоков
+        level.players().add(p);
+        Feats.OFF_LIST.put(p.getUUID(), p);
+        p.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 1, 1))));
+        var zombie = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(10, 1, 1));
+        zombie.setPersistenceRequired();
+        var shell = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.parse("createbigcannons:shot")).create(level);
+        shell.setPos(p.position().add(1, 1, 0));
+        shell.setDeltaMovement(2, 0, 0);
+        level.addFreshEntity(shell);
+        // бой: только что созданный моб в полной сборке урона не получает, поэтому бьём через секунду
+        ServerPlayer mate = player(h);
+        Feats.OFF_LIST.put(mate.getUUID(), mate);
+        var machine = dev.rezus.vivacore.army.ArmyEntities.type(dev.rezus.vivacore.army.MachineType.SWARM_UNIT)
+                .spawn(level, h.absolutePos(new BlockPos(3, 2, 11)), net.minecraft.world.entity.MobSpawnType.SPAWN_EGG);
+        machine.setNoAi(true);
+        boolean[] dead = new boolean[1];
+        h.runAfterDelay(20, () -> {
+            machine.hurt(level.damageSources().playerAttack(mate), 1);
+            machine.invulnerableTime = 0;
+            machine.hurt(level.damageSources().playerAttack(p), 10000);
+            dead[0] = machine.isDeadOrDying();
+        });
+        h.runAfterDelay(120, () -> {
+            level.players().remove(p);
+            Feats.OFF_LIST.clear();
+            Knowledge cannon = index.get("feat_cannon");
+            double hit = Feats.value(p, cannon);
+            dev.rezus.vivacore.VivaCore.LOGGER.info("Viva Core, подвиги в полной сборке: дракон {}, корабль {}, был в воздухе {}, на земле {}, пушка {}", stage, seen[0], flew[0],
+                    seen[0] != null && !MachineFeats.airborne(level, seen[0].box()), hit);
+            Knowledge machines = index.get("feat_machines");
+            h.assertTrue(dead[0] && Feats.value(p, machines) == 1 && Feats.value(mate, machines) == 1, "убитая машина засчитана обоим: " + dead[0] + " "
+                    + Feats.value(p, machines) + " " + Feats.value(mate, machines));
+            h.assertTrue(shell.getType() != EntityType.PIG, "снаряд Big Cannons не найден");
+            h.assertTrue(hit > 6 && hit < 12, "дальность попадания: " + hit);
+            h.assertTrue(seen[0] != null && seen[0].pos().distanceTo(at) < 40, "корабль под сущностью: " + seen[0]);
+            h.assertTrue(flew[0] && !MachineFeats.airborne(level, seen[0].box()), "летел и сел");
+            level.getServer().getCommands().performPrefixedCommand(src, "sable remove @l");
+            h.succeed();
         });
     }
 }

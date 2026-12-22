@@ -199,6 +199,12 @@ OneDrive больше не рабочая). Рядом в OneDrive остали�
   только на сервере полной сборки (dev без модов: знания модов пропускаются как AbsentMod).
   Сюжетные предметы (латунный ключ, устройство Живы) и общие блоки построек (кнопки) в знания не класть: блок из
   знания закрыт до изучения.
+- Виды знаний (часть Б, `docs/knowledge/part-b.md`, `Knowledge.Kind`): умение запирает предметы и идёт в испытание и пороги событий; встреча и
+  подвиг — нет. Что **запирает** — `KnowledgeIndex.of(item)`, что **рассказывает** — `about(item)`: не путать. Цепочки `requires` — очередь
+  `KnowledgeQueue` (attachment), выдаёт `Learning.release`; учить мимо `Learning.learn` нельзя. Подвиги — `Feat` (данные), `Feats` (простые),
+  `MachineFeats` (корабль, подлодка, поезд, сеть Create, пушка), счёт — `FeatProgress` у игрока и `FeatData` на сервер. Новый тип подвига:
+  `Feat.Type` + замер + `feats.py`. У снаряда и урона Big Cannons нет хозяина — стрелок это ближайший к пушке игрок. JSON подвигов пишет
+  `feats.py --install` из `feats.py`, не руками. Тесты — `PartBGameTests`; `featsFullPack` проверяет моды только в полной сборке.
 - «Летопись» (en Chronicle; планшет знаний, задача 13, номера в «09 Тесты» нет). Для игроков — только это название, в коде и
   id осталось `tablet`: предмет `vivacore:tablet` и attachment уже есть у игроков. Открывается клавишей (O); предмет
   больше не выдаётся (Батыр 15.12: «слишком футуристично»), но остался в творческой вкладке и `/give`, без рецепта —
@@ -281,7 +287,7 @@ OneDrive больше не рабочая). Рядом в OneDrive остали�
   текстурами корпусов Create. GameTest `shield/ShieldGameTests` — настоящее вращение от творческого мотора Create.
 - keepInventory: `world/ServerDefaults` включает правило на каждом запуске сервера (`world.keepInventory`, по умолчанию
   true; решение Батыра 15.12 — могил и ragdoll_corpse в сборке нет).
-- Испытание стадии — доля знаний (`knowledge.trialPercent`, по стадиям: 80 / 50 / 60 / 60 / 60 %, число вниз — Батыр 20.12), `StageTrial.required`.
+- Испытание стадии — доля **умений** (`knowledge.trialPercent`, по стадиям: 80 / 65 / 65 / 60 / 60 %, число вниз; часть Б, Батыр 22.12), `StageTrial.required`.
 - Близость с Живой (`zhiva/ZhivaCloseness`, attachment `vivacore:zhiva_bond`, конфиг `zhivaBond.*`, задача 19): очки
   за каждое новое знание (`Learning.learn`), уровни по порогам. Уровень даёт предупреждения об отложенных ивентах
   (`/viva event delay <минуты> <тип> [параметры]` — запуск хранится в `EventData.pending` и выполняется командой
@@ -307,7 +313,7 @@ OneDrive больше не рабочая). Рядом в OneDrive остали�
   следующем тике). VendorFlow в сборке нет. Numismatics читает `log4j2.configurationFile` через `URI.create` и падал на пути Windows с
   `\` (не на кириллице, как думали в задаче 19) — `build.gradle` (`configureEach`) передаёт тот же файл как `file:/…`.
   С jar Numismatics в `run/mods` тест `shopPlacesVendors` ставит настоящие автоматы, без него — проверяет «−1».
-- Вместимость Chromeware (`compat/CyberCapacity`, конфиг `cyberCapacity.*`): база = старт + знания × 0,4 + бонус стадии
+- Вместимость Chromeware (`compat/CyberCapacity`, конфиг `cyberCapacity.*`): база = старт + умения × 0,4 + встречи × 0,1 + подвиги × 1 + бонус стадии
   через attachment Chromeware `CAPACITY_LIMIT` + `CAPACITY_CUSTOM_LIMIT`; бонус Create (5 × 68 задач) урезан до
   `createPercent`. Без миксина; расчёт — `docs/chromeware-balance.md`, раздел «Вместимость от знаний».
 - `runGameTestServer` и `runServer` работают с одной папкой `run/world` (тот же сид; площадки тестов ставятся в
