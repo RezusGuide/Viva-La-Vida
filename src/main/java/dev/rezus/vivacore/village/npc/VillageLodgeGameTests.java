@@ -136,10 +136,10 @@ public final class VillageLodgeGameTests {
                         h.assertTrue(bad[0] == null, bad[0]);
                         h.assertTrue(r.getHealth() >= health[0] && r.life().jolts == 0, "получил урон: " + r.getHealth() + ", механизмы " + r.life().jolts);
                         h.assertTrue(r.life().lostTimes == 0, "не дошёл " + r.life().lostTimes + " раз");
-                        VivaCore.LOGGER.info("Р7, дом-ловушка: день {} из {} прожит, нагрузка жителей до {} мс на тик", day / 24000, days, String.format(java.util.Locale.ROOT, "%.3f", peak));
+                        VivaCore.LOGGER.info("Р7, дом-ловушка: день {} из {} прожит, нагрузка жителей до {} мс на тик, мобов у дома убрано {}", day / 24000, days, String.format(java.util.Locale.ROOT, "%.3f", peak), monsters);
                         var g = t.level.getBlockState(h.absolutePos(GATE)); // не getValue сразу: пропал блок — тест падает, а не сервер
                         var hatch = t.level.getBlockState(h.absolutePos(HATCH));
-                        h.assertTrue(g.hasProperty(FenceGateBlock.OPEN) && !g.getValue(FenceGateBlock.OPEN), "калитку не закрыл: " + g);
+                        h.assertTrue(g.hasProperty(FenceGateBlock.OPEN) && !g.getValue(FenceGateBlock.OPEN), "калитку не закрыл: " + g + ", мобов у дома убрано " + monsters);
                         h.assertTrue(hatch.hasProperty(TrapDoorBlock.OPEN) && !hatch.getValue(TrapDoorBlock.OPEN), "люк не закрыл: " + hatch);
                     });
         }
@@ -392,7 +392,17 @@ public final class VillageLodgeGameTests {
     private static double peak;
 
     /** Каждый тик: ближе запаса к пиле или колесу — запомнить; потом — сама проверка. */
+    /** Сколько ночных мобов убрали у дома за тест: калитку однажды нашли воздухом — похоже на крипера (спавн мобов в тестовом мире включён). */
+    private static int monsters;
+
     private static void watch(Town t, String who, String[] bad, Runnable check) {
+        if (t.level.getGameTime() % 20 == 0) { // ночью у дома-ловушки появляются мобы, а дом игрока от взрывов деревня не бережёт
+            for (var m : t.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(t.h.absolutePos(new BlockPos(8, 1, 8))).inflate(48),
+                    x -> x instanceof net.minecraft.world.entity.monster.Enemy)) {
+                m.discard();
+                monsters++;
+            }
+        }
         Resident r = r(t, who);
         BlockPos at = r.blockPosition();
         peak = Math.max(peak, Population.load());
