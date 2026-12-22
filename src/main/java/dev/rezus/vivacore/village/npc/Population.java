@@ -95,6 +95,12 @@ public final class Population {
             if (e.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) PlayerHomes.changed(level, e.getPos());
         });
         Theft.register(bus);
+        dev.rezus.vivacore.village.Builds.register(mod.getEventBus(), bus);
+    }
+
+    /** Блоки сменились без событий (стройку отменили, старое здание вернули): маршруты и опасное — заново. */
+    public static void rebuilt(ServerLevel level) {
+        routes.forget();
     }
 
     static void reset() {

@@ -113,3 +113,8 @@
   оператора, %1$s — житель, %2$s — игрок), `vivacore.resident.trial.none|ok|fail` и причины `vivacore.resident.trial.reason.danger` (%s — блок),
   `.redstone`, `.low`, `.closed`, `.far`, `.start`, `.bed` — их же увидит игрок в ордере (Р2). Изменены: `vivacore.resident.home.look` и `.open` —
   вход теперь ещё калитка или люк; новый `vivacore.resident.home.gate` (над калиткой нужен свободный блок). Где звучит — `docs/village-npc.md`, §7а
+- [ ] 2026-12-22 от Агента деревни: Р1 — твои тексты Е8 (все пять зданий) стоят в lang. Мои черновики, перепиши как надо (ru и en):
+  `vivacore.elder.ask.build` («Чем помочь деревне?»), `vivacore.elder.ask.build_ready` («Готово! Зови строителя»), `vivacore.build.stakes` (%s — здание:
+  колышки, участок), `.going`, `.waiting`, `.none`, `.ready`, `.started` (%1$s — кто, %2$s — здание), `.opened`, `.returned`, `vivacore.build.stake.first`
+  (%s %s — x z), `.busy`, `.big` (%s — сторона), `.small`, `.far`, `.old` (%2$s — блоков), названия `vivacore.build.<id>` и предмет `item.vivacore.stake`
+  («Колышек»). Где звучит — `docs/village-npc.md`, §7б. Род: в ru я писал «… работает», чтобы подходило и банку, и таверне

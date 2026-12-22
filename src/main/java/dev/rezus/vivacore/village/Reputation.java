@@ -281,7 +281,7 @@ public final class Reputation {
             d.gifts.remove(o.asLong());
         }
         d.setDirty();
-        if (ignored(p)) return;
+        if (ignored(p) || Builds.site(p.server, pos)) return; // участок стройки (Р1): ломают без штрафа, и своё, и чужое
         UUID me = p.getUUID();
         if (gift != null) {
             if (gift.owner().equals(me)) {
@@ -306,6 +306,7 @@ public final class Reputation {
 
     /** Игрок поставил блок в деревне: он его; если это переносимый подарок — снова подарок; если идёт заказ «поставь» — подарок. */
     static void placed(ServerPlayer p, BlockPos pos, BlockState s, List<BlockPos> parts) {
+        if (Builds.site(p.server, pos)) return; // на участке блоки ничьи: после печати здание целиком деревенское
         ReputationData d = ReputationData.get(p.server);
         String block = id(s);
         ReputationData.Gift gift = null;

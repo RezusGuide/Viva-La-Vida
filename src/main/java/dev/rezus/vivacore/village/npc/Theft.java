@@ -61,6 +61,7 @@ public final class Theft {
         if (chest == null || p.isCreative() || p.isSpectator() || !Reputation.enabled()) return;
         BlockState s = p.serverLevel().getBlockState(chest);
         if (!(s.getBlock() instanceof ChestBlock) && !(s.getBlock() instanceof BarrelBlock)) return;
+        if (dev.rezus.vivacore.village.Builds.site(p.server, chest)) return; // стройка: сундуки переносят, это не кража
         Marks.Kind kind = Marks.kindAt(p.server, chest);
         if (kind == null || !watched(kind) || Marks.own(p.server, chest, p.getUUID())) return;
         OPEN.put(p.getUUID(), new Open(chest, kind, count(menu), held(p, menu), new HashMap<>()));

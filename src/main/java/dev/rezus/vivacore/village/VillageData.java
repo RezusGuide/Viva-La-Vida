@@ -33,9 +33,17 @@ public final class VillageData extends SavedData {
     /** Первое пробуждение заново при следующем входе (/viva admin intro reset). */
     final Set<UUID> again = new HashSet<>();
     final Set<UUID> arrived = new HashSet<>(), met = new HashSet<>(), introduced = new HashSet<>();
+    /** Участки строек (Р1) — к ним Р6 приложит рост деревни; коробка {@link #box} остаётся ядром. */
+    final java.util.List<Plot> plots = new java.util.ArrayList<>();
+    int nextPlot = 1;
 
     public static VillageData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, ID);
+    }
+
+    /** Все участки, старые и новые. Только читать: менять — через {@link Builds}. */
+    public java.util.List<Plot> plots() {
+        return java.util.Collections.unmodifiableList(plots);
     }
 
     @Nullable
@@ -56,6 +64,10 @@ public final class VillageData extends SavedData {
         tag.put("met", list(met));
         tag.put("introduced", list(introduced));
         tag.put("again", list(again));
+        ListTag plotList = new ListTag();
+        for (Plot p : plots) plotList.add(p.save());
+        tag.put("plots", plotList);
+        tag.putInt("nextPlot", nextPlot);
         return tag;
     }
 
@@ -79,6 +91,11 @@ public final class VillageData extends SavedData {
         for (Tag t : tag.getList("introduced", Tag.TAG_INT_ARRAY)) d.introduced.add(NbtUtils.loadUUID(t));
         for (Tag t : tag.getList("arrived", Tag.TAG_INT_ARRAY)) d.arrived.add(NbtUtils.loadUUID(t));
         for (Tag t : tag.getList("met", Tag.TAG_INT_ARRAY)) d.met.add(NbtUtils.loadUUID(t));
+        for (Tag t : tag.getList("plots", Tag.TAG_COMPOUND)) {
+            Plot p = Plot.load((CompoundTag) t);
+            if (p != null) d.plots.add(p);
+        }
+        d.nextPlot = Math.max(1, tag.getInt("nextPlot"));
         return d;
     }
 }

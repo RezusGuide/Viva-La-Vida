@@ -139,7 +139,8 @@ public final class VillageCommands {
                     d.setDirty();
                     ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.village.command.forgotten", players.size()), true);
                     return players.size();
-                })));
+                })))
+                .then(Builds.command());
     }
 
     /** /viva admin intro reset <игрок>: первое пробуждение заново при следующем входе (21.12). */

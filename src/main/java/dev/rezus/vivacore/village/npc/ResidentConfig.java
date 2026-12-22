@@ -51,10 +51,21 @@ public final class ResidentConfig {
     static final ModConfigSpec.IntValue THEFT_HOUSE = B.comment("Минус репутации за сундук или бочку, обкраденные в доме, таверне или лавке деревни").defineInRange("theftHouse", 5, 0, 1000);
     static final ModConfigSpec.IntValue THEFT_BANK = B.comment("Минус репутации за кражу из сундука банка").defineInRange("theftBank", 75, 0, 1000);
     static final ModConfigSpec.IntValue THEFT_FREEZE = B.comment("После кражи из банка репутация не растёт столько игровых дней").defineInRange("theftFreezeDays", 10, 0, 365);
+    // Р1, стройки деревни. Здание — строка «id|тип|стадия|заказ;заказ;заказ|кто говорит о беде»; заказ — «предмет или #тег*сколько*шпор»,
+    // по одному на каждый день беды (запасы есть, кончаются, кончились). Тип — tavern, shop, bank, house, sight, other
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> BUILDINGS = B.comment(
+            "Стройки деревни (Р1): «id|тип|стадия|заказ;заказ;заказ|жители с фразой о беде». Заказ — «предмет или #тег*сколько*шпор». Порядок — порядок просьб старосты")
+            .defineList("buildings", List.of("tavern|tavern|2|minecraft:bread*8*6;minecraft:cooked_cod*8*8;minecraft:baked_potato*12*10|fisher,grumbler,counter,gardener"),
+                    () -> "", o -> o instanceof String s && dev.rezus.vivacore.village.Building.parse(s) != null);
+    public static final ModConfigSpec.IntValue BUILD_STORES = B.comment("Сколько игровых дней стройки хватает запасов: потом на доске срочные заказы").defineInRange("buildStoresDays", 1, 0, 30);
+    public static final ModConfigSpec.IntValue BUILD_ORDERS = B.comment("Сколько срочных заказов всего сдают за одну стройку (все игроки вместе): потом они пропадают").defineInRange("buildOrders", 12, 0, 500);
+    public static final ModConfigSpec.IntValue BUILD_SIZE = B.comment("Самый большой участок стройки по стороне, блоков").defineInRange("buildPlotSize", 48, 5, 160);
+    public static final ModConfigSpec.IntValue BUILD_NEAR = B.comment("Участок — на месте старого здания или не дальше стольких блоков от него").defineInRange("buildPlotNear", 16, 0, 128);
+    public static final ModConfigSpec.IntValue BUILD_HEIGHT = B.comment("Участок захватывает столько блоков вверх от верхнего колышка").defineInRange("buildPlotHeight", 24, 4, 128);
     static final ModConfigSpec SPEC = B.build();
 
     /** В тестах и до загрузки мира файла ещё нет — тогда значение по умолчанию. */
-    static <T> T get(ModConfigSpec.ConfigValue<T> v) {
+    public static <T> T get(ModConfigSpec.ConfigValue<T> v) {
         return SPEC.isLoaded() ? v.get() : v.getDefault();
     }
 }

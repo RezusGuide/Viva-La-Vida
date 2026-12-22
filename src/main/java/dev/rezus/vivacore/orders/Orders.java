@@ -49,6 +49,11 @@ public final class Orders {
     @Nullable
     static Long testDay;
 
+    /** Срочные заказы стройки деревни (Р1, агент деревни): у каждого игрока свои, сверх обычных. */
+    public static java.util.function.Function<ServerPlayer, List<Order>> urgent = p -> List.of();
+    /** Сдан заказ (любой): стройка считает свои срочные. */
+    public static java.util.function.BiConsumer<ServerPlayer, Order> finished = (p, o) -> {};
+
     private static List<? extends String> source;
     private static Map<String, Order> pool = Map.of();
 
@@ -91,6 +96,7 @@ public final class Orders {
         int n = dev.rezus.vivacore.village.Reputation.orders(p, all.size());
         List<Order> out = n >= all.size() ? all : new ArrayList<>(all.subList(0, n));
         // «Холодно» отнимает один обычный заказ, но не подарок: это способ помириться. Кому заказов нет вовсе — нет и подарка
+        if (dev.rezus.vivacore.village.Reputation.orders(p, 2) > 0) out.addAll(urgent.apply(p)); // беда — просьба о помощи, но изгою и её не скажут
         Order gift = dev.rezus.vivacore.village.Reputation.orders(p, 2) > 0 ? gift(p) : null;
         if (gift != null) out.add(gift);
         return out;
@@ -280,6 +286,7 @@ public final class Orders {
         Component name = Component.translatable("vivacore.orders." + o.id());
         p.sendSystemMessage(pay > 0 ? Component.translatable("vivacore.orders.done", name, pay) : Component.translatable("vivacore.orders.done.no_coins", name));
         dev.rezus.vivacore.village.Reputation.orderDone(p);
+        finished.accept(p, o);
     }
 
     // ---------------------------------------------------------------- охота
