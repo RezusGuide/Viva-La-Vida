@@ -129,7 +129,7 @@ public final class EventManager {
         StoryEvents.tick(server);
         if (data.isEmpty()) return;
         for (ActiveEvent e : data.events()) e.kind().logic.tick(server, e);
-        if (!VivaConfig.eventsPauseWhenEmpty() || server.getPlayerCount() > 0) advance(server, 1);
+        if (!VivaConfig.eventsPauseWhenEmpty() || dev.rezus.vivacore.builder.Builder.players(server) > 0) advance(server, 1);
         if (server.getTickCount() % VivaConfig.eventsBarInterval() == 0) syncHud(server);
     }
 

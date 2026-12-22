@@ -71,7 +71,7 @@ public final class MarauderEvent extends RaidEvent {
         List<String> fleet = fleet(ServerStage.get(server));
         if (sent >= fleet.size() || !HostileSkiesCompat.loaded() || level.getGameTime() < e.data().getLong(NEXT)) return;
         Vec3 home = Vec3.atCenterOf(center(e));
-        if (level.players().stream().noneMatch(p -> !p.isSpectator() && p.position().distanceToSqr(home) < NEAR * NEAR)) return;
+        if (level.players().stream().noneMatch(p -> !p.isSpectator() && !dev.rezus.vivacore.builder.Builder.is(p) && p.position().distanceToSqr(home) < NEAR * NEAR)) return;
         sendShip(level, e, fleet.get(sent), sent, fleet.size());
     }
 

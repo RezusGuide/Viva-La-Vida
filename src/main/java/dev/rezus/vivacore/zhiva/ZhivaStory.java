@@ -120,7 +120,7 @@ public final class ZhivaStory {
 
     /** Раз в секунду. */
     static void tick(ServerPlayer p) {
-        if (p.isSpectator() || !p.isAlive()) return;
+        if (p.isSpectator() || !p.isAlive() || dev.rezus.vivacore.builder.Builder.is(p)) return;
         Session s = session(p);
         s.awake++;
         s.due.replaceAll((k, left) -> Math.max(0, left - 1));

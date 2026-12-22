@@ -95,7 +95,7 @@ public final class Elder {
         VillageData d = VillageData.get(server);
         if (d.elder == null || d.elderHome == null) return false;
         for (ServerPlayer p : server.overworld().players()) {
-            if (!d.met.contains(p.getUUID()) && !p.isSpectator() && !p.isCreative()
+            if (!d.met.contains(p.getUUID()) && !dev.rezus.vivacore.builder.Builder.untouchable(p)
                     && p.blockPosition().distSqr(d.elderHome) < WAITS * WAITS) return true;
         }
         return false;

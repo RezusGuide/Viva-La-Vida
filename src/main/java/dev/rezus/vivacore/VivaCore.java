@@ -63,6 +63,7 @@ public final class VivaCore {
         dev.rezus.vivacore.knowledge.KnowledgePages.register(modBus, NeoForge.EVENT_BUS);
         dev.rezus.vivacore.journal.Journal.register(NeoForge.EVENT_BUS);
         dev.rezus.vivacore.orders.Orders.register(NeoForge.EVENT_BUS);
+        dev.rezus.vivacore.builder.Builder.register(NeoForge.EVENT_BUS);
         dev.rezus.vivacore.project.Project.register(NeoForge.EVENT_BUS);
         modBus.addListener(dev.rezus.vivacore.project.ProjectNetwork::register);
         dev.rezus.vivacore.village.Village.register(NeoForge.EVENT_BUS);

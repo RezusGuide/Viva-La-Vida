@@ -49,7 +49,7 @@ public final class Learning {
     private static int lastStage = -1;
 
     private static boolean learns(ServerPlayer p) {
-        return VivaConfig.knowledgeEnabled() && !(p instanceof FakePlayer) && !p.isSpectator();
+        return VivaConfig.knowledgeEnabled() && !(p instanceof FakePlayer) && !p.isSpectator() && !dev.rezus.vivacore.builder.Builder.is(p);
     }
 
     /**

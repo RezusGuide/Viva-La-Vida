@@ -53,7 +53,7 @@ public final class Factions {
     /** Живой, не свой и не игрок в творческом режиме — такого вообще можно атаковать (в том числе в ответ на удар). */
     static boolean canBeTarget(OrionMachine shooter, Entity e) {
         return e != shooter && e instanceof LivingEntity living && living.isAlive() && !sameSide(shooter, e)
-                && !(e instanceof Player p && (p.isCreative() || p.isSpectator()))
+                && !(e instanceof Player p && dev.rezus.vivacore.builder.Builder.untouchable(p))
                 && !(isInfected(shooter) && isSporeMob(e)); // заражённых машин и мобов Spore ведёт одно заражение
     }
 
@@ -61,7 +61,7 @@ public final class Factions {
         if (rule.isEmpty()) return false;
         switch (rule) {
             case "@player":
-                return e instanceof Player p && !p.isCreative() && !p.isSpectator();
+                return e instanceof Player p && !dev.rezus.vivacore.builder.Builder.untouchable(p);
             case "@orion":
                 return isOrion(e);
             case "@infected":

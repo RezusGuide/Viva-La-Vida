@@ -16,11 +16,11 @@ import net.minecraft.world.level.levelgen.Heightmap;
 final class EventWorld {
     private EventWorld() {}
 
-    /** Игроки верхнего мира в выживании (не творческий, не наблюдатель), живые. */
+    /** Игроки верхнего мира в выживании (не творческий, не наблюдатель, не кот-строитель), живые. */
     static List<ServerPlayer> survivors(MinecraftServer server) {
         List<ServerPlayer> out = new ArrayList<>();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            if (p.level().dimension() == Level.OVERWORLD && p.isAlive() && !p.isCreative() && !p.isSpectator()) out.add(p);
+            if (p.level().dimension() == Level.OVERWORLD && p.isAlive() && !dev.rezus.vivacore.builder.Builder.untouchable(p)) out.add(p);
         }
         return out;
     }

@@ -43,7 +43,7 @@ public final class Perception {
     public static void tick(MinecraftServer server) {
         if (!VivaConfig.perceptionEnabled()) return;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
+            if (dev.rezus.vivacore.builder.Builder.untouchable(p) || !p.isAlive()) continue;
             perceive(p.serverLevel(), p);
         }
     }

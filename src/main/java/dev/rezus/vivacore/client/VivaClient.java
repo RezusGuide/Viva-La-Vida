@@ -16,6 +16,11 @@ public final class VivaClient {
         modBus.addListener(ArmyParticleProviders::register);
         modBus.addListener((net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional e) -> e.register(MissileRenderer.MODEL));
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(Tracers::onClientTick);
+        // кот-строитель кота не заводит: окно «как назвать кота» ему не показываем
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Opening e) -> {
+            if (e.getNewScreen() != null && e.getNewScreen().getClass().getName().equals("local.borya.Naming")
+                    && dev.rezus.vivacore.builder.Builder.is(net.minecraft.client.Minecraft.getInstance().player)) e.setCanceled(true);
+        });
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(Tracers::onRenderLevel);
         TabletClient.init(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         KnowledgeClient.init(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);

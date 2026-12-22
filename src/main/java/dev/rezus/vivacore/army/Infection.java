@@ -52,7 +52,7 @@ public final class Infection {
         LivingEntity victim = event.getEntity();
         if (!Factions.isSporeMob(victim) || !(event.getSource().getEntity() instanceof LivingEntity attacker)) return;
         if (Factions.isSporeMob(attacker) || Factions.isInfected(attacker)) return;
-        if (attacker instanceof Player p && (p.isCreative() || p.isSpectator())) return;
+        if (attacker instanceof Player p && dev.rezus.vivacore.builder.Builder.untouchable(p)) return;
         alertSpore(level, victim.position(), attacker);
         // и заражённые машины рядом
         OrionMachine.markAll(level, victim.position(), VivaConfig.tacticsFarAggroRange(), attacker, VivaConfig.armyGrudgeTicks(), true);
@@ -87,7 +87,7 @@ public final class Infection {
     public static void tick(MinecraftServer server) {
         if (!VivaConfig.infectionAntiAir()) return;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
+            if (dev.rezus.vivacore.builder.Builder.untouchable(p) || !p.isAlive()) continue;
             if (!Tactics.airborne(p, VivaConfig.titanFlyingHeight())) continue;
             antiAir(p.serverLevel(), p);
         }

@@ -128,7 +128,7 @@ public final class Village {
 
     private static void await(ServerPlayer p) {
         VillageData d = VillageData.get(p.server);
-        if (d.point == null || d.arrived.contains(p.getUUID())) return;
+        if (d.point == null || d.arrived.contains(p.getUUID()) || dev.rezus.vivacore.builder.Builder.is(p)) return;
         if (ON_THE_WAY.putIfAbsent(p.getUUID(), false) == null) {
             p.sendSystemMessage(Component.translatable("vivacore.village.mark"));
         }

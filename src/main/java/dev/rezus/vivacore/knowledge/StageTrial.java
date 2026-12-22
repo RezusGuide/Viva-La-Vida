@@ -23,7 +23,14 @@ public final class StageTrial {
 
     /** Умения стадии, которых нет ни у кого. */
     public static List<Knowledge> missing(MinecraftServer server, int stage) {
-        return missing(KnowledgeManager.index(server).skillsOf(stage), AStagesBridge.knownPlayers());
+        return missing(KnowledgeManager.index(server).skillsOf(stage), players(server));
+    }
+
+    /** Чьи знания считаются: все, кто бывал на сервере, кроме кота-строителя. */
+    private static Collection<UUID> players(MinecraftServer server) {
+        List<UUID> all = AStagesBridge.knownPlayers();
+        all.removeIf(id -> dev.rezus.vivacore.builder.Builder.is(server, id));
+        return all;
     }
 
     static List<Knowledge> missing(List<Knowledge> ofStage, Collection<UUID> players) {

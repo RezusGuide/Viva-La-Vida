@@ -39,6 +39,19 @@ public final class BoryaBridge {
         return e.getClass().getName().equals(CAT_CLASS);
     }
 
+    /** Хозяин личного кота; null — не кот, ничей или мод изменился. */
+    @Nullable
+    public static UUID owner(Entity e) {
+        if (broken || !isCat(e)) return null;
+        try {
+            if (memory == null) resolve(e.getClass());
+            Object m = memory.get(e);
+            return m != null && owner.get(m) instanceof UUID id ? id : null;
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            return null; // об этом скажет cat()
+        }
+    }
+
     /** Кот, который в состоянии говорить, или null: не кот, без хозяина, без сознания, мод изменился. */
     @Nullable
     public static Cat cat(Entity e) {

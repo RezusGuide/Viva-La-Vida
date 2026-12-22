@@ -3,7 +3,6 @@ package dev.rezus.vivacore.army;
 import dev.rezus.vivacore.VivaConfig;
 import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -44,7 +43,7 @@ public class ScoutDrone extends FlyingMachine {
         Player best = null;
         double bestD = r * r;
         for (Player p : level().players()) {
-            if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
+            if (dev.rezus.vivacore.builder.Builder.untouchable(p) || !p.isAlive()) continue;
             double d = p.distanceToSqr(this);
             if (d <= bestD && p.isFallFlying() && hasLineOfSight(p)) { // транспорт не глушим — только элитры
                 best = p;
@@ -69,7 +68,8 @@ public class ScoutDrone extends FlyingMachine {
     /** Ближайший игрок в дальности обзора с прямой видимостью (не творческий режим, не наблюдатель). */
     @Nullable
     public Player seenPlayer() {
-        Player p = level().getNearestPlayer(getX(), getY(), getZ(), VivaConfig.armySightRange(), EntitySelector.NO_CREATIVE_OR_SPECTATOR);
+        Player p = level().getNearestPlayer(getX(), getY(), getZ(), VivaConfig.armySightRange(),
+                e -> e instanceof Player x && !dev.rezus.vivacore.builder.Builder.untouchable(x));
         return p != null && hasLineOfSight(p) ? p : null;
     }
 

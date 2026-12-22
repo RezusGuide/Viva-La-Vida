@@ -113,12 +113,12 @@ public final class StoryEvents {
             d.setDirty();
             if (dawn) onDawn(server, server.overworld().random);
         }
-        if (d.pending != null && !d.paused && server.overworld().getGameTime() >= d.pendingAt && server.getPlayerCount() > 0) launch(server);
+        if (d.pending != null && !d.paused && server.overworld().getGameTime() >= d.pendingAt && dev.rezus.vivacore.builder.Builder.players(server) > 0) launch(server);
     }
 
     static void onDawn(MinecraftServer server, RandomSource random) {
         check(server);
-        roll(server, random, server.getPlayerCount());
+        roll(server, random, dev.rezus.vivacore.builder.Builder.players(server));
     }
 
     /** Новые пороги: армия — сразу, событие — одно, остальные ждут следующего рассвета. */

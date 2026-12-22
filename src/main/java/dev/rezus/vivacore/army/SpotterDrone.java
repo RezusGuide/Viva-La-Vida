@@ -58,7 +58,7 @@ public class SpotterDrone extends FlyingMachine {
 
     private boolean valid(Player p) {
         double lose = VivaConfig.spotterLose();
-        return p.isAlive() && !p.isCreative() && !p.isSpectator() && p.level() == level() && p.distanceToSqr(this) <= lose * lose;
+        return p.isAlive() && !dev.rezus.vivacore.builder.Builder.untouchable(p) && p.level() == level() && p.distanceToSqr(this) <= lose * lose;
     }
 
     @Override

@@ -353,6 +353,8 @@ OneDrive больше не рабочая). Рядом в OneDrive остали�
   (папка `C:\Users\batyr\OneDrive\Документы\Minecraft Projects\Viva La Vida\Borya Fork`, только локальный git; автор оригинала разрешил форки). Мод ARR: его jar, код и фразы в этот
   репозиторий не кладём. Связь — только `compat/BoryaBridge` (рефлексия; реплики своего кота — через `BoryaApi`
   форка). `completeAttributes` нужен только старому jar через Connector. Реакции на сюжет — `companion/CatReactions`.
+- Кот-строитель (`builder/`, Р2) — `docs/builder.md`: роль по нику `builder.nicks`. Перебираешь игроков — пропускай `Builder.is(p)`, для врагов есть
+  `Builder.untouchable(p)`.
 - Деревня, староста, Drawn Magic (`village/`, задача 24) — `docs/village.md`. Портреты жителей — рисунки Батыра
   (`art/village/residents/`, в git). Прежние чужие картинки лежат только локально в `art/village/private/` (в .gitignore), в jar не идут.
 - Проверка полной сборки в настоящем клиенте: из копии убирать e4mc (при открытии мира для LAN он сразу выдаёт публичный

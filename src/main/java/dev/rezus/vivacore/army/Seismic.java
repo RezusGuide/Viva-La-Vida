@@ -92,7 +92,7 @@ public final class Seismic {
         double r = VivaConfig.seismicRadius();
         int heard = 0;
         for (ServerPlayer p : players) {
-            if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
+            if (dev.rezus.vivacore.builder.Builder.untouchable(p) || !p.isAlive()) continue;
             if (p.distanceToSqr(Vec3.atCenterOf(pos)) > r * r || !Waves.isUnderground(p)) continue;
             OrionMachine.markAll(level, p.position(), VivaConfig.seismicShare(), p, 60, false);
             heard++;

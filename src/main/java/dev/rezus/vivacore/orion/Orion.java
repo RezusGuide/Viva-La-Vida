@@ -96,7 +96,7 @@ public final class Orion {
      * @return true, если записка выдана сейчас
      */
     public static boolean giveNoteIfNeeded(ServerPlayer player) {
-        if (!VivaConfig.orionGiveNote() || player.getData(VivaRegistries.ORION_NOTE_GIVEN)) {
+        if (!VivaConfig.orionGiveNote() || dev.rezus.vivacore.builder.Builder.is(player) || player.getData(VivaRegistries.ORION_NOTE_GIVEN)) {
             return false;
         }
         player.setData(VivaRegistries.ORION_NOTE_GIVEN, true);

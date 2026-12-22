@@ -27,7 +27,7 @@ public final class Army {
      */
     public static void onDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof OrionMachine m && !m.machine().infected
-                && event.getSource().getEntity() instanceof Player killer
+                && event.getSource().getEntity() instanceof Player killer && !dev.rezus.vivacore.builder.Builder.is(killer)
                 && m.level() instanceof ServerLevel level) {
             Alarm.raise(level, killer.blockPosition(), VivaConfig.armyAlarmPerKill());
         }
@@ -38,7 +38,7 @@ public final class Army {
         MinecraftServer server = event.getServer();
         Emp.tick(server); // глушение полёта — каждый тик
         if (server.getTickCount() % 20 != 0) return;
-        var players = server.getPlayerList().getPlayers();
+        var players = server.getPlayerList().getPlayers().stream().filter(p -> !dev.rezus.vivacore.builder.Builder.is(p)).toList();
         Alarm.decay(server, Alarm.occupied(players), 1.0);
         Waves.tickAll(server, players, 20);
         Infection.tick(server); // споры заражения по летящим

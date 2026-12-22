@@ -222,6 +222,7 @@ public final class Reputation {
 
     static boolean ignored(Player p) {
         return p == null || p instanceof net.neoforged.neoforge.common.util.FakePlayer || p.isSpectator()
+                || dev.rezus.vivacore.builder.Builder.is(p)
                 || p.isCreative() && VivaConfig.REPUTATION_IGNORE_CREATIVE.get();
     }
 

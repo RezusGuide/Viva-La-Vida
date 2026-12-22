@@ -214,7 +214,7 @@ public final class HomeCommands {
         Set<UUID> housed = new LinkedHashSet<>();
         data.homes().forEach(h -> housed.addAll(h.members()));
         List<UUID> homeless = knownPlayers(server, data).keySet().stream()
-                .filter(id -> !housed.contains(id))
+                .filter(id -> !housed.contains(id) && !dev.rezus.vivacore.builder.Builder.is(server, id))
                 .toList();
 
         src.sendSuccess(() -> Component.translatable("vivacore.home.list.header",

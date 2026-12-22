@@ -171,6 +171,7 @@ public final class Feats {
         ServerPlayer last = player(e.getSource());
         if (last == null && dead.getKillCredit() instanceof ServerPlayer p && !(p instanceof FakePlayer)) last = p;
         if (last != null) who.add(last.getUUID());
+        who.removeIf(id -> dev.rezus.vivacore.builder.Builder.is(server, id));
         killed(server, dead, who);
     }
 
@@ -209,7 +210,7 @@ public final class Feats {
     }
 
     static void eventWon(ServerPlayer p, EventKind kind, @Nullable GlobalPos place) {
-        if (p.isSpectator()) return;
+        if (p.isSpectator() || dev.rezus.vivacore.builder.Builder.is(p)) return;
         double near = VivaConfig.knowledgeFeatNearRadius();
         for (Knowledge k : feats(p.server)) {
             Feat f = k.feat();

@@ -62,6 +62,18 @@ public final class VivaConfig {
         BUILDER.pop();
     }
 
+    // --- builder: кот-строитель (заметка 29, Р2) ---
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> BUILDER_NICKS;
+
+    static {
+        BUILDER.comment("Кот-строитель: принимает дома и стройки").push("builder");
+        BUILDER_NICKS = BUILDER
+                .comment("Ники строителя (латиница, как при входе на сервер). Эти игроки — не участники: их знания не открывают стадии,",
+                        "армия и события на них не идут, кота, записки и дороги к деревне у них нет. Права оператора роль не даёт")
+                .defineListAllowEmpty("nicks", java.util.List.of(), () -> "", o -> o instanceof String);
+        BUILDER.pop();
+    }
+
     // --- wheels: лимит водяных колёс Create (заметка «13 Мир, спавнер, колёса», тест 17) ---
     public static final ModConfigSpec.BooleanValue WHEELS_ENABLED;
     public static final ModConfigSpec.IntValue WHEELS_MAX_PER_NETWORK;
@@ -2524,6 +2536,7 @@ public final class VivaConfig {
     public static java.util.List<? extends String> outbreakMachines() { return c(outbreakMachines); }
     public static int noticedMinutes() { return i(noticedMinutes); }
     public static int noticedAlarm() { return i(noticedAlarm); }
+    public static java.util.List<? extends String> builderNicks() { return c(BUILDER_NICKS); }
     public static int meteorDays() { return i(meteorDays); }
     public static int meteorInterval() { return i(meteorInterval); }
     public static double meteorChance() { return d(meteorChance); }

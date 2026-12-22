@@ -168,7 +168,7 @@ public final class NukeEvent extends EventLogic {
         if (e.data().contains(DEADLINE)) {
             long ms = e.data().getLong(DEADLINE) - System.currentTimeMillis();
             e.setRemaining((int) Math.max(0, Math.min(Integer.MAX_VALUE, ms / 50)));
-        } else if (!VivaConfig.eventsPauseWhenEmpty() || server.getPlayerCount() > 0) {
+        } else if (!VivaConfig.eventsPauseWhenEmpty() || dev.rezus.vivacore.builder.Builder.players(server) > 0) {
             e.setRemaining(before - 1);
         }
         EventData.get(server).setDirty();
@@ -421,7 +421,7 @@ public final class NukeEvent extends EventLogic {
     }
 
     private static void fallout(MinecraftServer server, ActiveEvent e) {
-        if (!VivaConfig.eventsPauseWhenEmpty() || server.getPlayerCount() > 0) e.setRemaining(e.remaining() - 1);
+        if (!VivaConfig.eventsPauseWhenEmpty() || dev.rezus.vivacore.builder.Builder.players(server) > 0) e.setRemaining(e.remaining() - 1);
         if (server.getTickCount() % 20 == 0) irradiate(server, e);
         if (e.remaining() <= 0) EventManager.end(server, e, End.TIME);
     }
