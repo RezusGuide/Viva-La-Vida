@@ -40,9 +40,9 @@ E('zhiva_1', 'zhiva', 'bond', 1,
 
 E('early_1', 'zhiva', 'early', 1,
   'Запертая дверь',
-  'Мы пришли сюда рано. Я считала твои шаги и сбилась на третьей тысяче.\n\nЗдесь всё заперто и всё спит. Стена тёплая, если приложить ладонь. Я не знаю, кто её греет, и ты пока не знаешь.\n\nЛампу возьми. Пусть дома горит и напоминает: дорога тебе уже знакома. Вернёмся, когда будет с чем.',
+  'Мы пришли сюда рано. Здесь всё заперто, и за стеной всё спит. Приложи ладонь: стена тёплая. Кто её греет, поговорим в другой раз.\n\nСтучать не нужно. Сегодня здесь нечего открывать и не с кем спорить. Возвращайся к дому и к друзьям, там дел пока больше.\n\nЛампу возьми. Повесь у себя, пусть напоминает: дорогу сюда ты уже знаешь. Когда придёт время вернуться, я скажу.',
   'A locked door',
-  'We came here early. I was counting your steps and lost count somewhere past three thousand.\n\nEverything here is locked, and everything is asleep. The wall is warm if you put your palm to it. I do not know who keeps it warm, and neither do you, yet.\n\nTake the lamp. Let it burn at home and remind you: you have seen the road now. We will come back when we have something to come back with.')
+  'We came here early. Everything is locked, and behind the wall everything is asleep. Put your palm to it: the wall is warm. Who keeps it warm is a talk for another day.\n\nThere is no need to knock. Today there is nothing here to open and no one to argue with. Go back to your home and your friends, there is more to do there for now.\n\nTake the lamp. Hang it at your place and let it remind you: you already know the way here. When it is time to come back, I will tell you.')
 
 # ------------------------------------------------------------------ стадия 2 — «Первые шаги»
 E('pod_2', 'crew', 'pod', 2,
@@ -138,9 +138,9 @@ E('lab_1', 'crew', 'lab', 4,
   'If the crew dies, another crew will finish the work. The same one.\n\nFive capsules. Five people grown from our own samples. They will have no memory, and that is the only thing that comforts me.\n\nSo that silence does not drive them mad, each has been given a voice inside. It will teach them fire, bread and iron. And it will love them, as far as we managed to teach it that.\n\nForgive us. Good morning.')
 E('hint_key', 'zhiva', 'hint', 4,
   'Латунная скважина',
-  'Двери фабрики не открываются на голос. Я проверила бы, но голос у меня один, и он им не нравится.\n\nИм нужен латунный ключ: слиток латуни, два латунных самородка и боевой чип. Чип носят солдаты и стрелки ОРИОНа, он вынимается, когда они уже не возражают. Без чипа дверь примет ключ за железку.\n\nСделай ключ дома. От дома до фабрики далеко, возвращаться за ним будет обидно.',
+  'Соберёшься к фабрике, помни: её дверь не открыть ни рукой, ни рычагом: в ней скважина, и подходит к ней только латунный ключ.\n\nСобери его на верстаке: слиток латуни, два латунных самородка и боевой чип. Чип носят железные солдаты и стрелки. Отдают неохотно, только вместе с собой.\n\nСделай ключ дома, до дороги. Фабрика далеко, и возвращаться от самой двери обидно.',
   'A brass keyhole',
-  'The factory doors do not open to a voice. I would check, but I have only one voice, and they do not like it.\n\nThey want a brass key: a brass ingot, two brass nuggets and a combat chip. ORION soldiers and riflemen carry the chip; it comes out once they no longer object. Without the chip the door takes the key for scrap.\n\nMake the key at home. The factory is a long way off, and it would be a shame to walk back for it.')
+  'When you set your mind on the factory, remember: no hand and no lever will open its door: there is a keyhole in it, and only a brass key fits.\n\nPut one together on a crafting table: a brass ingot, two brass nuggets and a combat chip. The iron soldiers and riflemen carry the chip. They part with it unwillingly, and only along with themselves.\n\nMake the key at home, before you set out. The factory is a long way off, and it would be a shame to turn back at the very door.')
 
 E('zhiva_4', 'zhiva', 'bond', 4,
   'Как меня учили',
