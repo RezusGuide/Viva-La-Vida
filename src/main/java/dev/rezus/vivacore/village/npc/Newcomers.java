@@ -83,21 +83,32 @@ public final class Newcomers {
         return level.getDayTime() / 24000L;
     }
 
+    /**
+     * Раз в секунду, пока деревня загружена. Утро смотрим один раз в день — в первый раз, когда деревня загружена: на восходе или, если тогда
+     * у деревни никого не было, при первом приходе игрока (новичок «пришёл на рассвете» и уже дома, не больше одного; пропуски не копятся).
+     * Свободной кровати не видно, а домик не загружен, — утро не тратим: посмотрим, когда загрузится.
+     */
     static void tick(ServerLevel level) {
         ResidentData d = ResidentData.get(level.getServer());
         long day = day(level);
-        if (d.morning == day || level.getDayTime() % 24000L >= ResidentConfig.get(ResidentConfig.NEWCOMER_SUNRISE)) return;
-        d.morning = day; // утро одно: смотрим один раз, на восходе
-        d.setDirty();
-        for (int i = 0; i < ResidentConfig.get(ResidentConfig.NEWCOMERS_MORNING); i++) {
+        if (d.morning == day) return;
+        boolean dawn = level.getDayTime() % 24000L < ResidentConfig.get(ResidentConfig.NEWCOMER_SUNRISE);
+        int n = dawn ? ResidentConfig.get(ResidentConfig.NEWCOMERS_MORNING) : Math.min(1, ResidentConfig.get(ResidentConfig.NEWCOMERS_MORNING));
+        for (int i = 0; i < n; i++) {
             List<String> can = candidates(level.getServer());
-            if (can.isEmpty() || Growth.free(level.getServer()) <= 0 || room(level) == null) return;
-            come(level, pick(can, level.getRandom()));
+            if (can.isEmpty() || Growth.free(level.getServer()) <= 0) break;
+            if (room(level) == null) {
+                if (i == 0 && dev.rezus.vivacore.village.Builds.cottageUnloaded(level)) return; // утро не тратим
+                break;
+            }
+            come(level, pick(can, level.getRandom()), !dawn);
         }
+        d.morning = day;
+        d.setDirty();
     }
 
     /** Пришёл: место в деревне, очки, слова старосты всем и первые слова новичка. */
-    static void come(ServerLevel level, String who) {
+    static void come(ServerLevel level, String who, boolean missed) {
         MinecraftServer server = level.getServer();
         ResidentData d = ResidentData.get(server);
         d.came.add(who);
@@ -106,7 +117,7 @@ public final class Newcomers {
         BlockPos point = Village.point(server);
         if (point != null) Population.settle(level, point);
         Component name = Component.translatable("vivacore.resident." + who + ".name");
-        Component elder = Component.translatable("vivacore.resident.invite.came", name, Component.translatable(voice(who, "elder")));
+        Component elder = Component.translatable(missed ? "vivacore.resident.invite.dawn" : "vivacore.resident.invite.came", name, Component.translatable(voice(who, "elder")));
         for (ServerPlayer p : server.getPlayerList().getPlayers()) p.sendSystemMessage(elder);
         Resident r = Population.find(level, who);
         if (r != null) r.say(voice(who, "arrive"));

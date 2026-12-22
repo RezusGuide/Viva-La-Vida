@@ -3591,5 +3591,6 @@
   "vivacore.resident.move.leave": "All right. I'll move back to the village this evening. We're still friends. Come and visit.",
   "vivacore.resident.move.moved": "%s lives with you now. Their things are already in the room.",
   "vivacore.resident.move.left": "%s lives in the village again, in a free cottage.",
-  "vivacore.resident.move.failed": "%s is staying put: the new place has been taken."
+  "vivacore.resident.move.failed": "%s is staying put: the new place has been taken.",
+  "vivacore.resident.invite.dawn": "Elder: while you were away, a new neighbour came at dawn and is already settling in. %2$s"
 }

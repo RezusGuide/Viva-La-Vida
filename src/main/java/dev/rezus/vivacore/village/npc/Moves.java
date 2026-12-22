@@ -30,10 +30,17 @@ public final class Moves {
         return server.overworld().getDayTime() / 24000L;
     }
 
-    /** Дом, где игрок живёт (со стенами); null — нет. */
+    /** Дома, где игрок живёт (со стенами). Их может быть несколько. */
+    static List<HomeData.Home> homes(ServerPlayer p) {
+        return PlayerHomes.homes(p.server).walled().stream().filter(h -> h.members().contains(p.getUUID())).toList();
+    }
+
+    /** Дом этого игрока, где живёт житель; null — живёт не у него. */
     @Nullable
-    static HomeData.Home home(ServerPlayer p) {
-        for (HomeData.Home h : PlayerHomes.homes(p.server).walled()) if (h.members().contains(p.getUUID())) return h;
+    static HomeData.Home host(ServerPlayer p, String who) {
+        int lodge = ResidentData.get(p.server).entry(who).lodge;
+        if (lodge == 0) return null;
+        for (HomeData.Home h : homes(p)) if (h.id() == lodge) return h;
         return null;
     }
 
@@ -63,10 +70,8 @@ public final class Moves {
 
     /** Кнопки в окне жителя: у кого есть дом — «Живи у меня» или, если живёт у него, «Попросить съехать». */
     static void options(ServerPlayer p, Resident r, List<String> out) {
-        if (r.who().equals("elder")) return;
-        HomeData.Home mine = home(p);
-        if (mine == null) return;
-        out.add(ResidentData.get(p.server).entry(r.who()).lodge == mine.id() ? "leave" : "live");
+        if (r.who().equals("elder") || homes(p).isEmpty()) return;
+        out.add(host(p, r.who()) != null ? "leave" : "live");
     }
 
     private static Component no(String why, Object... args) {
@@ -77,18 +82,23 @@ public final class Moves {
     static Component live(ServerPlayer p, Resident r) {
         ResidentData d = ResidentData.get(p.server);
         String who = r.who();
-        HomeData.Home mine = home(p);
-        if (who.equals("elder") || mine == null) return no("nohome");
+        List<HomeData.Home> mine = homes(p);
+        if (who.equals("elder") || mine.isEmpty()) return no("nohome");
         ResidentData.Entry e = d.entry(who);
         if (d.moves.containsKey(who)) return no("soon");
-        if (e.lodge == mine.id()) return no("already");
+        if (host(p, who) != null) return no("already");
         if (e.lodge != 0) return no("taken"); // без повторов: живёт у других — сначала пусть они отпустят
         int need = ResidentConfig.get(ResidentConfig.MOVE_HEARTS);
         if (Friends.get(p.server).bond(p.getUUID(), who).hearts() < need) return no("hearts", need);
-        BlockPos bed = room(p.serverLevel(), mine);
-        if (bed == null) return no("room");
+        HomeData.Home to = null; // из домов игрока — тот, где есть свободная комната с печатью
+        BlockPos bed = null;
+        for (HomeData.Home h : mine) if ((bed = room(p.serverLevel(), h)) != null) {
+            to = h;
+            break;
+        }
+        if (to == null) return no("room");
         if (today(p)) return no("today");
-        d.moves.put(who, new Move(mine.id(), bed, p.getUUID(), day(p.server)));
+        d.moves.put(who, new Move(to.id(), bed, p.getUUID(), day(p.server)));
         d.movedOn.put(p.getUUID(), day(p.server));
         d.setDirty();
         return no("live");
@@ -98,9 +108,7 @@ public final class Moves {
     static Component leave(ServerPlayer p, Resident r) {
         ResidentData d = ResidentData.get(p.server);
         String who = r.who();
-        HomeData.Home mine = home(p);
-        ResidentData.Entry e = d.entry(who);
-        if (mine == null || e.lodge != mine.id()) return no("notmine");
+        if (host(p, who) == null) return no("notmine");
         if (d.moves.containsKey(who)) return no("soon");
         if (village(p.serverLevel()) == null) return no("nowhere");
         if (today(p)) return no("today");
@@ -127,6 +135,7 @@ public final class Moves {
             var x = it.next();
             Move m = x.getValue();
             if (day == m.day && time < ResidentConfig.get(ResidentConfig.MOVE_EVENING)) continue;
+            if (m.bed != null && !level.isLoaded(m.bed)) continue; // дом игрока сейчас не загружен — ждём, а не отменяем
             it.remove();
             done = true;
             String who = x.getKey();
@@ -147,9 +156,17 @@ public final class Moves {
         return Population.lodge(level, who, h.walls(), m.bed).equals("done");
     }
 
-    /** Обратно в деревню: свободный домик должен быть, иначе остаётся у игрока. */
+    /** Обратно в деревню: свободный домик должен быть, иначе остаётся у игрока. Комната снова ждёт: бумага — на комнату, а не на жильца. */
     private static boolean back(ServerLevel level, String who) {
+        ResidentData.Entry e = ResidentData.get(level.getServer()).entry(who);
+        HomeData homes = HomeData.get(level.getServer());
+        HomeData.Home was = homes.byId(e.lodge);
+        BlockPos bed = e.bed;
         if (village(level) == null || !Population.unlodge(level, who)) return false;
+        if (was != null && bed != null && !was.rooms().contains(bed)) {
+            was.rooms().add(bed);
+            homes.setDirty();
+        }
         BlockPos point = Village.point(level.getServer());
         if (point != null) Population.settle(level, point);
         return true;

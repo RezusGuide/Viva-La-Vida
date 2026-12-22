@@ -3591,5 +3591,6 @@
   "vivacore.resident.move.leave": "Хорошо. Вечером переберусь в деревню. Мы ведь всё равно друзья. Заходи.",
   "vivacore.resident.move.moved": "%s теперь живёт у тебя. Вещи уже в комнате.",
   "vivacore.resident.move.left": "%s снова живёт в деревне, в свободном домике.",
-  "vivacore.resident.move.failed": "%s остаётся на старом месте: новое уже занято."
+  "vivacore.resident.move.failed": "%s остаётся на старом месте: новое уже занято.",
+  "vivacore.resident.invite.dawn": "Староста: пока вас не было, на рассвете пришёл новый сосед — уже дома, обживается. %2$s"
 }

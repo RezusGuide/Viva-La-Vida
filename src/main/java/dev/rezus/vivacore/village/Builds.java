@@ -274,6 +274,21 @@ public final class Builds {
         return Component.translatable("vivacore.build." + b.id() + ".ask").append("\n\n").append(Component.translatable("vivacore.build.stakes", b.title()));
     }
 
+    /** Р5: есть принятый домик, чей участок сейчас не загружен, — свободна ли там кровать, сейчас не узнать. */
+    public static boolean cottageUnloaded(ServerLevel level) {
+        for (Plot p : VillageData.get(level.getServer()).plots)
+            if (p.state == Plot.State.ACCEPTED && COTTAGE.equals(p.building) && !level.isLoaded(p.box.getCenter())) return true;
+        return false;
+    }
+
+    /** Для тестов: принятый домик на этом участке. */
+    public static void testCottage(MinecraftServer server, BoundingBox box) {
+        VillageData v = VillageData.get(server);
+        Plot p = new Plot(100000 + v.plots.size(), COTTAGE, box);
+        p.state = Plot.State.ACCEPTED;
+        v.plots.add(p);
+    }
+
     /** Репутация «Друг»: можно просить домик для нового жителя. */
     static boolean friend(ServerPlayer p) {
         return !Reputation.enabled() || Reputation.level(p).ordinal() >= Reputation.Level.FRIEND.ordinal();
