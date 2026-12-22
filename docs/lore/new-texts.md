@@ -1577,3 +1577,75 @@ E('finale_1', 'zhiva', 'finale', 4,
   'A Quiet Day',
   'The iron stands where it stopped. Birds are already sitting on it. The forest smells of forest again.\n\nSome were following an order no one remembered to cancel. Others were ill and did not know how to stop. There was no one wicked among them. Whether that makes it easier or harder is for you to say.\n\nThe kittens came home after dark today, and no one was afraid for them. Remember this day whole. You made it, all of you, not I. And the sky can wait till tomorrow.')
 ```
+
+## К. Новый снег: новогодний праздник (`newyear`, 23.12)
+
+**Имя.** «Новый снег» / New Snow, поздравляют «С новым снегом!» / Happy New Snow! Фелины считают годы по зимам, для них год начинается со снега. Слова «Новый год» звучат в сообщениях
+о начале и о полуночи, у старосты и у Совы: игрок сразу понимает, что это за день.
+
+**Обычай.** На ёлку вешают по игрушке за каждого, кого ждут домой. За спящих вешали десять зим. Теперь их игрушки снимают и отдают им в лапы: это и есть подарок старосты.
+
+**Салют.** Фелины боятся того, что падает с неба (`tale_5`), и ночью не зажигают огней на холме (`tale_4`). Раз в год они отвечают небу сами: огонь летит не к ним, а от них.
+
+**На чём держатся слова жителей.** Зола впервые видит «пепел, только белый» (`story.3`). Клякса смотрит на свет в небе без стыда (`story.3`). Лишняя игрушка у Считалочки и верблюд Купчика — за одного и того же
+ушедшего, вслух об этом не говорят. Сова не поправляет старосту (`story.5`). Рыку можно кричать. Тропка остаётся «из-за снега».
+
+Новички не упоминают друг друга: кто-то мог ещё не прийти. О том, что видно на ёлке, говорят только местные и та, кто повесил сама.
+
+| Ключ `vivacore.` | ru | en |
+|---|---|---|
+| `event.newyear` | Новый снег | New Snow |
+| `event.newyear.start` | Выпал новый снег. Фелины считают по нему годы, а по-вашему это Новый год. На площади ёлка, у старосты подарок для каждого. Салют в полночь 31 декабря. | New snow has fallen. The Felynes count years by it; you would call it New Year. There is a tree in the square, and the elder has a gift for everyone. Fireworks at midnight on 31 December. |
+| `event.newyear.soon` | До полуночи %s мин. Деревня собирается у ёлки на площади. | %s min till midnight. The village is gathering at the tree in the square. |
+| `event.newyear.midnight` | Полночь. С новым снегом! И с Новым годом. | Midnight. Happy New Snow! And a Happy New Year. |
+| `event.newyear.end` | Ёлку разобрали, снег понемногу тает. Игрушки лежат в сундуке до следующей зимы. | The tree is down, and the snow is slowly melting. The ornaments are in their chest till next winter. |
+| `newyear.toy` | Игрушка с ёлки фелинов | Ornament from the Felynes' Tree |
+| `newyear.toy.lore` | Десять зим висела за того, кого ждали: %s | Ten winters it hung for someone they were waiting for: %s |
+| `elder.ask.newyear` | С новым снегом! | Happy New Snow! |
+| `elder.newyear.gift` | И тебя с новым снегом, %s. Возьми, это с ёлки. Мы вешаем по одной за каждого, кого ждём. Эта висела за тебя десять зим. Дождались. | Happy New Snow to you too, %s. Take this, it is from the tree. We hang one for everyone we are waiting for. This one hung for you ten winters. And here you are. |
+| `elder.newyear.again` | Подарок уже у тебя, а снега хватит на всех. С новым снегом, %s. | You have your gift already, and there is snow enough for everyone. Happy New Snow, %s. |
+| `zhiva.newyear.snow` | Снег. Он падает медленно и ни в кого не целится. Выйди, постой под ним. Я помолчу. | Snow. It falls slowly and takes aim at no one. Go out and stand in it. I will be quiet. |
+| `zhiva.newyear.midnight` | Полночь. Я загадала, чтобы утром вас было столько же. Больше мне ничего не нужно. | Midnight. I wished for there to be just as many of you in the morning. I need nothing else. |
+| `zhiva.newyear.midnight.after` | Полночь. Программам желаний не положено, но я загадала. Пусть утром вас будет столько же. И меня. | Midnight. Programs are not meant to have wishes, but I made one. Let there be just as many of you in the morning. And one of me. |
+| `companion.react.event.newyear.1` | Снег! Падает с неба и не взрывается. Я проверил. Лапа мокрая. | Snow! It falls from the sky and doesn't explode. I checked. My paw is wet. |
+| `companion.react.event.newyear.2` | С новым снегом! На ёлке висит рыба. Деревянная. Я уже расстроился. | Happy New Snow! There's a fish on the tree. It's wooden. I'm already upset. |
+| `companion.react.newyear.midnight.1` | Бабах! Я не прячусь. Я просто тут лежу. Под кроватью. | Bang! I'm not hiding. I'm just lying here. Under the bed. |
+| `companion.react.newyear.midnight.2` | Это наши? В небо? Ну всё. Пусть теперь оно нас боится. | Is that ours? Into the sky? Right. Now let it be scared of us. |
+| `resident.newyear.midnight.1` | Не падает. Смотрите, оно летит вверх! | It isn't falling. Look, it's flying up! |
+| `resident.newyear.midnight.2` | Выше крыши. Выше сосны. Ух! | Higher than the roof. Higher than the pine. Whoa! |
+| `resident.newyear.midnight.3` | С новым снегом! И тебя, и тебя, и вон того. | Happy New Snow! And you, and you, and that one over there. |
+| `resident.newyear.midnight.4` | Мы не боимся. Просто дай лапу. | We are not afraid. Just give me your paw. |
+| `resident.elder.newyear.1` | С новым снегом. Раз мы опять на него смотрим, значит, ещё год прожили вместе. | Happy New Snow. If we are looking at it again, we have lived one more year together. |
+| `resident.elder.newyear.2` | У вас это зовут Новым годом. Хорошее слово. Только год под лапой не хрустит. | You call it New Year. A good word. But a year does not crunch under your paw. |
+| `resident.elder.newyear.midnight.1` | С неба к нам всегда только падало. Пусть сегодня летит от нас. | Things have only ever fallen on us from the sky. Tonight let something fly from here. |
+| `resident.fisher.newyear.1` | С новым снегом! Лёд на реке вот такой. Нет, толще. Я проверял. С берега. | Happy New Snow! The ice on the river is this thick. No, thicker. I checked. From the bank. |
+| `resident.fisher.newyear.2` | Видишь на ёлке рыбу? Самую большую? Моя! Деревянная, зато не сорвалась. | See the fish on the tree? The biggest one? Mine! It's wooden, but it didn't get away. |
+| `resident.counter.newyear.1` | С новым снегом! Снежинки я считать не буду. Начала и перестала. Это мне подарок от меня. | Happy New Snow! I won't count the snowflakes. I started and I stopped. That's my gift to myself. |
+| `resident.counter.newyear.2` | Игрушек на ёлке столько, сколько нас. И ещё одна. Она не лишняя, не снимай. | There are as many ornaments as there are of us. And one more. It isn't extra, don't take it down. |
+| `resident.grumbler.newyear.1` | С новым снегом. Намело. Три раза чистил. Дорожка к твоему дому готова. Ничего не говори. | Happy New Snow. It's piled up. Cleared it three times. The path to your house is done. Don't say a word. |
+| `resident.grumbler.newyear.2` | Ёлку криво поставили. Поправил. Праздник им. Шапку надень. | They put the tree up crooked. I fixed it. A holiday, they say. Put a hat on. |
+| `resident.gardener.newyear.1` | С новым снегом! Только тише, грядки спят. Я пообещала им весну. И тебе обещаю. | Happy New Snow! But hush, the beds are asleep. I promised them spring. I promise you too. |
+| `resident.gardener.newyear.2` | Я попробовала ёлку. Нет, несъедобная. Зато пахнет как! С новым снегом. | I tried the tree. No, not edible. But the smell of it! Happy New Snow. |
+| `resident.painter.newyear.1` | С новым снегом. Все говорят, он белый. А он синий, розовый и чуть-чуть золотой. | Happy New Snow. Everyone says it's white. But it's blue, and pink, and a tiny bit gold. |
+| `resident.painter.newyear.2` | Я раскрасил все игрушки. И нос. Нос нечаянно. Пусть тоже будет праздничный. | I painted all the ornaments. And my nose. The nose was an accident. Let it be festive too. |
+| `resident.painter.newyear.midnight.1` | В небе свет, и никто не плачет. Можно, я ещё посмотрю? | There's light in the sky, and no one is crying. May I look a little longer? |
+| `resident.reader.newyear.1` | С новым снегом. Точнее, с Новым годом. Точнее, с обоими: они, видишь ли, ровесники. | Happy New Snow. Or rather, New Year. Or rather, both: they are, you see, the same age. |
+| `resident.reader.newyear.2` | У снежинки шесть лучей. Всегда. Староста говорит, что пять. Сегодня праздник, пусть будет пять. | A snowflake has six arms. Always. The elder says five. Today is a holiday, so let it be five. |
+| `resident.trader.newyear.1` | С новым снегом! Отдаю даром. Весь, сколько видишь. Выносить самому. | Happy New Snow! It's all free. All of it, as far as you can see. Carry it off yourself. |
+| `resident.trader.newyear.2` | Видишь на ёлке верблюда? Повыше повесил. Чтобы кое-кому было видно издалека. | See the camel on the tree? I hung it high up. So that a certain someone can see it from afar. |
+| `resident.sedge.newyear.1` | С новым снегом! Один пирог на столе, второй в печи, третий в голове. Садись, пока горячий. | Happy New Snow! One pie on the table, one in the oven, one in my head. Sit down while it's hot. |
+| `resident.sedge.newyear.2` | Без шапки по снегу? Ну-ка держи пирожок. Он греет изнутри. Бабушка так говорила. | Out in the snow without a hat? Here, hold this bun. It warms you from the inside. Gran used to say so. |
+| `resident.barley.newyear.1` | С новым снегом… Я каждый год просыпаю полночь. Разбудишь? Только… не сразу. | Happy New Snow… I sleep through midnight every year. Will you wake me? Just… not right away. |
+| `resident.barley.newyear.2` | Овцы вышли на снег и пропали. Белые же. Потом одна чихнула… нашлись. | The sheep walked out onto the snow and vanished. They're white. Then one sneezed… found them. |
+| `resident.cinder.newyear.1` | Белый. И ничего перед этим не сгорело. Ужас какой… красивый. Не смотри, мне дым в глаза. | White. And nothing burned down first. How dreadfully… beautiful. Don't look, it's smoke in my eyes. |
+| `resident.cinder.newyear.2` | Поймала одну снежинку. Растаяла. Поймала вторую. Тоже. Не уходи, подержи варежку, я ещё. | I caught a snowflake. It melted. I caught another. Same. Don't go, hold my mitten, I'll try again. |
+| `resident.growl.newyear.1` | С НОВЫМ СНЕГОМ! …Сегодня можно громко. Я спросил у старосты. | HAPPY NEW SNOW! …Today I'm allowed to be loud. I asked the elder. |
+| `resident.growl.newyear.2` | В крепости праздников не было. Я не знаю, что надо делать. Стою у ёлки. Я правильно стою? | There were no holidays in the fortress. I don't know what one does. I stand by the tree. Am I standing right? |
+| `resident.growl.newyear.midnight.1` | ЭТО НЕ Я! …Правда не я. Это салют. | THAT WASN'T ME! …It really wasn't. It's the fireworks. |
+| `resident.trail.newyear.1` | …вот я и говорю: замело все дороги, придётся остаться. Из-за снега. Только из-за снега. С праздником! | …so I'm telling you: the roads are all snowed under, I'll have to stay. Because of the snow. Only the snow. Happy holiday! |
+| `resident.trail.newyear.2` | …и повесила на ёлку бубенчик с мешка. Мешок теперь молчит, в дорогу не зовёт. Сколько стоит? Не продаётся. | …and hung the bell from my pack on the tree. Now the pack is silent, it doesn't call me to the road. How much? Not for sale. |
+| `resident.dawn.newyear.1` | С новым снегом! Ёлке юбка, тебе варежки… ой, варежки я тоже ёлке. Ничего, сошью ещё. | Happy New Snow! A skirt for the tree, mittens for you… oh, the mittens went to the tree too. Never mind, I'll sew more. |
+| `resident.dawn.newyear.2` | Всё засыпало, а дома на месте! Я с утра обошла и проверила. И крыши, и трубы, и моя полка. | Everything's snowed over, but the houses are still here! I went round this morning and checked. Roofs, chimneys, and my shelf. |
+| `resident.clover.newyear.1` | Снег. Земля под одеялом. Спит. С новым снегом. | Snow. The earth has a blanket. It's asleep. Happy New Snow. |
+| `resident.clover.newyear.2` | Стучу три раза. Сестра отвечает. Четыре. Четыре значит: праздник. | I knock three times. My sister answers. Four. Four means: holiday. |
+| `resident.clover.newyear.midnight.1` | Громко. Но земля не вздрогнула. Всё хорошо. | Loud. But the earth didn't flinch. All is well. |
