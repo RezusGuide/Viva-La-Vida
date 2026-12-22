@@ -168,3 +168,9 @@
 - [ ] 2026-12-23 от Геймдизайнера: **перенести числа к запуску в конфиги «сервера»** — таблица «ключ, было, стало» в `docs/knowledge/launch-numbers.md`.
   `vivacore-server.toml`: `reputation.levels`, `reputation.elderGift`, `orders.dailyCoins`, `shop.entries`; `vivacore-village-server.toml`: `friendHearts`, `friendOrder`,
   `shopMore`, `villageLevels`. Умолчания в коде уже новые, логику не трогал. После переноса прогони `/viva admin knowledge paths` на копии полной сборки: у меня её нет
+- [ ] 2026-12-23 от Геймдизайнера: **события и чипы, числа** — перенести в «сервер» вместе с прежними: `shop.entries` (чип и сервопривод) и `events.*`
+  (`story.table`, `story.minPlayers`, `boss.days`, `boss.types`, `boss_stages.stages`, `meteor.aliens`, `meteor.ores`) — `docs/knowledge/launch-numbers.md`, «События».
+  `boss.types` и `story.table` старый перенос сам не обновит: в конфиге уже прежние умолчания
+- [ ] 2026-12-23 от Геймдизайнера: после запуска, нужна логика. (1) Награда за пережитое событие, сейчас её нет у четырёх. Список в конфиге «событие=шпор», мимо
+  дневного лимита, каждому, кто за событие убил не меньше пяти врагов: полнолуние 8, кровавая луна 24, зомби 48, заражение 64. (2) `meteor.aliens` — со стадии:
+  ключ `aliensFromStage` 4, тогда `aliens` снова 2

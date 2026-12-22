@@ -24,8 +24,9 @@ TRIAL_WAS = {1: 80, 2: 50, 3: 60, 4: 60}
 TRIAL_NEW = {1: 80, 2: 65, 3: 65, 4: 60}
 WAS = [(1, 50, "fullmoon"), (2, 37, "zombie"), (2, 48, "boss:yeti"), (3, 50, "meteor"), (3, 60, "marauders"),
        (4, 40, "noticed"), (4, 49, "outbreak"), (4, 57, "army")]
-NEW = [(1, 50, "fullmoon"), (2, 50, "zombie"), (2, 63, "boss:yeti"), (3, 58, "meteor"), (3, 64, "marauders"),
-       (4, 28, "noticed"), (4, 44, "outbreak"), (4, 50, "army")]
+NEW = [(1, 50, "fullmoon"), (2, 50, "zombie"), (2, 63, "boss:yeti"), (3, 20, "boss:sandworm"), (3, 35, "boss:underworld_knight"),
+       (3, 50, "boss:infernal_dragon"), (3, 58, "meteor"), (3, 64, "marauders"), (4, 28, "noticed"), (4, 44, "outbreak"), (4, 50, "army"),
+       (4, 55, "boss:mech_titan")]
 HOME = "приятный дом"
 # шаг → после каких шагов он возможен
 AFTER = {"дерево": ["очнулись в отсеке, дорога за котом"], "инструменты, камень, уголь": ["дерево"], "шахта без железа": ["инструменты, камень, уголь"],

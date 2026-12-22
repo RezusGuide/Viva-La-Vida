@@ -144,9 +144,7 @@ public final class PartBGameTests {
             VivaConfig.storyChainsMigrationForTests(false);
             VivaConfig.STORY_TABLE.set(before);
             h.assertTrue(VivaConfig.migrateForTests(), "перенос сработал");
-            h.assertTrue(VivaConfig.STORY_TABLE.get().equals(List.of("1|50|fullmoon|fullmoon", "2|50|zombie|zombie,bloodmoon", "2|63|boss:yeti|boss",
-                    "3|58|meteor|meteor,weather:rain", "3|64|marauders|marauders", "4|28|noticed|noticed", "4|44|outbreak|outbreak,weather:snow", "4|50|army|",
-                    "5|0|nuke|nuke*0.2")), "пороги: " + VivaConfig.STORY_TABLE.get());
+            h.assertTrue(VivaConfig.STORY_TABLE.get().equals(VivaConfig.STORY_TABLE.getDefault()), "пороги: " + VivaConfig.STORY_TABLE.get());
             VivaConfig.STORY_TABLE.set(before);
             VivaConfig.migrateForTests();
             h.assertTrue(VivaConfig.STORY_TABLE.get().equals(before), "второй раз не трогает");
