@@ -179,12 +179,12 @@ public final class Builds {
         return b != null && !b.orders().isEmpty() && trouble(server) >= b.orders().size();
     }
 
-    /** Фраза жителя о беде; null — беды нет или ему нечего сказать. */
+    /** Фраза жителя о беде, а нет её — о новом уровне деревни (Р6); null — сказать нечего. */
     @Nullable
     public static Component voice(MinecraftServer server, String who) {
         Plot p = active(server);
         Building b = p == null || p.state != Plot.State.BUILDING ? null : building(p.building);
-        return b != null && b.voices().contains(who) ? Component.translatable("vivacore.resident." + who + ".build." + b.id()) : null;
+        return b != null && b.voices().contains(who) ? Component.translatable("vivacore.resident." + who + ".build." + b.id()) : Growth.voice(server, who);
     }
 
     /** Что староста просит построить: первое по списку, до чего дошла стадия, ещё не принятое. null — стройка идёт или просить нечего. */
@@ -333,7 +333,7 @@ public final class Builds {
         int dx = Math.abs(a.getX() - c.getX()) + 1, dz = Math.abs(a.getZ() - c.getZ()) + 1;
         if (dx > size || dz > size) return no("big", size);
         if (dx < 3 || dz < 3) return no("small");
-        if (!Village.near(server, GlobalPos.of(Level.OVERWORLD, a), near) || !Village.near(server, GlobalPos.of(Level.OVERWORLD, c), near)) return no("far");
+        if (!Growth.reachable(server, a) || !Growth.reachable(server, c)) return no("far");
         BoundingBox box = box(a, c);
         // на месте старого здания этого типа или рядом с ним; старого нет — где угодно в деревне
         ReputationData d = ReputationData.get(server);
@@ -425,6 +425,7 @@ public final class Builds {
         tell(server, line);
         if (!names.isEmpty()) tell(server, Component.translatable("vivacore.paper.building.sign", String.join(", ", names)));
         Perks.accepted(server, plot);
+        Growth.sync(server);
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (Village.near(server, GlobalPos.of(p.level().dimension(), p.blockPosition()), 32)) p.playNotifySound(SoundEvents.BELL_BLOCK, SoundSource.AMBIENT, 1f, 1f);
         }

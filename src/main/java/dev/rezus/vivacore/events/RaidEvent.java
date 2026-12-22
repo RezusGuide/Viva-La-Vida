@@ -44,7 +44,7 @@ public class RaidEvent extends EventLogic {
 
     /**
      * Куда идут рейд и ракета: база игрока — дом (модуль home) → чанки FTB → кровать, иначе где он сейчас. Деревня фелинов и
-     * events.villageMargin блоков вокруг неё — никогда (Батыр 20.12). null — вне деревни места нет: событие для него пропускают.
+     * events.villageMargin блоков вокруг неё — никогда (Батыр 20.12); дома игроков, вошедшие в границу, — не деревня (Р6). null — вне деревни места нет: событие для него пропускают.
      */
     @Nullable
     static GlobalPos target(MinecraftServer server, GameProfile profile) {
@@ -72,7 +72,7 @@ public class RaidEvent extends EventLogic {
     }
 
     static boolean village(MinecraftServer server, GlobalPos at) {
-        return Village.near(server, at, VivaConfig.eventVillageMargin());
+        return Village.near(server, at, VivaConfig.eventVillageMargin(), false);
     }
 
     static EventManager.Started start(MinecraftServer server, String playerName, GlobalPos target, int level, int ticks) {

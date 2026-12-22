@@ -55,6 +55,9 @@ public final class BuildGameTests {
         v.box = BoundingBox.fromCorners(h.absolutePos(new BlockPos(-2, 0, -2)), h.absolutePos(new BlockPos(14, 8, 14)));
         v.point = h.absolutePos(new BlockPos(9, 1, 9));
         v.plots.clear();
+        v.lands.clear();
+        v.newcomers.clear();
+        v.level = 1;
         d.buildings.clear();
         d.kinds.clear();
         d.homes.clear();
@@ -77,6 +80,12 @@ public final class BuildGameTests {
             v.point = ov.point;
             v.plots.clear();
             v.plots.addAll(ov.plots);
+            v.lands.clear();
+            v.lands.addAll(ov.lands);
+            v.newcomers.clear();
+            v.newcomers.addAll(ov.newcomers);
+            v.level = ov.level;
+            v.levelDay = ov.levelDay;
             ReputationData od = ReputationData.load(rep, reg);
             d.buildings.clear();
             d.buildings.putAll(od.buildings);

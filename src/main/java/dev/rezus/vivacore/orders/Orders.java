@@ -143,7 +143,7 @@ public final class Orders {
     /** Новый набор: половина (с округлением вверх) — своей стадии, остальное — любые открытые. Вчерашние — только когда новых не осталось. */
     static void reroll(MinecraftServer server) {
         OrdersData d = OrdersData.get(server);
-        int stage = ServerStage.get(server), want = VivaConfig.ordersPerDay();
+        int stage = ServerStage.get(server), want = VivaConfig.ordersPerDay() + dev.rezus.vivacore.village.Growth.orders(server);
         List<Order> own = new ArrayList<>(), rest = new ArrayList<>();
         for (Order o : pool().values()) {
             if (!o.gift() && o.stage() <= stage && o.possible(server)) (o.stage() == stage ? own : rest).add(o);

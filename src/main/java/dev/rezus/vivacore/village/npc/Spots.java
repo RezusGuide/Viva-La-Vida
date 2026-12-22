@@ -68,30 +68,30 @@ final class Spots {
                 again = now + ResidentConfig.get(ResidentConfig.SCAN_MINUTES) * 1200L;
             }
         } else if (now >= again) {
-            start(center);
+            start(level, center);
         }
     }
 
-    private void start(BlockPos center) {
+    private void start(ServerLevel level, BlockPos center) {
         kinds.clear(); // конфиг дорожек мог смениться
         banned.values().removeIf(t -> t < again);
         seen.clear();
         next.clear();
         at = 0;
-        int r = (ResidentConfig.get(ResidentConfig.RADIUS) >> 4) + 1;
+        int r = (Village.extent(level.getServer(), ResidentConfig.get(ResidentConfig.RADIUS)) >> 4) + 1; // деревня растёт (Р6)
         todo = ChunkPos.rangeClosed(new ChunkPos(center), r).toList();
     }
 
     /** Осмотреть всё сразу — для тестов. */
     void scanAll(ServerLevel level, BlockPos center) {
-        start(center);
+        start(level, center);
         while (at < todo.size()) tick(level, center);
     }
 
     private void scan(ServerLevel level, BlockPos center, ChunkPos pos) {
         LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x, pos.z);
         if (chunk == null) return;
-        int r = ResidentConfig.get(ResidentConfig.RADIUS);
+        int r = Village.extent(level.getServer(), ResidentConfig.get(ResidentConfig.RADIUS));
         int from = Math.max(level.getMinSection(), (center.getY() - DOWN) >> 4), to = Math.min(level.getMaxSection() - 1, (center.getY() + UP) >> 4);
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         for (int s = from; s <= to; s++) {

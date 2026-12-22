@@ -91,6 +91,17 @@ public final class ResidentConfig {
     public static final ModConfigSpec.IntValue BUILD_BLOCKS = B.comment("Староста откроет здание, когда на участке столько новых блоков").defineInRange("buildBlocks", 80, 0, 100000);
     public static final ModConfigSpec.IntValue BUILD_ROOF = B.comment("И столько столбцов под крышей (над полом не меньше двух блоков воздуха)").defineInRange("buildRoof", 12, 0, 10000);
     public static final ModConfigSpec.IntValue BUILD_HEIGHT = B.comment("Участок захватывает столько блоков вверх от верхнего колышка").defineInRange("buildPlotHeight", 24, 4, 128);
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> LEVELS = B.comment(
+            "Уровни деревни (Р6), до пяти: очков роста|строить можно на столько блоков от старой границы|жителей помещается (со старостой)|заказов в день сверх orders.perDay.",
+            "Пятый уровень ждёт ещё и готового «Пускового комплекса»")
+            .defineListAllowEmpty("villageLevels", List.of("0|24|8|0", "5|40|12|1", "14|64|16|1", "28|96|20|2", "45|128|24|2"),
+                    () -> "", o -> o instanceof String s && dev.rezus.vivacore.village.Growth.Step.parse(s) != null);
+    public static final ModConfigSpec.IntValue POINTS_RESIDENT = B.comment("Очков роста за нового жителя").defineInRange("pointsResident", 1, 0, 100);
+    public static final ModConfigSpec.IntValue POINTS_HOUSE = B.comment("Очков роста за домик для жителя").defineInRange("pointsHouse", 1, 0, 100);
+    public static final ModConfigSpec.IntValue POINTS_HOME = B.comment("Очков роста за одобренный дом игроков").defineInRange("pointsHome", 2, 0, 100);
+    public static final ModConfigSpec.IntValue POINTS_BUILDING = B.comment("Очков роста за здание деревни").defineInRange("pointsBuilding", 3, 0, 100);
+    public static final ModConfigSpec.IntValue STRIP = B.comment("Полоса вокруг принятой постройки, которая входит в деревню вместе с ней, блоков").defineInRange("villageStrip", 8, 0, 32);
+    public static final ModConfigSpec.IntValue LEVEL_TALK = B.comment("Сколько игровых дней жители говорят о новом уровне деревни").defineInRange("levelTalkDays", 3, 0, 100);
     static final ModConfigSpec SPEC = B.build();
 
     /** В тестах и до загрузки мира файла ещё нет — тогда значение по умолчанию. */

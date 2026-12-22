@@ -95,7 +95,7 @@ final class Danger {
             List<AABB> boxes = new ArrayList<>();
             BlockPos point = dev.rezus.vivacore.village.Village.point(level.getServer());
             if (point != null) {
-                int r = ResidentConfig.get(ResidentConfig.RADIUS) + ResidentConfig.get(ResidentConfig.HOME_DISTANCE);
+                int r = dev.rezus.vivacore.village.Village.extent(level.getServer(), ResidentConfig.get(ResidentConfig.RADIUS)) + ResidentConfig.get(ResidentConfig.HOME_DISTANCE);
                 for (AbstractContraptionEntity c : level.getEntitiesOfClass(AbstractContraptionEntity.class, new AABB(point).inflate(r, 96, r))) boxes.add(c.getBoundingBox());
             }
             moving = boxes;

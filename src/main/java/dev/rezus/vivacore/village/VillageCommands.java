@@ -306,6 +306,8 @@ public final class VillageCommands {
         ctx.getSource().sendSuccess(() -> d.box == null ? Component.translatable("vivacore.village.command.no_box")
                 : Component.translatable(VivaConfig.villageProtect() && VivaConfig.protectionEnabled() ? "vivacore.village.command.box" : "vivacore.village.command.box_off",
                 d.box.minX(), d.box.minY(), d.box.minZ(), d.box.maxX(), d.box.maxY(), d.box.maxZ()), false);
+        ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.village.command.level", Growth.level(server), Growth.name(Growth.level(server)), Growth.points(server),
+                Growth.limit(server), Growth.free(server), d.lands.stream().filter(l -> l.joined).count(), d.lands.size()), false);
         ctx.getSource().sendSuccess(() -> Component.translatable(d.elder == null ? "vivacore.elder.command.none" : "vivacore.elder.command.here"), false);
         return 1;
     }

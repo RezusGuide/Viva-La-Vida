@@ -90,7 +90,7 @@ public final class ProjectData extends SavedData {
         return tag;
     }
 
-    static ProjectData load(CompoundTag tag, HolderLookup.Provider registries) {
+    public static ProjectData load(CompoundTag tag, HolderLookup.Provider registries) {
         ProjectData d = new ProjectData();
         CompoundTag h = tag.getCompound("have"), ps = tag.getCompound("people");
         for (String k : h.getAllKeys()) d.have.put(k, h.getInt(k));

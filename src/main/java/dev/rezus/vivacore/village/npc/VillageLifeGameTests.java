@@ -67,8 +67,8 @@ public final class VillageLifeGameTests {
             wasHomes = dev.rezus.vivacore.home.HomeData.get(level.getServer());
             time = level.getDayTime();
             chunks(true);
-            // мобы прежних тестов подняли бы тревогу
-            for (Entity e : level.getEntities((Entity) null, new AABB(h.absolutePos(BlockPos.ZERO)).inflate(150), x -> x instanceof Enemy)) e.discard();
+            // мобы прежних тестов подняли бы тревогу, а снаряд в полёте разнёс бы дом
+            for (Entity e : level.getEntities((Entity) null, new AABB(h.absolutePos(BlockPos.ZERO)).inflate(150), x -> x instanceof Enemy || x instanceof net.minecraft.world.entity.projectile.Projectile)) e.discard();
             sweep();
             // два слоя камня: гравий дорожек сверху не осыплется, даже если тест стоит на склоне или над пустотой
             // площадка шире шаблона: тесты прошлых пачек на тех же местах оставляют свои дома — убрать

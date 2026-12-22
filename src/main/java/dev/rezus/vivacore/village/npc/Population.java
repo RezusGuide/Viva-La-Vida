@@ -118,6 +118,11 @@ public final class Population {
         routes.forget();
     }
 
+    /** Праздник: все рады. */
+    public static void rejoice(ServerLevel level, BlockPos at) {
+        feel(level, at, 128, Emotion.HAPPY, null);
+    }
+
     static void reset() {
         spots = new Spots();
         routes = new Routes();
@@ -246,6 +251,7 @@ public final class Population {
     static boolean danger(ServerLevel level, BlockPos point) {
         int r = ResidentConfig.get(ResidentConfig.ALARM_RADIUS);
         if (r == 0) return false;
+        r = Village.extent(level.getServer(), r);
         return !level.getEntitiesOfClass(Mob.class, new AABB(point).inflate(r, 32, r), m -> m.isAlive() && (m instanceof Enemy || m instanceof OrionMachine o && !o.isShutDown()) && Spots.inside(level, m.blockPosition())
                 && m.getY() >= level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, m.getBlockX(), m.getBlockZ()) - 3).isEmpty();
     }
@@ -272,7 +278,7 @@ public final class Population {
 
     /** Все светло-серые кровати деревни (изголовья). */
     static List<BlockPos> beds(ServerLevel level, BlockPos point) {
-        return level.getPoiManager().getInSquare(t -> t.is(PoiTypes.HOME), point, ResidentConfig.get(ResidentConfig.RADIUS), PoiManager.Occupancy.ANY)
+        return level.getPoiManager().getInSquare(t -> t.is(PoiTypes.HOME), point, Village.extent(level.getServer(), ResidentConfig.get(ResidentConfig.RADIUS)), PoiManager.Occupancy.ANY)
                 .map(PoiRecord::getPos).filter(p -> level.isLoaded(p) && Spots.inside(level, p) && isBed(level.getBlockState(p))).toList();
     }
 

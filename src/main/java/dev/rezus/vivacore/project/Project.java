@@ -109,6 +109,12 @@ public final class Project {
         return VivaConfig.projectEnabled() && ServerStage.get(server) >= STAGE && !ProjectData.get(server).launched;
     }
 
+    /** Комплекс достроен: все фазы собраны (или пуск уже был). Проект выключен — ждать его никому не надо. */
+    public static boolean ready(MinecraftServer server) {
+        ProjectData d = ProjectData.get(server);
+        return !VivaConfig.projectEnabled() || d.launched || current(d) == null;
+    }
+
     static boolean done(ProjectData d, String phase) {
         return phases().get(phase).stream().allMatch(n -> d.have(n) >= n.count());
     }
@@ -234,7 +240,7 @@ public final class Project {
         return true;
     }
 
-    private static void fireworks(ServerLevel level, BlockPos at) {
+    public static void fireworks(ServerLevel level, BlockPos at) {
         var r = level.random;
         for (int i = 0; i < 12; i++) {
             ItemStack s = new ItemStack(Items.FIREWORK_ROCKET);

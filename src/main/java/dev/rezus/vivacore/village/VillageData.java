@@ -33,9 +33,14 @@ public final class VillageData extends SavedData {
     /** Первое пробуждение заново при следующем входе (/viva admin intro reset). */
     final Set<UUID> again = new HashSet<>();
     final Set<UUID> arrived = new HashSet<>(), met = new HashSet<>(), introduced = new HashSet<>();
-    /** Участки строек (Р1) — к ним Р6 приложит рост деревни; коробка {@link #box} остаётся ядром. */
+    /** Участки строек (Р1) — их и дома {@link #lands} складывает в границу; коробка {@link #box} остаётся ядром. */
     final java.util.List<Plot> plots = new java.util.ArrayList<>();
     int nextPlot = 1;
+    /** Рост (Р6): земля сверх коробки, уровень и с какого дня он, приезжие жители. Меняет {@link Growth}. */
+    final java.util.List<Land> lands = new java.util.ArrayList<>();
+    int level = 1;
+    long levelDay;
+    final Set<String> newcomers = new java.util.TreeSet<>();
 
     public static VillageData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, ID);
@@ -68,6 +73,14 @@ public final class VillageData extends SavedData {
         for (Plot p : plots) plotList.add(p.save());
         tag.put("plots", plotList);
         tag.putInt("nextPlot", nextPlot);
+        ListTag landList = new ListTag();
+        for (Land l : lands) landList.add(l.save());
+        tag.put("lands", landList);
+        tag.putInt("level", level);
+        tag.putLong("levelDay", levelDay);
+        ListTag come = new ListTag();
+        for (String who : newcomers) come.add(net.minecraft.nbt.StringTag.valueOf(who));
+        tag.put("newcomers", come);
         return tag;
     }
 
@@ -96,6 +109,13 @@ public final class VillageData extends SavedData {
             if (p != null) d.plots.add(p);
         }
         d.nextPlot = Math.max(1, tag.getInt("nextPlot"));
+        for (Tag t : tag.getList("lands", Tag.TAG_COMPOUND)) {
+            Land l = Land.load((CompoundTag) t);
+            if (l != null) d.lands.add(l);
+        }
+        d.level = Math.max(1, tag.getInt("level")); // мир до Р6 — Хутор, принятое засчитает Growth
+        d.levelDay = tag.getLong("levelDay");
+        for (Tag t : tag.getList("newcomers", Tag.TAG_STRING)) d.newcomers.add(t.getAsString());
         return d;
     }
 }

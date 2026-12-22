@@ -283,16 +283,18 @@ public final class Reputation {
         d.setDirty();
         if (ignored(p) || Builds.site(p.server, pos)) return; // участок стройки (Р1): ломают без штрафа, и своё, и чужое
         UUID me = p.getUUID();
+        boolean own = Growth.own(p.server, me, pos, 0); // дом по свидетельству (Р6): жильцы ломают в нём и блоки друг друга
         if (gift != null) {
             if (gift.owner().equals(me)) {
                 int min = VivaConfig.REPUTATION_GIFT_MOVE_MINUTES.get();
                 d.moving.add(new ReputationData.Moving(me, gift.block(), p.serverLevel().getGameTime() + min * 1200L));
                 p.displayClientMessage(Component.translatable("vivacore.reputation.gift.moving", min), true);
-            } else {
+            } else if (!own) {
                 add(p, -VivaConfig.REPUTATION_BREAK_GIFT.get(), "чужой подарок");
             }
         } else if (placer != null) {
-            if (!placer.equals(me)) add(p, -VivaConfig.REPUTATION_BREAK_OTHERS.get(), "чужой блок");
+            boolean yard = !own && Growth.housemates(p.server, me, placer) && Growth.own(p.server, me, pos, Growth.strip()); // свой двор
+            if (!placer.equals(me) && !own && !yard) add(p, -VivaConfig.REPUTATION_BREAK_OTHERS.get(), "чужой блок");
         } else if (path || villageBlock(d, pos, s)) {
             add(p, -VivaConfig.REPUTATION_BREAK_VILLAGE.get(), "блок деревни");
         }
@@ -363,7 +365,7 @@ public final class Reputation {
         Level l = level(p);
         ReputationData d = ReputationData.get(server);
         long today = today(server);
-        if (l == Level.OUTCAST && Village.near(server, at, VivaConfig.REPUTATION_LIGHTNING_MARGIN.get())) {
+        if (l == Level.OUTCAST && Village.near(server, at, VivaConfig.REPUTATION_LIGHTNING_MARGIN.get(), false)) {
             Long last = d.lightning.get(p.getUUID());
             if (last == null || today - last >= VivaConfig.REPUTATION_LIGHTNING_DAYS.get()) {
                 d.lightning.put(p.getUUID(), today);

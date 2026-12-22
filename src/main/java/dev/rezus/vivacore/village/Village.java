@@ -57,6 +57,7 @@ public final class Village {
         });
         Elder.register(bus);
         Reputation.register(bus);
+        Growth.register(bus);
     }
 
     // ---------------------------------------------------------------- точка и защита
@@ -75,20 +76,44 @@ public final class Village {
         return VillageData.get(server).point;
     }
 
-    /** Деревня под защитой, как постройка ({@code SiteProtection}): коробка ровно по двум углам, без отступа. */
+    /** Деревня под защитой, как постройка ({@code SiteProtection}): коробка ровно по двум углам и участки с полосой (Р6), без домов игроков. */
     public static boolean protects(MinecraftServer server, BlockPos pos) {
         if (!VivaConfig.villageProtect()) return false;
-        BoundingBox b = VillageData.get(server).box;
-        return b != null && b.isInside(pos);
+        VillageData d = VillageData.get(server);
+        if (d.box != null && d.box.isInside(pos)) return true;
+        boolean in = false;
+        for (Land l : d.lands) {
+            if (l.players && l.has(pos.getX(), pos.getY(), pos.getZ(), 0)) return false; // дом игрока стоит и у самой таверны — защищает его хозяин
+            in |= l.joined && !l.players && l.has(pos.getX(), pos.getY(), pos.getZ(), Growth.strip());
+        }
+        return in;
     }
 
-    /** Место в деревне или ближе margin блоков к ней (по горизонтали): сюда рейды и ракеты не целятся, защита включена или нет. */
+    /** Место в деревне или ближе margin блоков к ней (по горизонтали), защита включена или нет. */
     public static boolean near(MinecraftServer server, GlobalPos at, int margin) {
+        return near(server, at, margin, true);
+    }
+
+    /** @param homes считать ли деревней дома игроков: для рейдов, ракет и молний — нет, иначе дом в границе неуязвим (Р6) */
+    public static boolean near(MinecraftServer server, GlobalPos at, int margin, boolean homes) {
         if (at.dimension() != Level.OVERWORLD) return false;
         VillageData d = VillageData.get(server);
         int x = at.pos().getX(), z = at.pos().getZ();
-        if (d.box != null && x >= d.box.minX() - margin && x <= d.box.maxX() + margin && z >= d.box.minZ() - margin && z <= d.box.maxZ() + margin) return true;
-        return d.point != null && Math.hypot(x - d.point.getX(), z - d.point.getZ()) <= VivaConfig.villageRadius() + margin;
+        if (Growth.core(d, x, z, margin)) return true;
+        for (Land l : d.lands) if (l.joined && (homes || !l.players) && l.over(x, z, margin + Growth.strip())) return true;
+        return false;
+    }
+
+    /** До самого дальнего края деревни от её точки, но не меньше base: где искать кровати, дорожки и врагов. */
+    public static int extent(MinecraftServer server, int base) {
+        VillageData d = VillageData.get(server);
+        int r = base;
+        if (d.point != null) for (Land l : d.lands) {
+            if (!l.joined || l.box == null) continue;
+            r = Math.max(r, Growth.strip() + Math.max(Math.max(d.point.getX() - l.box.minX(), l.box.maxX() - d.point.getX()),
+                    Math.max(d.point.getZ() - l.box.minZ(), l.box.maxZ() - d.point.getZ())));
+        }
+        return r;
     }
 
     // ---------------------------------------------------------------- возрождение
