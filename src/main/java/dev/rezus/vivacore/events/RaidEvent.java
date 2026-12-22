@@ -122,6 +122,13 @@ public class RaidEvent extends EventLogic {
         return level == null ? null : level.getRaids().get(e.data().getInt(RAID));
     }
 
+    @Override
+    @Nullable
+    GlobalPos where(ActiveEvent e) {
+        ResourceLocation id = ResourceLocation.tryParse(e.data().getString(DIMENSION));
+        return id == null ? null : GlobalPos.of(ResourceKey.create(Registries.DIMENSION, id), center(e));
+    }
+
     static BlockPos center(ActiveEvent e) {
         return NbtUtils.readBlockPos(e.data(), CENTER).orElse(BlockPos.ZERO);
     }

@@ -123,6 +123,7 @@ public final class KnowledgeLoader extends SimpleJsonResourceReloadListener {
         Knowledge.Kind kind = Knowledge.Kind.byName(kindName);
         if (kind == null) throw new JsonParseException("неизвестный вид «" + kindName + "», есть: skill, encounter, feat");
 
+        if (kind == Knowledge.Kind.FEAT) return feat(id, o, stage);
         Set<Item> items = ids(id, o, "items", BuiltInRegistries.ITEM);
         items.remove(Items.AIR);
         Set<Block> blocks = ids(id, o, "blocks", BuiltInRegistries.BLOCK);
@@ -134,7 +135,27 @@ public final class KnowledgeLoader extends SimpleJsonResourceReloadListener {
             warn(id, "знание пустое: ни одного существующего предмета, блока или сущности");
         }
         return new Knowledge(id, GsonHelper.getAsString(o, "name"), GsonHelper.getAsString(o, "text", ""),
-                GsonHelper.getAsString(o, "hint", ""), stage, items, blocks, entities, rules(id, o), kind, requires(o));
+                GsonHelper.getAsString(o, "hint", ""), stage, items, blocks, entities, rules(id, o), kind, requires(o), null, null);
+    }
+
+    /** Подвиг: без предметов, с иконкой и целью. Нет мода, без которого его не сделать, — подвига тоже нет. */
+    private static Knowledge feat(String id, JsonObject o, int stage) {
+        Feat feat = Feat.parse(GsonHelper.getAsJsonObject(o, "feat"));
+        ResourceLocation icon = ResourceLocation.parse(GsonHelper.getAsString(o, "icon"));
+        Set<String> mods = feat.mods();
+        mods.add(icon.getNamespace());
+        for (String mod : mods) if (!net.neoforged.fml.ModList.get().isLoaded(mod)) throw new AbsentMod();
+        if (!BuiltInRegistries.ITEM.containsKey(icon)) warn(id, "icon: неизвестный id " + icon);
+        if (feat.type() == Feat.Type.KILL || feat.type() == Feat.Type.RIDE) {
+            for (String e : feat.ids()) {
+                if (!BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(e))) warn(id, "feat: неизвестная сущность " + e);
+            }
+        }
+        if (feat.stat() != null && !BuiltInRegistries.CUSTOM_STAT.containsKey(feat.stat())) {
+            throw new JsonParseException("feat: неизвестная статистика " + feat.stat());
+        }
+        return new Knowledge(id, GsonHelper.getAsString(o, "name"), GsonHelper.getAsString(o, "text", ""), GsonHelper.getAsString(o, "hint", ""),
+                stage, Set.of(), Set.of(), Set.of(), List.of(), Knowledge.Kind.FEAT, List.of(), BuiltInRegistries.ITEM.get(icon), feat);
     }
 
     private static List<String> requires(JsonObject o) {

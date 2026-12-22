@@ -1,0 +1,14 @@
+{
+  "name": "vivacore.knowledge.feat_orders_60",
+  "stage": "ponimanie",
+  "kind": "feat",
+  "icon": "minecraft:tropical_fish",
+  "feat": {
+    "type": "orders",
+    "goal": 60,
+    "mode": "sum",
+    "credit": "player"
+  },
+  "hint": "vivacore.knowledge.feat_orders_60.hint",
+  "text": "vivacore.knowledge.feat_orders_60.text"
+}

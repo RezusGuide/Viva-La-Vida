@@ -145,6 +145,7 @@ public final class KnowledgeGameTests {
         h.assertTrue(index.all().size() >= 10, "знаний в моде: " + index.all().size());
         // знание без предметов бывает (портал, пиглины) — но что-то одно должно быть
         for (Knowledge k : index.all()) {
+            if (k.kind() == Knowledge.Kind.FEAT) continue; // подвиг без предметов: PartBGameTests
             h.assertTrue(!(k.items().isEmpty() && k.blocks().isEmpty() && k.entities().isEmpty()) && !k.learn().isEmpty(),
                     "пустое знание " + k.id());
         }
@@ -177,7 +178,7 @@ public final class KnowledgeGameTests {
         for (Knowledge k : index.all()) {
             Knowledge g = got.get(k.id());
             h.assertTrue(g != null && g.items().equals(k.items()) && g.blocks().equals(k.blocks()) && g.entities().equals(k.entities())
-                    && g.stage() == k.stage() && g.kind() == k.kind() && g.requires().equals(k.requires()) && g.name().equals(k.name()), "потеряно при передаче: " + k.id());
+                    && g.stage() == k.stage() && g.kind() == k.kind() && g.requires().equals(k.requires()) && g.icon() == k.icon() && g.name().equals(k.name()), "потеряно при передаче: " + k.id());
         }
         h.succeed();
     }

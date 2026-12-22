@@ -1,0 +1,15 @@
+{
+  "name": "vivacore.knowledge.feat_altitude",
+  "stage": "ponimanie",
+  "kind": "feat",
+  "icon": "aeronautics:aviators_goggles",
+  "feat": {
+    "type": "ship_altitude",
+    "goal": 300,
+    "mode": "best",
+    "credit": "player",
+    "land_speed": 8
+  },
+  "hint": "vivacore.knowledge.feat_altitude.hint",
+  "text": "vivacore.knowledge.feat_altitude.text"
+}

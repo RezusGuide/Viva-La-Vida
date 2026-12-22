@@ -1,0 +1,21 @@
+{
+  "name": "vivacore.knowledge.feat_dragon",
+  "stage": "samosoznanie",
+  "kind": "feat",
+  "icon": "iceandfire:dragonbone",
+  "feat": {
+    "type": "kill",
+    "entities": [
+      "iceandfire:fire_dragon",
+      "iceandfire:ice_dragon",
+      "iceandfire:lightning_dragon"
+    ],
+    "goal": 1,
+    "mode": "once",
+    "credit": "damagers",
+    "min_dragon_stage": 4,
+    "wild": true
+  },
+  "hint": "vivacore.knowledge.feat_dragon.hint",
+  "text": "vivacore.knowledge.feat_dragon.text"
+}

@@ -1,0 +1,14 @@
+{
+  "name": "vivacore.knowledge.feat_train",
+  "stage": "ponimanie",
+  "kind": "feat",
+  "icon": "create:schedule",
+  "feat": {
+    "type": "train_distance",
+    "goal": 1000,
+    "mode": "sum",
+    "credit": "owner"
+  },
+  "hint": "vivacore.knowledge.feat_train.hint",
+  "text": "vivacore.knowledge.feat_train.text"
+}

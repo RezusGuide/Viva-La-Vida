@@ -1,0 +1,20 @@
+{
+  "name": "vivacore.knowledge.feat_planets",
+  "stage": "ozarenie",
+  "kind": "feat",
+  "icon": "northstar:chiseled_mars_stone",
+  "feat": {
+    "type": "dimension",
+    "ids": [
+      "northstar:moon",
+      "northstar:mars",
+      "northstar:venus",
+      "northstar:mercury"
+    ],
+    "goal": 4,
+    "mode": "set",
+    "credit": "player"
+  },
+  "hint": "vivacore.knowledge.feat_planets.hint",
+  "text": "vivacore.knowledge.feat_planets.text"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "vivacore.knowledge.feat_rider",
+  "stage": "pervye_shagi",
+  "kind": "feat",
+  "icon": "minecraft:saddle",
+  "feat": {
+    "type": "stat",
+    "stat": "minecraft:horse_one_cm",
+    "goal": 300000,
+    "scale": 100,
+    "mode": "sum",
+    "credit": "player"
+  },
+  "hint": "vivacore.knowledge.feat_rider.hint",
+  "text": "vivacore.knowledge.feat_rider.text"
+}

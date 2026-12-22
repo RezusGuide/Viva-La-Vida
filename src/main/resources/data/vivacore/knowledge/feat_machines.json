@@ -1,0 +1,33 @@
+{
+  "name": "vivacore.knowledge.feat_machines",
+  "stage": "ponimanie",
+  "kind": "feat",
+  "icon": "vivacore:orion_core",
+  "feat": {
+    "type": "kill",
+    "entities": [
+      "vivacore:scout_drone",
+      "vivacore:infantry_light",
+      "vivacore:infantry_heavy",
+      "vivacore:sniper",
+      "vivacore:tank",
+      "vivacore:helicopter",
+      "vivacore:mech_walker",
+      "vivacore:swarm_unit",
+      "vivacore:spotter_drone",
+      "vivacore:gunship",
+      "vivacore:core_guardian",
+      "vivacore:mech_titan",
+      "vivacore:scout_drone_infected",
+      "vivacore:infantry_light_infected",
+      "vivacore:infantry_heavy_infected",
+      "vivacore:mech_walker_infected"
+    ],
+    "goal": 100,
+    "mode": "sum",
+    "credit": "damagers",
+    "shared": true
+  },
+  "hint": "vivacore.knowledge.feat_machines.hint",
+  "text": "vivacore.knowledge.feat_machines.text"
+}

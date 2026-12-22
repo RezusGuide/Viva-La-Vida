@@ -15,10 +15,11 @@ import net.minecraft.world.level.block.Block;
  * Знание — группа предметов, блоков и мобов под одним названием (заметка «07 Книга знаний»).
  * Файл: data/vivacore/knowledge/&lt;id&gt;.json, формат — docs/knowledge.md. Хранится у игрока как личная стадия
  * AStages {@link #stageKey()}. name, text и hint — ключ lang или готовый текст. Вид ({@link Kind}) и цепочки
- * ({@code requires}) — docs/knowledge/part-b.md, раздел 8.
+ * ({@code requires}) — docs/knowledge/part-b.md, раздел 8. icon и feat есть только у подвига (на клиенте — только icon).
  */
 public record Knowledge(String id, String name, String text, String hint, int stage, Set<Item> items, Set<Block> blocks,
-                        Set<EntityType<?>> entities, List<LearnRule> learn, Kind kind, List<String> requires, String stageKey) {
+                        Set<EntityType<?>> entities, List<LearnRule> learn, Kind kind, List<String> requires,
+                        @javax.annotation.Nullable Item icon, @javax.annotation.Nullable Feat feat, String stageKey) {
     public static final String PREFIX = "vk_";
     public static final Component HIDDEN = Component.literal("???");
 
@@ -45,12 +46,13 @@ public record Knowledge(String id, String name, String text, String hint, int st
     }
 
     public Knowledge(String id, String name, String text, String hint, int stage, Set<Item> items, Set<Block> blocks,
-                     Set<EntityType<?>> entities, List<LearnRule> learn, Kind kind, List<String> requires) {
-        this(id, name, text, hint, stage, items, blocks, entities, learn, kind, requires, PREFIX + id);
+                     Set<EntityType<?>> entities, List<LearnRule> learn, Kind kind, List<String> requires,
+                     @javax.annotation.Nullable Item icon, @javax.annotation.Nullable Feat feat) {
+        this(id, name, text, hint, stage, items, blocks, entities, learn, kind, requires, icon, feat, PREFIX + id);
     }
 
     Knowledge withRequires(List<String> ids) {
-        return new Knowledge(id, name, text, hint, stage, items, blocks, entities, learn, kind, List.copyOf(ids), stageKey);
+        return new Knowledge(id, name, text, hint, stage, items, blocks, entities, learn, kind, List.copyOf(ids), icon, feat, stageKey);
     }
 
     /** Умение: запирает свои предметы и блоки, считается в испытании стадии и в порогах событий. */

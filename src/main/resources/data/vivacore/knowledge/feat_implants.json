@@ -1,0 +1,14 @@
+{
+  "name": "vivacore.knowledge.feat_implants",
+  "stage": "ponimanie",
+  "kind": "feat",
+  "icon": "chromeware:cyber_arm",
+  "feat": {
+    "type": "implants",
+    "goal": 4,
+    "mode": "best",
+    "credit": "player"
+  },
+  "hint": "vivacore.knowledge.feat_implants.hint",
+  "text": "vivacore.knowledge.feat_implants.text"
+}

@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.feat_moon",
+  "stage": "ozarenie",
+  "kind": "feat",
+  "icon": "northstar:moon_stone",
+  "feat": {
+    "type": "dimension",
+    "ids": [
+      "northstar:moon"
+    ],
+    "goal": 1,
+    "mode": "once",
+    "credit": "player"
+  },
+  "hint": "vivacore.knowledge.feat_moon.hint",
+  "text": "vivacore.knowledge.feat_moon.text"
+}

@@ -1,0 +1,21 @@
+{
+  "name": "vivacore.knowledge.feat_tales",
+  "stage": "ozarenie",
+  "kind": "feat",
+  "icon": "minecraft:campfire",
+  "feat": {
+    "type": "journal",
+    "ids": [
+      "tale_1",
+      "tale_2",
+      "tale_3",
+      "tale_4",
+      "tale_5"
+    ],
+    "goal": 5,
+    "mode": "set",
+    "credit": "player"
+  },
+  "hint": "vivacore.knowledge.feat_tales.hint",
+  "text": "vivacore.knowledge.feat_tales.text"
+}

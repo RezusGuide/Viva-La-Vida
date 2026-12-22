@@ -228,4 +228,172 @@ public final class PartBGameTests {
                 && many.getArgs()[1].equals(2), "три — все, четыре — два и ещё два");
         h.succeed();
     }
+
+    // --- подвиги ---
+
+    private static Knowledge feat(String id, int stage, String feat) {
+        return k(id, stage, ",\"kind\":\"feat\",\"icon\":\"minecraft:clock\",\"feat\":{" + feat.replace('\'', '"') + "}");
+    }
+
+    /** Подвиги-числа: статистика, заказы, журнал — задним числом; закрытая стадия ждёт; ничего не запирают и в испытание не идут. */
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void featsFromStats(GameTestHelper h) {
+        Knowledge boat = feat("boat", 1, "'type':'stat','stat':'minecraft:boat_one_cm','goal':300000,'scale':100,'mode':'sum'");
+        Knowledge orders = feat("orders", 1, "'type':'orders','goal':10"), early = feat("early", 2, "'type':'orders','goal':5");
+        Knowledge tales = feat("tales", 1, "'type':'journal','ids':['tale_1','tale_2'],'goal':2,'mode':'set'");
+        Knowledge skill = k("bread", 1, BREAD);
+        with(h, 1, List.of(boat, orders, early, tales, skill), () -> {
+            MinecraftServer server = h.getLevel().getServer();
+            ServerPlayer p = player(h);
+            p.getStats().setValue(p, net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.BOAT_ONE_CM), 124050);
+            p.setData(dev.rezus.vivacore.orders.OrdersRegistry.PROGRESS, p.getData(dev.rezus.vivacore.orders.OrdersRegistry.PROGRESS).withTotal(9));
+            Feats.check(p, true);
+            h.assertTrue(!knows(p, boat) && boat.feat().shown(Feats.value(p, boat)) == 1240 && boat.feat().shownGoal() == 3000, "счётчик 1240 из 3000");
+            h.assertTrue(!knows(p, orders) && !knows(p, early) && Feats.done(p, early), "стадия закрыта — ждёт, но сделано");
+
+            int bond = ZhivaCloseness.bond(p).points();
+            p.getStats().setValue(p, net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.BOAT_ONE_CM), 300000);
+            Feats.check(p, false);
+            h.assertTrue(knows(p, boat) && ZhivaCloseness.bond(p).points() == bond + VivaConfig.bondPointsPerFeat(), "3000 блоков — подвиг и близость");
+            h.assertTrue(CyberCapacity.tenths(p) == VivaConfig.cyberFeatTenths(), "вместимость за подвиг");
+            h.assertTrue(StageTrial.missing(server, 1).equals(List.of(skill)) && StageTrial.percent(server, 1) == 0, "в испытание не идёт");
+            p.setData(dev.rezus.vivacore.orders.OrdersRegistry.PROGRESS, p.getData(dev.rezus.vivacore.orders.OrdersRegistry.PROGRESS).withTotal(10));
+            ServerStage.set(server, 2);
+            Feats.check(p, false);
+            h.assertTrue(knows(p, orders) && knows(p, early), "десять заказов; подвиг стадии 2 пришёл с ней");
+
+            for (String id : List.of("tale_1", "tale_2")) {
+                h.assertTrue(!knows(p, tales), "сказания не все");
+                p.setData(VivaRegistries.JOURNAL, p.getData(VivaRegistries.JOURNAL).with(id));
+                Feats.check(p, false);
+            }
+            h.assertTrue(knows(p, tales), "оба сказания");
+            h.assertTrue(dev.rezus.vivacore.knowledge.item.MemoryCrystalItem.write(p, new ItemStack(VivaRegistries.MEMORY_CRYSTAL.get()), boat)
+                    == dev.rezus.vivacore.knowledge.item.MemoryCrystalItem.Write.FEAT, "подвиг в кристалл не записать");
+        });
+    }
+
+    private static net.minecraft.world.entity.LivingEntity mob(GameTestHelper h, EntityType<? extends net.minecraft.world.entity.Mob> type) {
+        var m = h.spawnWithNoFreeWill(type, new BlockPos(1, 1, 1));
+        m.setPersistenceRequired();
+        return m;
+    }
+
+    /** Подвиги-победы: засчитано всем, кто ранил, а не последнему; набор из разных; ручной не в счёт; общий счёт — участникам. */
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void featsFromKills(GameTestHelper h) {
+        Knowledge one = feat("one", 1, "'type':'kill','entities':['minecraft:cow'],'goal':1,'mode':'once','credit':'damagers'");
+        Knowledge set = feat("set", 1, "'type':'kill','entities':['minecraft:cow','minecraft:pig'],'goal':2,'mode':'set','credit':'damagers'");
+        Knowledge wild = feat("wild", 1, "'type':'kill','entities':['minecraft:wolf'],'goal':1,'mode':'once','credit':'damagers','wild':true");
+        Knowledge all = feat("shared", 1, "'type':'kill','entities':['minecraft:chicken'],'goal':2,'credit':'damagers','shared':true");
+        Knowledge during = feat("during", 1, "'type':'kill','namespaces':['minecraft'],'during':'outbreak','goal':1,'credit':'damagers'");
+        with(h, 1, List.of(one, set, wild, all, during), () -> {
+            ServerPlayer a = player(h), b = player(h), idle = player(h);
+            for (ServerPlayer x : List.of(a, b, idle)) Feats.OFF_LIST.put(x.getUUID(), x);
+            var level = h.getLevel();
+            var cow = mob(h, EntityType.COW);
+            cow.hurt(level.damageSources().playerAttack(a), 1);
+            cow.invulnerableTime = 0;
+            cow.hurt(level.damageSources().playerAttack(b), 1000);
+            h.assertTrue(cow.isDeadOrDying() && knows(a, one) && knows(b, one) && !knows(idle, one), "победа — обоим, кто ранил, и больше никому");
+            h.assertTrue(!knows(a, set) && Feats.value(a, set) == 1, "один из двух");
+            mob(h, EntityType.COW).hurt(level.damageSources().playerAttack(a), 1000);
+            h.assertTrue(Feats.value(a, set) == 1, "вторая корова — не новая");
+            mob(h, EntityType.PIG).hurt(level.damageSources().playerAttack(a), 1000);
+            h.assertTrue(knows(a, set) && !knows(b, set), "оба вида — подвиг");
+
+            var tame = (net.minecraft.world.entity.animal.Wolf) mob(h, EntityType.WOLF);
+            tame.tame(b);
+            tame.hurt(level.damageSources().playerAttack(a), 1000);
+            h.assertTrue(!knows(a, wild), "ручной волк не в счёт");
+            mob(h, EntityType.WOLF).hurt(level.damageSources().playerAttack(a), 1000);
+            h.assertTrue(knows(a, wild), "дикий — в счёт");
+            h.assertTrue(!knows(a, during) && Feats.value(a, during) == 0, "вспышки нет — не считается");
+
+            mob(h, EntityType.CHICKEN).hurt(level.damageSources().playerAttack(a), 1000);
+            h.assertTrue(!knows(a, all) && Feats.value(idle, all) == 1, "общий счёт виден всем");
+            mob(h, EntityType.CHICKEN).hurt(level.damageSources().playerAttack(b), 1000);
+            Feats.check(a, false);
+            Feats.check(idle, false);
+            h.assertTrue(knows(a, all) && knows(b, all) && !knows(idle, all), "общий подвиг — тем, кто участвовал");
+            Feats.OFF_LIST.clear();
+        });
+    }
+
+    /** Измерение, биом, верховой зверь и победа в ивенте; рядом — только у «near». */
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void featsFromPlaces(GameTestHelper h) {
+        var level = h.getLevel();
+        String biome = level.getBiome(h.absolutePos(new BlockPos(1, 1, 1))).unwrapKey().orElseThrow().location().toString();
+        Knowledge dim = feat("dim", 1, "'type':'dimension','ids':['" + level.dimension().location() + "'],'goal':1,'mode':'once'");
+        Knowledge far = feat("far", 1, "'type':'dimension','ids':['" + level.dimension().location() + "','minecraft:the_end'],'goal':2,'mode':'set'");
+        Knowledge bio = feat("bio", 1, "'type':'biome','ids':['" + biome + "'],'goal':1,'mode':'set'");
+        Knowledge ride = feat("ride", 1, "'type':'ride','entities':['minecraft:horse'],'owned':true,'goal':1,'mode':'once'");
+        Knowledge near = feat("near", 1, "'type':'event','event':'marauders','result':'won','goal':1,'mode':'once','credit':'near'");
+        Knowledge online = feat("online", 1, "'type':'event','event':'marauders','result':'won','goal':1,'mode':'once','credit':'online'");
+        with(h, 1, List.of(dim, far, bio, ride, near, online), () -> {
+            ServerPlayer p = player(h);
+            Feats.check(p, false);
+            h.assertTrue(knows(p, dim) && !knows(p, far) && Feats.value(p, far) == 1 && !knows(p, bio), "измерение — сразу, биом — на редкой сверке");
+            Feats.check(p, true);
+            h.assertTrue(knows(p, bio), "биом");
+            var horse = h.spawnWithNoFreeWill(EntityType.HORSE, new BlockPos(1, 1, 1));
+            p.startRiding(horse, true);
+            Feats.check(p, false);
+            h.assertTrue(!knows(p, ride), "чужая лошадь");
+            horse.setOwnerUUID(p.getUUID());
+            Feats.check(p, false);
+            h.assertTrue(knows(p, ride), "своя лошадь");
+            p.stopRiding();
+            horse.discard();
+
+            var away = net.minecraft.core.GlobalPos.of(level.dimension(), p.blockPosition().offset(500, 0, 0));
+            Feats.eventWon(p, dev.rezus.vivacore.events.EventKind.ZOMBIE, null);
+            h.assertTrue(!knows(p, online), "другой ивент");
+            Feats.eventWon(p, dev.rezus.vivacore.events.EventKind.MARAUDERS, away);
+            h.assertTrue(knows(p, online) && !knows(p, near), "далеко от налёта");
+            Feats.eventWon(p, dev.rezus.vivacore.events.EventKind.MARAUDERS, net.minecraft.core.GlobalPos.of(level.dimension(), p.blockPosition().offset(60, 0, 0)));
+            h.assertTrue(knows(p, near), "отбились рядом");
+        });
+    }
+
+    /** 32 подвига мода: читаются, у каждого своя цель; без мода — просто нет; ошибки названы. */
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void featsInData(GameTestHelper h) {
+        KnowledgeManager.resetForTests();
+        KnowledgeIndex index = KnowledgeManager.index(h.getLevel().getServer());
+        var files = h.getLevel().getServer().getResourceManager().listResources("knowledge", id -> id.getNamespace().equals("vivacore") && id.getPath().contains("/feat_"));
+        h.assertTrue(files.size() == 32, "файлов подвигов: " + files.size());
+        boolean full = net.neoforged.fml.ModList.get().isLoaded("spore") && net.neoforged.fml.ModList.get().isLoaded("northstar");
+        h.assertTrue(full ? index.feats().size() == 32 : index.feats().size() >= 10, "подвигов загружено: " + index.feats().size());
+        for (Knowledge k : index.feats()) {
+            h.assertTrue(k.kind() == Knowledge.Kind.FEAT && k.items().isEmpty() && k.icon() != Items.AIR && k.icon() != null, k.id() + ": иконка");
+            h.assertTrue(k.feat().mode() != Feat.Mode.SET || k.feat().ids().size() == k.feat().goal(), k.id() + ": набор и цель");
+            h.assertTrue(k.feat().type() != Feat.Type.EVENT && k.feat().event().isEmpty() || dev.rezus.vivacore.events.EventKind.byId(k.feat().event()) != null, k.id() + ": ивент");
+        }
+        for (String bad : List.of("'type':'kil','goal':1", "'type':'stat','goal':1", "'type':'stat','stat':'minecraft:no_such','goal':1", "'type':'orders','goal':0")) {
+            boolean thrown = false;
+            try {
+                feat("bad", 1, bad);
+            } catch (com.google.gson.JsonParseException e) {
+                thrown = true;
+            }
+            h.assertTrue(thrown, "ошибка не замечена: " + bad);
+        }
+        FeatProgress done = new FeatProgress();
+        done.add("a", 2.5);
+        done.add("a", 1);
+        done.best("b", 7);
+        done.best("b", 3);
+        done.mark("c", "x");
+        var tag = FeatProgress.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, done).getOrThrow();
+        FeatProgress back = FeatProgress.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag).getOrThrow();
+        h.assertTrue(back.number("a") == 3.5 && back.number("b") == 7 && back.set("c").equals(java.util.Set.of("x")), "сохраняется");
+        java.util.UUID who = java.util.UUID.randomUUID();
+        FeatData data = new FeatData();
+        data.add("z", java.util.Set.of(who));
+        FeatData loaded = FeatData.load(data.save(new net.minecraft.nbt.CompoundTag(), h.getLevel().registryAccess()), h.getLevel().registryAccess());
+        h.assertTrue(loaded.count("z") == 1 && loaded.took("z", who) && !loaded.took("z", java.util.UUID.randomUUID()), "общий счёт сохраняется");
+        h.succeed();
+    }
 }

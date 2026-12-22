@@ -1,0 +1,14 @@
+{
+  "name": "vivacore.knowledge.feat_depth",
+  "stage": "ponimanie",
+  "kind": "feat",
+  "icon": "create_submarine:sonar",
+  "feat": {
+    "type": "depth",
+    "goal": 40,
+    "mode": "best",
+    "credit": "player"
+  },
+  "hint": "vivacore.knowledge.feat_depth.hint",
+  "text": "vivacore.knowledge.feat_depth.text"
+}

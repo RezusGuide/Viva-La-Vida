@@ -1,0 +1,14 @@
+{
+  "name": "vivacore.knowledge.feat_passenger",
+  "stage": "ponimanie",
+  "kind": "feat",
+  "icon": "create:track",
+  "feat": {
+    "type": "passenger_distance",
+    "goal": 3000,
+    "mode": "sum",
+    "credit": "player"
+  },
+  "hint": "vivacore.knowledge.feat_passenger.hint",
+  "text": "vivacore.knowledge.feat_passenger.text"
+}

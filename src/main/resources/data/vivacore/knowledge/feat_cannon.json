@@ -1,0 +1,15 @@
+{
+  "name": "vivacore.knowledge.feat_cannon",
+  "stage": "ponimanie",
+  "kind": "feat",
+  "icon": "createbigcannons:solid_shot",
+  "feat": {
+    "type": "cannon_range",
+    "goal": 200,
+    "mode": "best",
+    "credit": "player",
+    "enemies_only": true
+  },
+  "hint": "vivacore.knowledge.feat_cannon.hint",
+  "text": "vivacore.knowledge.feat_cannon.text"
+}

@@ -35,6 +35,10 @@ final class KnowledgeItems {
             p.displayClientMessage(Component.translatable("vivacore.knowledge.missing", id), true);
             return false;
         }
+        if (k.kind() == Knowledge.Kind.FEAT) {
+            p.displayClientMessage(Component.translatable("vivacore.knowledge.feat.own"), true);
+            return false;
+        }
         if (k.elderOnly()) {
             p.displayClientMessage(Component.translatable("vivacore.knowledge.elder_only"), true);
             return false;

@@ -1,0 +1,16 @@
+{
+  "name": "vivacore.knowledge.feat_elytra",
+  "stage": "samosoznanie",
+  "kind": "feat",
+  "icon": "minecraft:elytra",
+  "feat": {
+    "type": "stat",
+    "stat": "minecraft:aviate_one_cm",
+    "goal": 500000,
+    "scale": 100,
+    "mode": "sum",
+    "credit": "player"
+  },
+  "hint": "vivacore.knowledge.feat_elytra.hint",
+  "text": "vivacore.knowledge.feat_elytra.text"
+}

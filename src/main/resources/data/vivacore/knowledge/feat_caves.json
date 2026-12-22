@@ -1,0 +1,22 @@
+{
+  "name": "vivacore.knowledge.feat_caves",
+  "stage": "ponimanie",
+  "kind": "feat",
+  "icon": "alexscaves:cave_tablet",
+  "feat": {
+    "type": "biome",
+    "ids": [
+      "alexscaves:magnetic_caves",
+      "alexscaves:primordial_caves",
+      "alexscaves:toxic_caves",
+      "alexscaves:abyssal_chasm",
+      "alexscaves:forlorn_hollows",
+      "alexscaves:candy_cavity"
+    ],
+    "goal": 6,
+    "mode": "set",
+    "credit": "player"
+  },
+  "hint": "vivacore.knowledge.feat_caves.hint",
+  "text": "vivacore.knowledge.feat_caves.text"
+}

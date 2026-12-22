@@ -1,0 +1,16 @@
+{
+  "name": "vivacore.knowledge.feat_ten_days",
+  "stage": "rozhdenie",
+  "kind": "feat",
+  "icon": "minecraft:clock",
+  "feat": {
+    "type": "stat",
+    "stat": "minecraft:play_time",
+    "goal": 240000,
+    "scale": 24000,
+    "mode": "sum",
+    "credit": "player"
+  },
+  "hint": "vivacore.knowledge.feat_ten_days.hint",
+  "text": "vivacore.knowledge.feat_ten_days.text"
+}

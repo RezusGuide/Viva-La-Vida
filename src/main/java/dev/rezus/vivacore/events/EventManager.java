@@ -66,6 +66,7 @@ public final class EventManager {
         broadcast(server, e.kind().logic.endMessage(e, reason).copy()
                 .withStyle(reason == EventLogic.End.WON ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
         dev.rezus.vivacore.companion.CatReactions.eventEnded(server, reason);
+        if (reason == EventLogic.End.WON) dev.rezus.vivacore.knowledge.Feats.eventWon(server, e, e.kind().logic.where(e));
         VivaCore.LOGGER.info("Viva Core: ивент {} №{} закончен: {}", e.kind().id, e.id(), reason);
     }
 

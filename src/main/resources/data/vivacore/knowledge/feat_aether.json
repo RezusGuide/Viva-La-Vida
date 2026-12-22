@@ -1,0 +1,19 @@
+{
+  "name": "vivacore.knowledge.feat_aether",
+  "stage": "samosoznanie",
+  "kind": "feat",
+  "icon": "aether:zanite_gemstone",
+  "feat": {
+    "type": "kill",
+    "entities": [
+      "aether:slider",
+      "aether:valkyrie_queen",
+      "aether:sun_spirit"
+    ],
+    "goal": 3,
+    "mode": "set",
+    "credit": "damagers"
+  },
+  "hint": "vivacore.knowledge.feat_aether.hint",
+  "text": "vivacore.knowledge.feat_aether.text"
+}

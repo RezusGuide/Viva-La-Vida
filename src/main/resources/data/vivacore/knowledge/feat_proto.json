@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.feat_proto",
+  "stage": "ponimanie",
+  "kind": "feat",
+  "icon": "spore:cerebrum",
+  "feat": {
+    "type": "kill",
+    "entities": [
+      "spore:proto"
+    ],
+    "goal": 1,
+    "mode": "once",
+    "credit": "damagers"
+  },
+  "hint": "vivacore.knowledge.feat_proto.hint",
+  "text": "vivacore.knowledge.feat_proto.text"
+}

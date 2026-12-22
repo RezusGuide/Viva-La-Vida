@@ -86,6 +86,12 @@ public final class VivaRegistries {
     // --- знания (заметка «07 Книга знаний», тесты 11–13) ---
 
     /** Какие предметы игрок хоть раз держал в инвентаре: «найдено 2 из 3». */
+    /** Сделанное для подвигов (часть Б). */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<dev.rezus.vivacore.knowledge.FeatProgress>> FEAT_PROGRESS =
+            ATTACHMENTS.register("feat_progress", () -> AttachmentType.builder(() -> new dev.rezus.vivacore.knowledge.FeatProgress())
+                    .serialize(dev.rezus.vivacore.knowledge.FeatProgress.CODEC)
+                    .copyOnDeath()
+                    .build());
     /** Знания с цепочкой, которые заработаны, но ещё не пришли (часть Б). */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<dev.rezus.vivacore.knowledge.KnowledgeQueue>> KNOWLEDGE_QUEUE =
             ATTACHMENTS.register("knowledge_queue", () -> AttachmentType.builder(() -> new dev.rezus.vivacore.knowledge.KnowledgeQueue())

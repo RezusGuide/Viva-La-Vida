@@ -128,6 +128,9 @@ public final class KnowledgeCommands {
             if (!k.text().isEmpty()) out.append("\n").append(k.description());
         } else if (k.stage() > ServerStage.get(ctx.getSource().getServer())) {
             out.append(Knowledge.HIDDEN).append("\n").append(Component.translatable("vivacore.knowledge.too_early"));
+        } else if (k.feat() != null) { // подвиг и его счёт видны заранее
+            out.append(k.title()).append("\n").append(k.hintText()).append("\n").append(Component.translatable("vivacore.knowledge.feat.progress",
+                    k.feat().shown(Feats.value(p, k)), k.feat().shownGoal()).withStyle(ChatFormatting.GRAY));
         } else {
             out.append(Knowledge.HIDDEN);
             if (!k.hint().isEmpty()) out.append("\n").append(k.hintText());
@@ -160,6 +163,7 @@ public final class KnowledgeCommands {
                     case NOT_EMPTY -> "vivacore.knowledge.crystal.not_empty";
                     case UNKNOWN -> "vivacore.knowledge.crystal.unknown";
                     case ELDER_ONLY -> "vivacore.knowledge.elder_only";
+                    case FEAT -> "vivacore.knowledge.feat.own";
                 };
         if (error == null) return 1;
         ctx.getSource().sendFailure(Component.translatable(error));

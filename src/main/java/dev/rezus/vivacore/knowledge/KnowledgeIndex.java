@@ -29,6 +29,7 @@ public final class KnowledgeIndex {
     private final Map<Item, List<Knowledge>> aboutItem = new IdentityHashMap<>();
     private final Map<Block, List<Knowledge>> aboutBlock = new IdentityHashMap<>();
     private final Map<EntityType<?>, List<Knowledge>> byEntity = new IdentityHashMap<>();
+    private final List<Knowledge> feats;
     // способы изучения
     private final Map<Item, List<Knowledge>> pickupItem = new IdentityHashMap<>();
     private final Map<Block, List<Knowledge>> pickupBlock = new IdentityHashMap<>();
@@ -37,6 +38,7 @@ public final class KnowledgeIndex {
     private final Map<Item, List<Knowledge>> lookPlayer = new IdentityHashMap<>();
 
     public KnowledgeIndex(Collection<Knowledge> all) {
+        feats = all.stream().filter(k -> k.feat() != null).toList();
         for (Knowledge k : all) {
             byId.put(k.id(), k);
             for (Item i : k.items()) {
@@ -65,6 +67,11 @@ public final class KnowledgeIndex {
                 }
             }
         }
+    }
+
+    /** Подвиги с целью (на клиенте целей нет — пусто). */
+    public List<Knowledge> feats() {
+        return feats;
     }
 
     private static <K> void put(Map<K, List<Knowledge>> map, K key, Knowledge k) {

@@ -1,0 +1,15 @@
+{
+  "name": "vivacore.knowledge.feat_ship",
+  "stage": "ponimanie",
+  "kind": "feat",
+  "icon": "aeronautics:wooden_propeller",
+  "feat": {
+    "type": "ship_distance",
+    "goal": 3000,
+    "mode": "sum",
+    "credit": "player",
+    "max_step": 100
+  },
+  "hint": "vivacore.knowledge.feat_ship.hint",
+  "text": "vivacore.knowledge.feat_ship.text"
+}

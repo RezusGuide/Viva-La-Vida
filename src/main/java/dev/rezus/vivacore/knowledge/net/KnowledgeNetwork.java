@@ -65,13 +65,19 @@ public final class KnowledgeNetwork {
         ids(buf, k.entities(), BuiltInRegistries.ENTITY_TYPE);
         buf.writeEnum(k.kind());
         buf.writeCollection(k.requires(), net.minecraft.network.FriendlyByteBuf::writeUtf);
+        buf.writeVarInt(k.icon() == null ? -1 : BuiltInRegistries.ITEM.getId(k.icon()));
     }
 
     private static Knowledge read(RegistryFriendlyByteBuf buf) {
         // способы изучения клиенту не нужны: изучение считает сервер
         return new Knowledge(buf.readUtf(), buf.readUtf(), buf.readUtf(), buf.readUtf(), buf.readVarInt(),
                 ids(buf, BuiltInRegistries.ITEM), ids(buf, BuiltInRegistries.BLOCK), ids(buf, BuiltInRegistries.ENTITY_TYPE), List.of(),
-                buf.readEnum(Knowledge.Kind.class), buf.readList(net.minecraft.network.FriendlyByteBuf::readUtf));
+                buf.readEnum(Knowledge.Kind.class), buf.readList(net.minecraft.network.FriendlyByteBuf::readUtf), icon(buf.readVarInt()), null);
+    }
+
+    @javax.annotation.Nullable
+    private static net.minecraft.world.item.Item icon(int id) {
+        return id < 0 ? null : BuiltInRegistries.ITEM.byId(id);
     }
 
     private static <T> void ids(RegistryFriendlyByteBuf buf, Set<T> set, Registry<T> registry) {

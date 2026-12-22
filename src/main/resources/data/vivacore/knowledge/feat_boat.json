@@ -1,0 +1,16 @@
+{
+  "name": "vivacore.knowledge.feat_boat",
+  "stage": "rozhdenie",
+  "kind": "feat",
+  "icon": "minecraft:oak_boat",
+  "feat": {
+    "type": "stat",
+    "stat": "minecraft:boat_one_cm",
+    "goal": 300000,
+    "scale": 100,
+    "mode": "sum",
+    "credit": "player"
+  },
+  "hint": "vivacore.knowledge.feat_boat.hint",
+  "text": "vivacore.knowledge.feat_boat.text"
+}

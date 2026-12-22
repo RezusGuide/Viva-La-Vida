@@ -103,7 +103,11 @@ public final class Learning {
     private static void give(ServerPlayer p, Knowledge k, long now) {
         if (k.skill()) LAST.put(p.getUUID(), now); // встречи и подвиги цепочку не задерживают
         AStagesBridge.addPlayerStages(p.getUUID(), Set.of(k.stageKey()));
-        CHAT.computeIfAbsent(p.getUUID(), x -> new ArrayList<>()).add(k);
+        if (k.kind() == Knowledge.Kind.FEAT) { // подвиг — новость для всех (Батыр 22.12)
+            p.server.getPlayerList().broadcastSystemMessage(Component.translatable("vivacore.knowledge.feat.done", p.getDisplayName(), k.link()), false);
+        } else {
+            CHAT.computeIfAbsent(p.getUUID(), x -> new ArrayList<>()).add(k);
+        }
         dev.rezus.vivacore.companion.CatReactions.learned(p, k);
         dev.rezus.vivacore.zhiva.ZhivaCloseness.onLearned(p, k.kind());
         dev.rezus.vivacore.compat.CyberCapacity.sync(p);
@@ -232,7 +236,10 @@ public final class Learning {
         if (t % VivaConfig.knowledgeInventoryInterval() == 0) scanInventory(p);
         int every = VivaConfig.knowledgeLookInterval();
         if (t % every == 0) look(p, every);
-        if (t % 20 == 0 && learns(p)) release(p, p.server.getTickCount());
+        if (t % 20 == 0 && learns(p)) {
+            release(p, p.server.getTickCount());
+            Feats.tick(p, t);
+        }
         flushChat(p);
     }
 

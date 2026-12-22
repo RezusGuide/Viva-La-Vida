@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.feat_yeti",
+  "stage": "pervye_shagi",
+  "kind": "feat",
+  "icon": "block_factorys_bosses:ice_gauntlet",
+  "feat": {
+    "type": "kill",
+    "entities": [
+      "block_factorys_bosses:yeti"
+    ],
+    "goal": 1,
+    "mode": "once",
+    "credit": "damagers"
+  },
+  "hint": "vivacore.knowledge.feat_yeti.hint",
+  "text": "vivacore.knowledge.feat_yeti.text"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "vivacore.knowledge.feat_minecart",
+  "stage": "pervye_shagi",
+  "kind": "feat",
+  "icon": "minecraft:minecart",
+  "feat": {
+    "type": "stat",
+    "stat": "minecraft:minecart_one_cm",
+    "goal": 100000,
+    "scale": 100,
+    "mode": "sum",
+    "credit": "player"
+  },
+  "hint": "vivacore.knowledge.feat_minecart.hint",
+  "text": "vivacore.knowledge.feat_minecart.text"
+}

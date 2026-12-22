@@ -1,0 +1,14 @@
+{
+  "name": "vivacore.knowledge.feat_orders_30",
+  "stage": "samosoznanie",
+  "kind": "feat",
+  "icon": "minecraft:cooked_salmon",
+  "feat": {
+    "type": "orders",
+    "goal": 30,
+    "mode": "sum",
+    "credit": "player"
+  },
+  "hint": "vivacore.knowledge.feat_orders_30.hint",
+  "text": "vivacore.knowledge.feat_orders_30.text"
+}

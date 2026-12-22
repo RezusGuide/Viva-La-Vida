@@ -1,0 +1,22 @@
+{
+  "name": "vivacore.knowledge.feat_bosses",
+  "stage": "samosoznanie",
+  "kind": "feat",
+  "icon": "block_factorys_bosses:dragon_skull",
+  "feat": {
+    "type": "kill",
+    "entities": [
+      "block_factorys_bosses:yeti",
+      "block_factorys_bosses:sandworm",
+      "block_factorys_bosses:underworld_knight",
+      "block_factorys_bosses:infernal_dragon",
+      "block_factorys_bosses:kraken",
+      "block_factorys_bosses:pirate_captain"
+    ],
+    "goal": 6,
+    "mode": "set",
+    "credit": "damagers"
+  },
+  "hint": "vivacore.knowledge.feat_bosses.hint",
+  "text": "vivacore.knowledge.feat_bosses.text"
+}

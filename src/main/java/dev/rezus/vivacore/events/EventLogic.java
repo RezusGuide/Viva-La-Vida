@@ -27,6 +27,12 @@ public abstract class EventLogic {
         return false;
     }
 
+    /** Где идёт ивент; null — на всём сервере. Подвигам: кто был рядом с победой. */
+    @Nullable
+    net.minecraft.core.GlobalPos where(ActiveEvent e) {
+        return null;
+    }
+
     public abstract Component title(ActiveEvent e);
 
     /** Чем рисовать иконку плашки: у босса — id сущности (её яйцо), у остальных клиент знает сам. */

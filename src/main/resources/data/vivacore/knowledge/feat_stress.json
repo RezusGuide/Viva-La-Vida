@@ -1,0 +1,14 @@
+{
+  "name": "vivacore.knowledge.feat_stress",
+  "stage": "samosoznanie",
+  "kind": "feat",
+  "icon": "create:stressometer",
+  "feat": {
+    "type": "stress",
+    "goal": 4096,
+    "mode": "best",
+    "credit": "player"
+  },
+  "hint": "vivacore.knowledge.feat_stress.hint",
+  "text": "vivacore.knowledge.feat_stress.text"
+}

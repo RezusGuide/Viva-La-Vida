@@ -56,6 +56,17 @@ public final class ChromewareCompat {
         }
     }
 
+    /** Сколько разных имплантов стоит у игрока (0 — мода нет или не совместим). */
+    public static int implantCount(Player player) {
+        if (broken || !isLoaded()) return 0;
+        try {
+            return ChromewareBridge.implantCount(player);
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+            markBroken(e);
+            return 0;
+        }
+    }
+
     /** Сколько вариантов оптики нашлось в Chromeware (0 — мода нет или не совместим). Для тестов и статуса. */
     public static int opticsVariants() {
         if (broken || !isLoaded()) {

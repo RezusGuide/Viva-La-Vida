@@ -65,6 +65,7 @@ public final class KnowledgeEvents {
         bus.addListener(KnowledgeEvents::onTravel);
         bus.addListener(KnowledgeEvents::onPickup);
         bus.addListener(EventPriority.LOWEST, KnowledgeEvents::onMined);
+        Feats.register(bus);
         CuriosCompat.init();
     }
 

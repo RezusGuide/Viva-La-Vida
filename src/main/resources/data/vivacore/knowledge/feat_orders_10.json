@@ -1,0 +1,14 @@
+{
+  "name": "vivacore.knowledge.feat_orders_10",
+  "stage": "pervye_shagi",
+  "kind": "feat",
+  "icon": "minecraft:salmon",
+  "feat": {
+    "type": "orders",
+    "goal": 10,
+    "mode": "sum",
+    "credit": "player"
+  },
+  "hint": "vivacore.knowledge.feat_orders_10.hint",
+  "text": "vivacore.knowledge.feat_orders_10.text"
+}

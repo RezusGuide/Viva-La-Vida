@@ -1,0 +1,20 @@
+{
+  "name": "vivacore.knowledge.feat_dragon_rider",
+  "stage": "samosoznanie",
+  "kind": "feat",
+  "icon": "iceandfire:dragon_horn",
+  "feat": {
+    "type": "ride",
+    "entities": [
+      "iceandfire:fire_dragon",
+      "iceandfire:ice_dragon",
+      "iceandfire:lightning_dragon"
+    ],
+    "owned": true,
+    "goal": 1,
+    "mode": "once",
+    "credit": "player"
+  },
+  "hint": "vivacore.knowledge.feat_dragon_rider.hint",
+  "text": "vivacore.knowledge.feat_dragon_rider.text"
+}

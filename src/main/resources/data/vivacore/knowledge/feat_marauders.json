@@ -1,0 +1,16 @@
+{
+  "name": "vivacore.knowledge.feat_marauders",
+  "stage": "ponimanie",
+  "kind": "feat",
+  "icon": "hostile_skies:captains_orders",
+  "feat": {
+    "type": "event",
+    "event": "marauders",
+    "result": "won",
+    "goal": 1,
+    "mode": "once",
+    "credit": "near"
+  },
+  "hint": "vivacore.knowledge.feat_marauders.hint",
+  "text": "vivacore.knowledge.feat_marauders.text"
+}

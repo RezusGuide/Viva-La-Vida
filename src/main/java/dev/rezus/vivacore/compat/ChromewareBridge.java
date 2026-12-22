@@ -31,6 +31,7 @@ final class ChromewareBridge {
     private static boolean resolved;
     private static List<Object> optics = List.of();
     private static Method installed;
+    private static Object[] all = {};
 
     /** Ищет классы и методы один раз. Бросает ReflectiveOperationException / LinkageError, если не нашлось. */
     private static synchronized void resolve() throws ReflectiveOperationException {
@@ -62,6 +63,7 @@ final class ChromewareBridge {
             throw new NoSuchFieldException("в Chromeware не нашлось ни одного варианта оптики Kiroshi");
         }
         optics = List.copyOf(found);
+        all = implant.getEnumConstants();
         installed = installedMethod;
         resolved = true;
     }
@@ -75,6 +77,14 @@ final class ChromewareBridge {
             }
         }
         return false;
+    }
+
+    /** Сколько разных имплантов Chromeware стоит (подвиг «Сколько осталось своего»). */
+    static int implantCount(Player player) throws ReflectiveOperationException {
+        resolve();
+        int n = 0;
+        for (Object i : all) if ((Boolean) installed.invoke(i, player)) n++;
+        return n;
     }
 
     // --- вместимость (задача 19, п. 13): PlayerData.CAPACITY_LIMIT / CAPACITY_CUSTOM_LIMIT / CAPACITY_BONUS,

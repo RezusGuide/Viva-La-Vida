@@ -1,0 +1,16 @@
+{
+  "name": "vivacore.knowledge.feat_nuke",
+  "stage": "ozarenie",
+  "kind": "feat",
+  "icon": "vivacore:interceptor_round",
+  "feat": {
+    "type": "event",
+    "event": "nuke",
+    "result": "won",
+    "goal": 1,
+    "mode": "once",
+    "credit": "online"
+  },
+  "hint": "vivacore.knowledge.feat_nuke.hint",
+  "text": "vivacore.knowledge.feat_nuke.text"
+}

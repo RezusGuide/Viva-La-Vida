@@ -1,0 +1,17 @@
+{
+  "name": "vivacore.knowledge.feat_wither",
+  "stage": "samosoznanie",
+  "kind": "feat",
+  "icon": "minecraft:nether_star",
+  "feat": {
+    "type": "kill",
+    "entities": [
+      "minecraft:wither"
+    ],
+    "goal": 1,
+    "mode": "once",
+    "credit": "damagers"
+  },
+  "hint": "vivacore.knowledge.feat_wither.hint",
+  "text": "vivacore.knowledge.feat_wither.text"
+}

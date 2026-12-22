@@ -856,7 +856,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_CRYSTAL_CONSUMED;
     public static final ModConfigSpec.IntValue KNOWLEDGE_COMMAND_PERMISSION;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> KNOWLEDGE_RESULT_SLOTS;
-    public static final ModConfigSpec.IntValue KNOWLEDGE_NOTE_LENGTH, KNOWLEDGE_CHAIN_DELAY;
+    public static final ModConfigSpec.IntValue KNOWLEDGE_NOTE_LENGTH, KNOWLEDGE_CHAIN_DELAY, KNOWLEDGE_FEAT_CHECK, KNOWLEDGE_FEAT_SLOW, KNOWLEDGE_FEAT_NEAR;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> KNOWLEDGE_TRIAL_PERCENT;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> KNOWLEDGE_AUTO_ADVANCE;
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_RECIPE_STAGES;
@@ -1053,6 +1053,15 @@ public final class VivaConfig {
                 .comment("Цепочки (requires в файле знания): знание, которое ждало другие, приходит само — по одному и не раньше чем через",
                         "столько секунд после предыдущего умения. 0 — сразу")
                 .defineInRange("chainDelaySeconds", 30, 0, 3600);
+        KNOWLEDGE_FEAT_CHECK = BUILDER
+                .comment("Подвиги: раз во сколько секунд сверять статистику, заказы, измерение, на ком сидит игрок")
+                .defineInRange("featCheckSeconds", 1, 1, 600);
+        KNOWLEDGE_FEAT_SLOW = BUILDER
+                .comment("Подвиги: раз во сколько секунд сверять биом и импланты (кратно featCheckSeconds)")
+                .defineInRange("featSlowSeconds", 10, 1, 600);
+        KNOWLEDGE_FEAT_NEAR = BUILDER
+                .comment("Подвиги: в скольких блоках от места ивента победа засчитывается игроку (налёт мародёров)")
+                .defineInRange("featNearRadius", 128, 16, 1024);
         KNOWLEDGE_TRIAL_PERCENT = BUILDER
                 .comment("Испытание стадии (Батыр 15.12, 20:37): открыто, когда серверу (хотя бы одному игроку) известно не меньше",
                         "этой доли умений стадии, %; встречи (существа) и подвиги не считаются. Нужное число округляется вниз, но не меньше 1.",
@@ -2413,6 +2422,9 @@ public final class VivaConfig {
     public static String bondCoinItem() { return c(BOND_COIN_ITEM); }
     @SuppressWarnings("unchecked")
     public static java.util.List<String> shieldHostileProjectiles() { return (java.util.List<String>) (java.util.List<?>) SHIELD_HOSTILE_PROJECTILES.get(); }
+    public static int knowledgeFeatCheckSeconds() { return i(KNOWLEDGE_FEAT_CHECK); }
+    public static int knowledgeFeatSlowSeconds() { return i(KNOWLEDGE_FEAT_SLOW); }
+    public static int knowledgeFeatNearRadius() { return i(KNOWLEDGE_FEAT_NEAR); }
     public static int knowledgeChainDelaySeconds() { return i(KNOWLEDGE_CHAIN_DELAY); }
     /** Доля умений стадии для испытания, %. */
     public static int knowledgeTrialPercent(int stage) {
