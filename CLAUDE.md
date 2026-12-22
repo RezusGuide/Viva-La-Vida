@@ -24,7 +24,7 @@ OneDrive больше не рабочая). Рядом в OneDrive остали�
 - В сборке: Create 6.0.10, Create Aeronautics 1.3.2, Sable 2.0.6, GeckoLib 4.9.3, Jade 15.10.6, Curios 9.5.1.
 - Create в dev: `com.simibubi.create:create-1.21.1:6.0.10-280:slim` (сборка 280 = git ac0c444, тот же коммит, что jar в инстансе),
   Ponder 1.0.82+mc1.21.1, Flywheel 1.0.6, Registrate MC1.21-1.3.0+67. Версии — в `gradle.properties`.
-- Create: Chromeware 1.4.3 (задача 16; мост работает и с 1.3.0) — **необязательная** зависимость, подключена только
+- Create: Chromeware 1.5.1 (с 22.12; задача 16; мост работает и с 1.4.3, 1.3.0) — **необязательная** зависимость, подключена только
   рефлексией (`compat/ChromewareBridge`):
   build не требует jar Chromeware. Jar для изучения и тестов совместимости можно держать в корне (в git не кладём:
   All Rights Reserved; `/*.jar` в .gitignore) и временно класть в `run/mods`.

@@ -5,6 +5,19 @@
 enum `com.chromeware.cyberware.Implant`, `config/chromeware-*-defaults.json`, `assets/chromeware/lang`, `data/chromeware/recipe`.
 Плюс конфиги, которые Chromeware сам создал при запуске dev-сервера и dev-клиента (NeoForge 21.1.264).
 
+## 0а. Chromeware 1.5.1 — что изменилось с 1.4.3 (22.12.2026)
+
+Сверка jar (javap, data, lang, `config/*-defaults.json`): классы и методы моста (`Implant.installed(LivingEntity)`, `KiroshiOptics.ALL`,
+`PlayerData.CAPACITY_*`, `CyberwareCapacity.limit`, `CapacityProgress.earned`) — те же; зависимости (NeoForge, Create 6.0.10, Sable) — те же.
+Ни один предмет не убран, ни один id из наших знаний не пропал. Добавлено 18 предметов: `behavioral_imprint_synced_faceplate`, `build_schematic`,
+`build_schematic_and_quill`, `empty_build_schematic`, `cellular_adapter`, `cyber_arm_legacy`, `cyber_leg_legacy`, `cyber_torso_legacy`,
+`gorilla_arms_legacy`, `defenzikov`, `kerenzikov`, `kerenzikov_lore_accurate`, `lullaby`, `lullaby_bucket`, `nano_plating`,
+`relic_together_forever`, две пластинки `music_disc_stay_at_your_house(_vocal)`. В знания они не входят — закрыты маской `chromeware=ponimanie`.
+Рецепты `quickhack_component_t2…t5` стали другими (t2 — больше ингредиентов, выход 3 вместо 8; t5 — алмазы и прочный лист вместо t4).
+Числа по умолчанию: в implant-defaults два значения (2 → 0,5 и 0,58 → 0,88) и новое `wire_health` 15; в utility — убран `trace_duration_seconds`.
+Проверка: копия полной сборки с 1.5.1 стартует до Done; `cyberCapacityFormula`, `cyberCapacityApplied`, `zhivaCouchOnce`,
+`zhivaWithoutChromewareSafe`, `zhivaCouchSeatMount`, `zhivaCyberOptics` — зелёные.
+
 ## 0. Chromeware 1.4.3 — что изменилось с 1.3.0 (задача 16, 15.12.2026)
 
 Источник — сами jar (1.3.0 и 1.4.3 от 11.12.2026): сигнатуры классов (`javap`), `config/*-defaults.json`, рецепты, lang
