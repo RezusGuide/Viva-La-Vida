@@ -12,5 +12,7 @@
     {"do": "sweeping", "weight": 1},
     {"do": "painting", "weight": 1},
     {"do": "cooking", "weight": 1}
-  ]
+  ],
+  "orders": ["bread", "wool", "zombies", "phantoms", "machines", "gift_bed", "urgent_tavern_2", "urgent_barn_2", "urgent_library_3"],
+  "gifts": ["minecraft:clock", "minecraft:compass"]
 }

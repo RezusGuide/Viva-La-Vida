@@ -12,5 +12,7 @@
     {"do": "sweeping", "weight": 1},
     {"do": "painting", "weight": 1},
     {"do": "nap", "weight": 1, "from": 12, "to": 17}
-  ]
+  ],
+  "orders": ["honey", "flour", "endermen", "sick", "sick_many", "urgent_tavern_3", "urgent_shop_1"],
+  "gifts": ["minecraft:torchflower", "minecraft:lilac"]
 }
