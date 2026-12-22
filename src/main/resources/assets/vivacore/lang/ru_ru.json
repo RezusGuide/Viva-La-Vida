@@ -3190,5 +3190,6 @@
   "vivacore.resident.elder.keepsake.lore": "Первая стоит у окна старосты. Эта всегда стояла рядом, пустая.",
   "vivacore.resident.heart": "%s: дружба %s из 5",
   "vivacore.resident.keepsake.given": "%s дарит тебе: %s",
-  "item.vivacore.keepsake": "Вещь на память"
+  "item.vivacore.keepsake": "Вещь на память",
+  "vivacore.resident.gift.keep": "Нет-нет, %s тебе самому пригодится. Оставь себе."
 }

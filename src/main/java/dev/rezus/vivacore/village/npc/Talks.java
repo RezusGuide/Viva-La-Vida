@@ -176,6 +176,7 @@ public final class Talks {
         Friends.Bond b = f.bond(p.getUUID(), who);
         if (b.giftDay == day(p)) return say(p, who, "gift.enough");
         boolean love = loves(who, hand);
+        if (!love && precious(hand)) return Component.translatable("vivacore.resident.gift.keep", hand.getHoverName()); // не за подарок: вежливо не берёт
         if (!p.getAbilities().instabuild) hand.shrink(1);
         b.giftDay = day(p);
         int was = b.hearts();
@@ -186,6 +187,12 @@ public final class Talks {
         if (b.hearts() > was) heart(p, r, b.hearts());
         Component story = story(p, who, b, f);
         return story == null ? line : line.copy().append("\n\n").append(story);
+    }
+
+    /** Инструмент, оружие, броня, вещь с чарами: в подарок случайно сунуть легко, отдавать — жалко. */
+    static boolean precious(ItemStack s) {
+        return s.isDamageableItem() || s.has(net.minecraft.core.component.DataComponents.TOOL) || s.getItem() instanceof net.minecraft.world.item.ArmorItem
+                || s.isEnchanted() || !s.getOrDefault(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS, net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY).isEmpty();
     }
 
     /** Сданная просьба: автор рад, дружба растёт, при встрече скажет спасибо. Зовёт {@code Builds} из {@code Orders.finished}. */

@@ -132,6 +132,26 @@ public final class VillageTalkGameTests {
         h.succeed();
     }
 
+    /** Инструмент, оружие, броня и вещь с чарами — не подарок: житель не берёт, дружба не растёт. Любимое берёт всегда. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void giftKeepsTools(GameTestHelper h) {
+        Resident r = fisher(h);
+        ServerPlayer p = own(h);
+        for (ItemStack s : List.of(new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.IRON_HELMET), new ItemStack(Items.SHEARS))) {
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, s);
+            String k = key(Talks.gift(p, r));
+            h.assertTrue(k.equals("vivacore.resident.gift.keep") && p.getMainHandItem().getCount() == 1, "взял " + s + ": " + k);
+        }
+        ItemStack charmed = new ItemStack(Items.STICK);
+        charmed.enchant(h.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(net.minecraft.world.item.enchantment.Enchantments.KNOCKBACK), 1);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, charmed);
+        h.assertTrue(key(Talks.gift(p, r)).equals("vivacore.resident.gift.keep"), "взял палку с чарами");
+        h.assertTrue(Friends.get(h.getLevel().getServer()).bond(p.getUUID(), "fisher").points == 0, "дружба за отказ");
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.BREAD, 2));
+        h.assertTrue(key(Talks.gift(p, r)).startsWith("vivacore.resident.fisher.gift.") && p.getMainHandItem().getCount() == 1, "хлеб не взял");
+        h.succeed();
+    }
+
     /** Облачко у места: игрок у таверны, житель рядом — фраза к таверне; второй раз сразу — нет (пауза места и жителя). Чувство — без паузы. */
     @GameTest(template = "empty", batch = "village_talk_bubbles", timeoutTicks = 1600)
     public static void bubbleAtPlace(GameTestHelper h) {

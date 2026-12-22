@@ -3190,5 +3190,6 @@
   "vivacore.resident.elder.keepsake.lore": "The first stands by the elder's window. This one always stood beside it, empty.",
   "vivacore.resident.heart": "%s: friendship %s of 5",
   "vivacore.resident.keepsake.given": "%s gives you: %s",
-  "item.vivacore.keepsake": "Keepsake"
+  "item.vivacore.keepsake": "Keepsake",
+  "vivacore.resident.gift.keep": "Oh no, you will need %s yourself. Keep it."
 }
