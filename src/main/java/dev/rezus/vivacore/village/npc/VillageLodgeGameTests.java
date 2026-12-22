@@ -47,8 +47,8 @@ public final class VillageLodgeGameTests {
 
     private static final int NIGHT = 17000;
     private static final BlockPos POINT = new BlockPos(2, 1, 3), GATE = new BlockPos(5, 1, 8), SLIDE = new BlockPos(10, 1, 10), SAW = new BlockPos(12, 1, 12),
-            WHEEL = new BlockPos(8, 1, 13), LADDER = new BlockPos(14, 1, 14), HATCH = new BlockPos(14, 4, 14), BED = new BlockPos(7, 5, 7),
-            UPSTAIRS = new BlockPos(10, 5, 10), SPAWNER = new BlockPos(2, 1, 11), WALL = new BlockPos(8, 1, 7);
+            WHEEL = new BlockPos(8, 1, 13), LADDER = new BlockPos(14, 1, 14), HATCH = new BlockPos(14, 4, 14), BED = new BlockPos(7, 13, 7),
+            UPSTAIRS = new BlockPos(10, 13, 10), STAIRS = new BlockPos(8, 7, 6), SPIRAL = new BlockPos(13, 12, 13), SPAWNER = new BlockPos(2, 1, 11), WALL = new BlockPos(8, 1, 7);
 
     @AfterBatch(batch = "village_lodge_live")
     public static void afterLive(ServerLevel level) {
@@ -107,6 +107,7 @@ public final class VillageLodgeGameTests {
                 h.assertTrue(cheb(c, h.absolutePos(SAW)) > 1 && cheb(c, h.absolutePos(WHEEL)) > 1, "дорога у пилы или колеса: " + h.relativePos(c));
             }
             h.assertTrue(way.contains(h.absolutePos(GATE)) && way.contains(h.absolutePos(SLIDE)) && way.contains(h.absolutePos(LADDER.above())), "дорога не через калитку, дверь и лестницу");
+            h.assertTrue(way.contains(h.absolutePos(STAIRS)) && way.contains(h.absolutePos(SPIRAL)), "дорога не по ступенькам и винтовой");
             health[0] = r.getHealth();
         });
         for (int d = 1; d <= days; d++) {
@@ -227,6 +228,23 @@ public final class VillageLodgeGameTests {
             h.setBlock(10, 2, 8, Blocks.STONE);
             Routes.Trial low = Population.routes.trial(t.level, a, b, null);
             h.assertTrue(!low.ok() && low.reason().equals("low"), "низко: " + low.reason() + " " + low.where());
+            // ступенька вверх, а потолок над ней низкий (житель ростом 1,8): помеха видна на пробной прогулке; подняли потолок — проходит
+            h.setBlock(10, 2, 8, Blocks.AIR);
+            h.setBlock(11, 1, 8, Blocks.OAK_STAIRS.defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, Direction.EAST));
+            for (int x = 12; x <= 14; x++) h.setBlock(x, 1, 8, Blocks.STONE);
+            for (int x = 11; x <= 14; x++) h.setBlock(x, 3, 8, Blocks.AIR);
+            BlockPos up = h.absolutePos(new BlockPos(13, 2, 8));
+            Routes.Trial step = Population.routes.trial(t.level, a, up, null);
+            h.assertTrue(!step.ok() && step.reason().equals("low") && h.absolutePos(new BlockPos(10, 3, 8)).equals(step.where()), "низкий потолок над ступенькой: " + step.reason() + " " + step.where());
+            h.setBlock(10, 3, 8, Blocks.AIR);
+            Routes.Trial raised = Population.routes.trial(t.level, a, up, null);
+            h.assertTrue(raised.ok(), "потолок подняли, а не прошёл: " + raised.reason() + " " + raised.where());
+            // лестница из плит: нижняя, потом верхняя
+            h.setBlock(11, 1, 8, Blocks.OAK_SLAB);
+            h.setBlock(12, 1, 8, Blocks.OAK_SLAB.defaultBlockState().setValue(net.minecraft.world.level.block.SlabBlock.TYPE, net.minecraft.world.level.block.state.properties.SlabType.TOP));
+            Routes.Trial slabs = Population.routes.trial(t.level, a, up, null);
+            h.assertTrue(slabs.ok(), "по плитам не прошёл: " + slabs.reason() + " " + slabs.where());
+            h.assertTrue(Routes.ladder(Blocks.VINE.defaultBlockState()) && !Routes.ladder(Blocks.SCAFFOLDING.defaultBlockState()), "лестницы по тегу climbable");
             t.done();
         });
     }
@@ -263,7 +281,10 @@ public final class VillageLodgeGameTests {
 
     // ---------------------------------------------------------------- дом-ловушка
 
-    /** Дом 11×11 в юго-восточном углу, два этажа (низ y1..3, пол второго y4, верх y5..6, крыша y7). Точка деревни — в северо-западном. */
+    /**
+     * Дом 11×11 в юго-восточном углу, четыре уровня: низ y1..3 → приставная лестница с люком → второй y5..7 → прямые ступеньки → третий y9..11 →
+     * винтовая 2×2 (поворот на каждой ступеньке) → четвёртый y13..14, там кровать; крыша y15. Точка деревни — в северо-западном углу.
+     */
     static void trapHouse(Town t) {
         trapHouse(t, false);
     }
@@ -271,14 +292,26 @@ public final class VillageLodgeGameTests {
     /** iron — вместо раздвижной двери железная, кнопка в коридоре рядом. */
     static void trapHouse(Town t, boolean iron) {
         GameTestHelper h = t.h;
-        for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) for (int y = 6; y <= 9; y++) h.setBlock(x, y, z, Blocks.AIR);
-        for (int x = 5; x <= 15; x++) for (int z = 5; z <= 15; z++) for (int y = 1; y <= 7; y++) h.setBlock(x, y, z, Blocks.OAK_PLANKS);
+        for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) for (int y = 6; y <= 17; y++) h.setBlock(x, y, z, Blocks.AIR);
+        for (int x = 5; x <= 15; x++) for (int z = 5; z <= 15; z++) for (int y = 1; y <= 15; y++) h.setBlock(x, y, z, Blocks.OAK_PLANKS);
         carve(h, 6, 8, 8, 8, 1, 3); // коридор: на восток,
         carve(h, 8, 6, 8, 7, 1, 3); // на север,
         carve(h, 9, 6, 10, 6, 1, 3); // на восток,
         carve(h, 10, 7, 10, 9, 1, 3); // на юг — к раздвижной двери
         carve(h, 7, 11, 14, 14, 1, 3); // мастерская
-        carve(h, 6, 6, 14, 14, 5, 6); // второй этаж
+        carve(h, 6, 6, 14, 14, 5, 7); // второй этаж
+        carve(h, 6, 6, 14, 14, 9, 11); // третий
+        carve(h, 6, 6, 14, 14, 13, 14); // четвёртый
+        // прямые ступеньки со второго на третий, вдоль z=6 на восток; в полу третьего над ними проём — голове есть место
+        for (int i = 0; i < 4; i++) h.setBlock(7 + i, 5 + i, 6, Blocks.OAK_STAIRS.defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, Direction.EAST));
+        carve(h, 7, 6, 9, 6, 8, 8);
+        // винтовая 2×2 с третьего на четвёртый: каждая ступенька — поворот
+        Direction[] turn = {Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.WEST};
+        BlockPos[] steps = {new BlockPos(12, 9, 12), new BlockPos(13, 10, 12), new BlockPos(13, 11, 13), new BlockPos(12, 12, 13)};
+        for (int i = 0; i < 4; i++) h.setBlock(steps[i], Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, turn[i]));
+        h.setBlock(12, 12, 12, Blocks.AIR);
+        h.setBlock(13, 12, 12, Blocks.AIR);
+        h.setBlock(13, 12, 13, Blocks.AIR);
         h.setBlock(GATE, Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING, Direction.EAST));
         h.setBlock(GATE.above(), Blocks.AIR); // проём в два блока, внизу калитка
         BlockState slide = iron ? Blocks.IRON_DOOR.defaultBlockState() : block("create", "andesite_door").defaultBlockState();

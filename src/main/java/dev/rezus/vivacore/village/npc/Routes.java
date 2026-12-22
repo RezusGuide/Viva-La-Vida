@@ -19,7 +19,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
-import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.TrapDoorBlock;
@@ -155,6 +154,9 @@ final class Routes {
             if (iron == null && st.getBlock() instanceof DoorBlock d && !d.type().canOpenByHand()) iron = p.immutable();
             if (low == null && st.getCollisionShape(level, p).isEmpty() && Spots.solid(level, p.below())
                     && !level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) low = p.immutable(); // ноги проходят, голова — нет
+            // ступенька вверх, а над головой до неё потолок: житель ростом 1,8 не поднимется
+            BlockPos head = at.above(2);
+            if (low == null && p.getY() == at.getY() + 1 && Spots.floor(level, p) && !level.getBlockState(head).getCollisionShape(level, head).isEmpty()) low = head.immutable();
         }
         if (danger != null) return new Trial(null, "danger", danger);
         if (iron != null) return new Trial(null, "redstone", iron);
@@ -334,14 +336,18 @@ final class Routes {
 
     /** Лестница или деревянный люк прямо над лестницей (люк в полу): по ним лезут. */
     static boolean climb(ServerLevel level, BlockPos at) {
-        BlockState s = level.getBlockState(at);
-        return s.getBlock() instanceof LadderBlock || floorHatch(level, at);
+        return ladder(level.getBlockState(at)) || floorHatch(level, at);
+    }
+
+    /** Приставная лестница: всё с тегом {@code minecraft:climbable} (лестницы модов, лианы), кроме строительных лесов — по ним ходят, как по полу. */
+    static boolean ladder(BlockState s) {
+        return s.is(net.minecraft.tags.BlockTags.CLIMBABLE) && !(s.getBlock() instanceof net.minecraft.world.level.block.ScaffoldingBlock);
     }
 
     /** Деревянный люк в полу над лестницей: закрытый — пол, открытый — лаз. */
     static boolean floorHatch(ServerLevel level, BlockPos at) {
         BlockState s = level.getBlockState(at);
-        return s.getBlock() instanceof TrapDoorBlock && s.is(net.minecraft.tags.BlockTags.WOODEN_TRAPDOORS) && level.getBlockState(at.below()).getBlock() instanceof LadderBlock;
+        return s.getBlock() instanceof TrapDoorBlock && s.is(net.minecraft.tags.BlockTags.WOODEN_TRAPDOORS) && ladder(level.getBlockState(at.below()));
     }
 
     /** Железная дверь (нижняя половина), а рядом кнопка: житель нажмёт. Кнопки нет — дверь заперта редстоуном, не проходит. */

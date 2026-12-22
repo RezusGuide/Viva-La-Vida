@@ -16,7 +16,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
-import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -153,7 +152,7 @@ final class PlayerHomes {
      */
     private static boolean empty(ServerLevel level, BlockPos at) {
         BlockState s = level.getBlockState(at);
-        if (s.getBlock() instanceof LadderBlock || Routes.floorHatch(level, at)) return true;
+        if (Routes.ladder(s) || Routes.floorHatch(level, at)) return true;
         if (level.getBlockState(at.below()).getBlock() instanceof FenceGateBlock) return false; // над калиткой — тоже вход: через неё не перелезть
         return !entrance(s) && s.getCollisionShape(level, at).isEmpty();
     }

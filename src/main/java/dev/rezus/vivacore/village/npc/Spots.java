@@ -282,9 +282,15 @@ final class Spots {
         BlockState below = level.getBlockState(at);
         VoxelShape shape = below.getCollisionShape(level, at);
         return !shape.isEmpty() && shape.max(Direction.Axis.Y) >= 0.5 && shape.max(Direction.Axis.Y) <= 1 && below.getFluidState().isEmpty()
-                && Block.isFaceFull(shape.getFaceShape(Direction.DOWN), Direction.DOWN) && !below.hasBlockEntity() && !seat(below) // не на сундуке, бочке, прилавке, сиденье
+                && (Block.isFaceFull(shape.getFaceShape(Direction.DOWN), Direction.DOWN) || stepTop(below, shape)) && !below.hasBlockEntity() && !seat(below) // не на сундуке, бочке, прилавке, сиденье
                 && !below.is(BlockTags.CAMPFIRES) && !below.is(BlockTags.FENCES) && !below.is(BlockTags.WALLS) && !below.is(BlockTags.BEDS)
                 && !below.is(Blocks.FARMLAND) && !below.is(Blocks.MAGMA_BLOCK) && !below.is(Blocks.CACTUS) && !furniture(below);
+    }
+
+    /** Верхняя плита и перевёрнутые ступеньки (Р7: лестницы из плит): снизу пусто, а сверху ровный пол. */
+    private static boolean stepTop(BlockState s, VoxelShape shape) {
+        return (s.getBlock() instanceof net.minecraft.world.level.block.SlabBlock || s.getBlock() instanceof net.minecraft.world.level.block.StairBlock)
+                && Block.isFaceFull(shape.getFaceShape(Direction.UP), Direction.UP);
     }
 
     /** Стол или письменный стол из модов мебели бывают целым блоком: на них всё равно не встают. */
