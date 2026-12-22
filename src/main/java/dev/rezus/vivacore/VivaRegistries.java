@@ -180,6 +180,7 @@ public final class VivaRegistries {
                         out.accept(dev.rezus.vivacore.orders.OrdersRegistry.BOARD_ITEM.get());
                         out.accept(dev.rezus.vivacore.shop.Stall.ITEM.get());
                         out.accept(dev.rezus.vivacore.project.ProjectTerminalBlock.ITEM.get());
+                        dev.rezus.vivacore.builder.BuilderItems.all().forEach(i -> out.accept(i.get()));
                         dev.rezus.vivacore.journal.JournalItems.all().forEach(i -> out.accept(i.get()));
                     })
                     .build());
@@ -192,6 +193,7 @@ public final class VivaRegistries {
         dev.rezus.vivacore.missile.MissileRegistry.init();
         dev.rezus.vivacore.journal.JournalItems.init();
         dev.rezus.vivacore.orders.OrdersRegistry.init();
+        dev.rezus.vivacore.builder.BuilderItems.init();
         dev.rezus.vivacore.shop.Stall.init();
         dev.rezus.vivacore.project.ProjectTerminalBlock.init();
         BLOCKS.register(modBus);

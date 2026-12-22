@@ -71,6 +71,7 @@ public final class StageTrial {
         if (server instanceof net.minecraft.gametest.framework.GameTestServer && !autoInTests) return false;
         if (dev.rezus.vivacore.project.Project.advanceIfReady(server)) return true;
         if (dev.rezus.vivacore.project.RodTrial.advanceIfReady(server)) return true;
+        if (dev.rezus.vivacore.builder.HomeTrial.advanceIfReady(server)) return true;
         int stage = ServerStage.get(server);
         if (stage >= ServerStage.MAX || !VivaConfig.knowledgeAutoAdvance(stage)
                 || dev.rezus.vivacore.project.Project.holds(server, stage) || !isReady(server, stage)) return false;

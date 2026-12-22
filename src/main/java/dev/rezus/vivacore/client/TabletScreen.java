@@ -176,6 +176,9 @@ public final class TabletScreen extends Screen {
     private List<FormattedCharSequence> trialLines(int s) {
         if (kind != Knowledge.Kind.SKILL || s != data.stage() || data.required() <= 0) return List.of();
         int found = Math.max(0, ClientKnowledge.index().skillsOf(s).size() - data.missing().size());
+        if (data.homes() >= 0) {
+            return font.split(Component.translatable("vivacore.tablet.trial.line_homes", found, data.required(), data.homes(), data.homesNeed()), listW - 21);
+        }
         return font.split(data.rods() < 0 ? Component.translatable("vivacore.tablet.trial.line", found, data.required())
                 : Component.translatable("vivacore.tablet.trial.line_rods", found, data.required(), data.rods(), data.rodsNeed()), listW - 21);
     }
@@ -689,6 +692,11 @@ public final class TabletScreen extends Screen {
         if (data.rods() >= 0) { // стадия 3: стержни ифрита (21.12)
             y = text(g, Component.translatable("vivacore.tablet.trial.rods", data.rods(), data.rodsNeed()), x + 8, y, inner, t.accent) + 3;
             y = text(g, Component.translatable(data.rods() >= data.rodsNeed() ? "vivacore.tablet.trial.rods_done" : "vivacore.tablet.trial.rods_hint",
+                    Math.max(0, data.required() - found)), x + 8, y, inner, t.dim) + 5;
+        }
+        if (data.homes() >= 0) { // стадия 2: дома с печатью строителя (22.12)
+            y = text(g, Component.translatable("vivacore.tablet.trial.homes", data.homes(), data.homesNeed()), x + 8, y, inner, t.accent) + 3;
+            y = text(g, Component.translatable(data.homes() >= data.homesNeed() ? "vivacore.tablet.trial.homes_done" : "vivacore.tablet.trial.homes_hint",
                     Math.max(0, data.required() - found)), x + 8, y, inner, t.dim) + 5;
         }
         y = text(g, Component.translatable("vivacore.tablet.trial." + key, data.required()), x + 8, y, inner, t.text) + 5;

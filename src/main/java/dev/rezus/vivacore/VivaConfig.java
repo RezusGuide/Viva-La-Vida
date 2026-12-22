@@ -64,6 +64,9 @@ public final class VivaConfig {
 
     // --- builder: кот-строитель (заметка 29, Р2) ---
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> BUILDER_NICKS;
+    public static final ModConfigSpec.BooleanValue BUILDER_HOME_TRIAL;
+    private static final ModConfigSpec.IntValue builderActiveDays, builderNoteLength, builderRequestRadius, builderScanCells;
+    private static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> builderQualityMarks;
 
     static {
         BUILDER.comment("Кот-строитель: принимает дома и стройки").push("builder");
@@ -71,6 +74,21 @@ public final class VivaConfig {
                 .comment("Ники строителя (латиница, как при входе на сервер). Эти игроки — не участники: их знания не открывают стадии,",
                         "армия и события на них не идут, кота, записки и дороги к деревне у них нет. Права оператора роль не даёт")
                 .defineListAllowEmpty("nicks", java.util.List.of(), () -> "", o -> o instanceof String);
+        BUILDER_HOME_TRIAL = BUILDER
+                .comment("Стадия 3 открывается сама, когда у всех активных игроков дом с печатью и набрана доля умений стадии 2.",
+                        "false — только командой /viva admin stage set")
+                .define("homeTrial", true);
+        builderActiveDays = BUILDER
+                .comment("Активный игрок — был в игре за столько дней. Остальных «дома у всех» не ждёт")
+                .defineInRange("activeDays", 7, 1, 365);
+        builderNoteLength = BUILDER.comment("Сколько знаков в своей записке строителя").defineInRange("noteLength", 200, 20, 500);
+        builderQualityMarks = BUILDER
+                .comment("Сколько галочек нужно для «Жить можно», «Уютно» и «Уходить не хочется»; меньше первого — «Тесно»")
+                .defineList("qualityMarks", java.util.List.of(3, 4, 6), () -> 1, o -> o instanceof Integer n && n >= 0 && n <= 6);
+        builderRequestRadius = BUILDER.comment("Бланк берёт данные заявки, если она не дальше стольких блоков").defineInRange("requestRadius", 48, 8, 256);
+        builderScanCells = BUILDER
+                .comment("Осмотр дома для подсказки: не больше стольких клеток воздуха. Комната больше — считается улицей")
+                .defineInRange("scanCells", 8000, 500, 50000);
         BUILDER.pop();
     }
 
@@ -2537,6 +2555,12 @@ public final class VivaConfig {
     public static int noticedMinutes() { return i(noticedMinutes); }
     public static int noticedAlarm() { return i(noticedAlarm); }
     public static java.util.List<? extends String> builderNicks() { return c(BUILDER_NICKS); }
+    public static boolean builderHomeTrial() { return b(BUILDER_HOME_TRIAL); }
+    public static int builderActiveDays() { return i(builderActiveDays); }
+    public static int builderNoteLength() { return i(builderNoteLength); }
+    public static int builderRequestRadius() { return i(builderRequestRadius); }
+    public static int builderScanCells() { return i(builderScanCells); }
+    public static java.util.List<? extends Integer> builderQualityMarks() { return c(builderQualityMarks); }
     public static int meteorDays() { return i(meteorDays); }
     public static int meteorInterval() { return i(meteorInterval); }
     public static double meteorChance() { return d(meteorChance); }

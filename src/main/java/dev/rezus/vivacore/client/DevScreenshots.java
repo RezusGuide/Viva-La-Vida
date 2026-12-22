@@ -61,6 +61,7 @@ public final class DevScreenshots {
         if ("knowledge".equals(action)) KnowledgeDevScene.tick(mc, server, ticksInWorld);
         if ("tablet".equals(action)) TabletDevScene.tick(mc, server, ticksInWorld);
         if ("journal".equals(action)) JournalDevScene.tick(mc, server, ticksInWorld);
+        if ("paper".equals(action)) PaperDevScene.tick(mc, server, ticksInWorld);
         if ("orders".equals(action)) OrdersDevScene.tick(mc, server, ticksInWorld);
         if ("project".equals(action)) ProjectDevScene.tick(mc, server, ticksInWorld);
         if ("village".equals(action)) VillageDevScene.tick(mc, server, ticksInWorld);

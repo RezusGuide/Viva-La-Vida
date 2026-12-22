@@ -135,6 +135,10 @@ public final class Elder {
     // ---------------------------------------------------------------- разговор
 
     static void talk(ServerPlayer p, Entity elder) {
+        if (dev.rezus.vivacore.builder.Builder.is(p)) { // кот-строитель пришёл по вызову: ему — список заявок
+            dev.rezus.vivacore.builder.Requests.open(p);
+            return;
+        }
         Village.arrive(p); // поговорил — значит, дошёл
         if (Reputation.elderSilent(p)) { // «Изгой»: староста молчит
             VillageNetwork.send(p, Component.translatable("vivacore.elder.silent"), List.of());
@@ -162,6 +166,8 @@ public final class Elder {
     static List<String> options(ServerPlayer p) {
         List<String> out = new ArrayList<>(List.of("orders", "tale"));
         if (Magic.answer(p) != null) out.add("magic");
+        if (dev.rezus.vivacore.builder.Requests.offered(p)) out.add("builder");
+        if (dev.rezus.vivacore.builder.Papers.lost(p)) out.add("paper");
         return out;
     }
 
@@ -190,6 +196,8 @@ public final class Elder {
             boolean later = Journal.entries().stream().anyMatch(x -> x.source().equals(Journal.ELDER) && !have.contains(x.id()));
             return Component.translatable(later ? "vivacore.elder.tale.later" : "vivacore.elder.tale.done");
         }
+        if (option.equals("builder")) return dev.rezus.vivacore.builder.Requests.offered(p) ? dev.rezus.vivacore.builder.Requests.home(p) : null;
+        if (option.equals("paper")) return dev.rezus.vivacore.builder.Papers.again(p);
         Magic.Answer a = option.equals("magic") ? Magic.answer(p) : null;
         if (a == null) return null;
         return switch (a) {

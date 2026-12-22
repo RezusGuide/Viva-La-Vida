@@ -26,6 +26,8 @@ public final class Builder {
     private Builder() {}
 
     public static void register(IEventBus bus) {
+        Papers.register(bus);
+        HomeTrial.register(bus);
         // имя — и на сервере (чат), и на клиенте (над головой): список ников приходит клиенту с конфигом сервера
         bus.addListener((PlayerEvent.NameFormat e) -> {
             if (is(e.getEntity())) e.setDisplayname(name());
