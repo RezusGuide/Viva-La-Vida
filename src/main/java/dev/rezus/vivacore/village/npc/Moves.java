@@ -68,6 +68,47 @@ public final class Moves {
         return free.size() > leaving ? free.get((int) leaving) : null;
     }
 
+    /**
+     * Пункт старосты «Позови строителя: комната для соседа»: строитель назначен, у игрока есть дом с печатью, а свободной комнаты с «Бумагой для
+     * соседа» нет. Без него за этой бумагой строителя не позвать: «Позови ко мне строителя» пропадает, как только у дома есть печать.
+     */
+    public static boolean neighbourOffered(ServerPlayer p) {
+        if (dev.rezus.vivacore.VivaConfig.builderNicks().isEmpty() || dev.rezus.vivacore.builder.Builder.is(p)) return false;
+        List<HomeData.Home> mine = homes(p);
+        if (mine.isEmpty()) return false;
+        for (HomeData.Home h : mine) if (room(p.serverLevel(), h) != null) return false;
+        return true;
+    }
+
+    /** Староста посылает за строителем к дому игрока: заявка на «Бумагу для соседа». null — пункта нет. */
+    @Nullable
+    public static Component neighbour(ServerPlayer p) {
+        if (!neighbourOffered(p)) return null;
+        var kind = dev.rezus.vivacore.builder.Paper.Kind.MOVE_IN;
+        if (dev.rezus.vivacore.builder.Requests.waiting(p.server, p.getUUID(), kind))
+            return Component.translatable("vivacore.elder.builder.already", dev.rezus.vivacore.builder.Builder.name());
+        HomeData.Home home = homes(p).getFirst();
+        net.minecraft.core.GlobalPos at = home.pos();
+        if (at == null || at.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+            BlockPos bed = p.getRespawnPosition();
+            at = net.minecraft.core.GlobalPos.of(net.minecraft.world.level.Level.OVERWORLD, bed != null ? bed : p.blockPosition());
+        }
+        dev.rezus.vivacore.builder.Requests.moveIn(p.server, p, at);
+        return Component.translatable("vivacore.elder.neighbour.called", dev.rezus.vivacore.builder.Builder.name());
+    }
+
+    /** Сколько свободных кроватей деревни (пустые домики): обещанные съехавшим — заняты. */
+    public static int emptyBeds(ServerLevel level) {
+        BlockPos point = Village.point(level.getServer());
+        if (point == null) return 0;
+        ResidentData d = ResidentData.get(level.getServer());
+        List<BlockPos> free = new ArrayList<>(Population.beds(level, point));
+        for (ResidentData.Entry e : d.all.values()) free.remove(e.bed);
+        free.removeIf(b -> dev.rezus.vivacore.village.Marks.taken(level.getServer(), b));
+        long leaving = d.moves.values().stream().filter(m -> m.home == 0).count();
+        return (int) Math.max(0, free.size() - leaving);
+    }
+
     /** Кнопки в окне жителя: у кого есть дом — «Живи у меня» или, если живёт у него, «Попросить съехать». */
     static void options(ServerPlayer p, Resident r, List<String> out) {
         if (r.who().equals("elder") || homes(p).isEmpty()) return;

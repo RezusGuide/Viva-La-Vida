@@ -135,7 +135,7 @@ public class GrowthGameTests {
         with(h, () -> {
             MinecraftServer server = h.getLevel().getServer();
             VillageData v = VillageData.get(server);
-            h.assertTrue(Growth.level(server) == 1 && Growth.limit(server) == 8 && Growth.free(server) == 0, "на Хуторе все места заняты");
+            h.assertTrue(Growth.level(server) == 1 && Growth.limit(server) == Growth.steps().get(0).residents() && Growth.free(server) == Growth.limit(server) - Growth.LOCALS, "на Хуторе мест: " + Growth.limit(server));
             home(server, east(server, 36), A);
             Growth.sync(server);
             h.assertTrue(!near(server, east(server, 36), 0, true), "Хутор до 36 блоков не достаёт");

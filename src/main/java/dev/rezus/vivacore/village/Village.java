@@ -169,7 +169,7 @@ public final class Village {
     }
 
     /** @return false — дошёл, больше не проверять */
-    static boolean walk(ServerPlayer p, boolean led) {
+    public static boolean walk(ServerPlayer p, boolean led) {
         VillageData d = VillageData.get(p.server);
         if (d.point == null) return false;
         if (p.level().dimension() != Level.OVERWORLD || p.isSpectator() || !p.isAlive()) return true;

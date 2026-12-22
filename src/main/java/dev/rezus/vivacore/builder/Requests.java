@@ -43,6 +43,18 @@ public final class Requests {
         add(server, Paper.Kind.BUILDING, id, by.getUUID(), by.getGameProfile().getName(), title, pos);
     }
 
+    /** Есть ли у строителя заявка этого вида от этого игрока (агент деревни, Р5: «уже послал»). */
+    public static boolean waiting(MinecraftServer server, UUID by, Paper.Kind kind) {
+        for (PapersData.Request r : PapersData.get(server).requests) if (r.kind() == kind && r.by().equals(by)) return true;
+        return false;
+    }
+
+    /** Есть ли у строителя заявка на эту стройку деревни (агент деревни: «Готово! Зови строителя» снова — только когда заявки нет). */
+    public static boolean workWaiting(MinecraftServer server, String id) {
+        for (PapersData.Request r : PapersData.get(server).requests) if (r.kind() == Paper.Kind.BUILDING && r.target().equals(id)) return true;
+        return false;
+    }
+
     /** Дом для соседа готов (Р5). */
     public static void moveIn(MinecraftServer server, ServerPlayer by, GlobalPos pos) {
         for (PapersData.Request r : PapersData.get(server).requests) if (r.kind() == Paper.Kind.MOVE_IN && r.pos().equals(pos)) return;

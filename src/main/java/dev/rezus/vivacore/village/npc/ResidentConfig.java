@@ -104,7 +104,7 @@ public final class ResidentConfig {
     public static final ModConfigSpec.ConfigValue<List<? extends String>> LEVELS = B.comment(
             "Уровни деревни (Р6), до пяти: очков роста|строить можно на столько блоков от старой границы|жителей помещается (со старостой)|заказов в день сверх orders.perDay.",
             "Пятый уровень ждёт ещё и готового «Пускового комплекса»")
-            .defineListAllowEmpty("villageLevels", List.of("0|24|8|0", "5|40|11|1", "14|64|13|1", "22|96|15|2", "30|128|15|2"),
+            .defineListAllowEmpty("villageLevels", List.of("0|24|9|0", "5|40|11|1", "14|64|13|1", "22|96|15|2", "30|128|15|2"),
                     () -> "", o -> o instanceof String s && dev.rezus.vivacore.village.Growth.Step.parse(s) != null);
     public static final ModConfigSpec.IntValue POINTS_RESIDENT = B.comment("Очков роста за нового жителя").defineInRange("pointsResident", 1, 0, 100);
     public static final ModConfigSpec.IntValue POINTS_HOUSE = B.comment("Очков роста за домик для жителя").defineInRange("pointsHouse", 1, 0, 100);
