@@ -103,6 +103,17 @@ public final class BuilderGameTests {
         h.succeed();
     }
 
+    /** Ник, утверждённый Батыром 22.12, стоит по умолчанию; с пустым списком строителя нет. */
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void builderNickByDefault(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        var id = UUIDUtil.createOfflinePlayerUUID("Bimbus_Senior");
+        ServerPlayer man = player(h);
+        nicks(List.copyOf(VivaConfig.BUILDER_NICKS.getDefault()), () -> h.assertTrue(Builder.is(server, id) && !Builder.is(man) && Requests.offered(man), "строитель назначен"));
+        nicks(List.of(), () -> h.assertTrue(!Builder.is(server, id) && !Requests.offered(man), "пустой список — строителя нет"));
+        h.succeed();
+    }
+
     /** Мобы не берут его целью. */
     @GameTest(template = EMPTY, batch = BATCH)
     public static void mobsIgnoreBuilder(GameTestHelper h) {

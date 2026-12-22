@@ -73,7 +73,7 @@ public final class VivaConfig {
         BUILDER_NICKS = BUILDER
                 .comment("Ники строителя (латиница, как при входе на сервер). Эти игроки — не участники: их знания не открывают стадии,",
                         "армия и события на них не идут, кота, записки и дороги к деревне у них нет. Права оператора роль не даёт")
-                .defineListAllowEmpty("nicks", java.util.List.of(), () -> "", o -> o instanceof String);
+                .defineListAllowEmpty("nicks", java.util.List.of("Bimbus_Senior"), () -> "", o -> o instanceof String);
         BUILDER_HOME_TRIAL = BUILDER
                 .comment("Стадия 3 открывается сама, когда у всех активных игроков дом с печатью и набрана доля умений стадии 2.",
                         "false — только командой /viva admin stage set")
