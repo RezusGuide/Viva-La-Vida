@@ -70,7 +70,7 @@ public record Order(String id, Type type, int stage, String target, int count, i
         return type == Type.PLACE && matches(BuiltInRegistries.BLOCK.getKey(s.getBlock()));
     }
 
-    boolean hunts(EntityType<?> mob) {
+    public boolean hunts(EntityType<?> mob) {
         return type == Type.KILL && matches(BuiltInRegistries.ENTITY_TYPE.getKey(mob));
     }
 

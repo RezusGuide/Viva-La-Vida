@@ -102,6 +102,7 @@ public final class KnowledgeCommands {
                 .then(op("page").then(Commands.argument("target", EntityArgument.player())
                         .then(idArg(false).executes(KnowledgeCommands::page))))
                 .then(op("dump").executes(KnowledgeCommands::dump))
+                .then(op("paths").executes(KnowledgeCommands::paths))
                 .then(op("audit").executes(ctx -> audit(ctx, ServerStage.get(ctx.getSource().getServer())))
                         .then(Commands.argument("stage", StringArgumentType.word())
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(Stages.NAMES, b))
@@ -274,6 +275,21 @@ public final class KnowledgeCommands {
                     links(r.deadEnds().stream().map(KnowledgeAudit.DeadEnd::knowledge).toList())), false);
         }
         return r.deadEnds().size();
+    }
+
+    /** Н7: всё ли, что просят, можно добыть. Отчёт: vivacore-paths.txt. */
+    private static int paths(CommandContext<CommandSourceStack> ctx) {
+        var server = ctx.getSource().getServer();
+        PathAudit.Result r = PathAudit.run(server);
+        java.nio.file.Path file = server.getServerDirectory().resolve("vivacore-paths.txt");
+        try {
+            java.nio.file.Files.writeString(file, r.report());
+        } catch (java.io.IOException e) {
+            ctx.getSource().sendFailure(Component.literal(e.toString()));
+            return 0;
+        }
+        ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.knowledge.command.paths", r.checked(), r.stuck().size(), file.toAbsolutePath().toString()), false);
+        return r.stuck().size();
     }
 
     private static int page(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {

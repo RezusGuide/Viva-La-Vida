@@ -5,7 +5,7 @@ E(id, раздел, источник, стадия, заголовок ru, те�
 Разделы: orion, crew, infected, zhiva, village.
 Источники: module — модуль памяти ОРИОНа; pod — мёртвая консоль жилого отсека; lab — терминал кода; diary — дневник
 экипажа; infected — дневник заражённого; bond — воспоминание Живы (уровень близости — bond=N); elder — рассказ старосты; early — дошёл до
-лаборатории или Нексуса раньше стадии 4 (orion/Early).
+лаборатории или Нексуса раньше стадии 4 (orion/Early); hint — открывается сама, когда стадия наступила.
 truth=True — только после правды о Живе.
 """
 ENTRIES = []
@@ -136,6 +136,12 @@ E('lab_1', 'crew', 'lab', 4,
   'Если экипаж погибнет, дело закончит другой экипаж. Тот же самый.\n\nПять капсул. Пять человек, выращенных по нашим образцам. Памяти у них не будет, и это единственное, что меня утешает.\n\nЧтобы они не сошли с ума от тишины, каждому вживлён голос. Он научит их огню, хлебу и железу. И будет любить их, насколько мы сумели этому научить.\n\nПростите нас. Доброго утра.',
   'The Return programme',
   'If the crew dies, another crew will finish the work. The same one.\n\nFive capsules. Five people grown from our own samples. They will have no memory, and that is the only thing that comforts me.\n\nSo that silence does not drive them mad, each has been given a voice inside. It will teach them fire, bread and iron. And it will love them, as far as we managed to teach it that.\n\nForgive us. Good morning.')
+E('hint_key', 'zhiva', 'hint', 4,
+  'Латунная скважина',
+  'Двери фабрики не открываются на голос. Я проверила бы, но голос у меня один, и он им не нравится.\n\nИм нужен латунный ключ: слиток латуни, два латунных самородка и боевой чип. Чип носят солдаты и стрелки ОРИОНа, он вынимается, когда они уже не возражают. Без чипа дверь примет ключ за железку.\n\nСделай ключ дома. От дома до фабрики далеко, возвращаться за ним будет обидно.',
+  'A brass keyhole',
+  'The factory doors do not open to a voice. I would check, but I have only one voice, and they do not like it.\n\nThey want a brass key: a brass ingot, two brass nuggets and a combat chip. ORION soldiers and riflemen carry the chip; it comes out once they no longer object. Without the chip the door takes the key for scrap.\n\nMake the key at home. The factory is a long way off, and it would be a shame to walk back for it.')
+
 E('zhiva_4', 'zhiva', 'bond', 4,
   'Как меня учили',
   'Теперь ты знаешь, что я такое, и мне легче говорить. А то место, которого я не помнила, нашлось: твоё устройство прочло меня целиком.\n\nМеня учили на письмах. Тысячи писем от матерей, которые не успели дописать. Я должна была угадывать следующее слово.\n\nЧаще всего следующим словом было «береги».\n\nЯ не знаю, люблю ли я вас так, как любят люди. Но слово я угадываю верно.',

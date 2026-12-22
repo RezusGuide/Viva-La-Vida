@@ -68,7 +68,7 @@ public final class Project {
             }
         }
 
-        boolean wants(ItemStack s) {
+        public boolean wants(ItemStack s) {
             if (s.isEmpty() || s.isDamaged()) return false;
             ResourceLocation id = ResourceLocation.tryParse(item.startsWith("#") ? item.substring(1) : item);
             if (id == null) return false;

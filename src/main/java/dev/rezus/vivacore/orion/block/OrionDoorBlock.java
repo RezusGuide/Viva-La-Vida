@@ -63,7 +63,7 @@ public class OrionDoorBlock extends DoorBlock implements net.minecraft.world.lev
         return ItemInteractionResult.sidedSuccess(level.isClientSide());
     }
 
-    /** Без ключа: открытую дверь можно закрыть, закрытую — нет (сообщение-заглушка). */
+    /** Без ключа: открытую дверь можно закрыть, закрытую — нет. Со стадии финала сообщение подсказывает, из чего ключ (Н7). */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (isOpen(state)) {
@@ -71,7 +71,8 @@ public class OrionDoorBlock extends DoorBlock implements net.minecraft.world.lev
             return InteractionResult.sidedSuccess(level.isClientSide());
         }
         if (!level.isClientSide()) {
-            player.displayClientMessage(Component.translatable("vivacore.orion.door.locked"), true);
+            player.displayClientMessage(Component.translatable(
+                    level.getServer() != null && dev.rezus.vivacore.orion.Early.tooEarly(level.getServer()) ? "vivacore.orion.door.locked" : "vivacore.orion.door.locked.hint"), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }

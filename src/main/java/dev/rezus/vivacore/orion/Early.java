@@ -55,10 +55,11 @@ public final class Early {
         }
     }
 
-    /** Раз в две секунды: кто дошёл до лаборатории или Нексуса раньше срока. */
+    /** Раз в две секунды: подсказки наступившей стадии и кто дошёл до лаборатории или Нексуса раньше срока. */
     public static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         if (server.getTickCount() % 40 != 11) return;
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) if (!Builder.is(p) && !p.isSpectator()) Journal.checkHints(p);
         var boxes = Structures.cache(server).boxes();
         if (boxes.isEmpty() || !tooEarly(server)) return;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) visit(p);

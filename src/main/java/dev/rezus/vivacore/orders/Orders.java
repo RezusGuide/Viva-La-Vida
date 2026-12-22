@@ -62,7 +62,7 @@ public final class Orders {
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> DESKS.remove(e.getEntity().getUUID()));
     }
 
-    static Map<String, Order> pool() {
+    public static Map<String, Order> pool() {
         List<? extends String> s = VivaConfig.ordersPool();
         if (s != source) { // конфиг перечитан — список новый
             Map<String, Order> m = new LinkedHashMap<>();

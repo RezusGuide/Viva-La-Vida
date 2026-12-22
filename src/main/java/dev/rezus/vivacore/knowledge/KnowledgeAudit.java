@@ -39,7 +39,7 @@ public final class KnowledgeAudit {
     /** Предмет знания стадии S, который на этой стадии нельзя ни сделать, ни найти. */
     public record Orphan(Knowledge knowledge, Item item) {}
 
-    public record Result(int stage, List<Knowledge> checked, List<DeadEnd> deadEnds, List<Orphan> orphans) {}
+    public record Result(int stage, List<Knowledge> checked, List<DeadEnd> deadEnds, List<Orphan> orphans, Set<Item> obtainable) {}
 
     private record Plan(ResourceLocation id, Item result, List<Item[]> needs, int typeStage, boolean grid) {}
 
@@ -117,7 +117,7 @@ public final class KnowledgeAudit {
             if (!learnable.contains(k)) dead.add(new DeadEnd(k, reason(k, byResult, obtainable)));
             for (Item i : k.items()) if (!obtainable.contains(i)) orphans.add(new Orphan(k, i));
         }
-        return new Result(stage, checked, dead, orphans);
+        return new Result(stage, checked, dead, orphans, obtainable);
     }
 
     /** Цепочка: всё из requires уже изучаемо (знания, которых нет в сборке, не ждём — как в игре). */

@@ -73,7 +73,7 @@ public final class Journal {
     }
 
     /** Откуда запись: предмет, терминал, близость с Живой или рассказ старосты. */
-    public static final String MODULE = "module", DIARY = "diary", INFECTED = "infected", POD = "pod", LAB = "lab", BOND = "bond", ELDER = "elder", EARLY = "early";
+    public static final String MODULE = "module", DIARY = "diary", INFECTED = "infected", POD = "pod", LAB = "lab", BOND = "bond", ELDER = "elder", EARLY = "early", HINT = "hint";
 
     /**
      * @param bond  уровень близости с Живой (0 — не нужен)
@@ -172,6 +172,11 @@ public final class Journal {
     /** Воспоминания Живы по уровню близости: после нового знания и при открытии Летописи. */
     public static void checkBond(ServerPlayer p) {
         for (Entry e; (e = next(p, BOND)) != null; ) open(p, e);
+    }
+
+    /** Подсказки стадии (Н7): открываются сами, когда стадия наступила. */
+    public static void checkHints(ServerPlayer p) {
+        for (Entry e; (e = next(p, HINT)) != null; ) open(p, e);
     }
 
     // ---------------------------------------------------------------- терминалы

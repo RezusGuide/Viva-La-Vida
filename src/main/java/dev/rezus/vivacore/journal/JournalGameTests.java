@@ -140,4 +140,23 @@ public final class JournalGameTests {
             h.succeed();
         });
     }
+
+    /** Н7: подсказка о латунном ключе приходит сама с 4-й стадией и один раз. */
+    @GameTest(template = "empty", batch = "journal_hint")
+    public static void stageHintOpensItself(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        int before = dev.rezus.vivacore.stage.ServerStage.get(server);
+        try {
+            ServerPlayer p = dev.rezus.vivacore.gametest.TestPlayers.player(h);
+            dev.rezus.vivacore.stage.ServerStage.set(server, 3);
+            Journal.checkHints(p);
+            h.assertTrue(!Journal.opened(p).contains("hint_key"), "на 3-й стадии подсказки нет");
+            dev.rezus.vivacore.stage.ServerStage.set(server, 4);
+            Journal.checkHints(p);
+            h.assertTrue(Journal.opened(p).contains("hint_key") && Journal.next(p, Journal.HINT) == null, "на 4-й — открыта, один раз");
+        } finally {
+            dev.rezus.vivacore.stage.ServerStage.set(server, before);
+        }
+        h.succeed();
+    }
 }

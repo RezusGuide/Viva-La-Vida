@@ -3,12 +3,15 @@
   "category": "misc",
   "pattern": [
     " N",
-    "N ",
+    "NC",
     "I "
   ],
   "key": {
     "N": {
       "item": "create:brass_nugget"
+    },
+    "C": {
+      "item": "vivacore:combat_chip"
     },
     "I": {
       "tag": "c:ingots/brass"
