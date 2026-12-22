@@ -431,6 +431,9 @@
 | `race.rabbit.arrive` | Земля тут спит. Слышите? Нет. Вот именно. Можно мы останемся? | The ground sleeps here. Hear it? No. Exactly. May we stay? |
 | `race.raccoon.arrive` | Хороший дом. А почему ручка так прикручена? Уже никак. Сейчас верну. | Nice house. Why is the handle screwed on like that? It isn't now. I'll put it back. |
 | `race.bird.arrive` | Письмо для деревни. Там сказано, что почта теперь живёт здесь. Писала я. | A letter for the village. It says the post office lives here now. I wrote it. |
+| `race.trail.arrive` | Я на одну ночь. Тут всегда так вкусно пахнет? Я на две ночи. | I'm here for one night. Does it always smell this good? I'm here for two nights. |
+| `race.dawn.arrive` | Я только пуговицу пришью и пойду. И вот эту. И занавески. Ой, у вас их нет? | I'll just sew on a button and go. And this one. And the curtains. Oh, you haven't got any? |
+| `race.clover.arrive` | Земля тут спит. Слышите? Нет. Вот именно. Можно, я останусь? | The ground sleeps here. Hear it? No. Exactly. May I stay? |
 
 | Ключ | ru | en |
 |---|---|---|
@@ -438,6 +441,9 @@
 | `race.rabbit.elder` | Пришёл кролик. За ним, кажется, ещё трое. Или это был один и тот же. | A rabbit has come. Followed by three more, I think. Or it was the same one. |
 | `race.raccoon.elder` | Пришёл енот. Очень вежливый. Проверьте, на месте ли у вас дверные ручки. | A raccoon has come. Very polite. Do check that your door handles are still there. |
 | `race.bird.elder` | Прилетела птица. Мы ей рады. Котята, я сказал: рады. | A bird has come. We are glad to have her. Kittens, I said: glad. |
+| `race.trail.elder` | Пришла лиса. Говорит, проездом. Вещи разложила по полкам. | A fox has come. Just passing through, she says. Her things are already on the shelves. |
+| `race.dawn.elder` | Пришла лиса с иголкой. Говорит, до утра. За вечер зашила три плаща и мой колпак. Колпак был целый, но спорить я не стал. | A fox has come with a needle. Only till morning, she says. By nightfall she had mended three cloaks and my cap. The cap was fine, but I didn't argue. |
+| `race.clover.elder` | Пришёл кролик. Лёг, приложил ухо к дороге и сказал: «Подходит». Мы все тоже легли послушать. Обед остыл. | A rabbit has come. He lay down, put an ear to the road and said: “This will do.” So we all lay down to listen. Lunch went cold. |
 
 #### Люди и демоны: двое и двое (22.12, просил Батыр)
 
@@ -478,7 +484,7 @@
 | Ключ | ru | en |
 |---|---|---|
 | `race.sedge.elder` | Пришла женщина с мешком муки. Местная: пахнет дымом и хлебом, а не звездой. На мешке уже спят котята. | A woman has come with a sack of flour. A local: she smells of smoke and bread, not of the star. The kittens are already asleep on the sack. |
-| `race.barley.elder` | Пришёл пастух с овцами. Его дед пас здесь ещё до звезды. Считалочка взялась сосчитать стадо. Теперь спят оба. | A shepherd has come with his sheep. His grandfather grazed them here before the star. Tally offered to count the flock. Now they are both asleep. |
+| `race.barley.elder` | Пришёл пастух в дедовом костюме. Дед его пас тут ещё до звезды. Овцы, говорит, подойдут, когда выспятся. Считалочка уже ждёт их со списком. | A shepherd has come in his grandad's suit. His grandad grazed sheep here before the star. The flock will follow, he says, once it's slept. Tally is waiting with a list. |
 | `race.cinder.elder` | Пришла гостья из красной земли. Рога настоящие, я спросил. Просит шаль. Несите сразу три. | A guest has come from the red land. The horns are real, I asked. She wants a shawl. Better bring three. |
 | `race.growl.elder` | Пришёл сторож из красной земли. От его «здравствуйте» упала миска. Котята спрятались. Теперь сидят у него на рогах. | A guard has come from the red land. His “hello” knocked over a bowl. The kittens hid. Now they are sitting on his horns. |
 
@@ -1515,3 +1521,24 @@
 - Фрак на совете был против проводников, а зимой по ночам поправлял спящим одеяла.
 - Клякса первым увидел звезду и никого не позвал. Считалочка в ту ночь пряталась в бочке. Ромашка поливала чёрное поле. Это одна ночь, увиденная тремя котятами.
 - Сова записывает имена звёзд, потому что староста начал их забывать. Он не знает, что она заметила.
+
+## З. Новые жители заговорили (Р5, 23.12)
+
+Реплики, истории и вещи на память лежат прямо в lang: `vivacore.resident.<sedge|barley|cinder|growl|trail|dawn|clover>.*`, здесь только то, чего по строкам не видно.
+Черновики агента деревни переписаны, добавлены варианты к тому, что слышно чаще, `visit.chat`, `story.3`, `story.5`, `keepsake*`. Просьб у новичков нет, поэтому нет `order.ask`, `.done` и `.thanks`.
+
+| Кто | История на 3 | История на 5 | Вещи (3 и 5) |
+|---|---|---|---|
+| Осока | вода ушла с мельницы, один хлеб руками | тесто не поднялось из-за неё, а не из-за звезды; последний хлеб бабушки | мука последнего помола; бабушкин рецепт |
+| Ковыль | костюм дедов, надел его для овец | конец истории про туман: стадо само нашло деда | пуговица; колокольчик |
+| Зола | подслушала слово «снег» | дома никто никого не укутывает; шаль старосты | носки «не по размеру»; колючая шаль |
+| Рык | голос вырос в пустой крепости: никто не отвечал | сам ушёл с поста за тем, кто махнул рукой | ключ от крепости; погасший фонарь |
+| Тропка | откуда примета «дважды не ночевать» | нарисовала дом в середине карты | дорожный узелок; карта с домиком |
+| Зорька | подруга, которая осталась, и её полка | почему встаёт первой, и как проспала до обеда | ничья пуговица; лоскутная подушка |
+| Клевер | ночь падения на слух, тридцать в одной норе | три удара лапой: жив; сестра отвечает | камешек для уха; деревянная стучалка |
+
+- **Новички друг о друге не говорят:** приходят в случайном порядке, упомянутого может ещё не быть. О местных котах говорить можно. Кто кому друг, скажем, когда придут все.
+- Тропка и Купчик рассказывают об одном и том же дальнем городе. Она догадывается, почему, и молчит. О его брате она ничего не знает: тексты этот вопрос не решают.
+- Ковыль в чёрном костюме, потому что костюм дедов. Так облик от Батыра стал частью истории.
+- Старшие у Клевера ушли далеко, их не слышно. Что с ними, тексты не решают. Тёплые норы — намёк на заражение, слово не звучит.
+- У Осоки и Ковыля ни слова о том, что роднит их с экипажем (`reveal-plan.md`).
