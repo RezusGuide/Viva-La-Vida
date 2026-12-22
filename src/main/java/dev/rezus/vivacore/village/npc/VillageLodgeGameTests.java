@@ -364,7 +364,7 @@ public final class VillageLodgeGameTests {
     private static String clue(Town t, String who) {
         ResidentData d = ResidentData.get(t.level.getServer());
         ResidentData.Entry e = d.entry(who);
-        return " [кровать " + (e.bed == null ? null : t.h.relativePos(e.bed)) + ", жилец " + (e.lodge != null) + ", домов " + d.homes.size()
+        return " [кровать " + (e.bed == null ? null : t.h.relativePos(e.bed)) + ", дом " + e.lodge + ", домов " + PlayerHomes.homes(t.level.getServer()).walled().size()
                 + ", изгнан " + r(t, who).life().exiled(t.level) + ", терялся " + r(t, who).life().lostTimes + ", тревога " + Population.alarm(t.level)
                 + ", дома до " + e.home + ", сейчас " + t.level.getDayTime() + "]";
     }
