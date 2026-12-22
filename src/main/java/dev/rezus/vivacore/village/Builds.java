@@ -549,8 +549,8 @@ public final class Builds {
         return out;
     }
 
-    /** Что этот блок даёт зданию: где сесть, на чём готовить, кровать, сундук, книги, прилавок, свет. Моды — по словам в id. */
-    private static void needs(ServerLevel level, BlockPos at, BlockState s, java.util.Set<String> have) {
+    /** Что этот блок даёт зданию: где сесть, на чём готовить, кровать, сундук, книги, прилавок, стог, свет. Моды — по словам в id. */
+    static void needs(ServerLevel level, BlockPos at, BlockState s, java.util.Set<String> have) {
         Block b = s.getBlock();
         String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b).getPath();
         if (b instanceof net.minecraft.world.level.block.StairBlock || id.endsWith("_seat") || id.contains("chair") || id.contains("stool") || id.contains("bench")
@@ -561,6 +561,7 @@ public final class Builds {
         if (b instanceof net.minecraft.world.level.block.ChestBlock || b instanceof net.minecraft.world.level.block.BarrelBlock) have.add("chest");
         if (id.contains("bookshelf") || id.contains("bookcase")) have.add("books");
         if (id.contains("stall") || id.contains("counter")) have.add("stall");
+        if (b instanceof net.minecraft.world.level.block.HayBlock) have.add("hay");
         if (s.getLightEmission(level, at) > 0) have.add("light");
     }
 

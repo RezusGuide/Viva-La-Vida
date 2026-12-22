@@ -417,6 +417,13 @@ final class Life {
     @Nullable
     private Spots.Spot marked(ServerLevel level, Deed d, RandomSource random) {
         Marks.Kind kind = d.building();
+        Deed.Place want = d.places.getFirst();
+        if (kind == Marks.Kind.BANK && !Marks.buildings(level.getServer(), Marks.Kind.LIBRARY).isEmpty() // учёт книг: счёт — и в библиотеке
+                && (Marks.buildings(level.getServer(), Marks.Kind.BANK).isEmpty() || random.nextInt(3) == 0)) {
+            kind = Marks.Kind.LIBRARY;
+            want = Deed.Place.BOOKS;
+        }
+        if (kind == Marks.Kind.BARN && random.nextBoolean()) return null; // половину дел — на грядках, где бы они ни были
         if (kind == null || dev.rezus.vivacore.village.Builds.closed(level.getServer(), kind)) return null; // строят новое (Р1): едят у костра, на площади
         List<List<BoundingBox>> all = Marks.buildings(level.getServer(), kind);
         if (all.isEmpty() && kind == Marks.Kind.BANK) all = Marks.buildings(level.getServer(), Marks.Kind.SHOP);
@@ -424,7 +431,7 @@ final class Life {
         Spots.Spot free = null;
         for (int i = 0; i < 6 && (free == null || Population.busy(level, r, free.stand())); i++) {
             List<BoundingBox> boxes = all.get(random.nextInt(all.size()));
-            Spots.Spot next = kind == Marks.Kind.SIGHT ? Population.spots.view(level, boxes, random) : Population.spots.pick(level, boxes, d.places.getFirst(), random);
+            Spots.Spot next = kind == Marks.Kind.SIGHT ? Population.spots.view(level, boxes, random) : Population.spots.pick(level, boxes, want, random);
             if (next != null) free = next;
         }
         return free;
@@ -644,7 +651,7 @@ final class Life {
         there = true;
         travel = stuck = 0;
         r.getNavigation().stop();
-        if (deed.item != null) hold(dev.rezus.vivacore.village.Builds.empty(r.level().getServer(), deed.building()) ? "minecraft:bowl" : deed.item); // запасы кончились — пустая миска
+        if (deed.item != null) hold(deed.building() == Marks.Kind.TAVERN && dev.rezus.vivacore.village.Builds.empty(r.level().getServer(), Marks.Kind.TAVERN) ? "minecraft:bowl" : deed.item); // запасы кончились — пустая миска
         if (deed == Deed.SLEEP) hold(""); // с удочкой в лапах не спят
         sit((ServerLevel) r.level());
         face();

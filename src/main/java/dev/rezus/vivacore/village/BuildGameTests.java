@@ -175,7 +175,7 @@ public final class BuildGameTests {
             Reputation.broken(p, put, Blocks.STONE.defaultBlockState());
             h.assertTrue(Reputation.get(p) == rep - 2 * VivaConfig.REPUTATION_BREAK_VILLAGE.get(), "новая таверна — блок деревни");
             h.assertTrue(Marks.kindAt(server, put) == Marks.Kind.TAVERN, "отметка таверны перешла на новое здание");
-            h.assertTrue(Builds.offer(server) == null && Works.handler.pending(server).isEmpty(), "таверна построена, просить нечего");
+            h.assertTrue(Builds.offer(server).id().equals("barn") && Works.handler.pending(server).isEmpty(), "таверна построена, дальше — амбар");
         });
     }
 
@@ -349,6 +349,44 @@ public final class BuildGameTests {
             Plot back = copy.plots.getLast();
             h.assertTrue(back.id == plot.id && back.state == Plot.State.OPEN && back.box.equals(plot.box) && back.start == plot.start && back.open == plot.open
                     && back.last == 2 && back.given == 4 && plot.mark.equals(back.mark) && copy.nextPlot == VillageData.get(server).nextPlot, "участок после загрузки тот же");
+        });
+    }
+
+    /** Р4: пять зданий разобраны, у каждого свой тип, тексты и выполнимые заказы; библиотека не принимается за «старый амбар». */
+    @GameTest(template = "empty", batch = "builds")
+    public static void fiveBuildingsKeepApart(GameTestHelper h) {
+        with(h, () -> {
+            MinecraftServer server = h.getLevel().getServer();
+            h.assertTrue(Builds.buildings().stream().map(Building::id).toList().equals(List.of("tavern", "barn", "library", "bank", "shop")), "здания: " + Builds.buildings());
+            h.assertTrue(Builds.buildings().stream().map(Building::kind).distinct().count() == 5, "у каждого здания свой тип");
+            var ru = net.minecraft.locale.Language.getInstance();
+            for (Building b : Builds.buildings()) {
+                h.assertTrue(b.orders().size() == 3 && b.stage() == 2 && b.voices().size() == 4 && !b.needs().isEmpty(), "строка " + b);
+                List<String> keys = new java.util.ArrayList<>(List.of("vivacore.build." + b.id(), "vivacore.build." + b.id() + ".ask", "vivacore.build." + b.id() + ".open"));
+                b.voices().forEach(w -> keys.add("vivacore.resident." + w + ".build." + b.id()));
+                b.needs().forEach(n -> keys.add("vivacore.build.check." + n));
+                for (Order o : b.orders()) {
+                    keys.addAll(List.of("vivacore.orders." + o.id(), "vivacore.orders." + o.id() + ".text"));
+                    // есть хотя бы один подходящий предмет, и он открыт на стадии здания
+                    h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.stream().anyMatch(i -> o.wants(new ItemStack(i)) && dev.rezus.vivacore.shop.Shop.open(server, i)),
+                            "заказ не выполнить на стадии 2: " + o);
+                }
+                for (String k : keys) h.assertTrue(ru.has(k), "нет текста " + k);
+            }
+            ServerPlayer p = survivor(h);
+            String[] order = {"tavern", "barn", "library", "bank", "shop"};
+            VillageData v = VillageData.get(server);
+            for (int i = 0; i < order.length; i++) {
+                h.assertTrue(Builds.offer(server).id().equals(order[i]), "очередь просьб: " + i + " " + Builds.offer(server).id());
+                BlockPos a = i == 0 ? A : new BlockPos(1 + (i - 1) % 2 * 4, 1, 9 + (i - 1) / 2 * 4), c = i == 0 ? new BlockPos(7, 1, 7) : a.offset(2, 0, 2);
+                Builds.Refusal no = Builds.start(h.getLevel(), p, Builds.building(order[i]), h.absolutePos(a), h.absolutePos(c));
+                h.assertTrue(no == null, order[i] + " рядом с прежними зданиями не начать: " + (no == null ? "" : no.reason()));
+                Builds.accept(server, v.plots.getLast(), List.of());
+            }
+            h.assertTrue(Builds.offer(server) == null, "всё построено — просить нечего");
+            for (String id : order) {
+                h.assertTrue(Marks.buildings(server, Marks.Kind.of(id)).size() == 1 && ReputationData.get(server).buildings.containsKey(id), "отметка на месте: " + id);
+            }
         });
     }
 }

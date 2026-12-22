@@ -788,6 +788,8 @@
   "vivacore.orders.group.minecraft.wool": "Any wool",
   "vivacore.orders.group.vivacore": "machines",
   "vivacore.orders.group.spore": "the infected",
+  "vivacore.orders.group.c.seeds": "Any seeds",
+  "vivacore.orders.group.minecraft.planks": "Any planks",
   "vivacore.orders.done": "Done: “%s”. The village thanks you: %s spurs.",
   "vivacore.orders.done.no_coins": "Done: “%s”. There are no more coins today, but the village will remember.",
   "vivacore.orders.kill": "%s: %s of %s",
@@ -2223,5 +2225,6 @@
   "vivacore.build.check.chest": "nowhere to keep things: it needs a chest or a barrel",
   "vivacore.build.check.books": "the books are on the floor: it needs shelves",
   "vivacore.build.check.stall": "nowhere to trade: it needs a counter",
+  "vivacore.build.check.hay": "no smell of hay: it needs at least one bale",
   "vivacore.build.check.light": "it's dark: we can see, but guests can't. It needs light"
 }

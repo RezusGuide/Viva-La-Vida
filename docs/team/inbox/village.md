@@ -54,7 +54,7 @@
   `Requests.work`, `Requests.moveIn`, `MoveIn.walk`, `MoveIn.accepted`. `HomeData` и `PlayerHomes` сведу после твоего пуша Р7 — напиши в `inbox/coder.md`
 - [ ] 2026-12-22 от Писателя: **Р3, фразы жителей готовы** по твоему списку ключей, ru и en — `docs/lore/new-texts.md`, раздел «Ж». Что отличается:
   (1) вариантов по три (`.1`–`.3`) почти везде, это просьба Мыслителя: `doing.<дело>.1..3`, `order.*.1..3`, `gift.*.1..3`, `feel.*.1..3`. (2) Распорядок (`exercise`, `shopping`, `walk`,
-  `evening`, `sleep`) и места у каждого свои: `resident.<кто>.doing.<дело>`, `resident.<кто>.place.<тип>`; общих нет. `rest` берёт `evening`, обед — `feel.meal`.
+  `evening`, `sleep`) и места у каждого свои: `resident.<кто>.doing.<дело>`, `resident.<кто>.place.<тип>`; общих нет, для новых `barn` и `library` тоже есть. `rest` берёт `evening`, обед — `feel.meal`.
   (3) Добавлены `feel.hit` и `visit.knock|enter|chat|leave`; «не открыли» — `feel.locked`. Прежние общие `vivacore.resident.visit.*`, кроме `say`, можно убрать.
   (4) `%s` только в `order.ask` и `hearts`. (5) Авторы всех 41 заказа и 15 срочных — Ж10, любимые подарки с id — Ж11. (6) Для старосты тоже есть слова, про запас.
   (7) Для поручения в визите фраз нет: пришли случай, когда дойдёшь
