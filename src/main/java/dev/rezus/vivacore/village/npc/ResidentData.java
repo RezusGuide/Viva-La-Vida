@@ -19,7 +19,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 final class ResidentData extends SavedData {
     static final String ID = "vivacore_residents";
     /** Дома игроков лежали здесь до Р2 (теперь — {@link HomeData}): у жителя такого id не бывает. */
-    private static final String HOMES = "@homes", AVOID = "@avoid";
+    private static final String HOMES = "@homes", AVOID = "@avoid", INVITE = "@invite";
     private static final SavedData.Factory<ResidentData> FACTORY = new SavedData.Factory<>(ResidentData::new, ResidentData::load, null);
 
     static final class Entry {
@@ -40,6 +40,10 @@ final class ResidentData extends SavedData {
     final LongOpenHashSet avoid = new LongOpenHashSet();
 
     final Map<String, Entry> all = new TreeMap<>();
+    /** Р5: новые жители, которые уже пришли. */
+    final java.util.Set<String> came = new java.util.TreeSet<>();
+    /** Р5: день, когда позвали соседа (придёт наутро); -1 — никого не ждут. */
+    long invitedDay = -1;
     /** Отметки домов, записанные до Р2: чей — дом. Переезжают в {@link HomeData} при первом обращении. */
     private final Map<UUID, PlayerHomes.Home> old = new LinkedHashMap<>();
     private boolean moved = true;
@@ -85,6 +89,12 @@ final class ResidentData extends SavedData {
             tag.put(HOMES, hs);
         }
         if (!avoid.isEmpty()) tag.put(AVOID, new LongArrayTag(avoid.toLongArray()));
+        CompoundTag inv = new CompoundTag();
+        inv.putLong("day", invitedDay);
+        net.minecraft.nbt.ListTag came = new net.minecraft.nbt.ListTag();
+        for (String w : this.came) came.add(net.minecraft.nbt.StringTag.valueOf(w));
+        inv.put("came", came);
+        tag.put(INVITE, inv);
         return tag;
     }
 
@@ -94,8 +104,13 @@ final class ResidentData extends SavedData {
         CompoundTag hs = tag.getCompound(HOMES);
         for (String owner : hs.getAllKeys()) d.old.put(UUID.fromString(owner), PlayerHomes.Home.load(hs.getCompound(owner)));
         d.moved = d.old.isEmpty();
+        if (tag.contains(INVITE)) {
+            CompoundTag inv = tag.getCompound(INVITE);
+            d.invitedDay = inv.getLong("day");
+            for (net.minecraft.nbt.Tag w : inv.getList("came", Tag.TAG_STRING)) d.came.add(w.getAsString());
+        }
         for (String who : tag.getAllKeys()) {
-            if (who.equals(HOMES) || who.equals(AVOID)) continue;
+            if (who.equals(HOMES) || who.equals(AVOID) || who.equals(INVITE)) continue;
             CompoundTag t = tag.getCompound(who);
             Entry e = d.entry(who);
             if (t.hasUUID("uuid")) e.uuid = t.getUUID("uuid");

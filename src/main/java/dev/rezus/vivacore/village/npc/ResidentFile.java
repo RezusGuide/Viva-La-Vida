@@ -15,9 +15,11 @@ import net.minecraft.util.RandomSource;
  * @param personal личные дела с весами и, по желанию, часами
  * @param orders   чьи это просьбы: id заказов (Р3), у каждого заказа один автор
  * @param gifts    любимые подарки: id предмета или {@code #тег}
+ * @param invited  новый житель (Р5): в деревне его нет, пока не позвали у старосты
+ * @param race     народ (Р5): cat, human, demon, fox, rabbit…; слова о приходе — {@code race.<народ>.*}
  */
-record ResidentFile(ResidentLook look, int shift, List<Chore> personal, List<String> orders, List<String> gifts) {
-    static final ResidentFile DEFAULT = new ResidentFile(ResidentLook.DEFAULT, 0, List.of(), List.of(), List.of());
+record ResidentFile(ResidentLook look, int shift, List<Chore> personal, List<String> orders, List<String> gifts, boolean invited, String race) {
+    static final ResidentFile DEFAULT = new ResidentFile(ResidentLook.DEFAULT, 0, List.of(), List.of(), List.of(), false, "cat");
 
     record Chore(Deed deed, int weight, double from, double to) {
         private static final Codec<Deed> DEED = Codec.STRING.comapFlatMap(s -> {
@@ -37,7 +39,9 @@ record ResidentFile(ResidentLook look, int shift, List<Chore> personal, List<Str
             Codec.intRange(-120, 120).optionalFieldOf("shift", 0).forGetter(ResidentFile::shift),
             Chore.CODEC.listOf().optionalFieldOf("personal", List.of()).forGetter(ResidentFile::personal),
             Codec.STRING.listOf().optionalFieldOf("orders", List.of()).forGetter(ResidentFile::orders),
-            Codec.STRING.listOf().optionalFieldOf("gifts", List.of()).forGetter(ResidentFile::gifts)
+            Codec.STRING.listOf().optionalFieldOf("gifts", List.of()).forGetter(ResidentFile::gifts),
+            Codec.BOOL.optionalFieldOf("invited", false).forGetter(ResidentFile::invited),
+            Codec.STRING.optionalFieldOf("race", "cat").forGetter(ResidentFile::race)
     ).apply(i, ResidentFile::new));
 
     /** Личное дело: по весам, для одного отрезка всегда одно; last — недавние, их не повторяем. */

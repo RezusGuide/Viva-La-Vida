@@ -82,7 +82,7 @@ public final class Lodging implements MoveIn.Handler {
     private static String next(ServerLevel level) {
         ResidentData data = ResidentData.get(level.getServer());
         List<? extends String> off = ResidentConfig.get(ResidentConfig.DISABLED);
-        return Residents.ids().stream().filter(w -> !w.equals("elder") && !off.contains(w)).sorted().filter(w -> {
+        return Residents.ids().stream().filter(w -> !w.equals("elder") && !off.contains(w) && Newcomers.here(level.getServer(), w)).sorted().filter(w -> {
             ResidentData.Entry e = data.all.get(w);
             return e == null || e.bed == null && e.lodge == 0;
         }).findFirst().orElse(null);

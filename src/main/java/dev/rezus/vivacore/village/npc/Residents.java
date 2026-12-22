@@ -40,6 +40,14 @@ public final class Residents {
         return files.keySet();
     }
 
+    /** Для тестов: добавить файл жителя (null — убрать). */
+    static void test(String id, @Nullable ResidentFile f) {
+        Map<String, ResidentFile> m = new TreeMap<>(files);
+        if (f == null) m.remove(id);
+        else m.put(id, f);
+        files = Map.copyOf(m);
+    }
+
     static ResidentLook look(String id) {
         return file(id).look();
     }

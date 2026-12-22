@@ -257,6 +257,7 @@ public final class Population {
             }
             if (t % 100 == 0) settle(level, point);
             Speech.tick(level);
+            Newcomers.tick(level);
         }
         routes.tick(level);
         spent += System.nanoTime() - from;
@@ -315,7 +316,7 @@ public final class Population {
         ResidentData data = ResidentData.get(level.getServer());
         List<? extends String> off = ResidentConfig.get(ResidentConfig.DISABLED);
         data.all.forEach((who, e) -> {
-            boolean gone = !Residents.ids().contains(who) || off.contains(who);
+            boolean gone = !Residents.ids().contains(who) || off.contains(who) || !Newcomers.here(level.getServer(), who);
             if (gone && e.uuid != null) {
                 Entity live = level.getEntity(e.uuid);
                 if (live != null) live.discard();
@@ -333,7 +334,7 @@ public final class Population {
             }
         });
         PlayerHomes.refresh(level);
-        List<String> order = new ArrayList<>(Residents.ids().stream().filter(i -> !off.contains(i) && !i.equals("elder")).sorted().toList());
+        List<String> order = new ArrayList<>(Residents.ids().stream().filter(i -> !off.contains(i) && !i.equals("elder") && Newcomers.here(level.getServer(), i)).sorted().toList());
         BlockPos elder = Elder.home(level.getServer());
         if (elder != null) order.add(0, "elder"); // первым: ему — ближняя к его месту
         List<String> lodgers = order.stream().filter(w -> data.entry(w).lodge != 0).toList();
