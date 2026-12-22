@@ -41,10 +41,10 @@ public final class ResidentConfig {
     static final ModConfigSpec.ConfigValue<List<? extends String>> KEEP_OUT = B.comment("Табличка с этими словами у двери, калитки или люка — житель туда не ходит (регистр не важен)")
             .defineListAllowEmpty("keepOutWords", List.of("не входить", "не входи", "вход запрещён", "keep out", "no entry", "do not enter"), () -> "", o -> o instanceof String);
     static final ModConfigSpec.ConfigValue<List<? extends Integer>> FRIEND_HEARTS = B.comment("Дружба с жителем (Р3): сколько очков нужно на 1, 2, 3, 4 и 5 сердец")
-            .defineList("friendHearts", List.of(2, 5, 9, 14, 20), () -> 1, o -> o instanceof Integer i && i >= 0);
+            .defineList("friendHearts", List.of(2, 6, 12, 22, 36), () -> 1, o -> o instanceof Integer i && i >= 0);
     static final ModConfigSpec.IntValue FRIEND_GIFT = B.comment("Очков дружбы за подарок (раз в день)").defineInRange("friendGift", 1, 0, 100);
     static final ModConfigSpec.IntValue FRIEND_LOVE = B.comment("Очков дружбы за любимый подарок").defineInRange("friendLove", 2, 0, 100);
-    static final ModConfigSpec.IntValue FRIEND_ORDER = B.comment("Очков дружбы за сданную просьбу этого жителя").defineInRange("friendOrder", 3, 0, 100);
+    static final ModConfigSpec.IntValue FRIEND_ORDER = B.comment("Очков дружбы за сданную просьбу этого жителя").defineInRange("friendOrder", 1, 0, 100);
     static final ModConfigSpec.IntValue BUBBLE_RADIUS = B.comment("Облачко у места (Р3): игрок ближе стольких блоков к зданию, житель — к игроку").defineInRange("bubbleRadius", 8, 1, 32);
     static final ModConfigSpec.IntValue BUBBLE_PLACE_PAUSE = B.comment("Облачко у места: пауза для этого места и игрока, секунд").defineInRange("bubblePlacePause", 300, 0, 86400);
     static final ModConfigSpec.IntValue BUBBLE_RESIDENT_PAUSE = B.comment("Облачко: житель молчит после фразы, секунд (чувства — без паузы)").defineInRange("bubbleResidentPause", 60, 0, 3600);
@@ -90,8 +90,8 @@ public final class ResidentConfig {
                     "buy|minecraft:pumpkin|16|4|1", "buy|minecraft:melon_slice|64|4|1"),
                     () -> "", o -> o instanceof String s && dev.rezus.vivacore.shop.ShopEntry.parse(s) != null);
     public static final ModConfigSpec.ConfigValue<List<? extends String>> SHOP_MORE = B.comment("Лавка: товары, которые добавятся к shop.entries, когда её построят. Строка та же")
-            .defineListAllowEmpty("shopMore", List.of("sell|minecraft:glass|32|6|4", "sell|minecraft:lantern|8|6|4", "sell|minecraft:white_wool|16|6|4",
-                    "sell|minecraft:string|16|5|4", "sell|minecraft:leather|8|8|2", "sell|minecraft:honey_bottle|4|6|2", "sell|minecraft:redstone|32|10|2",
+            .defineListAllowEmpty("shopMore", List.of("sell|minecraft:glass|32|6|4", "sell|minecraft:lantern|8|16|4", "sell|minecraft:white_wool|16|12|4",
+                    "sell|minecraft:string|16|7|4", "sell|minecraft:leather|8|11|2", "sell|minecraft:honey_bottle|4|16|2", "sell|minecraft:redstone|32|10|2",
                     "sell|minecraft:slime_ball|8|12|2"),
                     () -> "", o -> o instanceof String s && dev.rezus.vivacore.shop.ShopEntry.parse(s) != null);
     public static final ModConfigSpec.IntValue BUILD_STORES = B.comment("Сколько игровых дней стройки хватает запасов: потом на доске срочные заказы").defineInRange("buildStoresDays", 1, 0, 30);
@@ -104,7 +104,7 @@ public final class ResidentConfig {
     public static final ModConfigSpec.ConfigValue<List<? extends String>> LEVELS = B.comment(
             "Уровни деревни (Р6), до пяти: очков роста|строить можно на столько блоков от старой границы|жителей помещается (со старостой)|заказов в день сверх orders.perDay.",
             "Пятый уровень ждёт ещё и готового «Пускового комплекса»")
-            .defineListAllowEmpty("villageLevels", List.of("0|24|8|0", "5|40|12|1", "14|64|16|1", "28|96|20|2", "45|128|24|2"),
+            .defineListAllowEmpty("villageLevels", List.of("0|24|8|0", "5|40|11|1", "14|64|13|1", "22|96|15|2", "30|128|15|2"),
                     () -> "", o -> o instanceof String s && dev.rezus.vivacore.village.Growth.Step.parse(s) != null);
     public static final ModConfigSpec.IntValue POINTS_RESIDENT = B.comment("Очков роста за нового жителя").defineInRange("pointsResident", 1, 0, 100);
     public static final ModConfigSpec.IntValue POINTS_HOUSE = B.comment("Очков роста за домик для жителя").defineInRange("pointsHouse", 1, 0, 100);

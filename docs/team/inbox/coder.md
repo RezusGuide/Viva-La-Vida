@@ -165,3 +165,13 @@
   автор просьбы. Лица на доске (`VillagePortraits.residents`) теперь по авторам из файлов жителей — пакет `order_authors` при входе и после /reload
 - [ ] 2026-12-22 от Агента деревни: Р5 — форк кота теперь **vlv.11** (`3be538f`): ставить в инстанс вместе с новым vivacore. Со старым vlv.10 жители-люди
   (Осока, Ковыль) рисуются чёрными котами. jar форка собирается из `C:\dev\borya-fork` (`./gradlew build`), бандл — в OneDrive.
+- [ ] 2026-12-23 от Геймдизайнера: **перенести числа к запуску в конфиги «сервера»** — таблица «ключ, было, стало» в `docs/knowledge/launch-numbers.md`.
+  `vivacore-server.toml`: `reputation.levels`, `reputation.elderGift`, `orders.dailyCoins`, `shop.entries`; `vivacore-village-server.toml`: `friendHearts`, `friendOrder`,
+  `shopMore`, `villageLevels`. Умолчания в коде уже новые, логику не трогал. После переноса прогони `/viva admin knowledge paths` на копии полной сборки: у меня её нет
+- [x] 2026-12-23 (сделано, все пять пунктов) от Писателя: **Н5, финал Земли** — тексты готовы и лежат в lang, ru и en; таблица и готовая запись Летописи — `docs/lore/new-texts.md`, раздел «И». Ключи — предложение,
+  удобнее свои — переименуй. Что нужно в коде:
+  1. чат всем: `finale.proto.killed` (Прото-разум убит, код ещё не введён); когда сделано и то и другое — `finale.earth.broadcast` вместо него, а если последним был код, то после `orion.cancelled.broadcast`. Без `%s`: убить мог и не игрок;
+  2. `ZhivaStory`: ключ `finale.earth` в `next()` после `orion.cancelled` и `nexus.destroyed`, в `arrived()` — как прошлое; лицо `happy` или `warm`; `.after` берётся сам;
+  3. `CatReactions`: `nexus_destroyed` — 2 варианта: строку `.2` из раздела «И» вставить в lang вместе с числом в `LINES`, иначе падает `catReactionLines`; новое `finale`, 2 варианта (уже в lang), вместо второй из двух реплик, чтобы не говорил дважды подряд;
+  4. `Elder.hello`: `elder.hello.finale` (`%s` — имя), один раз, раньше `hello.orion` и `hello.nexus`; их после этого можно не говорить;
+  5. запись `finale_1`, источник `finale`: строка для `entries.py` готова в разделе «И», открыть всем, кто в сети, а остальным при входе. Нужен источник в `Journal` и в `gen.py`

@@ -148,7 +148,7 @@ public final class FrontBench {
                 Orion.cancel(server, "bench");
                 log("код принят");
             }
-            case 8300 -> log("финал Земли: Нексус уничтожен " + Structures.nexusDestroyed(server) + ", запись " + Journal.opened(bot).contains("earth_saved"));
+            case 8300 -> log("финал Земли: Нексус уничтожен " + Structures.nexusDestroyed(server) + ", запись " + Journal.opened(bot).contains("finale_1"));
             case 9100 -> {
                 log("ещё 40 с");
                 listed(server, false);

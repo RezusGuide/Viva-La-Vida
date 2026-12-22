@@ -67,9 +67,10 @@ public final class VillageTalkGameTests {
         h.assertTrue(key(Talks.gift(p, r)).startsWith("vivacore.resident.fisher.gift.enough."), "второй подарок за день");
         h.assertTrue(p.getMainHandItem().getCount() == 3 && b.points == 2, "второй подарок не взят");
         b.giftDay = -1; // назавтра
-        b.points = 8;
+        int three = ResidentConfig.get(ResidentConfig.FRIEND_HEARTS).get(2);
+        b.points = three - 1;
         Component line = Talks.gift(p, r);
-        h.assertTrue(b.points == 9 && b.hearts() == 3 && key(line).startsWith("vivacore.resident.fisher.gift.fine."), "обычный подарок: " + b.points);
+        h.assertTrue(b.points == three && b.hearts() == 3 && key(line).startsWith("vivacore.resident.fisher.gift.fine."), "обычный подарок: " + b.points);
         h.assertTrue(line.getSiblings().stream().anyMatch(c -> key(c).equals("vivacore.resident.fisher.story.3")), "на 3 сердцах — история: " + line);
         ItemStack keep = ItemStack.EMPTY;
         for (ItemStack s : p.getInventory().items) if (s.is(Builds.KEEPSAKE.get())) keep = s;
@@ -98,7 +99,7 @@ public final class VillageTalkGameTests {
         h.assertTrue("fisher".equals(Talks.author("fish")) && "elder".equals(Talks.author("coal")) && Talks.author("nobody") == null, "авторы заказов");
         Talks.orderDone(p, new Order("fish", Order.Type.BRING, 1, "minecraft:cod", 8, 2));
         Friends.Bond b = Friends.get(h.getLevel().getServer()).bond(p.getUUID(), "fisher");
-        h.assertTrue(b.points == 3 && b.thanks, "дружба за просьбу");
+        h.assertTrue(b.points == ResidentConfig.get(ResidentConfig.FRIEND_ORDER) && b.thanks, "дружба за просьбу");
         h.assertTrue(key(Talks.hello(p, r)).startsWith("vivacore.resident.fisher.order.thanks."), "первая встреча — спасибо");
         h.assertTrue(key(Talks.hello(p, r)).startsWith("vivacore.resident.fisher.hello."), "потом — обычное приветствие");
         h.assertTrue(key(Talks.order(p, r)).startsWith("vivacore.resident.fisher.order.done."), "о просьбе — уже сделано");

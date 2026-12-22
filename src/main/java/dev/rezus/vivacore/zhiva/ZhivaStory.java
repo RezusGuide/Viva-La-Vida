@@ -146,7 +146,7 @@ public final class ZhivaStory {
         for (int i = 2; i <= ServerStage.get(p.server); i++) m = m.with("stage." + i);
         if (Orion.isProgramCancelled(p.server)) m = m.with("orion.cancelled");
         if (Structures.nexusDestroyed(p.server)) m = m.with("nexus.destroyed");
-        if (dev.rezus.vivacore.zones.Nexus.saved(p.server)) m = m.with("earth.saved");
+        if (dev.rezus.vivacore.zones.Nexus.saved(p.server)) m = m.with("finale.earth");
         if (played(p) >= VivaConfig.zhivaNameMinutes()) m = m.with("first.wake").with("first.outside");
         remember(p, m);
     }
@@ -166,7 +166,7 @@ public final class ZhivaStory {
         if (ServerStage.get(server) > 1 && !said.contains(stage)) return stage;
         if (!said.contains("orion.cancelled") && Orion.isProgramCancelled(server)) return "orion.cancelled";
         if (!said.contains("nexus.destroyed") && Structures.nexusDestroyed(server)) return "nexus.destroyed";
-        if (!said.contains("earth.saved") && dev.rezus.vivacore.zones.Nexus.saved(server)) return "earth.saved";
+        if (!said.contains("finale.earth") && dev.rezus.vivacore.zones.Nexus.saved(server)) return "finale.earth";
         boolean outside = p.level().dimension() == Level.OVERWORLD && p.level().canSeeSky(p.blockPosition());
         long time = server.overworld().getDayTime() % 24000L;
         if (outside && !said.contains("first.outside")) return "first.outside";
@@ -198,7 +198,7 @@ public final class ZhivaStory {
     static String occasion(String key) {
         return switch (key) {
             case "first.outside", "first.friend", "stage.2", "stage.5" -> "happy";
-            case "first.house", "first.village", "back", "quiet", "stage.3", "nexus.destroyed", "earth.saved" -> "warm";
+            case "first.house", "first.village", "back", "quiet", "stage.3", "nexus.destroyed", "finale.earth" -> "warm";
             case "first.night", "first.death", "long_work", "orion.cancelled" -> "care";
             case "stage.4" -> "worried";
             default -> "neutral";

@@ -170,8 +170,7 @@ public final class Nexus {
         Entity by = event.getSource().getEntity();
         VivaCore.LOGGER.info("Viva Core: Прото-разум Нексуса убит ({}), заражение кончилось", by == null ? event.getSource().getMsgId() : by.getScoreboardName());
         Structures.setNexusDestroyed(server, true);
-        server.getPlayerList().broadcastSystemMessage(by instanceof ServerPlayer p
-                ? Component.translatable("vivacore.nexus.fell.by", p.getDisplayName()) : Component.translatable("vivacore.nexus.fell"), false);
+        server.getPlayerList().broadcastSystemMessage(Component.translatable(saved(server) ? "vivacore.finale.earth.broadcast" : "vivacore.finale.proto.killed"), false);
     }
 
     /** Старые мобы без Нексуса вымирают: раз в 5 секунд теряют седьмую часть здоровья. */
@@ -199,7 +198,7 @@ public final class Nexus {
 
     /** Запись в Летописи — каждому, кто в сети или войдёт позже. Слова Живы, кота и старосты — у них самих. */
     static void praise(ServerPlayer p) {
-        Journal.Entry entry = Journal.next(p, Journal.EARTH);
+        Journal.Entry entry = Journal.next(p, Journal.FINALE);
         if (entry != null) Journal.open(p, entry);
     }
 }

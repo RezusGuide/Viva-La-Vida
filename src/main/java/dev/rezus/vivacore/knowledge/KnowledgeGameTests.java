@@ -725,7 +725,7 @@ public final class KnowledgeGameTests {
             for (var v : lists) h.assertTrue(v.get().equals(v.getDefault()), v.getPath() + " — как по умолчанию: " + v.get());
             h.assertTrue(VivaConfig.STORY_TABLE.get().contains("4|50|army|"), "порог армии");
             h.assertTrue(VivaConfig.BOND_LEVELS.get().equals(List.of(5, 20, 60, 140, 230, 330)) && VivaConfig.CYBER_STAGE_BONUS.get().equals(List.of(0, 5, 15, 35, 55))
-                    && VivaConfig.ORDERS_DAILY_COINS.get().equals(List.of(28, 48, 64, 110, 160)) && VivaConfig.VILLAGE_MAGIC_ORDERS.get() == 16, "числа");
+                    && VivaConfig.ORDERS_DAILY_COINS.get().equals(VivaConfig.ORDERS_DAILY_COINS.getDefault()) && VivaConfig.VILLAGE_MAGIC_ORDERS.get() == 16, "числа");
             VivaConfig.designBMigrationForTests(false);
             VivaConfig.VILLAGE_MAGIC_ORDERS.set(7);
             VivaConfig.ORDERS_POOL.set(List.of("flour|bring|3|create:wheat_flour|20|20", "shafts|bring|3|create:shaft|32|18"));
@@ -757,7 +757,7 @@ public final class KnowledgeGameTests {
             h.assertTrue(VivaConfig.migrateForTests(), "перенос сработал");
             h.assertTrue(VivaConfig.PROJECT_NEEDS.get().equals(VivaConfig.PROJECT_NEEDS.getDefault()) && VivaConfig.PROJECT_NEEDS.get().contains("engine|minecraft:blaze_rod|64"),
                     "стержней 64: " + VivaConfig.PROJECT_NEEDS.get());
-            h.assertTrue(VivaConfig.REPUTATION_LEVELS.get().equals(List.of(70, 30, 15, 5)), "пороги 70/30/15/5: " + VivaConfig.REPUTATION_LEVELS.get());
+            h.assertTrue(VivaConfig.REPUTATION_LEVELS.get().equals(VivaConfig.REPUTATION_LEVELS.getDefault()), "пороги по умолчанию: " + VivaConfig.REPUTATION_LEVELS.get());
             VivaConfig.balanceCMigrationForTests(false);
             VivaConfig.PROJECT_NEEDS.set(List.of("engine|minecraft:blaze_rod|100"));
             VivaConfig.REPUTATION_LEVELS.set(List.of(80, 40, 20, 5));

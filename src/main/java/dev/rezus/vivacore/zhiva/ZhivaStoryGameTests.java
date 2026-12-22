@@ -136,7 +136,7 @@ public final class ZhivaStoryGameTests {
         h.assertTrue(ZhivaVoice.voice(ZhivaState.REVEALED, "vivacore.zhiva.event.meteor").equals("vivacore.zhiva.event.meteor"), "нет .after — прежние слова");
         for (String k : List.of("first.wake", "first.outside", "first.name", "first.night", "first.house", "first.death", "first.friend", "first.village", "back",
                 "long_work", "quiet", "stage.2", "stage.3", "stage.4", "stage.5", "couch.silence", "terminal.last_words", "return", "gift.confession",
-                "nexus.destroyed", "earth.saved", "bond.level")) h.assertTrue(lang.has("vivacore.zhiva." + k), "нет текста " + k);
+                "nexus.destroyed", "finale.earth", "bond.level")) h.assertTrue(lang.has("vivacore.zhiva." + k), "нет текста " + k);
         for (int i = 1; i <= VivaConfig.BOND_LEVELS.getDefault().size(); i++) {
             h.assertTrue(ZhivaCloseness.levelWords(ZhivaState.IMPLANTED, i) != null, "нет слов уровня " + i);
         }

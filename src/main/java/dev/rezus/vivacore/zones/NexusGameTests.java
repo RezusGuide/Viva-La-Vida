@@ -69,7 +69,7 @@ public final class NexusGameTests {
             Structures.setNexusDestroyed(server, true);
             h.assertTrue(Nexus.saved(server), "код и Нексус");
             Nexus.praise(p);
-            h.assertTrue(Journal.opened(p).contains("earth_saved") && Journal.next(p, Journal.EARTH) == null, "запись открыта, один раз");
+            h.assertTrue(Journal.opened(p).contains("finale_1") && Journal.next(p, Journal.FINALE) == null, "запись открыта, один раз");
         } finally {
             Orion.reset(server);
             ServerStage.set(server, stage);
