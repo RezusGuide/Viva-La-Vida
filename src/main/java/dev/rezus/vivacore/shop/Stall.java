@@ -3,7 +3,11 @@ package dev.rezus.vivacore.shop;
 import dev.rezus.vivacore.VivaConfig;
 import dev.rezus.vivacore.VivaRegistries;
 import dev.rezus.vivacore.orion.block.FacingShapedBlock;
+import dev.rezus.vivacore.orders.Orders;
+import dev.rezus.vivacore.village.Marks;
+import dev.rezus.vivacore.village.Perks;
 import dev.rezus.vivacore.village.Reputation;
+import dev.rezus.vivacore.village.npc.ResidentConfig;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -52,7 +56,7 @@ public final class Stall {
     public static final DeferredBlock<StallBlock> BLOCK = VivaRegistries.BLOCKS.register("shop_stall",
             () -> new StallBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1f, 3600000f).noLootTable()
                     .sound(SoundType.WOOD).pushReaction(PushReaction.BLOCK)));
-    public static final DeferredItem<BlockItem> ITEM = VivaRegistries.ITEMS.registerSimpleBlockItem(BLOCK);
+    public static final DeferredItem<BlockItem> ITEM = VivaRegistries.ITEMS.register("shop_stall", () -> new StallItem(BLOCK.get(), new Item.Properties()));
     private static final double REACH = 8;
 
     public static void init() {}
@@ -63,7 +67,33 @@ public final class Stall {
     public record Row(int index, boolean sell, ResourceLocation item, int count, int price, int left, Status status) {}
 
     /** Кто у какой лавки стоит: кнопку принимаем только рядом. */
-    private static final Map<UUID, Vec3> AT = new HashMap<>();
+    private static final Map<UUID, Counter> AT = new HashMap<>();
+
+    private record Counter(Vec3 at, boolean barn) {}
+
+    /** Номера строк: товары shop.entries — с нуля, товары построенной лавки и амбара (Р4) — отсюда. По ним же считается дневной лимит. */
+    private static final int MORE = 1000, BARN = 2000;
+
+    private record Line(int index, ShopEntry entry) {}
+
+    private static List<Line> lines(net.minecraft.server.MinecraftServer server, boolean barn) {
+        List<Line> out = new ArrayList<>();
+        if (barn) {
+            add(out, BARN, ResidentConfig.get(ResidentConfig.BARN_TRADE));
+            return out;
+        }
+        List<ShopEntry> list = Shop.entries();
+        for (int i = 0; i < list.size(); i++) if (list.get(i) != null) out.add(new Line(i, list.get(i)));
+        if (Perks.built(server, Marks.Kind.SHOP)) add(out, MORE, ResidentConfig.get(ResidentConfig.SHOP_MORE));
+        return out;
+    }
+
+    private static void add(List<Line> out, int from, List<? extends String> lines) {
+        for (int i = 0; i < lines.size(); i++) {
+            ShopEntry e = ShopEntry.parse(lines.get(i));
+            if (e != null) out.add(new Line(from + i, e));
+        }
+    }
 
     public static class StallBlock extends FacingShapedBlock {
         public StallBlock(Properties p) {
@@ -80,36 +110,46 @@ public final class Stall {
     // ---------------------------------------------------------------- окно
 
     public static void open(ServerPlayer p, Vec3 at) {
-        AT.put(p.getUUID(), at);
-        PacketDistributor.sendToPlayer(p, state(p));
+        AT.put(p.getUUID(), new Counter(at, false));
+        PacketDistributor.sendToPlayer(p, state(p, false));
     }
 
-    static StallNetwork.State state(ServerPlayer p) {
+    /** Амбар (Р4): то же окно, свои строки. */
+    public static void barn(ServerPlayer p, Vec3 at) {
+        AT.put(p.getUUID(), new Counter(at, true));
+        if (p.connection != null && p.connection.hasChannel(StallNetwork.State.TYPE)) PacketDistributor.sendToPlayer(p, state(p, true));
+    }
+
+    static StallNetwork.State state(ServerPlayer p, boolean barn) {
         List<StallNetwork.Row> out = new ArrayList<>();
         boolean closed = Reputation.enabled() && Reputation.shopClosed(p);
         if (!closed) {
-            for (Row r : rows(p)) {
+            for (Row r : rows(p, barn)) {
                 out.add(new StallNetwork.Row(r.index(), r.sell(), r.item().toString(), r.count(), r.price(), r.left(), r.status().ordinal()));
             }
         }
-        return new StallNetwork.State(out, wallet(p), card(p), closed);
+        return new StallNetwork.State(out, wallet(p), card(p), closed, barn);
     }
 
     /** Строки, которые игрок видит: «Чужаку» — только разрешённое сырьё. */
     static List<Row> rows(ServerPlayer p) {
+        return rows(p, false);
+    }
+
+    static List<Row> rows(ServerPlayer p, boolean barn) {
         List<Row> out = new ArrayList<>();
-        List<ShopEntry> list = Shop.entries();
         int money = wallet(p) + Math.max(0, card(p));
-        for (int i = 0; i < list.size(); i++) {
-            ShopEntry e = list.get(i);
-            if (e == null || !BuiltInRegistries.ITEM.containsKey(e.item())) continue;
+        for (Line line : lines(p.server, barn)) {
+            ShopEntry e = line.entry();
+            int i = line.index();
+            if (!BuiltInRegistries.ITEM.containsKey(e.item())) continue;
             if (Reputation.enabled() && !Reputation.shopAllows(p, e.item(), e.sell())) continue;
             Item item = BuiltInRegistries.ITEM.get(e.item());
             int price = price(p, e);
             int left = e.dailyLimit() == 0 ? -1 : Math.max(0, e.dailyLimit() - ShopData.get(p.server).used(p.getUUID(), i, Shop.day(p.server)));
             Status s;
             if (!Shop.open(p.server, item)) s = Status.STAGE;
-            else if (left == 0) s = Status.LIMIT;
+            else if (left == 0 || barn && !e.sell() && Orders.coinsLeft(p) < price) s = Status.LIMIT; // скупка — в общем дневном лимите монет
             else if (e.sell() && money < price) s = Status.NO_MONEY;
             else if (!e.sell() && p.getInventory().countItem(item) < e.count()) s = Status.NO_ITEMS;
             else s = Status.OK;
@@ -126,22 +166,26 @@ public final class Stall {
 
     /** Кнопка в окне. */
     static void press(ServerPlayer p, int index) {
-        Vec3 at = AT.get(p.getUUID());
-        if (at == null || p.position().distanceTo(at) > REACH) return;
+        Counter c = AT.get(p.getUUID());
+        if (c == null || p.position().distanceTo(c.at()) > REACH || c.barn() != index >= BARN) return;
         deal(p, index);
-        PacketDistributor.sendToPlayer(p, state(p));
+        PacketDistributor.sendToPlayer(p, state(p, c.barn()));
     }
 
     /** Одна сделка по строке index. true — состоялась. */
     static boolean deal(ServerPlayer p, int index) {
         if (Reputation.enabled() && Reputation.shopClosed(p)) return false;
-        Row r = rows(p).stream().filter(x -> x.index() == index).findFirst().orElse(null);
+        boolean barn = index >= BARN;
+        Row r = rows(p, barn).stream().filter(x -> x.index() == index).findFirst().orElse(null);
         if (r == null || r.status() != Status.OK) return false;
         Item item = BuiltInRegistries.ITEM.get(r.item());
         if (r.sell()) {
             if (!pay(p, r.price())) return false;
             ItemStack s = new ItemStack(item, r.count());
             if (!p.getInventory().add(s)) p.drop(s, false);
+        } else if (barn) {
+            if (!Orders.earn(p, r.price())) return false;
+            take(p.getInventory(), item, r.count());
         } else {
             take(p.getInventory(), item, r.count());
             Coins.give(p, r.price());
@@ -240,6 +284,87 @@ public final class Stall {
             dev.rezus.vivacore.VivaCore.LOGGER.debug("Viva Core: лавка — карта не прочитана: {}", ex.toString());
         }
         return null;
+    }
+
+    // ---------------------------------------------------------------- переезд на стройку (Р4)
+
+    /** Прилавок в руке: оператор в творческом ставит где угодно, игрок — на участке стройки лавки; прежний прилавок уходит сам. */
+    private static final class StallItem extends BlockItem {
+        StallItem(net.minecraft.world.level.block.Block block, Properties p) {
+            super(block, p);
+        }
+
+        @Override
+        public InteractionResult place(net.minecraft.world.item.context.BlockPlaceContext c) {
+            if (c.getPlayer() == null || c.getPlayer().isCreative()) return super.place(c);
+            if (!(c.getPlayer() instanceof ServerPlayer p)) return InteractionResult.CONSUME; // можно ли — знает только сервер
+            BlockPos at = c.getClickedPos();
+            if (c.getLevel().dimension() != Level.OVERWORLD || !Perks.stallHere(p.server, at)) {
+                p.displayClientMessage(net.minecraft.network.chat.Component.translatable("vivacore.build.stall.where"), true);
+                return InteractionResult.FAIL;
+            }
+            InteractionResult r = super.place(c);
+            if (r.consumesAction()) move(p.serverLevel(), at.immutable());
+            return r;
+        }
+    }
+
+    /** Только для тестов (они в другом пакете): поставить прилавок и забыть о переезде; null — прилавка нет. */
+    public static void placed(ServerLevel level, @Nullable BlockPos at, Direction facing) {
+        ShopData d = ShopData.get(level.getServer());
+        d.moved = false;
+        d.was = null;
+        d.stall = at;
+        if (at != null) level.setBlockAndUpdate(at, BLOCK.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing));
+        d.setDirty();
+    }
+
+    /** Только для тестов: сколько строк видит игрок в лавке. */
+    public static int count(ServerPlayer p) {
+        return rows(p).size();
+    }
+
+    /** Только для тестов: сдать урожай амбару. @return сколько шпор заплатили */
+    public static int sellToBarn(ServerPlayer p, String item) {
+        for (Row r : rows(p, true)) if (!r.sell() && r.item().toString().equals(item)) return deal(p, r.index()) ? r.price() : 0;
+        return 0;
+    }
+
+    /** Где стоит лавка; null — не поставлена. */
+    @Nullable
+    public static BlockPos at(net.minecraft.server.MinecraftServer server) {
+        return ShopData.get(server).stall;
+    }
+
+    /** Новый прилавок стоит на at: старый убрать, но запомнить — стройку могут отменить. */
+    static void move(ServerLevel level, BlockPos at) {
+        ShopData d = ShopData.get(level.getServer());
+        BlockState old = d.stall == null ? null : level.getBlockState(d.stall);
+        boolean stands = old != null && old.is(BLOCK.get());
+        if (!d.moved) {
+            d.moved = true;
+            d.was = stands ? d.stall : null;
+            d.wasFacing = stands ? old.getValue(BlockStateProperties.HORIZONTAL_FACING).get2DDataValue() : 0;
+        }
+        if (stands && !d.stall.equals(at)) level.removeBlock(d.stall, false);
+        d.stall = at;
+        d.setDirty();
+    }
+
+    /** Стройка лавки кончилась: принята — прилавок остаётся, отменена — возвращается на старое место. */
+    public static void settled(net.minecraft.server.MinecraftServer server, boolean keep) {
+        ShopData d = ShopData.get(server);
+        if (!d.moved) return;
+        if (!keep) {
+            ServerLevel level = server.overworld();
+            if (d.stall != null && level.getBlockState(d.stall).is(BLOCK.get())) level.removeBlock(d.stall, false);
+            d.stall = d.was;
+            if (d.was != null) level.setBlockAndUpdate(d.was, BLOCK.get().defaultBlockState()
+                    .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.from2DDataValue(d.wasFacing)));
+        }
+        d.moved = false;
+        d.was = null;
+        d.setDirty();
     }
 
     // ---------------------------------------------------------------- команды

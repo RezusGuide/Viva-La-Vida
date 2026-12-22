@@ -58,6 +58,7 @@ public final class Theft {
     /** Игрок открыл ящик у блока chest (тот, по которому щёлкнул). Не сундук деревни — ничего не помним. */
     static void opened(ServerPlayer p, @Nullable BlockPos chest, AbstractContainerMenu menu) {
         OPEN.remove(p.getUUID());
+        if (menu instanceof net.minecraft.world.inventory.ChestMenu m && m.getContainer() instanceof dev.rezus.vivacore.village.Perks.Cell) return; // своя ячейка
         if (chest == null || p.isCreative() || p.isSpectator() || !Reputation.enabled()) return;
         BlockState s = p.serverLevel().getBlockState(chest);
         if (!(s.getBlock() instanceof ChestBlock) && !(s.getBlock() instanceof BarrelBlock)) return;

@@ -108,6 +108,17 @@ public final class KnowledgePages {
         return null;
     }
 
+    /** Страница для игрока: чего он ещё не знает и чего нет среди страниц в его сумке. Пусто — нечего дать. */
+    public static ItemStack page(ServerPlayer p) {
+        Set<String> have = new HashSet<>();
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            String id = p.getInventory().getItem(i).get(dev.rezus.vivacore.VivaRegistries.KNOWLEDGE_ID);
+            if (id != null) have.add(id);
+        }
+        Knowledge k = pick(p.server, p.getUUID(), p.getRandom(), have);
+        return k == null ? ItemStack.EMPTY : KnowledgePageItem.of(k.id());
+    }
+
     private static List<ItemStack> roll(MinecraftServer server, @Nullable UUID player, RandomSource random, int pages) {
         List<ItemStack> out = new ArrayList<>();
         Set<String> given = new HashSet<>();

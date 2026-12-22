@@ -213,6 +213,19 @@ public final class Orders {
         return caps.isEmpty() ? 0 : caps.get(Math.min(caps.size(), ServerStage.get(server)) - 1);
     }
 
+    /** Сколько шпор игрок ещё может заработать сегодня (общий дневной лимит). */
+    public static int coinsLeft(ServerPlayer p) {
+        today(p.server); // новый день — новый счёт
+        return Math.max(0, cap(p.server) - progress(p).coins());
+    }
+
+    /** Заплатить не за заказ, но в счёт дневного лимита. false — лимита не хватает или монет в игре нет: не заплачено ничего. */
+    public static boolean earn(ServerPlayer p, int spurs) {
+        if (coinsLeft(p) < spurs || !Coins.give(p, spurs)) return false;
+        p.setData(OrdersRegistry.PROGRESS, progress(p).earned(spurs));
+        return true;
+    }
+
     /** Кнопка заказа: сдать собранное или охоту, взять посылку. */
     static void act(ServerPlayer p, String id) {
         Desk desk = DESKS.get(p.getUUID());

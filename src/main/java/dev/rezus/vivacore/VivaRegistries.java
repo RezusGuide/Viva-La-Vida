@@ -92,6 +92,16 @@ public final class VivaRegistries {
                     .serialize(dev.rezus.vivacore.knowledge.FeatProgress.CODEC)
                     .copyOnDeath()
                     .build());
+    /** Пользы зданий деревни (Р4): блюдо дня и страница. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<dev.rezus.vivacore.village.Perks.Progress>> PERKS =
+            ATTACHMENTS.register("perks", () -> AttachmentType.builder(() -> dev.rezus.vivacore.village.Perks.Progress.EMPTY)
+                    .serialize(dev.rezus.vivacore.village.Perks.Progress.CODEC)
+                    .copyOnDeath()
+                    .build());
+    /** Ячейка в банке деревни (Р4): хранится с игроком, как эндер-сундук. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<net.neoforged.neoforge.items.ItemStackHandler>> BANK_CELL =
+            ATTACHMENTS.register("bank_cell", () -> AttachmentType.serializable(
+                    () -> new net.neoforged.neoforge.items.ItemStackHandler(dev.rezus.vivacore.village.Perks.CELL)).copyOnDeath().build());
     /** Знания с цепочкой, которые заработаны, но ещё не пришли (часть Б). */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<dev.rezus.vivacore.knowledge.KnowledgeQueue>> KNOWLEDGE_QUEUE =
             ATTACHMENTS.register("knowledge_queue", () -> AttachmentType.builder(() -> new dev.rezus.vivacore.knowledge.KnowledgeQueue())

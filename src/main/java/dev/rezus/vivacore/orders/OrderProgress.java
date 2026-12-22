@@ -68,6 +68,11 @@ public record OrderProgress(int roll, Map<String, Integer> count, Set<String> do
         return new OrderProgress(roll, count, Set.copyOf(d), day, coins + paid, total + 1, placed, given);
     }
 
+    /** Заработал не заказом (скупка в амбаре), но в том же дневном лимите. */
+    OrderProgress earned(int spurs) {
+        return new OrderProgress(roll, count, done, day, coins + spurs, total, placed, given);
+    }
+
     public OrderProgress withTotal(int value) {
         return new OrderProgress(roll, count, done, day, coins, Math.max(0, value), placed, given);
     }

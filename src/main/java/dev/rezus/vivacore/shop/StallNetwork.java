@@ -27,12 +27,12 @@ public final class StallNetwork {
         }, b -> new Row(b.readVarInt(), b.readBoolean(), b.readUtf(), b.readVarInt(), b.readVarInt(), b.readVarInt() - 1, b.readVarInt()));
     }
 
-    /** @param card баланс карты, −1 — карты нет; closed — «Изгою» лавка закрыта */
-    public record State(List<Row> rows, int wallet, int card, boolean closed) implements CustomPacketPayload {
+    /** @param card баланс карты, −1 — карты нет; closed — «Изгою» лавка закрыта; barn — это амбар (Р4), а не лавка */
+    public record State(List<Row> rows, int wallet, int card, boolean closed, boolean barn) implements CustomPacketPayload {
         public static final Type<State> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "stall"));
         static final StreamCodec<FriendlyByteBuf, State> CODEC = StreamCodec.composite(Row.CODEC.apply(ByteBufCodecs.list()), State::rows,
                 ByteBufCodecs.VAR_INT, State::wallet, StreamCodec.of((b, v) -> b.writeVarInt(v + 1), b -> b.readVarInt() - 1), State::card,
-                ByteBufCodecs.BOOL, State::closed, State::new);
+                ByteBufCodecs.BOOL, State::closed, ByteBufCodecs.BOOL, State::barn, State::new);
 
         @Override
         public Type<State> type() {
@@ -51,7 +51,7 @@ public final class StallNetwork {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        var r = event.registrar("1");
+        var r = event.registrar("2");
         r.playToClient(State.TYPE, State.CODEC, (s, ctx) -> ctx.enqueueWork(() -> dev.rezus.vivacore.client.ShopScreen.show(s)));
         r.playToServer(Press.TYPE, Press.CODEC, (s, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer p) Stall.press(p, s.index());

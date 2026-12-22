@@ -23,6 +23,11 @@ public final class ShopData extends SavedData {
     /** Лавка одним блоком (21.12); null — не поставлена. */
     @javax.annotation.Nullable
     BlockPos stall;
+    /** Прилавок перенесли на стройку лавки (Р4), печати ещё нет: где он стоял и куда смотрел (отменят — вернём). */
+    boolean moved;
+    @javax.annotation.Nullable
+    BlockPos was;
+    int wasFacing;
     /** Сделки за день: игрок → номер строки → сколько. */
     final Map<UUID, Map<Integer, Integer>> used = new HashMap<>();
     long day = -1;
@@ -74,6 +79,12 @@ public final class ShopData extends SavedData {
         tag.put("vendors", list);
         tag.putLong("day", day);
         if (stall != null) tag.putLong("stall", stall.asLong());
+        if (moved) {
+            CompoundTag m = new CompoundTag();
+            if (was != null) m.putLong("was", was.asLong());
+            m.putInt("facing", wasFacing);
+            tag.put("moved", m);
+        }
         CompoundTag u = new CompoundTag();
         used.forEach((id, m) -> {
             CompoundTag t = new CompoundTag();
@@ -92,6 +103,12 @@ public final class ShopData extends SavedData {
         }
         d.day = tag.getLong("day");
         if (tag.contains("stall")) d.stall = BlockPos.of(tag.getLong("stall"));
+        if (tag.contains("moved")) {
+            CompoundTag m = tag.getCompound("moved");
+            d.moved = true;
+            if (m.contains("was")) d.was = BlockPos.of(m.getLong("was"));
+            d.wasFacing = m.getInt("facing");
+        }
         CompoundTag u = tag.getCompound("used");
         for (String id : u.getAllKeys()) {
             Map<Integer, Integer> m = new HashMap<>();

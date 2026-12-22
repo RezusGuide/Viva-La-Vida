@@ -27,13 +27,13 @@ public final class ShopScreen extends Screen {
     private double scroll;
 
     private ShopScreen(StallNetwork.State data) {
-        super(Component.translatable("vivacore.stall.title"));
+        super(Component.translatable(data.barn() ? "vivacore.perk.barn.title" : "vivacore.stall.title"));
         this.data = data;
     }
 
     public static void show(StallNetwork.State s) {
         var mc = Minecraft.getInstance();
-        if (mc.screen instanceof ShopScreen open) {
+        if (mc.screen instanceof ShopScreen open && open.data.barn() == s.barn()) {
             open.data = s;
             open.rebuildWidgets();
         } else {

@@ -197,8 +197,10 @@ public final class VillageLodgeGameTests {
                     h.assertTrue(t.level.getBlockState(h.absolutePos(WALL)).is(Blocks.OAK_PLANKS), "сломал стену");
                     for (int y = 1; y <= 3; y++) h.setBlock(WALL.atY(y), Blocks.AIR);
                     PlayerHomes.changed(t.level, h.absolutePos(WALL));
-                    t.level.setDayTime(2 * 24000 + NIGHT);
                 })
+                // объём дома пересчитывают раз в пять секунд: раньше этого он решил бы, что стена ещё стоит, и ночевал бы в таверне снова
+                .thenWaitUntil(() -> h.assertTrue(lodge(t).inside(h.absolutePos(WALL)), "дом не пересчитан после сноса стены"))
+                .thenExecute(() -> t.level.setDayTime(2 * 24000 + NIGHT))
                 .thenWaitUntil(() -> h.assertTrue(r(t, who[0]).isSleeping() && r(t, who[0]).getSleepingPos().orElse(BlockPos.ZERO).equals(h.absolutePos(BED)),
                         "стену убрали, а домой не вернулся: " + r(t, who[0]).life().doing() + " " + h.relativePos(r(t, who[0]).blockPosition())))
                 .thenExecute(t::done);

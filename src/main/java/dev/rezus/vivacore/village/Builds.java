@@ -75,6 +75,7 @@ public final class Builds {
     public static void register(IEventBus mod, IEventBus bus) {
         ITEMS.register(mod);
         bus.addListener(Builds::onUse);
+        Perks.register(bus);
         bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
             if (e.getServer().getTickCount() % 10 == 0) for (ServerPlayer p : e.getServer().getPlayerList().getPlayers()) frame(p);
         });
@@ -249,7 +250,7 @@ public final class Builds {
     /** «Чем помочь деревне?»: просьба и колышки, или как идёт стройка. */
     static Component ask(ServerPlayer p) {
         Plot plot = active(p.server);
-        if (plot != null) return Component.translatable(plot.state == Plot.State.OPEN ? "vivacore.build.waiting" : "vivacore.build.going", title(plot));
+        if (plot != null) return Perks.help(p, plot, Component.translatable(plot.state == Plot.State.OPEN ? "vivacore.build.waiting" : "vivacore.build.going", title(plot)), true);
         Building b = offer(p.server);
         if (b == null) return Component.translatable("vivacore.build.none");
         if (p.getInventory().countItem(STAKE.get()) < 2) {
@@ -268,7 +269,7 @@ public final class Builds {
             if (!missing.isEmpty()) {
                 Component line = Component.translatable("vivacore.build.check", title(plot));
                 for (Component m : missing) line = line.copy().append("\n• ").append(m);
-                return line;
+                return Perks.help(p, plot, line, false);
             }
             open(p.server, plot);
         }
@@ -307,6 +308,8 @@ public final class Builds {
             return;
         }
         stack.shrink(Math.min(2, stack.getCount()));
+        Component more = Perks.stall(p, active(p.server), false);
+        if (more != null) p.sendSystemMessage(more);
     }
 
     // ---------------------------------------------------------------- ход стройки
@@ -421,6 +424,7 @@ public final class Builds {
         Component line = Component.translatable("vivacore.elder.name").append(": ").append(Component.translatable("vivacore.build." + plot.building + ".open"));
         tell(server, line);
         if (!names.isEmpty()) tell(server, Component.translatable("vivacore.paper.building.sign", String.join(", ", names)));
+        Perks.accepted(server, plot);
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (Village.near(server, GlobalPos.of(p.level().dimension(), p.blockPosition()), 32)) p.playNotifySound(SoundEvents.BELL_BLOCK, SoundSource.AMBIENT, 1f, 1f);
         }
@@ -463,6 +467,7 @@ public final class Builds {
             }
         }
         plot.state = Plot.State.RETURNED;
+        Perks.returned(server, plot);
         d.setDirty();
         bd.setDirty();
         VillageData.get(server).setDirty();

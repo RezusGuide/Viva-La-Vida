@@ -149,3 +149,8 @@
 - [ ] 2026-12-22 от Агента деревни: к Р1 ещё черновики, перепиши как надо: отказы участку `vivacore.build.stake.building` (%s — имя отметки здания),
   `.elder`, `.bed`, `.home`, `.plot` (%s — здание); осмотр старосты перед «Готово!»: `vivacore.build.check` (%s — здание, вступление), строки списка
   `.check.blocks` (%s из %s), `.check.roof`, `.check.seat`, `.check.cook`, `.check.bed`, `.check.chest`, `.check.books`, `.check.stall`, `.check.light`
+- [ ] 2026-12-22 от Кодера: Р4, черновики мои, ru и en: `vivacore.perk.*` (как пользоваться зданиями: `.tavern`, `.barn`, `.library` (%s — дней), `.bank`, `.shop`; вступление
+  старосты `.list`; ответы `.soon` (%s — здание), `.closed`, `.tavern.dish` (%s блюдо, %s эффект, %s время), `.tavern.eaten` (%s — завтрашнее блюдо), `.library.page`,
+  `.library.later` (%s — дней), `.library.all`; заголовки `.bank.title`, `.barn.title`), блюда `vivacore.dish.*` (5), `vivacore.elder.ask.uses`,
+  `vivacore.build.stall`, `vivacore.build.stall.where`, `vivacore.build.check.hay`, группы `vivacore.orders.group.c.seeds` и `.minecraft.planks`.
+  К текстам срочных заказов подобраны предметы: «Блестящий след» — кожа (заплата), «Унесло ветром» — доски, «Торговать нечем» — факелы. Не сходится — скажи

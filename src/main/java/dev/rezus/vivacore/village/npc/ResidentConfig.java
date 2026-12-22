@@ -62,6 +62,28 @@ public final class ResidentConfig {
                             "bank|bank|2|minecraft:chest*6*6;minecraft:iron_ingot*12*8;minecraft:leather*8*10|counter,trader,fisher,grumbler|chest",
                             "shop|shop|2|#minecraft:wool*16*6;#minecraft:planks*48*8;minecraft:torch*48*10|trader,painter,counter,gardener|stall"),
                     () -> "", o -> o instanceof String s && dev.rezus.vivacore.village.Building.parse(s) != null);
+    // что здания дают игрокам после печати (Р4)
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> TAVERN_DISHES = B.comment(
+            "Таверна: блюда дня по кругу, «id|эффект|уровень|секунд»; название — lang vivacore.dish.<id>")
+            .defineListAllowEmpty("tavernDishes", List.of("fish_soup|minecraft:water_breathing|1|300", "garden_stew|minecraft:haste|1|300",
+                    "berry_pie|minecraft:night_vision|1|300", "pepper_soup|minecraft:speed|1|300", "pumpkin_porridge|minecraft:absorption|1|300"),
+                    () -> "", o -> o instanceof String s && s.split("\\|").length == 4);
+    public static final ModConfigSpec.IntValue DISH_FOOD = B.comment("Таверна: сколько сытости даёт блюдо дня").defineInRange("tavernDishFood", 8, 0, 20);
+    public static final ModConfigSpec.IntValue BANK_ROWS = B.comment("Банк: рядов по 9 мест в ячейке игрока").defineInRange("bankRows", 3, 1, 6);
+    public static final ModConfigSpec.IntValue LIBRARY_DAYS = B.comment("Библиотека: страница знания раз в столько игровых дней").defineInRange("libraryDays", 7, 1, 365);
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> BARN_TRADE = B.comment(
+            "Амбар: семена и скупка урожая. Строка как в shop.entries: режим|предмет|штук|шпор|сделок в день; скупка (buy) — в общем дневном лимите монет за заказы")
+            .defineListAllowEmpty("barnTrade", List.of("sell|minecraft:wheat_seeds|16|2|4", "sell|minecraft:beetroot_seeds|8|2|4", "sell|minecraft:carrot|4|2|4",
+                    "sell|minecraft:potato|4|2|4", "sell|minecraft:pumpkin_seeds|4|3|2", "sell|minecraft:melon_seeds|4|3|2", "sell|farmersdelight:cabbage_seeds|4|3|2",
+                    "sell|farmersdelight:tomato_seeds|4|3|2", "sell|farmersdelight:onion|4|3|2",
+                    "buy|minecraft:wheat|32|4|1", "buy|minecraft:carrot|32|4|1", "buy|minecraft:potato|32|4|1", "buy|minecraft:beetroot|32|4|1",
+                    "buy|minecraft:pumpkin|16|4|1", "buy|minecraft:melon_slice|64|4|1"),
+                    () -> "", o -> o instanceof String s && dev.rezus.vivacore.shop.ShopEntry.parse(s) != null);
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> SHOP_MORE = B.comment("Лавка: товары, которые добавятся к shop.entries, когда её построят. Строка та же")
+            .defineListAllowEmpty("shopMore", List.of("sell|minecraft:glass|32|6|4", "sell|minecraft:lantern|8|6|4", "sell|minecraft:white_wool|16|6|4",
+                    "sell|minecraft:string|16|5|4", "sell|minecraft:leather|8|8|2", "sell|minecraft:honey_bottle|4|6|2", "sell|minecraft:redstone|32|10|2",
+                    "sell|minecraft:slime_ball|8|12|2"),
+                    () -> "", o -> o instanceof String s && dev.rezus.vivacore.shop.ShopEntry.parse(s) != null);
     public static final ModConfigSpec.IntValue BUILD_STORES = B.comment("Сколько игровых дней стройки хватает запасов: потом на доске срочные заказы").defineInRange("buildStoresDays", 1, 0, 30);
     public static final ModConfigSpec.IntValue BUILD_ORDERS = B.comment("Сколько срочных заказов всего сдают за одну стройку (все игроки вместе): потом они пропадают").defineInRange("buildOrders", 12, 0, 500);
     public static final ModConfigSpec.IntValue BUILD_SIZE = B.comment("Самый большой участок стройки по стороне, блоков").defineInRange("buildPlotSize", 48, 5, 160);

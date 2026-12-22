@@ -169,6 +169,7 @@ public final class Elder {
         if (dev.rezus.vivacore.builder.Requests.offered(p)) out.add("builder");
         if (dev.rezus.vivacore.builder.Papers.lost(p)) out.add("paper");
         Builds.options(p, out);
+        if (Perks.any(p.server)) out.add("uses");
         return out;
     }
 
@@ -198,6 +199,7 @@ public final class Elder {
             return Component.translatable(later ? "vivacore.elder.tale.later" : "vivacore.elder.tale.done");
         }
         if (option.equals("build")) return Builds.ask(p);
+        if (option.equals("uses")) return Perks.any(p.server) ? Perks.list(p.server) : null;
         if (option.equals("build_ready")) return Builds.ready(p);
         if (option.equals("builder")) return dev.rezus.vivacore.builder.Requests.offered(p) ? dev.rezus.vivacore.builder.Requests.home(p) : null;
         if (option.equals("paper")) return dev.rezus.vivacore.builder.Papers.again(p);
