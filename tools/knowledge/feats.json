@@ -1,0 +1,552 @@
+{
+  "feat_boat": {
+    "name": "vivacore.knowledge.feat_boat",
+    "stage": "rozhdenie",
+    "kind": "feat",
+    "icon": "minecraft:oak_boat",
+    "feat": {
+      "type": "stat",
+      "stat": "minecraft:boat_one_cm",
+      "goal": 300000,
+      "scale": 100,
+      "mode": "sum",
+      "credit": "player"
+    },
+    "hint": "vivacore.knowledge.feat_boat.hint",
+    "text": "vivacore.knowledge.feat_boat.text"
+  },
+  "feat_ten_days": {
+    "name": "vivacore.knowledge.feat_ten_days",
+    "stage": "rozhdenie",
+    "kind": "feat",
+    "icon": "minecraft:clock",
+    "feat": {
+      "type": "stat",
+      "stat": "minecraft:play_time",
+      "goal": 240000,
+      "scale": 24000,
+      "mode": "sum",
+      "credit": "player"
+    },
+    "hint": "vivacore.knowledge.feat_ten_days.hint",
+    "text": "vivacore.knowledge.feat_ten_days.text"
+  },
+  "feat_rider": {
+    "name": "vivacore.knowledge.feat_rider",
+    "stage": "pervye_shagi",
+    "kind": "feat",
+    "icon": "minecraft:saddle",
+    "feat": {
+      "type": "stat",
+      "stat": "minecraft:horse_one_cm",
+      "goal": 300000,
+      "scale": 100,
+      "mode": "sum",
+      "credit": "player"
+    },
+    "hint": "vivacore.knowledge.feat_rider.hint",
+    "text": "vivacore.knowledge.feat_rider.text"
+  },
+  "feat_minecart": {
+    "name": "vivacore.knowledge.feat_minecart",
+    "stage": "pervye_shagi",
+    "kind": "feat",
+    "icon": "minecraft:minecart",
+    "feat": {
+      "type": "stat",
+      "stat": "minecraft:minecart_one_cm",
+      "goal": 100000,
+      "scale": 100,
+      "mode": "sum",
+      "credit": "player"
+    },
+    "hint": "vivacore.knowledge.feat_minecart.hint",
+    "text": "vivacore.knowledge.feat_minecart.text"
+  },
+  "feat_yeti": {
+    "name": "vivacore.knowledge.feat_yeti",
+    "stage": "pervye_shagi",
+    "kind": "feat",
+    "icon": "block_factorys_bosses:ice_gauntlet",
+    "feat": {
+      "type": "kill",
+      "entities": [
+        "block_factorys_bosses:yeti"
+      ],
+      "goal": 1,
+      "mode": "once",
+      "credit": "damagers"
+    },
+    "hint": "vivacore.knowledge.feat_yeti.hint",
+    "text": "vivacore.knowledge.feat_yeti.text"
+  },
+  "feat_orders_10": {
+    "name": "vivacore.knowledge.feat_orders_10",
+    "stage": "pervye_shagi",
+    "kind": "feat",
+    "icon": "minecraft:salmon",
+    "feat": {
+      "type": "orders",
+      "goal": 10,
+      "mode": "sum",
+      "credit": "player"
+    },
+    "hint": "vivacore.knowledge.feat_orders_10.hint",
+    "text": "vivacore.knowledge.feat_orders_10.text"
+  },
+  "feat_elytra": {
+    "name": "vivacore.knowledge.feat_elytra",
+    "stage": "samosoznanie",
+    "kind": "feat",
+    "icon": "minecraft:elytra",
+    "feat": {
+      "type": "stat",
+      "stat": "minecraft:aviate_one_cm",
+      "goal": 500000,
+      "scale": 100,
+      "mode": "sum",
+      "credit": "player"
+    },
+    "hint": "vivacore.knowledge.feat_elytra.hint",
+    "text": "vivacore.knowledge.feat_elytra.text"
+  },
+  "feat_stress": {
+    "name": "vivacore.knowledge.feat_stress",
+    "stage": "samosoznanie",
+    "kind": "feat",
+    "icon": "create:stressometer",
+    "feat": {
+      "type": "stress",
+      "goal": 4096,
+      "mode": "best",
+      "credit": "player"
+    },
+    "hint": "vivacore.knowledge.feat_stress.hint",
+    "text": "vivacore.knowledge.feat_stress.text"
+  },
+  "feat_dragon": {
+    "name": "vivacore.knowledge.feat_dragon",
+    "stage": "samosoznanie",
+    "kind": "feat",
+    "icon": "iceandfire:dragonbone",
+    "feat": {
+      "type": "kill",
+      "entities": [
+        "iceandfire:fire_dragon",
+        "iceandfire:ice_dragon",
+        "iceandfire:lightning_dragon"
+      ],
+      "goal": 1,
+      "mode": "once",
+      "credit": "damagers",
+      "min_dragon_stage": 4,
+      "wild": true
+    },
+    "hint": "vivacore.knowledge.feat_dragon.hint",
+    "text": "vivacore.knowledge.feat_dragon.text"
+  },
+  "feat_dragon_rider": {
+    "name": "vivacore.knowledge.feat_dragon_rider",
+    "stage": "samosoznanie",
+    "kind": "feat",
+    "icon": "iceandfire:dragon_horn",
+    "feat": {
+      "type": "ride",
+      "entities": [
+        "iceandfire:fire_dragon",
+        "iceandfire:ice_dragon",
+        "iceandfire:lightning_dragon"
+      ],
+      "owned": true,
+      "goal": 1,
+      "mode": "once",
+      "credit": "player"
+    },
+    "hint": "vivacore.knowledge.feat_dragon_rider.hint",
+    "text": "vivacore.knowledge.feat_dragon_rider.text"
+  },
+  "feat_aether": {
+    "name": "vivacore.knowledge.feat_aether",
+    "stage": "samosoznanie",
+    "kind": "feat",
+    "icon": "aether:zanite_gemstone",
+    "feat": {
+      "type": "kill",
+      "entities": [
+        "aether:slider",
+        "aether:valkyrie_queen",
+        "aether:sun_spirit"
+      ],
+      "goal": 3,
+      "mode": "set",
+      "credit": "damagers"
+    },
+    "hint": "vivacore.knowledge.feat_aether.hint",
+    "text": "vivacore.knowledge.feat_aether.text"
+  },
+  "feat_wither": {
+    "name": "vivacore.knowledge.feat_wither",
+    "stage": "samosoznanie",
+    "kind": "feat",
+    "icon": "minecraft:nether_star",
+    "feat": {
+      "type": "kill",
+      "entities": [
+        "minecraft:wither"
+      ],
+      "goal": 1,
+      "mode": "once",
+      "credit": "damagers"
+    },
+    "hint": "vivacore.knowledge.feat_wither.hint",
+    "text": "vivacore.knowledge.feat_wither.text"
+  },
+  "feat_bosses": {
+    "name": "vivacore.knowledge.feat_bosses",
+    "stage": "samosoznanie",
+    "kind": "feat",
+    "icon": "block_factorys_bosses:dragon_skull",
+    "feat": {
+      "type": "kill",
+      "entities": [
+        "block_factorys_bosses:yeti",
+        "block_factorys_bosses:sandworm",
+        "block_factorys_bosses:underworld_knight",
+        "block_factorys_bosses:infernal_dragon",
+        "block_factorys_bosses:kraken",
+        "block_factorys_bosses:pirate_captain"
+      ],
+      "goal": 6,
+      "mode": "set",
+      "credit": "damagers"
+    },
+    "hint": "vivacore.knowledge.feat_bosses.hint",
+    "text": "vivacore.knowledge.feat_bosses.text"
+  },
+  "feat_orders_30": {
+    "name": "vivacore.knowledge.feat_orders_30",
+    "stage": "samosoznanie",
+    "kind": "feat",
+    "icon": "minecraft:cooked_salmon",
+    "feat": {
+      "type": "orders",
+      "goal": 30,
+      "mode": "sum",
+      "credit": "player"
+    },
+    "hint": "vivacore.knowledge.feat_orders_30.hint",
+    "text": "vivacore.knowledge.feat_orders_30.text"
+  },
+  "feat_ship": {
+    "name": "vivacore.knowledge.feat_ship",
+    "stage": "ponimanie",
+    "kind": "feat",
+    "icon": "aeronautics:wooden_propeller",
+    "feat": {
+      "type": "ship_distance",
+      "goal": 3000,
+      "mode": "sum",
+      "credit": "player",
+      "max_step": 100
+    },
+    "hint": "vivacore.knowledge.feat_ship.hint",
+    "text": "vivacore.knowledge.feat_ship.text"
+  },
+  "feat_altitude": {
+    "name": "vivacore.knowledge.feat_altitude",
+    "stage": "ponimanie",
+    "kind": "feat",
+    "icon": "aeronautics:aviators_goggles",
+    "feat": {
+      "type": "ship_altitude",
+      "goal": 300,
+      "mode": "best",
+      "credit": "player",
+      "land_speed": 8
+    },
+    "hint": "vivacore.knowledge.feat_altitude.hint",
+    "text": "vivacore.knowledge.feat_altitude.text"
+  },
+  "feat_train": {
+    "name": "vivacore.knowledge.feat_train",
+    "stage": "ponimanie",
+    "kind": "feat",
+    "icon": "create:schedule",
+    "feat": {
+      "type": "train_distance",
+      "goal": 1000,
+      "mode": "sum",
+      "credit": "owner"
+    },
+    "hint": "vivacore.knowledge.feat_train.hint",
+    "text": "vivacore.knowledge.feat_train.text"
+  },
+  "feat_passenger": {
+    "name": "vivacore.knowledge.feat_passenger",
+    "stage": "ponimanie",
+    "kind": "feat",
+    "icon": "create:track",
+    "feat": {
+      "type": "passenger_distance",
+      "goal": 3000,
+      "mode": "sum",
+      "credit": "player"
+    },
+    "hint": "vivacore.knowledge.feat_passenger.hint",
+    "text": "vivacore.knowledge.feat_passenger.text"
+  },
+  "feat_depth": {
+    "name": "vivacore.knowledge.feat_depth",
+    "stage": "ponimanie",
+    "kind": "feat",
+    "icon": "create_submarine:sonar",
+    "feat": {
+      "type": "depth",
+      "goal": 40,
+      "mode": "best",
+      "credit": "player"
+    },
+    "hint": "vivacore.knowledge.feat_depth.hint",
+    "text": "vivacore.knowledge.feat_depth.text"
+  },
+  "feat_cannon": {
+    "name": "vivacore.knowledge.feat_cannon",
+    "stage": "ponimanie",
+    "kind": "feat",
+    "icon": "createbigcannons:solid_shot",
+    "feat": {
+      "type": "cannon_range",
+      "goal": 200,
+      "mode": "best",
+      "credit": "player",
+      "enemies_only": true
+    },
+    "hint": "vivacore.knowledge.feat_cannon.hint",
+    "text": "vivacore.knowledge.feat_cannon.text"
+  },
+  "feat_marauders": {
+    "name": "vivacore.knowledge.feat_marauders",
+    "stage": "ponimanie",
+    "kind": "feat",
+    "icon": "hostile_skies:captains_orders",
+    "feat": {
+      "type": "event",
+      "event": "marauders",
+      "result": "won",
+      "goal": 1,
+      "mode": "once",
+      "credit": "near"
+    },
+    "hint": "vivacore.knowledge.feat_marauders.hint",
+    "text": "vivacore.knowledge.feat_marauders.text"
+  },
+  "feat_machines": {
+    "name": "vivacore.knowledge.feat_machines",
+    "stage": "ponimanie",
+    "kind": "feat",
+    "icon": "vivacore:orion_core",
+    "feat": {
+      "type": "kill",
+      "entities": [
+        "vivacore:scout_drone",
+        "vivacore:infantry_light",
+        "vivacore:infantry_heavy",
+        "vivacore:sniper",
+        "vivacore:tank",
+        "vivacore:helicopter",
+        "vivacore:mech_walker",
+        "vivacore:swarm_unit",
+        "vivacore:spotter_drone",
+        "vivacore:gunship",
+        "vivacore:core_guardian",
+        "vivacore:mech_titan",
+        "vivacore:scout_drone_infected",
+        "vivacore:infantry_light_infected",
+        "vivacore:infantry_heavy_infected",
+        "vivacore:mech_walker_infected"
+      ],
+      "goal": 100,
+      "mode": "sum",
+      "credit": "damagers",
+      "shared": true
+    },
+    "hint": "vivacore.knowledge.feat_machines.hint",
+    "text": "vivacore.knowledge.feat_machines.text"
+  },
+  "feat_titan": {
+    "name": "vivacore.knowledge.feat_titan",
+    "stage": "ponimanie",
+    "kind": "feat",
+    "icon": "vivacore:power_actuator",
+    "feat": {
+      "type": "kill",
+      "entities": [
+        "vivacore:mech_titan"
+      ],
+      "goal": 1,
+      "mode": "once",
+      "credit": "damagers"
+    },
+    "hint": "vivacore.knowledge.feat_titan.hint",
+    "text": "vivacore.knowledge.feat_titan.text"
+  },
+  "feat_proto": {
+    "name": "vivacore.knowledge.feat_proto",
+    "stage": "ponimanie",
+    "kind": "feat",
+    "icon": "spore:cerebrum",
+    "feat": {
+      "type": "kill",
+      "entities": [
+        "spore:proto"
+      ],
+      "goal": 1,
+      "mode": "once",
+      "credit": "damagers"
+    },
+    "hint": "vivacore.knowledge.feat_proto.hint",
+    "text": "vivacore.knowledge.feat_proto.text"
+  },
+  "feat_outbreak": {
+    "name": "vivacore.knowledge.feat_outbreak",
+    "stage": "ponimanie",
+    "kind": "feat",
+    "icon": "spore:biomass",
+    "feat": {
+      "type": "kill",
+      "namespaces": [
+        "spore"
+      ],
+      "during": "outbreak",
+      "goal": 20,
+      "mode": "sum",
+      "credit": "damagers"
+    },
+    "hint": "vivacore.knowledge.feat_outbreak.hint",
+    "text": "vivacore.knowledge.feat_outbreak.text"
+  },
+  "feat_implants": {
+    "name": "vivacore.knowledge.feat_implants",
+    "stage": "ponimanie",
+    "kind": "feat",
+    "icon": "chromeware:cyber_arm",
+    "feat": {
+      "type": "implants",
+      "goal": 4,
+      "mode": "best",
+      "credit": "player"
+    },
+    "hint": "vivacore.knowledge.feat_implants.hint",
+    "text": "vivacore.knowledge.feat_implants.text"
+  },
+  "feat_caves": {
+    "name": "vivacore.knowledge.feat_caves",
+    "stage": "ponimanie",
+    "kind": "feat",
+    "icon": "alexscaves:cave_tablet",
+    "feat": {
+      "type": "biome",
+      "ids": [
+        "alexscaves:magnetic_caves",
+        "alexscaves:primordial_caves",
+        "alexscaves:toxic_caves",
+        "alexscaves:abyssal_chasm",
+        "alexscaves:forlorn_hollows",
+        "alexscaves:candy_cavity"
+      ],
+      "goal": 6,
+      "mode": "set",
+      "credit": "player"
+    },
+    "hint": "vivacore.knowledge.feat_caves.hint",
+    "text": "vivacore.knowledge.feat_caves.text"
+  },
+  "feat_orders_60": {
+    "name": "vivacore.knowledge.feat_orders_60",
+    "stage": "ponimanie",
+    "kind": "feat",
+    "icon": "minecraft:tropical_fish",
+    "feat": {
+      "type": "orders",
+      "goal": 60,
+      "mode": "sum",
+      "credit": "player"
+    },
+    "hint": "vivacore.knowledge.feat_orders_60.hint",
+    "text": "vivacore.knowledge.feat_orders_60.text"
+  },
+  "feat_nuke": {
+    "name": "vivacore.knowledge.feat_nuke",
+    "stage": "ozarenie",
+    "kind": "feat",
+    "icon": "vivacore:interceptor_round",
+    "feat": {
+      "type": "event",
+      "event": "nuke",
+      "result": "won",
+      "goal": 1,
+      "mode": "once",
+      "credit": "online"
+    },
+    "hint": "vivacore.knowledge.feat_nuke.hint",
+    "text": "vivacore.knowledge.feat_nuke.text"
+  },
+  "feat_moon": {
+    "name": "vivacore.knowledge.feat_moon",
+    "stage": "ozarenie",
+    "kind": "feat",
+    "icon": "northstar:moon_stone",
+    "feat": {
+      "type": "dimension",
+      "ids": [
+        "northstar:moon"
+      ],
+      "goal": 1,
+      "mode": "once",
+      "credit": "player"
+    },
+    "hint": "vivacore.knowledge.feat_moon.hint",
+    "text": "vivacore.knowledge.feat_moon.text"
+  },
+  "feat_planets": {
+    "name": "vivacore.knowledge.feat_planets",
+    "stage": "ozarenie",
+    "kind": "feat",
+    "icon": "northstar:chiseled_mars_stone",
+    "feat": {
+      "type": "dimension",
+      "ids": [
+        "northstar:moon",
+        "northstar:mars",
+        "northstar:venus",
+        "northstar:mercury"
+      ],
+      "goal": 4,
+      "mode": "set",
+      "credit": "player"
+    },
+    "hint": "vivacore.knowledge.feat_planets.hint",
+    "text": "vivacore.knowledge.feat_planets.text"
+  },
+  "feat_tales": {
+    "name": "vivacore.knowledge.feat_tales",
+    "stage": "ozarenie",
+    "kind": "feat",
+    "icon": "minecraft:campfire",
+    "feat": {
+      "type": "journal",
+      "ids": [
+        "tale_1",
+        "tale_2",
+        "tale_3",
+        "tale_4",
+        "tale_5"
+      ],
+      "goal": 5,
+      "mode": "set",
+      "credit": "player"
+    },
+    "hint": "vivacore.knowledge.feat_tales.hint",
+    "text": "vivacore.knowledge.feat_tales.text"
+  }
+}
