@@ -48,7 +48,7 @@ public final class Feats {
 
     public static void register(IEventBus bus) {
         bus.addListener(Feats::onDamage);
-        bus.addListener(Feats::onDeath);
+        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, Feats::onDeath); // последним: смерть могли отменить
         MachineFeats.register(bus);
     }
 

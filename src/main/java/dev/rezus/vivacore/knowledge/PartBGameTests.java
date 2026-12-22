@@ -609,6 +609,7 @@ public final class PartBGameTests {
                 .spawn(level, h.absolutePos(new BlockPos(3, 2, 11)), net.minecraft.world.entity.MobSpawnType.SPAWN_EGG);
         machine.setNoAi(true);
         boolean[] dead = new boolean[1];
+        double before = Feats.value(p, index.get("feat_machines")); // счёт общий и хранится в мире: смотрим прирост
         h.runAfterDelay(20, () -> {
             machine.hurt(level.damageSources().playerAttack(mate), 1);
             machine.invulnerableTime = 0;
@@ -623,8 +624,9 @@ public final class PartBGameTests {
             dev.rezus.vivacore.VivaCore.LOGGER.info("Viva Core, подвиги в полной сборке: дракон {}, корабль {}, был в воздухе {}, на земле {}, пушка {}", stage, seen[0], flew[0],
                     seen[0] != null && !MachineFeats.airborne(level, seen[0].box()), hit);
             Knowledge machines = index.get("feat_machines");
-            h.assertTrue(dead[0] && Feats.value(p, machines) == 1 && Feats.value(mate, machines) == 1, "убитая машина засчитана обоим: " + dead[0] + " "
-                    + Feats.value(p, machines) + " " + Feats.value(mate, machines));
+            h.assertTrue(dead[0] && Feats.value(p, machines) == before + 1 && FeatData.get(level.getServer()).took(machines.id(), p.getUUID())
+                    && FeatData.get(level.getServer()).took(machines.id(), mate.getUUID()), "убитая машина засчитана обоим: " + dead[0] + " "
+                    + before + " → " + Feats.value(p, machines));
             h.assertTrue(shell.getType() != EntityType.PIG, "снаряд Big Cannons не найден");
             h.assertTrue(hit > 6 && hit < 12, "дальность попадания: " + hit);
             h.assertTrue(seen[0] != null && seen[0].pos().distanceTo(at) < 40, "корабль под сущностью: " + seen[0]);
