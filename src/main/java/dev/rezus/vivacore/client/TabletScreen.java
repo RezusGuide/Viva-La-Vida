@@ -46,6 +46,7 @@ import org.lwjgl.glfw.GLFW;
 /**
  * Планшет знаний (задача 13; заметка «07 Книга знаний»). Что изучено, клиент знает от AStages, остальное — прогресс,
  * заметки, испытание — приходит с сервера вместе с экраном. Чужого и будущего экран не раскрывает: «???» и счётчики.
+ * Знания — тремя разделами (часть Б): умения, встречи (до изучения — силуэт без подсказки), подвиги (название и счёт сразу).
  * Размер окна — от 304×228 до 460×290 единиц GUI: у Minecraft экран не меньше 320×240 при любом масштабе.
  */
 public final class TabletScreen extends Screen {
@@ -75,6 +76,7 @@ public final class TabletScreen extends Screen {
     private final long openedAt = Util.getMillis();
 
     private Tab tab = Tab.KNOWLEDGE;
+    private Knowledge.Kind kind = Knowledge.Kind.SKILL;
     @Nullable
     private Knowledge selected;
     private String query = "";
@@ -142,6 +144,7 @@ public final class TabletScreen extends Screen {
         if (k != null && !knows(k) && k.stage() > stage()) k = null;
         saveNote();
         selected = k;
+        if (k != null) kind = k.kind();
         bodyScroll = 0;
         noteDraft = k == null ? "" : notes.getOrDefault(k.id(), "");
     }
@@ -153,6 +156,28 @@ public final class TabletScreen extends Screen {
         if (text.isEmpty()) notes.remove(selected.id());
         else notes.put(selected.id(), text);
         PacketDistributor.sendToServer(new TabletNetwork.SetNote(selected.id(), text));
+    }
+
+    /** Знания стадии в открытом разделе. */
+    private List<Knowledge> ofStage(int s) {
+        return ClientKnowledge.index().ofStage(s).stream().filter(k -> k.kind() == kind).toList();
+    }
+
+    private static List<Knowledge> ofKind(Knowledge.Kind kind) {
+        return ClientKnowledge.index().all().stream().filter(k -> k.kind() == kind).toList();
+    }
+
+    /** Название видно: изучено или это подвиг открытой стадии. */
+    private boolean named(Knowledge k) {
+        return knows(k) || k.kind() == Knowledge.Kind.FEAT && k.stage() <= stage();
+    }
+
+    /** «Умения 29 из 46 · стержни 20 из 20» — под заголовком текущей стадии; пусто — не та стадия или раздел. */
+    private List<FormattedCharSequence> trialLines(int s) {
+        if (kind != Knowledge.Kind.SKILL || s != data.stage() || data.required() <= 0) return List.of();
+        int found = Math.max(0, ClientKnowledge.index().skillsOf(s).size() - data.missing().size());
+        return font.split(data.rods() < 0 ? Component.translatable("vivacore.tablet.trial.line", found, data.required())
+                : Component.translatable("vivacore.tablet.trial.line_rods", found, data.required(), data.rods(), data.rodsNeed()), listW - 21);
     }
 
     private void buildPages() {
@@ -175,13 +200,15 @@ public final class TabletScreen extends Screen {
         rows.clear();
         String q = query.strip().toLowerCase(Locale.ROOT);
         for (int s = 1; s <= Stages.NAMES.size(); s++) {
-            List<Knowledge> all = ClientKnowledge.index().ofStage(s);
+            List<Knowledge> all = ofStage(s);
+            if (all.isEmpty()) continue;
             if (!q.isEmpty()) {
                 // неизученное поиском не найти: иначе название можно подобрать
-                for (Knowledge k : all) if (knows(k) && matches(k, q)) rows.add(new Row(s, k, MEDAL + 1));
+                for (Knowledge k : all) if (named(k) && matches(k, q)) rows.add(new Row(s, k, MEDAL + 1));
                 continue;
             }
-            rows.add(new Row(s, null, 24));
+            int trial = trialLines(s).size();
+            rows.add(new Row(s, null, 24 + (trial == 0 ? 0 : trial * LINE + 3)));
             if (folded.contains(s)) continue;
             for (Knowledge k : all) if (knows(k)) rows.add(new Row(s, k, MEDAL + 1));
             if (s <= stage()) for (Knowledge k : all) if (!knows(k)) rows.add(new Row(s, k, MEDAL + 1));
@@ -207,6 +234,7 @@ public final class TabletScreen extends Screen {
     }
 
     private static ItemStack icon(Knowledge k) {
+        if (k.icon() != null) return new ItemStack(k.icon());
         List<ItemStack> s = stacks(k);
         if (!s.isEmpty()) return s.getFirst();
         return k.entities().isEmpty() ? new ItemStack(VivaRegistries.KNOWLEDGE_PAGE.get()) : egg(k.entities().iterator().next());
@@ -236,7 +264,7 @@ public final class TabletScreen extends Screen {
         h = Mth.clamp(height - 12, MIN_H, MAX_H);
         left = (width - w) / 2;
         top = (height - h) / 2 + 2;
-        areaY = top + 42;
+        areaY = top + 42 + (tab == Tab.KNOWLEDGE ? 20 : 0); // над знаниями — разделы
         areaH = top + h - 17 - areaY;
         listW = Mth.clamp((w - 2 * PAD) * 2 / 5, 116, 168);
         bodyX = left + PAD + listW + 4;
@@ -266,6 +294,20 @@ public final class TabletScreen extends Screen {
 
         int bottom = areaY + areaH;
         if (tab == Tab.KNOWLEDGE) {
+            int full = w - 2 * PAD, bw = (full - 4) / 3;
+            for (Knowledge.Kind each : Knowledge.Kind.values()) {
+                List<Knowledge> all = ofKind(each);
+                int i = each.ordinal();
+                Component name = Component.translatable("vivacore.tablet.kind." + each.id(), known(all), all.size());
+                addRenderableWidget(new TabletButton(left + PAD + i * (bw + 2), top + 41, i == 2 ? full - 2 * (bw + 2) : bw, 18, name, "tab", () -> kind == each, () -> {
+                    saveNote();
+                    if (selected != null && selected.kind() != each) selected = null;
+                    kind = each;
+                    listScroll = 0;
+                    bodyScroll = 0;
+                    rebuildWidgets();
+                }));
+            }
             search = field(left + PAD + 18, areaY + 5, listW - 24, "vivacore.tablet.search", 40, query);
             search.setResponder(s -> {
                 if (s.equals(query)) return;
@@ -491,7 +533,7 @@ public final class TabletScreen extends Screen {
     }
 
     private void renderStage(GuiGraphics g, TabletTheme t, int stage, int x, int y, int width, boolean hover) {
-        List<Knowledge> all = ClientKnowledge.index().ofStage(stage);
+        List<Knowledge> all = ofStage(stage);
         boolean future = stage > stage();
         t.draw(g, hover ? "tab_hover" : "tab", x, y, width, 23);
         if (future) t.draw(g, "lock", x + 7, y + 6, 8, 10);
@@ -500,6 +542,11 @@ public final class TabletScreen extends Screen {
         line(g, Stages.title(stage), x + 22, y + 3, width - 24, future ? t.dim : t.title);
         line(g, future ? Component.translatable("vivacore.tablet.future", all.size())
                 : Component.translatable("vivacore.tablet.stage_count", known(all), all.size()), x + 22, y + 12, width - 24, t.dim);
+        int ty = y + 25;
+        for (FormattedCharSequence l : trialLines(stage)) {
+            g.drawString(font, l, x + 3, ty, t.accent);
+            ty += LINE;
+        }
     }
 
     private void renderRow(GuiGraphics g, TabletTheme t, Knowledge k, int x, int y, int width, boolean hover) {
@@ -507,8 +554,14 @@ public final class TabletScreen extends Screen {
         medal(g, t, k, x, y);
         if (k == selected) t.draw(g, "medal_selected", x, y, MEDAL, MEDAL);
         int color = k == selected ? t.title : hover ? t.accent : known ? t.text : t.dim;
+        TabletNetwork.Progress p = known || k.kind() != Knowledge.Kind.FEAT ? null : progress.get(k.id());
+        if (!known && k.kind() == Knowledge.Kind.FEAT) { // подвиг в пути: название и счёт
+            line(g, k.title(), x + MEDAL + 4, y + (p == null ? 8 : 3), width - MEDAL - 4, color);
+            if (p != null) line(g, Component.translatable("vivacore.tablet.stage_count", p.found(), p.total()), x + MEDAL + 4, y + 3 + LINE, width - MEDAL - 4, t.accent);
+            return;
+        }
         if (!known) {
-            g.drawString(font, Knowledge.HIDDEN, x + MEDAL + 4, y + 8, color);
+            line(g, k.kind() == Knowledge.Kind.ENCOUNTER ? Component.translatable("vivacore.tablet.near") : Knowledge.HIDDEN, x + MEDAL + 4, y + 8, width - MEDAL - 4, color);
             return;
         }
         List<FormattedCharSequence> lines = font.split(k.title(), width - MEDAL - 4);
@@ -525,8 +578,16 @@ public final class TabletScreen extends Screen {
     private void medal(GuiGraphics g, TabletTheme t, Knowledge k, int x, int y) {
         boolean known = knows(k);
         t.draw(g, known ? "medal_known" : "medal_open", x, y, MEDAL, MEDAL);
-        if (known) g.renderFakeItem(icon(k), x + 4, y + 4);
+        if (known || k.kind() == Knowledge.Kind.FEAT) g.renderFakeItem(icon(k), x + 4, y + 4);
+        else if (k.kind() == Knowledge.Kind.ENCOUNTER) silhouette(g, icon(k), x + 4, y + 4);
         else t.draw(g, "question", x + 8, y + 7, 8, 10);
+    }
+
+    /** Предмет одним тёмным пятном. */
+    private static void silhouette(GuiGraphics g, ItemStack stack, int x, int y) {
+        g.setColor(0, 0, 0, 1); // сам дорисует то, что было раньше
+        g.renderFakeItem(stack, x, y);
+        g.setColor(1, 1, 1, 1);
     }
 
     private void renderDetails(GuiGraphics g, TabletTheme t) {
@@ -556,7 +617,8 @@ public final class TabletScreen extends Screen {
         int y = viewTop + 3 - (int) bodyScroll, start = y;
         medal(g, t, selected, x, y);
         int ty = y;
-        for (FormattedCharSequence l : font.split(known ? selected.title() : Knowledge.HIDDEN, width - MEDAL - 5)) {
+        boolean feat = selected.kind() == Knowledge.Kind.FEAT, met = selected.kind() == Knowledge.Kind.ENCOUNTER;
+        for (FormattedCharSequence l : font.split(named(selected) ? selected.title() : met ? Component.translatable("vivacore.tablet.near") : Knowledge.HIDDEN, width - MEDAL - 5)) {
             g.drawString(font, l, x + MEDAL + 5, ty + 3, t.title);
             ty += LINE;
         }
@@ -569,11 +631,13 @@ public final class TabletScreen extends Screen {
             if (!selected.text().isEmpty()) y = text(g, selected.description(), x, y, width, t.text) + 5;
             y = renderContents(g, t, x, y, width, viewTop, bottom);
         } else {
-            y = text(g, Component.translatable("vivacore.tablet.open.about"), x, y, width, t.dim) + 5;
-            if (!selected.hint().isEmpty()) y = text(g, selected.hintText(), x, y, width, t.text) + 6;
+            boolean waits = data.waiting().contains(selected.id());
+            if (waits) y = text(g, Component.translatable("vivacore.knowledge.waiting"), x, y, width, t.accent) + 5;
+            else if (!feat) y = text(g, Component.translatable(met ? "vivacore.tablet.near.about" : "vivacore.tablet.open.about"), x, y, width, t.dim) + 5;
+            if (!met && !selected.hint().isEmpty()) y = text(g, selected.hintText(), x, y, width, t.text) + 6;
             TabletNetwork.Progress p = progress.get(selected.id());
             if (p != null) {
-                g.drawString(font, Component.translatable("vivacore.knowledge.progress", p.found(), p.total()), x, y, t.accent);
+                g.drawString(font, Component.translatable(feat ? "vivacore.knowledge.feat.progress" : "vivacore.knowledge.progress", p.found(), p.total()), x, y, t.accent);
                 bar(g, t, x, y + 11, width, p.found(), p.total());
                 y += 20;
             }
@@ -892,6 +956,7 @@ public final class TabletScreen extends Screen {
 
     void devSelect(String id) {
         select(ClientKnowledge.index().get(id));
+        reveal = true;
         rebuildWidgets();
     }
 

@@ -396,4 +396,26 @@ public final class PartBGameTests {
         h.assertTrue(loaded.count("z") == 1 && loaded.took("z", who) && !loaded.took("z", java.util.UUID.randomUUID()), "общий счёт сохраняется");
         h.succeed();
     }
+
+    /** Летопись: счёт подвига заранее (только открытых стадий), очередь; пакет доходит целым. */
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void tabletShowsPartB(GameTestHelper h) {
+        Knowledge boat = feat("boat", 1, "'type':'stat','stat':'minecraft:boat_one_cm','goal':300000,'scale':100,'mode':'sum'");
+        Knowledge later = feat("later", 2, "'type':'orders','goal':5");
+        Knowledge first = k("bread", 1, BREAD);
+        with(h, 1, List.of(boat, later, first), () -> {
+            ServerPlayer p = player(h);
+            p.getStats().setValue(p, net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.BOAT_ONE_CM), 124050);
+            KnowledgeQueue q = new KnowledgeQueue();
+            q.add(first.id());
+            p.setData(VivaRegistries.KNOWLEDGE_QUEUE, q);
+            var state = Tablet.state(p, "");
+            h.assertTrue(state.progress().contains(new dev.rezus.vivacore.knowledge.net.TabletNetwork.Progress(boat.id(), 1240, 3000))
+                    && state.progress().stream().noneMatch(x -> x.id().equals(later.id())), "счёт: " + state.progress());
+            h.assertTrue(state.waiting().equals(List.of(first.id())) && state.missing().equals(List.of(first.id())), "очередь и испытание");
+            var buf = io.netty.buffer.Unpooled.buffer();
+            dev.rezus.vivacore.knowledge.net.TabletNetwork.State.CODEC.encode(buf, state);
+            h.assertTrue(dev.rezus.vivacore.knowledge.net.TabletNetwork.State.CODEC.decode(buf).equals(state) && !buf.isReadable(), "пакет");
+        });
+    }
 }

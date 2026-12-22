@@ -106,6 +106,8 @@ class World:
         return {x for x in derive.members(tag) if x in self.items}
 
     def add(self, id_, j):
+        if j.get("kind") == "feat":
+            return  # подвиг не учат: его совершают, ничего не запирает и в испытание не идёт
         items = set()
         for x in j.get("items", ()):
             items |= self.members(x[1:]) if x.startswith("#") else {x}

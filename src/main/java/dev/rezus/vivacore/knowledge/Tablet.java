@@ -46,6 +46,8 @@ public final class Tablet {
             if (KnowledgeManager.knows(p.getUUID(), k)) {
                 String note = data.notes().get(k.id());
                 if (note != null) notes.put(k.id(), note);
+            } else if (k.stage() <= stage && k.feat() != null) { // счёт подвига виден заранее (Батыр 22.12)
+                progress.add(new TabletNetwork.Progress(k.id(), k.feat().shown(Feats.value(p, k)), k.feat().shownGoal()));
             } else if (k.stage() <= stage && k.hasRule(LearnRule.Type.INGREDIENTS)) {
                 KnowledgeRecipes.Progress pr = Learning.progress(p, k);
                 if (pr.total() > 0) progress.add(new TabletNetwork.Progress(k.id(), pr.found(), pr.total()));
@@ -62,7 +64,8 @@ public final class Tablet {
         }
         return new TabletNetwork.State(page, revealed, unmask, stage, notes, progress, missing, required, journal,
                 java.util.Optional.ofNullable(dev.rezus.vivacore.village.Village.point(p.server)),
-                dev.rezus.vivacore.project.RodTrial.progress(p.server), dev.rezus.vivacore.project.RodTrial.need());
+                dev.rezus.vivacore.project.RodTrial.progress(p.server), dev.rezus.vivacore.project.RodTrial.need(),
+                p.getData(VivaRegistries.KNOWLEDGE_QUEUE).ids());
     }
 
     /** Личная заметка — только к изученному. Вернёт, что сохранено, или null, если нельзя. */

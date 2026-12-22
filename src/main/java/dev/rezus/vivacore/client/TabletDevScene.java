@@ -13,7 +13,7 @@ import net.minecraft.world.item.Items;
 
 /**
  * Только для разработки: экран планшета при разных окнах и масштабах (задача 13). Экран открывается настоящим пакетом.
- * Кадры: {@code -PvivaDevAction=tablet -PvivaDevShots=95,125,155,185,215,245,275,303,319,360,390,420,450,480,505,540,570}.
+ * Кадры: {@code -PvivaDevAction=tablet -PvivaDevShots=95,125,155,185,215,245,275,303,319,360,390,420,450,480,505,540,570,600,630,660,690,720}.
  */
 final class TabletDevScene {
     private TabletDevScene() {}
@@ -124,6 +124,22 @@ final class TabletDevScene {
             }
             case 575 -> screen(mc, s -> s.keyPressed(TabletClient.KEY.getKey().getValue(), 0, 0));
             case 577 -> check("O закрывает планшет", mc.screen == null);
+            // три раздела (часть Б): встреча-силуэт, подвиг со счётом, испытание стадии 3 со стержнями
+            case 580 -> {
+                view(mc, 960, 720, 3);
+                server(mc, server, p -> {
+                    command(p, "viva admin stage set 3");
+                    p.getStats().setValue(p, net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.BOAT_ONE_CM), 124050);
+                });
+            }
+            case 585 -> TabletClient.request("ghast");
+            case 610 -> TabletClient.request("feat_boat");
+            case 640 -> {
+                view(mc, 1280, 720, 2);
+                TabletClient.request("feat_boat");
+            }
+            case 670 -> TabletClient.request("ghast");
+            case 700 -> TabletClient.request("");
             default -> { }
         }
         if (t >= 90 && t % 30 == 5) log(mc);

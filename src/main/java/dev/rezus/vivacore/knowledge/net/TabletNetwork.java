@@ -43,11 +43,13 @@ public final class TabletNetwork {
      * @param page     id знания или страница {@link Tablet}
      * @param revealed правда о Живе открыта — технический вид
      * @param unmask   показать «маска спадает»
-     * @param missing  знания текущей стадии, которых нет ни у кого
+     * @param progress собранное для знаний по ингредиентам и счёт подвигов
+     * @param missing  умения текущей стадии, которых нет ни у кого
+     * @param waiting  заработанные знания, что ждут своей цепочки (часть Б)
      */
     public record State(String page, boolean revealed, boolean unmask, int stage, Map<String, String> notes,
                         List<Progress> progress, List<String> missing, int required, List<Page> journal,
-                        java.util.Optional<net.minecraft.core.BlockPos> village, int rods, int rodsNeed) implements CustomPacketPayload {
+                        java.util.Optional<net.minecraft.core.BlockPos> village, int rods, int rodsNeed, List<String> waiting) implements CustomPacketPayload {
         public static final Type<State> TYPE = TabletNetwork.type("tablet_state");
         private static final StreamCodec<ByteBuf, Map<String, String>> NOTES = ByteBufCodecs.map(HashMap::new, ID, ID);
         private static final StreamCodec<ByteBuf, List<Progress>> PROGRESS = Progress.CODEC.apply(ByteBufCodecs.list());
@@ -68,9 +70,10 @@ public final class TabletNetwork {
             VILLAGE.encode(buf, s.village);
             buf.writeInt(s.rods);
             buf.writeInt(s.rodsNeed);
+            IDS.encode(buf, s.waiting);
         }, buf -> new State(ID.decode(buf), buf.readBoolean(), buf.readBoolean(), buf.readByte(),
                 NOTES.decode(buf), PROGRESS.decode(buf), IDS.decode(buf), buf.readShort(), PAGES.decode(buf), VILLAGE.decode(buf),
-                buf.readInt(), buf.readInt()));
+                buf.readInt(), buf.readInt(), IDS.decode(buf)));
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -102,7 +105,7 @@ public final class TabletNetwork {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("1");
+        var registrar = event.registrar("2");
         registrar.playToClient(State.TYPE, State.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> TabletClient.show(payload)));
         registrar.playToServer(Open.TYPE, Open.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer p) Tablet.open(p, payload.page());
