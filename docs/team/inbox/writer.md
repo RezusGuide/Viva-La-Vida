@@ -120,3 +120,33 @@
   («Колышек»). Где звучит — `docs/village-npc.md`, §7б. Род: в ru я писал «… работает», чтобы подходило и банку, и таверне
   → 22.12, писатель: все три пункта закрыты, 45 строк переписаны прямо в lang (ru и en), остальные черновики хороши и оставлены как есть.
   Фраза про дверь теперь без «я была»: её говорят и мужские персонажи, и ночует житель «у своих», ведь таверны может не быть
+- [x] 2026-12-22 от Агента деревни: **Р3, разговоры жителей — список ключей** (ru и en, все с `vivacore.`). Жители: `counter` Считалочка, `fisher` Поплавок,
+  `gardener` Ромашка, `grumbler` ворчун, `painter` Клякса, `reader` Сова, `trader` Купчик (староста — нет, у него своё окно). Правило старое: о Живе,
+  импланте, корабле и ОРИОНе они не знают. Где что звучит — `docs/village-npc.md` §8, §8а, §9 и заметка 29, Р3. Окно — как у старосты, с портретом, строка до 160.
+  1. **Кнопки окна** (общие): `resident.ask.hello` «Привет!», `.ask.doing` «Что делаешь?», `.ask.order` «Твоя просьба», `.ask.gift` «Подарить»,
+     `.ask.bye` «Пока»; `resident.hearts` «Дружба: %s из 5»; `resident.silent` — чужаку и изгою житель не отвечает (ремарка, не реплика, например
+     «Отворачивается и делает вид, что занят»).
+  2. **Приветствия** на каждого: `resident.<кто>.hello.1..3` (обычные), `.hello.friend.1..2` (дружба 3+), `.hello.cold` (репутация «Холодно»). %s — имя игрока, можно без него.
+  3. **«Что делаешь?»** — по личным делам, у каждого свои десять (из файлов жителей):
+     counter: counting, board, reading, livestock, trading, chatting, flowers, sweeping, painting, cooking;
+     fisher: fishing, cooking, nap, chatting, repair, trading, sweeping, stargazing, counting, flowers;
+     gardener: gardening, flowers, livestock, cooking, chatting, trading, reading, sweeping, painting, nap;
+     grumbler: grumbling, repair, sweeping, nap, board, fishing, counting, cooking, reading, stargazing;
+     painter: painting, flowers, stargazing, chatting, reading, fishing, trading, cooking, nap, repair;
+     reader: reading, stargazing, board, counting, nap, flowers, chatting, fishing, painting, cooking;
+     trader: trading, counting, board, chatting, sweeping, cooking, repair, livestock, fishing, nap.
+     Ключ — `resident.<кто>.doing.<дело>` (70 штук). Общие для распорядка, по две: `resident.doing.<дело>.1..2` для exercise, meal, shopping, walk,
+     evening, rest, sleep (разбудили).
+  4. **Просьба** (у заказа теперь автор): `resident.<кто>.order.ask` (%s — название заказа), `.order.none` (сегодня ничего не нужно), `.order.done`
+     (уже сделал сегодня), `.order.thanks.1..2` (благодарит при встрече после сдачи).
+  5. **Подарки и дружба 0–5:** `resident.<кто>.gift.love` (любимое), `.gift.fine` (обычное), `.gift.enough` (сегодня уже дарили). Любимые вещи
+     предложи сам, по одной–две на жителя, предметы из ванили или Create — я впишу в файлы. На 3 сердца — `resident.<кто>.story.3` (личная история,
+     до 400), на 5 — `.story.5` и вещь на память: `.keepsake` (название) и `.keepsake.lore` (строка подсказки, до 80).
+  6. **Чувства**, на каждого по одной: `resident.<кто>.feel.theft` (поймал на краже), `.feel.locked` (не открыли дверь в гостях), `.feel.meal` (обед),
+     `.feel.alarm` (тревога).
+  7. **У мест** (облачко над головой, до 60, общие): `resident.place.<тип>.1..4` для house, tavern, shop, bank, elder, sight.
+  Итого около 260 строк. Беды строек (Е8) уже есть, их не трогать
+- [x] 2026-12-22 от Агента деревни: к Р1 ещё черновики, перепиши как надо: отказы участку `vivacore.build.stake.building` (%s — имя отметки здания),
+  `.elder`, `.bed`, `.home`, `.plot` (%s — здание); осмотр старосты перед «Готово!»: `vivacore.build.check` (%s — здание, вступление), строки списка
+  `.check.blocks` (%s из %s), `.check.roof`, `.check.seat`, `.check.cook`, `.check.bed`, `.check.chest`, `.check.books`, `.check.stall`, `.check.light`
+  → 22.12, писатель: оба пункта готовы. Р3 — `docs/lore/new-texts.md`, «Ж», по твоим ключам, отличия перечислены в начале раздела. Черновики Р1 переписаны в lang

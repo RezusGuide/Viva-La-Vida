@@ -39,6 +39,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
@@ -61,6 +62,9 @@ public final class Builds {
     /** Колышек: два щелчка по земле — два угла участка. Даёт староста. */
     public static final DeferredItem<Item> STAKE = ITEMS.registerSimpleItem("stake", new Item.Properties().stacksTo(16));
 
+    /** Отказ в участке: причина (для тестов) и что сказать игроку. */
+    public record Refusal(String reason, Component text) {}
+
     /** Только для тестов: игровой день вместо часов мира. */
     @Nullable
     static Long testDay;
@@ -71,6 +75,9 @@ public final class Builds {
     public static void register(IEventBus mod, IEventBus bus) {
         ITEMS.register(mod);
         bus.addListener(Builds::onUse);
+        bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
+            if (e.getServer().getTickCount() % 10 == 0) for (ServerPlayer p : e.getServer().getPlayerList().getPlayers()) frame(p);
+        });
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> CORNER.remove(e.getEntity().getUUID()));
         Orders.urgent = Builds::urgent;
         Orders.finished = Builds::finished;
@@ -256,7 +263,15 @@ public final class Builds {
     static Component ready(ServerPlayer p) {
         Plot plot = active(p.server);
         if (plot == null) return Component.translatable("vivacore.build.none");
-        if (plot.state == Plot.State.BUILDING) open(p.server, plot);
+        if (plot.state == Plot.State.BUILDING) {
+            List<Component> missing = missing(p.serverLevel(), plot);
+            if (!missing.isEmpty()) {
+                Component line = Component.translatable("vivacore.build.check", title(plot));
+                for (Component m : missing) line = line.copy().append("\n• ").append(m);
+                return line;
+            }
+            open(p.server, plot);
+        }
         Requests.work(p.server, p, plot.key(), title(plot), GlobalPos.of(Level.OVERWORLD, plot.box.getCenter()));
         return Component.translatable("vivacore.build.ready", title(plot));
     }
@@ -285,11 +300,10 @@ public final class Builds {
             p.playNotifySound(SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 0.8f, 1.2f);
             return;
         }
-        String why = start(p.serverLevel(), p, b, first, at);
+        Refusal why = start(p.serverLevel(), p, b, first, at);
         if (why != null) {
             CORNER.put(p.getUUID(), first);
-            p.displayClientMessage(Component.translatable("vivacore.build.stake." + why, ResidentConfig.get(ResidentConfig.BUILD_SIZE),
-                    ResidentConfig.get(ResidentConfig.BUILD_NEAR)), true);
+            p.displayClientMessage(why.text(), true);
             return;
         }
         stack.shrink(Math.min(2, stack.getCount()));
@@ -297,18 +311,27 @@ public final class Builds {
 
     // ---------------------------------------------------------------- ход стройки
 
-    /** Начать стройку на участке между двумя колышками. null — начата, иначе причина отказа (ключ {@code vivacore.build.stake.*}). */
+    private static Refusal no(String reason, Object... args) {
+        return new Refusal(reason, Component.translatable("vivacore.build.stake." + reason, args));
+    }
+
+    /** Участок между колышками: от нижнего на 3 вниз, от верхнего на {@code buildPlotHeight} вверх. */
+    static BoundingBox box(BlockPos a, BlockPos c) {
+        return new BoundingBox(Math.min(a.getX(), c.getX()), Math.min(a.getY(), c.getY()) - 3, Math.min(a.getZ(), c.getZ()),
+                Math.max(a.getX(), c.getX()), Math.max(a.getY(), c.getY()) + ResidentConfig.get(ResidentConfig.BUILD_HEIGHT), Math.max(a.getZ(), c.getZ()));
+    }
+
+    /** Начать стройку на участке между двумя колышками. null — начата, иначе отказ. */
     @Nullable
-    static String start(ServerLevel level, @Nullable ServerPlayer by, Building b, BlockPos a, BlockPos c) {
+    static Refusal start(ServerLevel level, @Nullable ServerPlayer by, Building b, BlockPos a, BlockPos c) {
         MinecraftServer server = level.getServer();
-        if (active(server) != null) return "busy";
+        if (active(server) != null) return no("busy");
         int size = ResidentConfig.get(ResidentConfig.BUILD_SIZE), near = ResidentConfig.get(ResidentConfig.BUILD_NEAR);
         int dx = Math.abs(a.getX() - c.getX()) + 1, dz = Math.abs(a.getZ() - c.getZ()) + 1;
-        if (dx > size || dz > size) return "big";
-        if (dx < 3 || dz < 3) return "small";
-        if (!Village.near(server, GlobalPos.of(Level.OVERWORLD, a), near) || !Village.near(server, GlobalPos.of(Level.OVERWORLD, c), near)) return "far";
-        BoundingBox box = new BoundingBox(Math.min(a.getX(), c.getX()), Math.min(a.getY(), c.getY()) - 3, Math.min(a.getZ(), c.getZ()),
-                Math.max(a.getX(), c.getX()), Math.max(a.getY(), c.getY()) + ResidentConfig.get(ResidentConfig.BUILD_HEIGHT), Math.max(a.getZ(), c.getZ()));
+        if (dx > size || dz > size) return no("big", size);
+        if (dx < 3 || dz < 3) return no("small");
+        if (!Village.near(server, GlobalPos.of(Level.OVERWORLD, a), near) || !Village.near(server, GlobalPos.of(Level.OVERWORLD, c), near)) return no("far");
+        BoundingBox box = box(a, c);
         // на месте старого здания этого типа или рядом с ним; старого нет — где угодно в деревне
         ReputationData d = ReputationData.get(server);
         String mark = null;
@@ -318,7 +341,21 @@ public final class Builds {
             any = true;
             for (BoundingBox old : d.buildings.get(e.getKey())) if (old.inflatedBy(near).intersects(box)) mark = e.getKey();
         }
-        if (any && mark == null) return "old";
+        if (any && mark == null) return no("old", near);
+        // чужое не накрывать: другие здания деревни, место старосты, кровати жителей, дома игроков, другие участки
+        for (var e : d.buildings.entrySet()) {
+            if (e.getKey().equals(mark)) continue;
+            for (BoundingBox other : e.getValue()) if (other.intersects(box)) return no("building", e.getKey());
+        }
+        BlockPos elder = Elder.home(server);
+        if (elder != null && box.isInside(elder) && !(mark != null && Marks.inside(d.buildings.get(mark), elder))) return no("elder");
+        String taken = dev.rezus.vivacore.village.npc.Population.occupied(level, box);
+        if (taken != null) return no(taken);
+        for (Plot p : VillageData.get(server).plots) {
+            if (p.state != Plot.State.RETURNED && p.box.intersects(box) && !(p.state == Plot.State.ACCEPTED && p.mark != null && p.mark.equals(mark))) {
+                return no("plot", title(p));
+            }
+        }
         VillageData v = VillageData.get(server);
         Plot plot = new Plot(v.nextPlot++, b.id(), box);
         plot.start = day(server);
@@ -328,6 +365,13 @@ public final class Builds {
         before.fillFromWorld(level, new BlockPos(box.minX(), box.minY(), box.minZ()), box.getLength().offset(1, 1, 1), false, Blocks.AIR);
         BuildData bd = BuildData.get(server);
         bd.blocks.put(plot.id, before.save(new CompoundTag()));
+        long[] air = new long[(volume(box) + 63) / 64];
+        int i = 0;
+        for (BlockPos at : cells(box)) {
+            if (level.getBlockState(at).isAir()) air[i >> 6] |= 1L << (i & 63);
+            i++;
+        }
+        bd.air.put(plot.id, air);
         bd.setDirty();
         v.plots.add(plot);
         v.setDirty();
@@ -371,6 +415,7 @@ public final class Builds {
         BuildData bd = BuildData.get(server);
         bd.blocks.remove(plot.id);
         bd.boxes.remove(plot.id);
+        bd.air.remove(plot.id);
         bd.setDirty();
         VillageData.get(server).setDirty();
         Component line = Component.translatable("vivacore.elder.name").append(": ").append(Component.translatable("vivacore.build." + plot.building + ".open"));
@@ -387,17 +432,26 @@ public final class Builds {
         ServerLevel level = server.overworld();
         BuildData bd = BuildData.get(server);
         CompoundTag saved = bd.blocks.remove(plot.id);
+        bd.air.remove(plot.id);
         if (saved != null) {
             BoundingBox box = plot.box;
-            for (BlockPos at : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            // в сундуках — то, что в них лежит сейчас, а не до стройки: взятое не вернётся вдвойне, положенное не пропадёт
+            Map<BlockPos, List<ItemStack>> now = new HashMap<>();
+            for (BlockPos at : cells(box)) {
                 if (level.getBlockState(at).isAir()) continue;
-                if (level.getBlockEntity(at) instanceof Container c) c.clearContent(); // своё заберут из шаблона, не из воздуха
+                if (level.getBlockEntity(at) instanceof Container c) {
+                    List<ItemStack> items = new ArrayList<>();
+                    for (int i = 0; i < c.getContainerSize(); i++) if (!c.getItem(i).isEmpty()) items.add(c.getItem(i).copy());
+                    if (!items.isEmpty()) now.put(at.immutable(), items);
+                    c.clearContent();
+                }
                 level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
             StructureTemplate before = new StructureTemplate();
             before.load(level.holderLookup(Registries.BLOCK), saved);
             BlockPos min = new BlockPos(box.minX(), box.minY(), box.minZ());
             before.placeInWorld(level, min, min, new StructurePlaceSettings(), level.random, Block.UPDATE_CLIENTS);
+            refill(level, box, now);
         }
         ReputationData d = ReputationData.get(server);
         List<BoundingBox> boxes = bd.boxes.remove(plot.id);
@@ -415,6 +469,135 @@ public final class Builds {
         dev.rezus.vivacore.village.npc.Population.rebuilt(level);
         tell(server, Component.translatable("vivacore.build.returned", title(plot)));
         return true;
+    }
+
+    /** Вернуть вещи в сундуки старого здания: на своё место, что не влезло — в другие, что не влезло никуда — к старосте (или на середину участка). */
+    private static void refill(ServerLevel level, BoundingBox box, Map<BlockPos, List<ItemStack>> now) {
+        List<Container> restored = new ArrayList<>();
+        List<ItemStack> loose = new ArrayList<>();
+        for (BlockPos at : cells(box)) {
+            if (!(level.getBlockEntity(at) instanceof Container c)) continue;
+            c.clearContent();
+            restored.add(c);
+            List<ItemStack> mine = now.remove(at.immutable());
+            if (mine != null) for (ItemStack s : mine) {
+                ItemStack left = net.minecraft.world.level.block.entity.HopperBlockEntity.addItem(null, c, s, null);
+                if (!left.isEmpty()) loose.add(left);
+            }
+        }
+        now.values().forEach(loose::addAll);
+        BlockPos elder = Elder.home(level.getServer());
+        BlockPos drop = elder != null ? elder : box.getCenter();
+        for (ItemStack s : loose) {
+            for (Container c : restored) if (!s.isEmpty()) s = net.minecraft.world.level.block.entity.HopperBlockEntity.addItem(null, c, s, null);
+            if (!s.isEmpty()) net.minecraft.world.Containers.dropItemStack(level, drop.getX() + 0.5, drop.getY() + 0.5, drop.getZ() + 0.5, s);
+        }
+    }
+
+    // ---------------------------------------------------------------- клетки участка и осмотр
+
+    static int volume(BoundingBox box) {
+        return box.getXSpan() * box.getYSpan() * box.getZSpan();
+    }
+
+    /** Все клетки участка, x быстрее всех, потом y, потом z (как {@code BlockPos.betweenClosed}); позиция изменяемая. */
+    static Iterable<BlockPos> cells(BoundingBox box) {
+        return BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ());
+    }
+
+    private static int index(BoundingBox box, int x, int y, int z) {
+        return (x - box.minX()) + (y - box.minY()) * box.getXSpan() + (z - box.minZ()) * box.getXSpan() * box.getYSpan();
+    }
+
+    private static boolean wasAir(@Nullable long[] air, int i) {
+        return air != null && (air[i >> 6] >>> (i & 63) & 1L) != 0;
+    }
+
+    /** Чего не хватает зданию, по словам старосты: новых блоков, крыши, нужного для дела. Пусто — можно открывать. */
+    static List<Component> missing(ServerLevel level, Plot plot) {
+        List<Component> out = new ArrayList<>();
+        BoundingBox box = plot.box;
+        long[] air = BuildData.get(level.getServer()).air.get(plot.id);
+        java.util.Set<String> have = new java.util.HashSet<>();
+        int built = 0, i = 0;
+        for (BlockPos at : cells(box)) {
+            BlockState s = level.getBlockState(at);
+            if (!s.isAir()) {
+                if (wasAir(air, i) && !s.liquid()) built++;
+                needs(level, at, s, have);
+            }
+            i++;
+        }
+        int covered = 0; // крыша: сверху новый твёрдый блок, под ним два блока воздуха
+        for (int x = box.minX(); x <= box.maxX(); x++) {
+            for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                for (int y = box.maxY(); y >= box.minY() + 2; y--) {
+                    BlockPos at = new BlockPos(x, y, z);
+                    BlockState s = level.getBlockState(at);
+                    if (s.isAir()) continue;
+                    if (wasAir(air, index(box, x, y, z)) && !s.getCollisionShape(level, at).isEmpty() && level.getBlockState(at.below()).isAir()
+                            && level.getBlockState(at.below(2)).isAir()) covered++;
+                    break;
+                }
+            }
+        }
+        int want = ResidentConfig.get(ResidentConfig.BUILD_BLOCKS), roof = ResidentConfig.get(ResidentConfig.BUILD_ROOF);
+        if (air != null && built < want) out.add(Component.translatable("vivacore.build.check.blocks", built, want));
+        if (air != null && covered < roof) out.add(Component.translatable("vivacore.build.check.roof"));
+        Building b = building(plot.building);
+        if (b != null) for (String n : b.needs()) if (!have.contains(n)) out.add(Component.translatable("vivacore.build.check." + n));
+        return out;
+    }
+
+    /** Что этот блок даёт зданию: где сесть, на чём готовить, кровать, сундук, книги, прилавок, свет. Моды — по словам в id. */
+    private static void needs(ServerLevel level, BlockPos at, BlockState s, java.util.Set<String> have) {
+        Block b = s.getBlock();
+        String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b).getPath();
+        if (b instanceof net.minecraft.world.level.block.StairBlock || id.endsWith("_seat") || id.contains("chair") || id.contains("stool") || id.contains("bench")
+                || id.contains("sofa")) have.add("seat");
+        if (s.is(net.minecraft.tags.BlockTags.CAMPFIRES) || b instanceof net.minecraft.world.level.block.AbstractFurnaceBlock || id.contains("stove")
+                || id.contains("cooking_pot") || id.contains("oven")) have.add("cook");
+        if (b instanceof net.minecraft.world.level.block.BedBlock) have.add("bed");
+        if (b instanceof net.minecraft.world.level.block.ChestBlock || b instanceof net.minecraft.world.level.block.BarrelBlock) have.add("chest");
+        if (id.contains("bookshelf") || id.contains("bookcase")) have.add("books");
+        if (id.contains("stall") || id.contains("counter")) have.add("stall");
+        if (s.getLightEmission(level, at) > 0) have.add("light");
+    }
+
+    // ---------------------------------------------------------------- рамка
+
+    /** Колышек в руке: рамка участка частицами — от первого колышка до того, куда смотришь, или идущей стройки. Только этому игроку. */
+    private static void frame(ServerPlayer p) {
+        if (!p.getMainHandItem().is(STAKE.get()) && !p.getOffhandItem().is(STAKE.get()) || p.level().dimension() != Level.OVERWORLD) return;
+        BlockPos first = CORNER.get(p.getUUID());
+        BoundingBox show;
+        int y;
+        net.minecraft.core.particles.DustParticleOptions color;
+        if (first != null) {
+            net.minecraft.world.phys.HitResult hit = p.pick(10, 1, false);
+            BlockPos to = hit instanceof net.minecraft.world.phys.BlockHitResult bh && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK ? bh.getBlockPos() : first;
+            show = box(first, to);
+            y = first.getY() + 1;
+            int size = ResidentConfig.get(ResidentConfig.BUILD_SIZE);
+            boolean fits = show.getXSpan() <= size && show.getZSpan() <= size;
+            color = new net.minecraft.core.particles.DustParticleOptions(fits ? new org.joml.Vector3f(1f, 0.85f, 0.2f) : new org.joml.Vector3f(1f, 0.25f, 0.2f), 1.2f);
+        } else {
+            Plot a = active(p.server);
+            if (a == null) return;
+            show = a.box;
+            y = a.box.minY() + 4;
+            color = new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.3f, 0.9f, 0.35f), 1.2f);
+        }
+        ServerLevel level = p.serverLevel();
+        int step = show.getXSpan() + show.getZSpan() > 120 ? 2 : 1;
+        for (int x = show.minX(); x <= show.maxX() + 1; x += step) {
+            level.sendParticles(p, color, true, x, y + 0.1, show.minZ(), 1, 0, 0, 0, 0);
+            level.sendParticles(p, color, true, x, y + 0.1, show.maxZ() + 1, 1, 0, 0, 0, 0);
+        }
+        for (int z = show.minZ(); z <= show.maxZ() + 1; z += step) {
+            level.sendParticles(p, color, true, show.minX(), y + 0.1, z, 1, 0, 0, 0, 0);
+            level.sendParticles(p, color, true, show.maxX() + 1, y + 0.1, z, 1, 0, 0, 0, 0);
+        }
     }
 
     private static void tell(MinecraftServer server, Component line) {
@@ -446,11 +629,10 @@ public final class Builds {
                                 ctx.getSource().sendFailure(Component.translatable("vivacore.build.command.unknown", Arrays.toString(buildings().stream().map(Building::id).toArray())));
                                 return 0;
                             }
-                            String why = start(ctx.getSource().getLevel(), ctx.getSource().getPlayer(), b, BlockPosArgument.getBlockPos(ctx, "from"),
+                            Refusal why = start(ctx.getSource().getLevel(), ctx.getSource().getPlayer(), b, BlockPosArgument.getBlockPos(ctx, "from"),
                                     BlockPosArgument.getBlockPos(ctx, "to"));
                             if (why != null) {
-                                ctx.getSource().sendFailure(Component.translatable("vivacore.build.stake." + why, ResidentConfig.get(ResidentConfig.BUILD_SIZE),
-                                        ResidentConfig.get(ResidentConfig.BUILD_NEAR)));
+                                ctx.getSource().sendFailure(why.text());
                                 return 0;
                             }
                             return 1;

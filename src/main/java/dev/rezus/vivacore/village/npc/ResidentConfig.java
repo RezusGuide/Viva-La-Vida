@@ -54,13 +54,16 @@ public final class ResidentConfig {
     // Р1, стройки деревни. Здание — строка «id|тип|стадия|заказ;заказ;заказ|кто говорит о беде»; заказ — «предмет или #тег*сколько*шпор»,
     // по одному на каждый день беды (запасы есть, кончаются, кончились). Тип — tavern, shop, bank, house, sight, other
     public static final ModConfigSpec.ConfigValue<List<? extends String>> BUILDINGS = B.comment(
-            "Стройки деревни (Р1): «id|тип|стадия|заказ;заказ;заказ|жители с фразой о беде». Заказ — «предмет или #тег*сколько*шпор». Порядок — порядок просьб старосты")
-            .defineList("buildings", List.of("tavern|tavern|2|minecraft:bread*8*6;minecraft:cooked_cod*8*8;minecraft:baked_potato*12*10|fisher,grumbler,counter,gardener"),
+            "Стройки деревни (Р1): «id|тип|стадия|заказ;заказ;заказ|жители с фразой о беде|без чего не открыть». Заказ — «предмет или #тег*сколько*шпор»; "
+                    + "без чего не открыть — seat, cook, bed, chest, books, stall, light через запятую. Порядок — порядок просьб старосты")
+            .defineList("buildings", List.of("tavern|tavern|2|minecraft:bread*8*6;minecraft:cooked_cod*8*8;minecraft:baked_potato*12*10|fisher,grumbler,counter,gardener|seat,cook"),
                     () -> "", o -> o instanceof String s && dev.rezus.vivacore.village.Building.parse(s) != null);
     public static final ModConfigSpec.IntValue BUILD_STORES = B.comment("Сколько игровых дней стройки хватает запасов: потом на доске срочные заказы").defineInRange("buildStoresDays", 1, 0, 30);
     public static final ModConfigSpec.IntValue BUILD_ORDERS = B.comment("Сколько срочных заказов всего сдают за одну стройку (все игроки вместе): потом они пропадают").defineInRange("buildOrders", 12, 0, 500);
     public static final ModConfigSpec.IntValue BUILD_SIZE = B.comment("Самый большой участок стройки по стороне, блоков").defineInRange("buildPlotSize", 48, 5, 160);
     public static final ModConfigSpec.IntValue BUILD_NEAR = B.comment("Участок — на месте старого здания или не дальше стольких блоков от него").defineInRange("buildPlotNear", 16, 0, 128);
+    public static final ModConfigSpec.IntValue BUILD_BLOCKS = B.comment("Староста откроет здание, когда на участке столько новых блоков").defineInRange("buildBlocks", 80, 0, 100000);
+    public static final ModConfigSpec.IntValue BUILD_ROOF = B.comment("И столько столбцов под крышей (над полом не меньше двух блоков воздуха)").defineInRange("buildRoof", 12, 0, 10000);
     public static final ModConfigSpec.IntValue BUILD_HEIGHT = B.comment("Участок захватывает столько блоков вверх от верхнего колышка").defineInRange("buildPlotHeight", 24, 4, 128);
     static final ModConfigSpec SPEC = B.build();
 
