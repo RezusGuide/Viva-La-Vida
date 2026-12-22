@@ -254,6 +254,12 @@ final class Spots {
     /** Свободное место рядом с блоком: две клетки воздуха над твёрдым полом. */
     @Nullable
     static BlockPos stand(ServerLevel level, BlockPos at, RandomSource random) {
+        return stand(level, at, random, null);
+    }
+
+    /** То же; клетки дома allowed (жилец у своей кровати, Р7) годятся, остальные дома игроков — нет. */
+    @Nullable
+    static BlockPos stand(ServerLevel level, BlockPos at, RandomSource random, @Nullable it.unimi.dsi.fastutil.longs.LongOpenHashSet allowed) {
         List<BlockPos> can = new ArrayList<>();
         // сперва на том же полу, что и вещь, потом ниже; выше (на мебели, на соседнем ящике) — только если иначе никак
         for (int d = 1; d <= 2 && can.isEmpty(); d++) for (int dy : new int[]{0, -1, 1}) {
@@ -261,7 +267,7 @@ final class Spots {
             for (int dx = -d; dx <= d; dx++) for (int dz = -d; dz <= d; dz++) {
                 if (Math.max(Math.abs(dx), Math.abs(dz)) != d) continue;
                 BlockPos p = at.offset(dx, dy, dz);
-                if (level.isLoaded(p) && floor(level, p) && !PlayerHomes.inside(level, p)) can.add(p);
+                if (level.isLoaded(p) && floor(level, p) && (allowed != null && allowed.contains(p.asLong()) || !PlayerHomes.inside(level, p))) can.add(p);
             }
         }
         return can.isEmpty() ? null : can.get(random.nextInt(can.size()));

@@ -61,7 +61,29 @@ public final class Resident extends Cat {
             public net.minecraft.world.level.pathfinder.Path createPath(net.minecraft.core.BlockPos pos, int accuracy) {
                 return createPath(java.util.Set.of(pos), accuracy);
             }
+
+            @Override
+            public boolean moveTo(@javax.annotation.Nullable net.minecraft.world.level.pathfinder.Path path, double speed) {
+                if (path != steps) steps = null; // свой путь сменили обычным
+                return super.moveTo(path, speed);
+            }
+
+            // путь по клеткам маршрута (Р7) не пересчитывать: обычный пересчёт ведёт к прежней цели и срезает углы у механизмов
+            @Override
+            public void recomputePath() {
+                if (steps == null || getPath() != steps) super.recomputePath();
+            }
         };
+    }
+
+    /** Путь, проложенный по клеткам маршрута; null — обычный. */
+    @javax.annotation.Nullable
+    private net.minecraft.world.level.pathfinder.Path steps;
+
+    /** Идти шаг в шаг по этим клеткам (Р7). */
+    void walkSteps(net.minecraft.world.level.pathfinder.Path path, double speed) {
+        steps = path;
+        getNavigation().moveTo(path, speed);
     }
 
     Life life() {

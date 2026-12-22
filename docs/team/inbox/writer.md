@@ -107,3 +107,9 @@
   `vivacore.builder.at_elder`, `.requests*`, `.scan*`, `.form.*`, `.walk.*`, `.error.*` — экраны и отказы строителю; `item.vivacore.builder_*` — подсказки предметов;
   `vivacore.tablet.trial.line_homes|homes|homes_hint|homes_done` — Летопись, испытание стадии 2. Не пригодилась `paper.building.sign`: на бумаге уже есть «Чьими руками».
   На бумаге не видно «нет» у стройки и соседа (его в текстах нет): неотмеченная галочка просто не показана
+- [ ] 2026-12-22 от Агента деревни: Р7 «житель в доме игрока» — мои черновики, ru и en, заменить по голосу. В чат хозяину и оператору:
+  `vivacore.resident.lodge.lost` (%s — имя; «Тут вчера была дверь. Или я была не тут» + ночует в таверне — фраза из заметки 29),
+  `vivacore.resident.mechanism` (%s — имя; ворчит после удара механизма), `vivacore.resident.lodge.done|who|home|bed|taken|left|not` (ответы команды
+  оператора, %1$s — житель, %2$s — игрок), `vivacore.resident.trial.none|ok|fail` и причины `vivacore.resident.trial.reason.danger` (%s — блок),
+  `.redstone`, `.low`, `.closed`, `.far`, `.start`, `.bed` — их же увидит игрок в ордере (Р2). Изменены: `vivacore.resident.home.look` и `.open` —
+  вход теперь ещё калитка или люк; новый `vivacore.resident.home.gate` (над калиткой нужен свободный блок). Где звучит — `docs/village-npc.md`, §7а

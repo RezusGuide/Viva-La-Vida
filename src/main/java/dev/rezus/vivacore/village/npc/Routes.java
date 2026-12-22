@@ -10,11 +10,17 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.PriorityQueue;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,16 +29,19 @@ import net.minecraft.world.level.block.state.BlockState;
  * Маршруты по деревне: шаг по отмеченной дорожке стоит 1, по земле — {@code groundCost}, поэтому житель идёт по дороге, пока крюк
  * того стоит; спешит — всё по 1, и выходит кратчайший путь. Клетка — место, где можно стоять. Ищем понемногу каждый тик, по одному
  * маршруту; что узнали о клетках, помним до следующего осмотра деревни.
+ * <p>Р7: дом игрока проходим только тем, кому разрешено ({@link Search#allowed}: жильцу — его дом, гостю — дом хозяина). Проходы: двери,
+ * калитки, люк вместо двери, железная дверь с кнопкой рядом, приставная лестница и люк над ней. Клетки у опасного ({@link Danger}) не годятся.
  */
 final class Routes {
-    /** Клетка: осмотрена, есть пол, это дорожка, тело проходит, это дверь. */
-    private static final byte KNOWN = 1, FLOOR = 2, ROAD = 4, OPEN = 8, DOOR = 16;
+    /** Клетка: осмотрена, есть пол, это дорожка, тело проходит, это проход (дверь, калитка, люк), в доме игрока, лестница, рядом опасно. */
+    private static final int KNOWN = 1, FLOOR = 2, ROAD = 4, OPEN = 8, DOOR = 16, HOME = 32, CLIMB = 64, DANGER = 128;
     private static final int LEG = 10, KEEP = 200_000;
     /** Шаг вверх или вниз: яма в дорожке дороже, чем обойти её сбоку. */
     private static final float STEP = 1;
     private static final float DIAGONAL = Mth.SQRT_OF_TWO;
 
     private final Long2ByteOpenHashMap cells = new Long2ByteOpenHashMap();
+    final Danger danger = new Danger();
     private final ArrayDeque<Search> queue = new ArrayDeque<>();
     private int roads = -1;
     private long forgetAt;
@@ -41,6 +50,12 @@ final class Routes {
     static final class Search {
         final BlockPos from, to;
         final boolean hurry;
+        /** Клетки домов игроков, по которым можно идти; null — ни по каким. */
+        @Nullable
+        final LongOpenHashSet allowed;
+        /** Ближе всего к цели, докуда дошёл поиск: для «пробной прогулки». */
+        long best;
+        float bestLeft = Float.MAX_VALUE;
         private final Long2FloatOpenHashMap cost = new Long2FloatOpenHashMap();
         private final Long2LongOpenHashMap back = new Long2LongOpenHashMap();
         private final LongOpenHashSet closed = new LongOpenHashSet();
@@ -51,17 +66,22 @@ final class Routes {
         @Nullable
         List<BlockPos> route;
 
-        Search(BlockPos from, BlockPos to, boolean hurry) {
+        Search(BlockPos from, BlockPos to, boolean hurry, @Nullable LongOpenHashSet allowed) {
             this.from = from.immutable();
             this.to = to.immutable();
             this.hurry = hurry;
+            this.allowed = allowed;
         }
     }
 
     private record Step(long at, float sum) {}
 
     Search ask(BlockPos from, BlockPos to, boolean hurry) {
-        Search s = new Search(from, to, hurry);
+        return ask(from, to, hurry, null);
+    }
+
+    Search ask(BlockPos from, BlockPos to, boolean hurry, @Nullable LongOpenHashSet allowed) {
+        Search s = new Search(from, to, hurry, allowed);
         if (hurry) queue.addFirst(s);
         else queue.addLast(s);
         return s;
@@ -81,15 +101,74 @@ final class Routes {
     /** Найти сразу — для тестов. */
     @Nullable
     List<BlockPos> now(ServerLevel level, BlockPos from, BlockPos to, boolean hurry) {
+        return now(level, from, to, hurry, null);
+    }
+
+    @Nullable
+    List<BlockPos> now(ServerLevel level, BlockPos from, BlockPos to, boolean hurry, @Nullable LongOpenHashSet allowed) {
+        return search(level, from, to, hurry, allowed).route;
+    }
+
+    private Search search(ServerLevel level, BlockPos from, BlockPos to, boolean hurry, @Nullable LongOpenHashSet allowed) {
         refresh(level);
-        Search s = new Search(from, to, hurry);
+        Search s = new Search(from, to, hurry, allowed);
         while (!s.done) run(level, s, 1000);
-        return s.route;
+        return s;
     }
 
     /** Дорогу перегородили или сломали: всё, что помним о клетках, могло устареть. */
     void forget() {
         cells.clear();
+        danger.forget();
+    }
+
+    // ---------------------------------------------------------------- пробная прогулка
+
+    /** Итог пробной прогулки: путь или причина и место помехи. */
+    record Trial(@Nullable List<BlockPos> route, String reason, @Nullable BlockPos where) {
+        boolean ok() {
+            return route != null;
+        }
+    }
+
+    /**
+     * «Пробная прогулка» (Р7): пройти сейчас от from до to, по домам из allowed. Не вышло — почему и где: у ближайшей к цели клетки, до которой
+     * дошёл поиск, смотрим соседей в сторону цели. Причины: danger (рядом опасное), redstone (железная дверь без кнопки), low (низко), closed (стена
+     * или закрыто), far (поиск кончился раньше).
+     */
+    Trial trial(ServerLevel level, BlockPos from, BlockPos to, @Nullable LongOpenHashSet allowed) {
+        forget();
+        Search s = search(level, from, to, true, allowed);
+        if (s.route != null) return new Trial(s.route, "ok", null);
+        if (!s.started || s.bestLeft == Float.MAX_VALUE) return new Trial(null, "start", from);
+        if (s.closed.size() >= ResidentConfig.get(ResidentConfig.ROUTE_CELLS)) return new Trial(null, "far", BlockPos.of(s.best));
+        BlockPos at = BlockPos.of(s.best);
+        int margin = ResidentConfig.get(ResidentConfig.DANGER_MARGIN);
+        BlockPos danger = null, iron = null, low = null;
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-2, -1, -2), at.offset(2, 2, 2))) {
+            if (left(p, to) >= left(at, to) + 1) continue; // только в сторону цели
+            BlockState st = level.getBlockState(p);
+            if (danger == null && danger().near(level, p, margin)) {
+                BlockPos b = danger().block(level, p, margin);
+                danger = b != null ? b : p.immutable();
+            }
+            if (iron == null && st.getBlock() instanceof DoorBlock d && !d.type().canOpenByHand()) iron = p.immutable();
+            if (low == null && st.getCollisionShape(level, p).isEmpty() && Spots.solid(level, p.below())
+                    && !level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) low = p.immutable(); // ноги проходят, голова — нет
+        }
+        if (danger != null) return new Trial(null, "danger", danger);
+        if (iron != null) return new Trial(null, "redstone", iron);
+        if (low != null) return new Trial(null, "low", low);
+        return new Trial(null, "closed", at);
+    }
+
+    private Danger danger() {
+        return danger;
+    }
+
+    /** Клетка у опасного: маршрут через неё не ляжет. */
+    boolean risky(ServerLevel level, BlockPos at) {
+        return has(level, at, DANGER);
     }
 
     private void refresh(ServerLevel level) {
@@ -118,12 +197,19 @@ final class Routes {
             if (!s.closed.add(step.at)) continue;
             n++;
             BlockPos at = BlockPos.of(step.at);
+            float l = left(at, s.to) + Math.abs(at.getY() - s.to.getY());
+            if (l < s.bestLeft) {
+                s.bestLeft = l;
+                s.best = step.at;
+            }
             if (s.exact ? at.equals(s.to) : near(at, s.to)) {
                 s.route = trace(s, step.at);
                 s.done = true;
                 break;
             }
-            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (dx != 0 || dz != 0) step(level, s, at, dx, dz);
+            // с лестницы вбок — только где под ногами пол (низ лестницы, люк над ней), не с середины
+            if (has(level, at, FLOOR)) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (dx != 0 || dz != 0) step(level, s, at, dx, dz);
+            climb(level, s, at);
         }
         return Math.max(1, n);
     }
@@ -133,8 +219,9 @@ final class Routes {
         s.ground = s.hurry || roads == 0 ? 1 : ResidentConfig.get(ResidentConfig.GROUND_COST).floatValue();
         s.exact = has(level, s.to, FLOOR);
         BlockPos from = null;
-        for (BlockPos p : new BlockPos[]{s.from, s.from.above(), s.from.below()}) if (from == null && has(level, p, FLOOR)) from = p;
-        if (from == null) for (BlockPos p : BlockPos.betweenClosed(s.from.offset(-1, -1, -1), s.from.offset(1, 1, 1))) if (from == null && has(level, p, FLOOR)) from = p.immutable();
+        for (BlockPos p : new BlockPos[]{s.from, s.from.above(), s.from.below()}) if (from == null && (has(level, p, FLOOR) || has(level, p, CLIMB)) && allowed(level, s, p)) from = p;
+        if (from == null) for (BlockPos p : BlockPos.betweenClosed(s.from.offset(-1, -1, -1), s.from.offset(1, 1, 1)))
+            if (from == null && has(level, p, FLOOR) && allowed(level, s, p)) from = p.immutable();
         if (from == null) return false;
         s.cost.put(from.asLong(), 0);
         s.open.add(new Step(from.asLong(), left(from, s.to)));
@@ -144,27 +231,45 @@ final class Routes {
     private void step(ServerLevel level, Search s, BlockPos at, int dx, int dz) {
         boolean diagonal = dx != 0 && dz != 0;
         // наискосок — только по ровному, мимо свободных углов и не через дверь
-        if (diagonal && (!corner(level, at.offset(dx, 0, 0)) || !corner(level, at.offset(0, 0, dz)) || has(level, at, DOOR))) return;
+        if (diagonal && (!corner(level, at.offset(dx, 0, 0)) || !corner(level, at.offset(0, 0, dz)) || has(level, at, DOOR) || has(level, at, CLIMB))) return;
         for (int dy = 1; dy >= -2; dy--) {
             if (diagonal && dy != 0) continue;
             BlockPos to = at.offset(dx, dy, dz);
-            if (!has(level, to, FLOOR) || diagonal && has(level, to, DOOR)) continue;
+            if (!has(level, to, FLOOR) || diagonal && (has(level, to, DOOR) || has(level, to, CLIMB)) || !allowed(level, s, to)) continue;
             if (dy > 0 && !has(level, at.above(), OPEN)) continue; // над головой низко
             if (dy < 0 && !has(level, at.offset(dx, 0, dz), OPEN) || dy < -1 && !has(level, at.offset(dx, -1, dz), OPEN)) continue;
             long key = to.asLong();
             if (s.closed.contains(key)) return;
             float price = (has(level, to, ROAD) ? 1 : s.ground) * (diagonal ? DIAGONAL : 1) + Math.abs(dy) * STEP;
-            float sum = s.cost.get(at.asLong()) + price;
-            if (s.cost.containsKey(key) && s.cost.get(key) <= sum) return;
-            s.cost.put(key, sum);
-            s.back.put(key, at.asLong());
-            s.open.add(new Step(key, sum + left(to, s.to)));
+            offer(s, at, to, price);
             return;
         }
     }
 
+    private void offer(Search s, BlockPos at, BlockPos to, float price) {
+        long key = to.asLong();
+        float sum = s.cost.get(at.asLong()) + price;
+        if (s.cost.containsKey(key) && s.cost.get(key) <= sum) return;
+        s.cost.put(key, sum);
+        s.back.put(key, at.asLong());
+        s.open.add(new Step(key, sum + left(to, s.to)));
+    }
+
+    /** По лестнице: вверх — на лестницу или в свободную клетку над ней, вниз — на лестницу (в том числе сквозь люк над ней). */
+    private void climb(ServerLevel level, Search s, BlockPos at) {
+        BlockPos up = at.above(), down = at.below();
+        if (has(level, at, CLIMB) && (has(level, up, CLIMB) || has(level, up, OPEN)) && allowed(level, s, up) && !s.closed.contains(up.asLong()))
+            offer(s, at, up, 2 * STEP);
+        if (has(level, down, CLIMB) && allowed(level, s, down) && !s.closed.contains(down.asLong())) offer(s, at, down, 2 * STEP);
+    }
+
+    /** Клетка в доме игрока — только если этот дом разрешён. */
+    private boolean allowed(ServerLevel level, Search s, BlockPos at) {
+        return !has(level, at, HOME) || s.allowed != null && s.allowed.contains(at.asLong());
+    }
+
     private boolean corner(ServerLevel level, BlockPos at) {
-        return has(level, at, OPEN) && !has(level, at, DOOR);
+        return has(level, at, OPEN) && !has(level, at, DOOR) && !has(level, at, CLIMB) && !has(level, at, HOME);
     }
 
     private static boolean near(BlockPos a, BlockPos b) {
@@ -187,25 +292,29 @@ final class Routes {
 
     // ---------------------------------------------------------------- клетки
 
-    private boolean has(ServerLevel level, BlockPos at, byte what) {
+    private boolean has(ServerLevel level, BlockPos at, int what) {
         long key = at.asLong();
         byte c = cells.get(key);
         if (c == 0) {
             if (!level.isLoaded(at)) return false; // не запоминаем: загрузится
-            cells.put(key, c = look(level, at));
+            cells.put(key, c = (byte) look(level, at));
         }
         return (c & what) != 0;
     }
 
-    private static byte look(ServerLevel level, BlockPos at) {
-        byte c = KNOWN;
-        boolean door = door(level.getBlockState(at)) && door(level.getBlockState(at.above())) || hatch(level, at);
-        if (door) c |= DOOR;
-        if (PlayerHomes.inside(level, at)) return c; // в дом игрока маршрут не ведёт
-        if (door || Spots.free(level, at)) c |= OPEN;
+    private int look(ServerLevel level, BlockPos at) {
+        int c = KNOWN;
+        BlockState s = level.getBlockState(at);
+        boolean door = door(s) && door(level.getBlockState(at.above())) || hatch(level, at) || gate(level, at) || iron(level, at) != null;
+        boolean climb = climb(level, at);
+        if (door || climb && s.getBlock() instanceof TrapDoorBlock) c |= DOOR;
+        if (climb) c |= CLIMB;
+        if (PlayerHomes.inside(level, at)) c |= HOME;
+        if (danger.near(level, at, ResidentConfig.get(ResidentConfig.DANGER_MARGIN))) return c | DANGER;
+        if (door || climb || Spots.free(level, at)) c |= OPEN;
         else return c;
         BlockPos below = at.below();
-        if (Spots.solid(level, below) && !Marks.hole(level, at)) c |= FLOOR;
+        if ((Spots.solid(level, below) || floorHatch(level, below)) && !Marks.hole(level, at)) c |= FLOOR;
         if (Marks.road(level, below)) c |= ROAD;
         return c;
     }
@@ -218,6 +327,42 @@ final class Routes {
                 && level.getBlockState(at.above()).getCollisionShape(level, at.above()).isEmpty() && Spots.solid(level, at.below());
     }
 
+    /** Калитка: житель откроет и закроет за собой. Над ней свободно: жители ростом почти в два блока. */
+    static boolean gate(ServerLevel level, BlockPos at) {
+        return level.getBlockState(at).getBlock() instanceof FenceGateBlock && level.getBlockState(at.above()).getCollisionShape(level, at.above()).isEmpty();
+    }
+
+    /** Лестница или деревянный люк прямо над лестницей (люк в полу): по ним лезут. */
+    static boolean climb(ServerLevel level, BlockPos at) {
+        BlockState s = level.getBlockState(at);
+        return s.getBlock() instanceof LadderBlock || floorHatch(level, at);
+    }
+
+    /** Деревянный люк в полу над лестницей: закрытый — пол, открытый — лаз. */
+    static boolean floorHatch(ServerLevel level, BlockPos at) {
+        BlockState s = level.getBlockState(at);
+        return s.getBlock() instanceof TrapDoorBlock && s.is(net.minecraft.tags.BlockTags.WOODEN_TRAPDOORS) && level.getBlockState(at.below()).getBlock() instanceof LadderBlock;
+    }
+
+    /** Железная дверь (нижняя половина), а рядом кнопка: житель нажмёт. Кнопки нет — дверь заперта редстоуном, не проходит. */
+    @Nullable
+    static BlockPos iron(ServerLevel level, BlockPos at) {
+        BlockState s = level.getBlockState(at);
+        if (!(s.getBlock() instanceof DoorBlock d) || d.type().canOpenByHand() || s.getValue(DoorBlock.HALF) != DoubleBlockHalf.LOWER) return null;
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-1, 0, -1), at.offset(1, 1, 1))) if (level.getBlockState(p).getBlock() instanceof ButtonBlock) return p.immutable();
+        for (Direction dir : Direction.Plane.HORIZONTAL) for (Direction side : Direction.Plane.HORIZONTAL) { // кнопка на стене у двери, на шаг в сторону
+            BlockPos p = at.relative(dir).relative(side);
+            if (level.getBlockState(p).getBlock() instanceof ButtonBlock || level.getBlockState(p.above()).getBlock() instanceof ButtonBlock)
+                return level.getBlockState(p).getBlock() instanceof ButtonBlock ? p.immutable() : p.above().immutable();
+        }
+        return null;
+    }
+
+    /** Проход, который житель сам открывает и закрывает: люк, калитка, железная дверь. Обычную дверь открывает навигация. */
+    static boolean passage(ServerLevel level, BlockPos at) {
+        return hatch(level, at) || gate(level, at) || floorHatch(level, at) || iron(level, at) != null;
+    }
+
     private static boolean door(BlockState s) {
         return s.getBlock() instanceof DoorBlock d && d.type().canOpenByHand();
     }
@@ -225,14 +370,24 @@ final class Routes {
     // ---------------------------------------------------------------- ходьба
 
     /** Здесь всё ещё можно пройти — смотрим на мир, а не в память. */
-    static boolean holds(ServerLevel level, BlockPos at) {
-        return !level.isLoaded(at) || (look(level, at) & FLOOR) != 0;
+    boolean holds(ServerLevel level, BlockPos at) {
+        return !level.isLoaded(at) || (look(level, at) & (FLOOR | CLIMB)) != 0;
     }
 
-    /** Докуда идти одним отрезком: не дальше десяти клеток и почти по прямой, чтобы обычная навигация не срезала угол. */
-    static int leg(List<BlockPos> route, int at) {
+    /** Шаг по вертикали (лестница): та же клетка по x и z. */
+    static boolean vertical(BlockPos a, BlockPos b) {
+        return a.getX() == b.getX() && a.getZ() == b.getZ() && a.getY() != b.getY();
+    }
+
+    /**
+     * Докуда идти одним отрезком: не дальше десяти клеток и почти по прямой, чтобы обычная навигация не срезала угол. Отрезок кончается на
+     * проходе (люк, калитка — их открывают, подойдя) и перед лестницей (по ней житель лезет сам, без навигации).
+     */
+    static int leg(List<BlockPos> route, int at, Predicate<BlockPos> passage) {
         int end = Math.min(at + 1, route.size() - 1);
+        if (end > at && (vertical(route.get(at), route.get(end)) || passage.test(route.get(end)))) return end;
         for (int j = end + 1; j < route.size() && j - at <= LEG; j++) {
+            if (vertical(route.get(j - 1), route.get(j))) return end;
             BlockPos a = route.get(at), b = route.get(j);
             double dx = b.getX() - a.getX(), dz = b.getZ() - a.getZ(), len = Math.hypot(dx, dz);
             for (int i = at + 1; i < j; i++) {
@@ -240,7 +395,12 @@ final class Routes {
                 if (len == 0 || Math.abs(dx * (p.getZ() - a.getZ()) - dz * (p.getX() - a.getX())) / len > 0.8) return end;
             }
             end = j;
+            if (passage.test(b)) return end;
         }
         return end;
+    }
+
+    static int leg(List<BlockPos> route, int at) {
+        return leg(route, at, p -> false);
     }
 }

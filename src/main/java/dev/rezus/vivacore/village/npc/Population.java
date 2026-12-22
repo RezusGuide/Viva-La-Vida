@@ -22,6 +22,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -86,6 +87,13 @@ public final class Population {
         });
         bus.addListener(Population::onCommands);
         bus.addListener((ServerStoppedEvent e) -> reset());
+        // Р7: дом перестроили — пересчитать объём и забыть клетки дорог
+        bus.addListener((net.neoforged.neoforge.event.level.BlockEvent.BreakEvent e) -> {
+            if (e.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) PlayerHomes.changed(level, e.getPos());
+        });
+        bus.addListener((net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent e) -> {
+            if (e.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) PlayerHomes.changed(level, e.getPos());
+        });
         Theft.register(bus);
     }
 
@@ -123,11 +131,11 @@ public final class Population {
     /** Для тестов: мобы соседних тестов (армия, ивенты) не поднимают тревогу — тест не про неё. */
     static boolean quiet;
 
-    /** Дверь дома игрока житель открывает, только если он внутри этого дома и выходит. */
+    /** Дверь дома игрока житель открывает, только если он внутри этого дома и выходит — или живёт в нём (Р7). */
     static boolean mayOpen(Resident r, BlockPos door) {
         if (!(r.level() instanceof ServerLevel level)) return true;
         PlayerHomes.Home h = PlayerHomes.of(level, door, true);
-        return h == null || h.inside(r.blockPosition()) || h.inside(r.blockPosition().above());
+        return h == null || h.inside(r.blockPosition()) || h.inside(r.blockPosition().above()) || h == lodging(level, r.who());
     }
 
     /** Чей дом позвать в гости: хозяин в сети и дома, репутация, часы и «не чаще раза в два дня». null — сейчас никого. */
@@ -141,7 +149,7 @@ public final class Population {
         List<PlayerHomes.Home> homes = new ArrayList<>(data.homes.values());
         homes.sort(Comparator.comparingLong(h -> h.visitDay));
         for (PlayerHomes.Home h : homes) {
-            if (day - h.visitDay < ResidentConfig.get(ResidentConfig.VISIT_DAYS)) continue;
+            if (day - h.visitDay < ResidentConfig.get(ResidentConfig.VISIT_DAYS) || h.owner.equals(data.entry(r.who()).lodge)) continue; // к себе домой в гости не ходят
             if (!(level.getPlayerByUUID(h.owner) instanceof ServerPlayer p) || p.isSpectator() || !h.inside(p.blockPosition())) continue;
             if (Reputation.get(p) < ResidentConfig.get(ResidentConfig.VISIT_REPUTATION)) continue;
             if (!(level.getBlockState(h.door).getBlock() instanceof DoorBlock) || !Spots.floor(level, h.outside)) continue;
@@ -222,6 +230,20 @@ public final class Population {
         return s.is(Blocks.LIGHT_GRAY_BED) && s.getValue(BedBlock.PART) == BedPart.HEAD;
     }
 
+    /** Кровать этого жителя годится: в деревне — светло-серая, у жильца в доме игрока (Р7) — любая, какую дал хозяин. */
+    static boolean bedFor(ServerLevel level, String who, BlockState s) {
+        if (ResidentData.get(level.getServer()).entry(who).lodge != null) return s.getBlock() instanceof BedBlock && s.getValue(BedBlock.PART) == BedPart.HEAD;
+        return isBed(s);
+    }
+
+    /** Р7: дом игрока, где живёт житель; null — живёт в деревне (или дом сняли). */
+    @Nullable
+    static PlayerHomes.Home lodging(ServerLevel level, String who) {
+        ResidentData d = ResidentData.get(level.getServer());
+        UUID owner = d.entry(who).lodge;
+        return owner == null ? null : d.homes.get(owner);
+    }
+
     /** Все светло-серые кровати деревни (изголовья). */
     static List<BlockPos> beds(ServerLevel level, BlockPos point) {
         return level.getPoiManager().getInSquare(t -> t.is(PoiTypes.HOME), point, ResidentConfig.get(ResidentConfig.RADIUS), PoiManager.Occupancy.ANY)
@@ -240,14 +262,23 @@ public final class Population {
                 e.uuid = null;
                 data.setDirty();
             }
-            if (e.bed != null && (gone || level.isLoaded(e.bed) && !isBed(level.getBlockState(e.bed)))) {
+            if (e.lodge != null && (gone || !data.homes.containsKey(e.lodge))) { // дом сняли — обратно в деревню
+                e.lodge = null;
+                e.bed = null;
+                data.setDirty();
+            }
+            if (e.bed != null && (gone || level.isLoaded(e.bed) && !bedFor(level, who, level.getBlockState(e.bed)))) {
                 e.bed = null;
                 data.setDirty();
             }
         });
+        PlayerHomes.refresh(level);
         List<String> order = new ArrayList<>(Residents.ids().stream().filter(i -> !off.contains(i) && !i.equals("elder")).sorted().toList());
         BlockPos elder = Elder.home(level.getServer());
         if (elder != null) order.add(0, "elder"); // первым: ему — ближняя к его месту
+        List<String> lodgers = order.stream().filter(w -> data.entry(w).lodge != null).toList();
+        order.removeAll(lodgers); // жильцы домов игроков: кровать дал хозяин, деревня её не трогает
+        for (String who : lodgers) exist(level, who, data.entry(who), data);
         for (String who : order) { // дом назначили другим — кровать в нём больше не его
             ResidentData.Entry e = data.entry(who);
             if (e.bed != null && !allowed(level, who, e.bed)) move(level, who, e, null, data);
@@ -330,7 +361,8 @@ public final class Population {
     static BlockPos home(ServerLevel level, String who) {
         BlockPos bed = ResidentData.get(level.getServer()).entry(who).bed;
         if (bed != null && level.isLoaded(bed)) {
-            BlockPos at = Spots.stand(level, bed, RandomSource.create(who.hashCode()));
+            PlayerHomes.Home lodge = lodging(level, who);
+            BlockPos at = Spots.stand(level, bed, RandomSource.create(who.hashCode()), lodge == null ? null : lodge.cells);
             if (at != null) return at;
         }
         List<BoundingBox> own = Marks.home(level.getServer(), who); // дом есть, а кровати в нём ещё нет
@@ -365,6 +397,11 @@ public final class Population {
     /** Тревога: случайный удар игрока по жителю ничего не значит — ни урона, ни репутации (решение Батыра 21.12, п. 6). */
     private static void onDamage(LivingIncomingDamageEvent e) {
         if (!(e.getEntity() instanceof Resident r) || !(r.level() instanceof ServerLevel level) || !owns(r)) return;
+        if (Danger.mechanism(level, e.getSource(), r.blockPosition())) { // Р7: механизм — сразу к двери, урона нет, день не пропал
+            e.setCanceled(true);
+            r.life().jolted(level);
+            return;
+        }
         if (alarm(level) && e.getSource().getEntity() instanceof ServerPlayer) {
             e.setCanceled(true);
             return;
@@ -412,6 +449,22 @@ public final class Population {
                     ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.resident.home.admin_removed", done), true);
                     return n;
                 })))))));
+        // Р7: подселить жителя в дом игрока (пока — оператор; печать из Р2 потом), выселить, пробная прогулка
+        e.getDispatcher().register(Commands.literal("viva").then(Commands.literal("admin").then(Commands.literal("residents")
+                .requires(s -> s.hasPermission(VivaConfig.homeCommandPermission()))
+                .then(Commands.literal("lodge").then(Commands.argument("who", com.mojang.brigadier.arguments.StringArgumentType.word()).suggests(Population::suggestWho)
+                        .then(Commands.argument("player", GameProfileArgument.gameProfile()).executes(ctx -> lodge(ctx, null))
+                                .then(Commands.argument("bed", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
+                                        .executes(ctx -> lodge(ctx, net.minecraft.commands.arguments.coordinates.BlockPosArgument.getLoadedBlockPos(ctx, "bed")))))))
+                .then(Commands.literal("unlodge").then(Commands.argument("who", com.mojang.brigadier.arguments.StringArgumentType.word()).suggests(Population::suggestWho)
+                        .executes(ctx -> {
+                            String who = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "who");
+                            boolean had = unlodge(ctx.getSource().getServer().overworld(), who);
+                            ctx.getSource().sendSuccess(() -> Component.translatable(had ? "vivacore.resident.lodge.left" : "vivacore.resident.lodge.not", who), true);
+                            return had ? 1 : 0;
+                        })))
+                .then(Commands.literal("trial").then(Commands.argument("who", com.mojang.brigadier.arguments.StringArgumentType.word()).suggests(Population::suggestWho)
+                        .executes(Population::trial))))));
         e.getDispatcher().register(Commands.literal("viva").then(Commands.literal("admin").then(Commands.literal("residents")
                 .requires(s -> s.hasPermission(VivaConfig.homeCommandPermission()))
                 .executes(Population::list)
@@ -420,6 +473,112 @@ public final class Population {
                     ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.resident.command.reset", n), true);
                     return n;
                 })))));
+    }
+
+    private static java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestWho(CommandContext<CommandSourceStack> ctx,
+            com.mojang.brigadier.suggestion.SuggestionsBuilder b) {
+        return net.minecraft.commands.SharedSuggestionProvider.suggest(Residents.ids().stream().filter(w -> !w.equals("elder")), b);
+    }
+
+    /** Подселить: кровать — указанная или ближняя к входу в доме этого игрока, любого цвета. */
+    private static int lodge(CommandContext<CommandSourceStack> ctx, @Nullable BlockPos bedAt) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        CommandSourceStack src = ctx.getSource();
+        ServerLevel level = src.getServer().overworld();
+        String who = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "who");
+        if (!Residents.ids().contains(who) || who.equals("elder")) {
+            src.sendFailure(Component.translatable("vivacore.resident.lodge.who", who));
+            return 0;
+        }
+        int n = 0;
+        for (var profile : GameProfileArgument.getGameProfiles(ctx, "player")) {
+            String key = lodge(level, who, profile.getId(), bedAt);
+            if (key.equals("done")) n++;
+            if (key.equals("done")) src.sendSuccess(() -> Component.translatable("vivacore.resident.lodge.done", who, profile.getName()), true);
+            else src.sendFailure(Component.translatable("vivacore.resident.lodge." + key, who, profile.getName()));
+        }
+        return n;
+    }
+
+    /** Подселить жителя к игроку. Вернёт ключ ответа: done, home (дома нет), bed (кровати в доме нет), taken (кровать занята другим). */
+    static String lodge(ServerLevel level, String who, UUID owner, @Nullable BlockPos bedAt) {
+        ResidentData data = ResidentData.get(level.getServer());
+        PlayerHomes.Home home = data.homes.get(owner);
+        if (home == null) return "home";
+        BlockPos bed = bedAt != null ? head(level, bedAt) : null;
+        if (bedAt != null && (bed == null || !touches(home, bed))) return "bed";
+        if (bed == null) {
+            BlockPos door = home.door;
+            bed = home.cells.longStream().mapToObj(BlockPos::of).flatMap(c -> java.util.Arrays.stream(net.minecraft.core.Direction.values()).map(c::relative))
+                    .map(p -> head(level, p)).filter(java.util.Objects::nonNull).distinct().min(Comparator.comparingDouble(p -> p.distSqr(door))).orElse(null);
+        }
+        if (bed == null) return "bed";
+        for (var other : data.all.entrySet()) if (!other.getKey().equals(who) && bed.equals(other.getValue().bed)) return "taken";
+        ResidentData.Entry e = data.entry(who);
+        e.lodge = owner;
+        move(level, who, e, bed, data);
+        routes.forget();
+        return "done";
+    }
+
+    /** Выселить: обратно в деревню, кровать там раздаст {@link #settle}. */
+    static boolean unlodge(ServerLevel level, String who) {
+        ResidentData data = ResidentData.get(level.getServer());
+        ResidentData.Entry e = data.entry(who);
+        if (e.lodge == null) return false;
+        e.lodge = null;
+        move(level, who, e, null, data);
+        return true;
+    }
+
+    @Nullable
+    private static BlockPos head(ServerLevel level, BlockPos at) {
+        BlockState s = level.getBlockState(at);
+        if (!(s.getBlock() instanceof BedBlock)) return null;
+        return s.getValue(BedBlock.PART) == BedPart.HEAD ? at.immutable() : at.relative(s.getValue(BedBlock.FACING)).immutable();
+    }
+
+    private static boolean touches(PlayerHomes.Home home, BlockPos at) {
+        for (var d : net.minecraft.core.Direction.values()) if (home.inside(at.relative(d))) return true;
+        return home.inside(at);
+    }
+
+    /**
+     * Пробная прогулка (Р7): пройти сейчас от круга у точки деревни до места у кровати жильца. Удалась — путь зелёным, нет — помеха красным и
+     * причина. Для печати ордера (Р2) — {@link #trial(ServerLevel, String)}.
+     */
+    private static int trial(CommandContext<CommandSourceStack> ctx) {
+        CommandSourceStack src = ctx.getSource();
+        ServerLevel level = src.getServer().overworld();
+        String who = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "who");
+        Routes.Trial t = trial(level, who);
+        if (t == null) {
+            src.sendFailure(Component.translatable("vivacore.resident.trial.none", who));
+            return 0;
+        }
+        ServerPlayer p = src.getPlayer();
+        if (t.ok()) {
+            src.sendSuccess(() -> Component.translatable("vivacore.resident.trial.ok", who, t.route().size()), false);
+            if (p != null) for (BlockPos c : t.route()) level.sendParticles(p, ParticleTypes.HAPPY_VILLAGER, true, c.getX() + 0.5, c.getY() + 0.3, c.getZ() + 0.5, 2, 0.1, 0.1, 0.1, 0);
+            return 1;
+        }
+        BlockPos at = t.where();
+        Component what = Component.translatable("vivacore.resident.trial.reason." + t.reason(),
+                at == null ? "" : level.getBlockState(at).getBlock().getName());
+        src.sendFailure(Component.translatable("vivacore.resident.trial.fail", who, what, at == null ? "?" : at.getX() + " " + at.getY() + " " + at.getZ()));
+        if (p != null && at != null) level.sendParticles(p, new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(1, 0.1f, 0.1f), 2),
+                true, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 40, 0.3, 0.4, 0.3, 0);
+        return 0;
+    }
+
+    /** Пробная прогулка жильца: от круга у точки деревни до места у его кровати по его дому. null — не жилец или нет кровати. */
+    @Nullable
+    static Routes.Trial trial(ServerLevel level, String who) {
+        PlayerHomes.Home home = lodging(level, who);
+        BlockPos bed = ResidentData.get(level.getServer()).entry(who).bed;
+        if (home == null || bed == null) return null;
+        BlockPos stand = Spots.stand(level, bed, RandomSource.create(who.hashCode()), home.cells);
+        if (stand == null) return new Routes.Trial(null, "bed", bed);
+        return routes.trial(level, square(level, who), stand, home.cells);
     }
 
     static boolean unmark(MinecraftServer server, UUID owner) {

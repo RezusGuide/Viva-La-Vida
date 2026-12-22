@@ -17,7 +17,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 final class ResidentData extends SavedData {
     static final String ID = "vivacore_residents";
     /** Ключ домов игроков среди жителей: у жителя такого id не бывает. */
-    private static final String HOMES = "@homes";
+    private static final String HOMES = "@homes", AVOID = "@avoid";
     private static final SavedData.Factory<ResidentData> FACTORY = new SavedData.Factory<>(ResidentData::new, ResidentData::load, null);
 
     static final class Entry {
@@ -27,7 +27,13 @@ final class ResidentData extends SavedData {
         BlockPos bed;
         /** Время мира, до которого он сидит дома (сильно досталось); 0 — не сидит. */
         long home;
+        /** Р7: живёт в доме этого игрока (кровать — там); null — в деревне. */
+        @Nullable
+        UUID lodge;
     }
+
+    /** Р7: здесь житель попал в механизм — сюда больше не ходят. */
+    final LongOpenHashSet avoid = new LongOpenHashSet();
 
     final Map<String, Entry> all = new TreeMap<>();
     /** Дома игроков (часть 3.3): чей — дом. */
@@ -64,6 +70,7 @@ final class ResidentData extends SavedData {
             if (e.uuid != null) t.putUUID("uuid", e.uuid);
             if (e.bed != null) t.putLong("bed", e.bed.asLong());
             t.putLong("home", e.home);
+            if (e.lodge != null) t.putUUID("lodge", e.lodge);
             tag.put(who, t);
         });
         CompoundTag hs = new CompoundTag();
@@ -76,11 +83,13 @@ final class ResidentData extends SavedData {
             hs.put(owner.toString(), t);
         });
         tag.put(HOMES, hs);
+        if (!avoid.isEmpty()) tag.put(AVOID, new LongArrayTag(avoid.toLongArray()));
         return tag;
     }
 
     static ResidentData load(CompoundTag tag, HolderLookup.Provider registries) {
         ResidentData d = new ResidentData();
+        d.avoid.addAll(it.unimi.dsi.fastutil.longs.LongArrayList.wrap(tag.getLongArray(AVOID)));
         CompoundTag hs = tag.getCompound(HOMES);
         for (String owner : hs.getAllKeys()) {
             CompoundTag t = hs.getCompound(owner);
@@ -90,12 +99,13 @@ final class ResidentData extends SavedData {
             d.homes.put(h.owner, h);
         }
         for (String who : tag.getAllKeys()) {
-            if (who.equals(HOMES)) continue;
+            if (who.equals(HOMES) || who.equals(AVOID)) continue;
             CompoundTag t = tag.getCompound(who);
             Entry e = d.entry(who);
             if (t.hasUUID("uuid")) e.uuid = t.getUUID("uuid");
             if (t.contains("bed")) e.bed = BlockPos.of(t.getLong("bed"));
             e.home = t.getLong("home");
+            if (t.hasUUID("lodge")) e.lodge = t.getUUID("lodge");
         }
         return d;
     }

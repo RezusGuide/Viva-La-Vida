@@ -34,7 +34,10 @@ public final class ResidentConfig {
     static final ModConfigSpec.IntValue ROUTE_CELLS = B.comment("Предел одного поиска, клеток: дальше — идёт напрямик, как получится").defineInRange("routeCells", 12000, 500, 100000);
     static final ModConfigSpec.IntValue HOME_REPUTATION = B.comment("Отметить свой дом (/viva village home) можно с такой репутации").defineInRange("homeReputation", 45, 0, 100);
     static final ModConfigSpec.IntValue HOME_DISTANCE = B.comment("Дом игрока — не дальше стольких блоков от деревни").defineInRange("homeDistance", 100, 0, 512);
-    static final ModConfigSpec.IntValue HOME_CELLS = B.comment("Самый большой дом игрока, пустых клеток внутри. Больше — считаем, что дом не закрыт").defineInRange("homeCells", 4000, 50, 50000);
+    static final ModConfigSpec.IntValue HOME_CELLS = B.comment("Самый большой дом игрока, пустых клеток внутри (с мастерской). Больше — считаем, что дом не закрыт. Прежний ключ homeCells (4000) больше не читается")
+            .defineInRange("homeVolume", 16000, 50, 100000);
+    static final ModConfigSpec.IntValue DANGER_MARGIN = B.comment("С каким запасом житель обходит опасное (тег vivacore:resident_danger, движущиеся машины Create), блоков")
+            .defineInRange("dangerMargin", 1, 0, 3);
     static final ModConfigSpec.BooleanValue VISITS = B.comment("Жители ходят в гости к игрокам").define("visits", true);
     static final ModConfigSpec.IntValue VISIT_REPUTATION = B.comment("В гости ходят к игрокам с такой репутацией").defineInRange("visitReputation", 30, 0, 100);
     static final ModConfigSpec.IntValue VISIT_FROM = B.comment("С какого часа ходят в гости").defineInRange("visitFrom", 10, 0, 23);
