@@ -54,25 +54,62 @@ public final class KnowledgeLoader extends SimpleJsonResourceReloadListener {
     KnowledgeIndex resolve() {
         List<Knowledge> out = new ArrayList<>();
         SKIPPED.set(0);
-        int[] absent = {0};
+        Set<String> absent = new java.util.HashSet<>();
         raw.forEach((id, json) -> {
             try {
                 out.add(parse(id, json));
             } catch (AbsentMod e) {
-                absent[0]++;
+                absent.add(id);
             } catch (JsonParseException | IllegalArgumentException e) {
                 warn(id, "файл пропущен: " + e.getMessage());
             }
         });
-        if (absent[0] > 0 || SKIPPED.get() > 0) {
+        if (!absent.isEmpty() || SKIPPED.get() > 0) {
             VivaCore.LOGGER.info("Viva Core: знаний из модов, которых нет, — {}; предметов таких модов в других знаниях — {}",
-                    absent[0], SKIPPED.get());
+                    absent.size(), SKIPPED.get());
         }
-        KnowledgeIndex index = new KnowledgeIndex(out);
+        KnowledgeIndex index = new KnowledgeIndex(checkChains(out, absent));
         index.duplicates().forEach((item, list) -> VivaCore.LOGGER.warn(
                 "Viva Core, знания: предмет {} входит сразу в несколько знаний: {} — хватит любого из них",
                 BuiltInRegistries.ITEM.getKey(item), list.stream().map(Knowledge::id).toList()));
         return index;
+    }
+
+    /**
+     * Цепочки без тупиков: ссылка на знание, которого нет, на будущую стадию или по кругу заперла бы знание навсегда — такую
+     * убираем. Знание из мода, которого нет в сборке ({@code absent}), — без предупреждения. Открыт для тестов.
+     */
+    static List<Knowledge> checkChains(List<Knowledge> all, Set<String> absent) {
+        Map<String, Knowledge> byId = new LinkedHashMap<>();
+        for (Knowledge k : all) byId.put(k.id(), k);
+        for (Knowledge k : all) {
+            if (k.requires().isEmpty()) continue;
+            List<String> good = new ArrayList<>();
+            for (String id : k.requires()) {
+                Knowledge r = byId.get(id);
+                if (r == null) {
+                    if (!absent.contains(id)) warn(k.id(), "requires: нет знания «" + id + "» — не ждём его");
+                } else if (r.stage() > k.stage()) {
+                    warn(k.id(), "requires: «" + id + "» — с более поздней стадии, не ждём его");
+                } else if (id.equals(k.id()) || needs(r, k.id(), byId, new java.util.HashSet<>())) {
+                    warn(k.id(), "requires: «" + id + "» и это знание ждут друг друга — не ждём его");
+                } else {
+                    good.add(id);
+                }
+            }
+            if (good.size() != k.requires().size()) byId.put(k.id(), k.withRequires(good));
+        }
+        return new ArrayList<>(byId.values());
+    }
+
+    /** Ждёт ли знание from (само или через другие) знание target. */
+    private static boolean needs(Knowledge from, String target, Map<String, Knowledge> byId, Set<String> seen) {
+        for (String id : from.requires()) {
+            if (id.equals(target)) return true;
+            Knowledge next = byId.get(id);
+            if (next != null && seen.add(id) && needs(next, target, byId, seen)) return true;
+        }
+        return false;
     }
 
     /** Один файл. Открыт для тестов. */

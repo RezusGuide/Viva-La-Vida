@@ -135,6 +135,9 @@ public final class KnowledgeCommands {
             if (k.hasRule(LearnRule.Type.INGREDIENTS) && pr.total() > 0) {
                 out.append("\n").append(Component.translatable("vivacore.knowledge.progress", pr.found(), pr.total()).withStyle(ChatFormatting.GRAY));
             }
+            if (p.getData(VivaRegistries.KNOWLEDGE_QUEUE).has(k.id())) {
+                out.append("\n").append(Component.translatable("vivacore.knowledge.waiting").withStyle(ChatFormatting.GRAY));
+            }
         }
         ctx.getSource().sendSuccess(() -> out, false);
         return known ? 1 : 0;

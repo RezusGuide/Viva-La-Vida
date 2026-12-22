@@ -856,7 +856,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_CRYSTAL_CONSUMED;
     public static final ModConfigSpec.IntValue KNOWLEDGE_COMMAND_PERMISSION;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> KNOWLEDGE_RESULT_SLOTS;
-    public static final ModConfigSpec.IntValue KNOWLEDGE_NOTE_LENGTH;
+    public static final ModConfigSpec.IntValue KNOWLEDGE_NOTE_LENGTH, KNOWLEDGE_CHAIN_DELAY;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> KNOWLEDGE_TRIAL_PERCENT;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> KNOWLEDGE_AUTO_ADVANCE;
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_RECIPE_STAGES;
@@ -1049,6 +1049,10 @@ public final class VivaConfig {
         KNOWLEDGE_NOTE_LENGTH = BUILDER
                 .comment("Планшет: длина личной заметки к знанию, символов")
                 .defineInRange("noteLength", 30, 1, 100);
+        KNOWLEDGE_CHAIN_DELAY = BUILDER
+                .comment("Цепочки (requires в файле знания): знание, которое ждало другие, приходит само — по одному и не раньше чем через",
+                        "столько секунд после предыдущего умения. 0 — сразу")
+                .defineInRange("chainDelaySeconds", 30, 0, 3600);
         KNOWLEDGE_TRIAL_PERCENT = BUILDER
                 .comment("Испытание стадии (Батыр 15.12, 20:37): открыто, когда серверу (хотя бы одному игроку) известно не меньше",
                         "этой доли умений стадии, %; встречи (существа) и подвиги не считаются. Нужное число округляется вниз, но не меньше 1.",
@@ -2409,6 +2413,7 @@ public final class VivaConfig {
     public static String bondCoinItem() { return c(BOND_COIN_ITEM); }
     @SuppressWarnings("unchecked")
     public static java.util.List<String> shieldHostileProjectiles() { return (java.util.List<String>) (java.util.List<?>) SHIELD_HOSTILE_PROJECTILES.get(); }
+    public static int knowledgeChainDelaySeconds() { return i(KNOWLEDGE_CHAIN_DELAY); }
     /** Доля умений стадии для испытания, %. */
     public static int knowledgeTrialPercent(int stage) {
         java.util.List<? extends Integer> list = c(KNOWLEDGE_TRIAL_PERCENT);

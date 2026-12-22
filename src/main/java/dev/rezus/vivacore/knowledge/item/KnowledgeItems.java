@@ -41,6 +41,15 @@ final class KnowledgeItems {
         }
         return switch (Learning.learn(p, k)) {
             case LEARNED -> true;
+            // прочитано и запомнено: страница потрачена не зря, знание придёт само
+            case QUEUED -> {
+                p.displayClientMessage(Component.translatable("vivacore.knowledge.queued"), true);
+                yield true;
+            }
+            case WAITING -> {
+                p.displayClientMessage(Component.translatable("vivacore.knowledge.waiting"), true);
+                yield false;
+            }
             case ALREADY -> {
                 p.displayClientMessage(Component.translatable("vivacore.knowledge.already", k.title()), true);
                 yield false;

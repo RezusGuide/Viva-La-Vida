@@ -132,4 +132,100 @@ public final class PartBGameTests {
         }
         h.succeed();
     }
+
+    private static final String BREAD = ",\"items\":[\"minecraft:bread\"]", BOW = ",\"items\":[\"minecraft:bow\"]",
+            APPLE = ",\"items\":[\"minecraft:apple\"]", STICK = ",\"items\":[\"minecraft:stick\"]";
+
+    private static String requires(Knowledge... list) {
+        return ",\"requires\":[" + java.util.Arrays.stream(list).map(x -> '"' + x.id() + '"').collect(java.util.stream.Collectors.joining(",")) + "]";
+    }
+
+    private static KnowledgeQueue queue(ServerPlayer p) {
+        return p.getData(VivaRegistries.KNOWLEDGE_QUEUE);
+    }
+
+    /** Цепочка: найденное раньше не пропадает и не приходит раньше срока; потом — по одному, не чаще chainDelaySeconds. */
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void chainWaitsAndComesOneByOne(GameTestHelper h) {
+        Knowledge first = k("first", 1, BREAD), second = k("second", 1, BOW + requires(first)),
+                third = k("third", 1, APPLE + requires(first)), last = k("last", 1, STICK + requires(second));
+        with(h, 1, List.of(first, second, third, last), () -> {
+            ServerPlayer p = player(h);
+            long now = h.getLevel().getServer().getTickCount(), delay = VivaConfig.KNOWLEDGE_CHAIN_DELAY.getDefault() * 20L;
+            h.assertTrue(delay == 600 && VivaConfig.knowledgeChainDelaySeconds() == 30, "задержка 30 с");
+            Learning.onItemSeen(p, Items.STICK);
+            Learning.onItemSeen(p, Items.BOW);
+            Learning.onItemSeen(p, Items.APPLE);
+            h.assertTrue(!knows(p, second) && !knows(p, third) && !knows(p, last), "без первого — ничего");
+            h.assertTrue(queue(p).ids().equals(List.of(last.id(), second.id(), third.id())), "всё запомнено по порядку: " + queue(p).ids());
+            h.assertTrue(Learning.learn(p, second) == Learning.Result.WAITING, "второй раз в очередь не встаёт");
+            h.assertTrue(Learning.release(p, now + 100000) == null, "сколько ни жди — первого нет");
+
+            Learning.onItemSeen(p, Items.BREAD);
+            h.assertTrue(knows(p, first) && !knows(p, second), "первое — сразу, второе — после задержки");
+            h.assertTrue(Learning.release(p, now + delay - 1) == null, "рано");
+            h.assertTrue(Learning.release(p, now + delay) == second && knows(p, second) && !knows(p, third), "через 30 с — одно");
+            h.assertTrue(Learning.release(p, now + delay + 20) == null, "следующее — ещё через 30 с");
+            h.assertTrue(Learning.release(p, now + 2 * delay) == last, "«последнее» раньше стояло в очереди, и его «сначала» уже изучено");
+            h.assertTrue(Learning.release(p, now + 3 * delay) == third && queue(p).isEmpty(), "очередь разобрана");
+            Learning.forget(p.getUUID());
+        });
+    }
+
+    /** Страница и кристалл цепочку не обходят; изученное раньше цепочек не отнимается; выданное командой из очереди уходит. */
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void chainPagesAndOldKnowledge(GameTestHelper h) {
+        Knowledge first = k("first", 1, BREAD), second = k("second", 1, BOW + requires(first)), later = k("later", 2, APPLE + requires(first));
+        with(h, 1, List.of(first, second, later), () -> {
+            MinecraftServer server = h.getLevel().getServer();
+            ServerPlayer p = player(h);
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, dev.rezus.vivacore.knowledge.item.KnowledgePageItem.of(second.id()).copyWithCount(2));
+            Runnable read = () -> p.gameMode.useItem(p, p.serverLevel(), p.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND);
+            read.run();
+            h.assertTrue(!knows(p, second) && queue(p).has(second.id()) && p.getMainHandItem().getCount() == 1, "страница прочитана, знание ждёт");
+            read.run();
+            h.assertTrue(p.getMainHandItem().getCount() == 1, "вторая такая же страница зря не тратится");
+            h.assertTrue(Learning.learn(p, later) == Learning.Result.STAGE_CLOSED && !queue(p).has(later.id()), "закрытая стадия — как раньше");
+
+            ServerPlayer old = player(h);
+            KnowledgeCommands.change(old.getUUID(), List.of(second), true);
+            Learning.recheck(old);
+            Learning.release(old, server.getTickCount() + 100000);
+            h.assertTrue(knows(old, second) && Learning.learn(old, second) == Learning.Result.ALREADY, "изученное раньше остаётся");
+            h.assertTrue(!KnowledgeAccess.allowed(p, new ItemStack(Items.BOW)) && KnowledgeAccess.allowed(old, new ItemStack(Items.BOW)), "и лук у него открыт");
+
+            KnowledgeCommands.change(p.getUUID(), List.of(second), true);
+            Learning.release(p, server.getTickCount() + 100000);
+            h.assertTrue(queue(p).isEmpty(), "выданное командой в очереди не стоит");
+            var tag = KnowledgeQueue.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, filled("a", "b")).getOrThrow();
+            h.assertTrue(KnowledgeQueue.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag).getOrThrow().ids().equals(List.of("a", "b")), "очередь сохраняется по порядку");
+        });
+    }
+
+    private static KnowledgeQueue filled(String... ids) {
+        KnowledgeQueue q = new KnowledgeQueue();
+        for (String id : ids) q.add(id);
+        return q;
+    }
+
+    /** Битые цепочки не запирают навсегда; в данных мода их нет; в чат — одна строка на несколько знаний. */
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void chainsAreSafe(GameTestHelper h) {
+        Knowledge a = k("a", 1, BREAD), late = k("late", 2, BOW), x = k("x", 1, APPLE), y = k("y", 1, STICK + requires(x));
+        List<Knowledge> fixed = KnowledgeLoader.checkChains(List.of(a, late, x.withRequires(List.of(y.id(), a.id())), y,
+                k("lost", 1, BREAD + ",\"requires\":[\"no_such\",\"" + a.id() + "\",\"" + late.id() + "\"]")), java.util.Set.of());
+        h.assertTrue(fixed.get(4).requires().equals(List.of(a.id())), "нет такого и будущая стадия — убраны: " + fixed.get(4).requires());
+        h.assertTrue(fixed.get(2).requires().equals(List.of(a.id())) && fixed.get(3).requires().equals(List.of(x.id())), "круг разорван в одном месте");
+
+        KnowledgeManager.resetForTests();
+        KnowledgeIndex index = KnowledgeManager.index(h.getLevel().getServer());
+        long chains = index.all().stream().filter(k -> !k.requires().isEmpty()).count();
+        h.assertTrue(chains > 20 && index.get("stone_tools").requires().contains("wooden_tools"), "цепочек в моде: " + chains);
+
+        var one = (net.minecraft.network.chat.contents.TranslatableContents) Learning.chatLine(List.of(a, late, x)).getContents();
+        var many = (net.minecraft.network.chat.contents.TranslatableContents) Learning.chatLine(List.of(a, late, x, y)).getContents();
+        h.assertTrue(one.getKey().equals("vivacore.knowledge.learned") && many.getKey().equals("vivacore.knowledge.learned_more")
+                && many.getArgs()[1].equals(2), "три — все, четыре — два и ещё два");
+        h.succeed();
+    }
 }

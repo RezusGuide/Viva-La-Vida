@@ -49,6 +49,10 @@ public record Knowledge(String id, String name, String text, String hint, int st
         this(id, name, text, hint, stage, items, blocks, entities, learn, kind, requires, PREFIX + id);
     }
 
+    Knowledge withRequires(List<String> ids) {
+        return new Knowledge(id, name, text, hint, stage, items, blocks, entities, learn, kind, List.copyOf(ids), stageKey);
+    }
+
     /** Умение: запирает свои предметы и блоки, считается в испытании стадии и в порогах событий. */
     public boolean skill() {
         return kind == Kind.SKILL;

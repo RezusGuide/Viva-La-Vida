@@ -95,10 +95,13 @@ public final class KnowledgePages {
     @Nullable
     static Knowledge pick(MinecraftServer server, @Nullable UUID player, RandomSource random, Set<String> except) {
         KnowledgeIndex index = KnowledgeManager.index(server);
+        // что уже ждёт в очереди цепочки, на страницу не кладём: она пропала бы зря
+        var online = player == null ? null : server.getPlayerList().getPlayer(player);
+        KnowledgeQueue queue = online == null ? new KnowledgeQueue() : online.getData(dev.rezus.vivacore.VivaRegistries.KNOWLEDGE_QUEUE);
         for (int stage = ServerStage.get(server); stage >= ServerStage.MIN; stage--) {
             List<Knowledge> left = new ArrayList<>();
             for (Knowledge k : index.skillsOf(stage)) { // встречи приходят взглядом, подвиги — делом
-                if (!k.elderOnly() && !except.contains(k.id()) && (player == null || !KnowledgeManager.knows(player, k))) left.add(k);
+                if (!k.elderOnly() && !except.contains(k.id()) && !queue.has(k.id()) && (player == null || !KnowledgeManager.knows(player, k))) left.add(k);
             }
             if (!left.isEmpty()) return left.get(random.nextInt(left.size()));
         }

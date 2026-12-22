@@ -37,28 +37,91 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 public final class Learning {
     private Learning() {}
 
-    public enum Result { LEARNED, ALREADY, STAGE_CLOSED }
+    /** QUEUED — заработано и встало в очередь цепочки, WAITING — уже стояло в ней. */
+    public enum Result { LEARNED, ALREADY, STAGE_CLOSED, QUEUED, WAITING }
 
     /** Сколько тиков подряд игрок смотрит на то, что открывает знание. */
     private static final Map<UUID, Map<Knowledge, Integer>> LOOK = new HashMap<>();
+    /** Когда игрок получил последнее умение, тик сервера: от него считается задержка цепочки. */
+    private static final Map<UUID, Long> LAST = new HashMap<>();
+    /** Что изучено с прошлого тика игрока: в чат — одной строкой. */
+    private static final Map<UUID, List<Knowledge>> CHAT = new HashMap<>();
     private static int lastStage = -1;
 
     private static boolean learns(ServerPlayer p) {
         return VivaConfig.knowledgeEnabled() && !(p instanceof FakePlayer) && !p.isSpectator();
     }
 
-    /** Изучить по-честному: стадия должна быть открыта. Пишет в чат. */
+    /**
+     * Изучить по-честному: стадия должна быть открыта, цепочка — пройдена. Знание с {@code requires} идёт через очередь
+     * игрока: собранное не теряется, приходит само. Пишет в чат.
+     */
     public static Result learn(ServerPlayer p, Knowledge k) {
         if (KnowledgeManager.knows(p.getUUID(), k)) return Result.ALREADY;
         if (k.stage() > ServerStage.get(p.server)) return Result.STAGE_CLOSED;
+        if (!k.requires().isEmpty()) {
+            if (!p.getData(VivaRegistries.KNOWLEDGE_QUEUE).add(k.id())) return Result.WAITING;
+            return release(p, p.server.getTickCount()) == k ? Result.LEARNED : Result.QUEUED;
+        }
+        give(p, k, p.server.getTickCount());
+        return Result.LEARNED;
+    }
+
+    /** Всё, что должно быть изучено раньше, изучено. Знания, которых нет в сборке, не ждём. */
+    public static boolean chainOpen(ServerPlayer p, Knowledge k) {
+        KnowledgeIndex index = KnowledgeManager.index(p.server);
+        for (String id : k.requires()) {
+            Knowledge r = index.get(id);
+            if (r != null && !KnowledgeManager.knows(p.getUUID(), r)) return false;
+        }
+        return true;
+    }
+
+    /** Отдать одно знание из очереди, если прошла задержка. @return что пришло или null */
+    @javax.annotation.Nullable
+    static Knowledge release(ServerPlayer p, long now) {
+        KnowledgeQueue queue = p.getData(VivaRegistries.KNOWLEDGE_QUEUE);
+        if (queue.isEmpty()) return null;
+        Long last = LAST.get(p.getUUID());
+        if (last != null && now - last < VivaConfig.knowledgeChainDelaySeconds() * 20L) return null;
+        KnowledgeIndex index = KnowledgeManager.index(p.server);
+        int stage = ServerStage.get(p.server);
+        for (String id : queue.ids()) {
+            Knowledge k = index.get(id);
+            if (k == null) continue; // мод временно убран — подождёт
+            if (KnowledgeManager.knows(p.getUUID(), k)) { // выдали командой
+                queue.remove(id);
+            } else if (k.stage() <= stage && chainOpen(p, k)) {
+                queue.remove(id);
+                give(p, k, now);
+                return k;
+            }
+        }
+        return null;
+    }
+
+    private static void give(ServerPlayer p, Knowledge k, long now) {
+        if (k.skill()) LAST.put(p.getUUID(), now); // встречи и подвиги цепочку не задерживают
         AStagesBridge.addPlayerStages(p.getUUID(), Set.of(k.stageKey()));
-        p.sendSystemMessage(Component.translatable("vivacore.knowledge.learned", k.link()));
+        CHAT.computeIfAbsent(p.getUUID(), x -> new ArrayList<>()).add(k);
         dev.rezus.vivacore.companion.CatReactions.learned(p, k);
         dev.rezus.vivacore.zhiva.ZhivaCloseness.onLearned(p, k.kind());
         dev.rezus.vivacore.compat.CyberCapacity.sync(p);
         // стадия сменилась — пороги посчитает tickServer
         if (!StageTrial.advanceIfReady(p.server)) dev.rezus.vivacore.events.StoryEvents.onKnowledge(p.server);
-        return Result.LEARNED;
+    }
+
+    /** Изученное за тик — одной строкой: до трёх названий, больше — два и «ещё N». */
+    static void flushChat(ServerPlayer p) {
+        List<Knowledge> list = CHAT.remove(p.getUUID());
+        if (list != null) p.sendSystemMessage(chatLine(list));
+    }
+
+    static Component chatLine(List<Knowledge> list) {
+        List<Knowledge> shown = list.size() <= 3 ? list : list.subList(0, 2);
+        Component names = net.minecraft.network.chat.ComponentUtils.formatList(shown, Component.literal(", "), Knowledge::link);
+        return shown.size() == list.size() ? Component.translatable("vivacore.knowledge.learned", names)
+                : Component.translatable("vivacore.knowledge.learned_more", names, list.size() - shown.size());
     }
 
     private static void learnAll(ServerPlayer p, List<Knowledge> list) {
@@ -169,6 +232,8 @@ public final class Learning {
         if (t % VivaConfig.knowledgeInventoryInterval() == 0) scanInventory(p);
         int every = VivaConfig.knowledgeLookInterval();
         if (t % every == 0) look(p, every);
+        if (t % 20 == 0 && learns(p)) release(p, p.server.getTickCount());
+        flushChat(p);
     }
 
     /** Стадия сервера сменилась (командой Viva Core, AStages или квестом) — проверить накопленное у всех. */
@@ -183,10 +248,14 @@ public final class Learning {
 
     public static void forget(UUID player) {
         LOOK.remove(player);
+        LAST.remove(player);
+        CHAT.remove(player);
     }
 
     public static void reset() {
         LOOK.clear();
+        LAST.clear();
+        CHAT.clear();
         lastStage = -1;
     }
 }
