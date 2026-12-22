@@ -69,6 +69,18 @@ public final class VillageNetwork {
         }
     }
 
+    /** Чьи заказы (Р3): id заказа → житель. Клиенту — для лиц на доске; шлём при входе и после /reload. */
+    public record Authors(java.util.Map<String, String> authors) implements CustomPacketPayload {
+        public static final Type<Authors> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "order_authors"));
+        static final StreamCodec<FriendlyByteBuf, Authors> CODEC = StreamCodec.composite(
+                ByteBufCodecs.map(java.util.HashMap::new, ByteBufCodecs.stringUtf8(64), ByteBufCodecs.stringUtf8(32), 512), Authors::authors, Authors::new);
+
+        @Override
+        public Type<Authors> type() {
+            return TYPE;
+        }
+    }
+
     /** Репутация в деревне: значение, на сколько изменилась (0 — без значка), закрыта ли магия. */
     public record ReputationSync(int value, int delta, boolean magicBlocked) implements CustomPacketPayload {
         public static final Type<ReputationSync> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "reputation"));
@@ -90,6 +102,7 @@ public final class VillageNetwork {
         r.playToServer(Ask.TYPE, Ask.CODEC, (a, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer p) Elder.ask(p, a.option());
         }));
+        r.playToClient(Authors.TYPE, Authors.CODEC, (a, ctx) -> ctx.enqueueWork(() -> dev.rezus.vivacore.client.OrdersScreen.authors(a.authors())));
         r.playToClient(ResidentTalk.TYPE, ResidentTalk.CODEC, (t, ctx) -> ctx.enqueueWork(() -> dev.rezus.vivacore.client.ResidentScreen.show(t)));
         r.playToServer(ResidentAsk.TYPE, ResidentAsk.CODEC, (a, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer p) dev.rezus.vivacore.village.npc.Talks.ask(p, a.entity(), a.option());
@@ -98,6 +111,10 @@ public final class VillageNetwork {
 
     static void reputation(ServerPlayer p, int value, int delta, boolean magicBlocked) {
         if (p.connection != null && p.connection.hasChannel(ReputationSync.TYPE)) PacketDistributor.sendToPlayer(p, new ReputationSync(value, delta, magicBlocked));
+    }
+
+    public static void authors(ServerPlayer p, java.util.Map<String, String> authors) {
+        if (p.connection != null && p.connection.hasChannel(Authors.TYPE)) PacketDistributor.sendToPlayer(p, new Authors(authors));
     }
 
     public static void residentTalk(ServerPlayer p, int entity, String who, Component title, Component line, List<String> options) {

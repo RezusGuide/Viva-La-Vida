@@ -100,6 +100,31 @@ public final class VillageTalkGameTests {
         h.succeed();
     }
 
+    /** Просьбу можно сдать автору в лапы: не собрано — говорит, какая; собрано — забирает, благодарит сразу; потом — «уже сделано». */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void orderGoesToAuthor(GameTestHelper h) {
+        Resident r = fisher(h);
+        ServerPlayer p = own(h);
+        Order fish = new Order("fish", Order.Type.BRING, 1, "minecraft:cod", 4, 2);
+        var was = dev.rezus.vivacore.orders.Orders.urgent;
+        dev.rezus.vivacore.orders.Orders.urgent = x -> List.of(fish); // заказ дня, не трогая общий набор
+        try {
+            Component ask = Talks.order(p, r);
+            h.assertTrue(key(ask).startsWith("vivacore.resident.fisher.order.ask.") && ask.getContents() instanceof TranslatableContents t
+                    && t.getArgs().length == 1 && key((Component) t.getArgs()[0]).equals("vivacore.orders.fish"), "просьба с названием: " + ask);
+            p.getInventory().add(new ItemStack(Items.COD, 5));
+            String k = key(Talks.order(p, r));
+            h.assertTrue(k.startsWith("vivacore.resident.fisher.order.thanks."), "сдал в лапы: " + k);
+            h.assertTrue(p.getInventory().countItem(Items.COD) == 1, "взял четыре рыбы: осталось " + p.getInventory().countItem(Items.COD));
+            Friends.Bond b = Friends.get(h.getLevel().getServer()).bond(p.getUUID(), "fisher");
+            h.assertTrue(b.points == 3 && !b.thanks, "дружба есть, второго спасибо не будет");
+            h.assertTrue(key(Talks.order(p, r)).startsWith("vivacore.resident.fisher.order.done."), "второй раз — уже сделано");
+        } finally {
+            dev.rezus.vivacore.orders.Orders.urgent = was;
+        }
+        h.succeed();
+    }
+
     /** «Что делаешь?»: личное дело — своё, обед — как обедает, в гостях — сидит, чужое дело — вечерние слова. */
     @GameTest(template = "empty", batch = BATCH)
     public static void doingWords(GameTestHelper h) {

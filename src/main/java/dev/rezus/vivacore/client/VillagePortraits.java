@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 /**
  * Портреты жителей деревни: один на жителя, на все эмоции — рисунки Батыра к жителям (21.12), в git:
  * {@code textures/gui/resident/<житель>.png} и {@code small/<житель>.png}, готовит art/village/residents/make_portraits.ps1.
- * Чей заказ — пока по номеру заказа; автора заказа даст часть 3.4.
+ * Чей заказ — по автору из файлов жителей (Р3, с сервера); пока не пришло — по номеру заказа.
  */
 final class VillagePortraits {
     /** Все, кроме старосты: просьбы на доске — их. */
@@ -40,11 +40,24 @@ final class VillagePortraits {
         return has(id) ? id : SPARE;
     }
 
-    /** Кто просит: заказы дня — по разным жителям, пока хватает семерых. Пусто — картинок в сборке нет. */
+    /** Авторы заказов (Р3) с сервера: id заказа → житель. */
+    private static Map<String, String> authors = Map.of();
+
+    static void authors(Map<String, String> from) {
+        authors = Map.copyOf(from);
+    }
+
+    /** Кто просит: автор заказа (Р3); автора нет — по разным жителям по номеру заказа, пока хватает семерых. Пусто — картинок в сборке нет. */
     static Map<String, ResourceLocation> residents(List<String> orders) {
         Map<String, ResourceLocation> faces = new HashMap<>();
         Set<Integer> taken = new HashSet<>();
         for (String order : orders) {
+            String author = authors.get(order);
+            if (author != null) {
+                ResourceLocation id = id("resident/small/" + author);
+                if (has(id)) faces.put(order, id);
+                continue;
+            }
             int who = Math.floorMod(order.hashCode(), RESIDENTS.length);
             if (taken.size() == RESIDENTS.length) taken.clear();
             while (!taken.add(who)) who = (who + 1) % RESIDENTS.length;

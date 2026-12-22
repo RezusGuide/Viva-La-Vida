@@ -285,6 +285,8 @@ final class Life {
             case EVENING -> Deed.EVENING;
             case SLEEP -> Deed.SLEEP;
             case PERSONAL -> {
+                // Р3: утром автор сегодняшней просьбы несёт её к доске (нет доски — на площадь), а не идёт по своим делам
+                if (now.part() == 0 && now.hour() < 12 && !Elder.isElder(r) && Talks.asksToday(level, r.who())) yield Deed.BOARD;
                 visit = Population.visitFor(level, r, now);
                 if (visit != null) {
                     phase = Phase.GO;

@@ -33,6 +33,11 @@ public final class OrdersScreen extends Screen {
     private OrdersNetwork.State data;
     private final List<Button> buttons = new ArrayList<>();
     private Map<String, ResourceLocation> faces = Map.of();
+
+    /** Р3: чьи заказы, от сервера; пока не пришло — лица по номеру заказа. */
+    public static void authors(Map<String, String> authors) {
+        VillagePortraits.authors(authors);
+    }
     private int left, top, w, h;
     private double scroll;
 

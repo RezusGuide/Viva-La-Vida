@@ -108,6 +108,11 @@ public final class Population {
         bus.addListener((net.neoforged.neoforge.event.level.BlockEvent.FarmlandTrampleEvent e) -> {
             if (e.getEntity() instanceof Resident) e.setCanceled(true);
         });
+        // Р3: лица на доске заказов — по авторам; при входе и после /reload
+        bus.addListener((net.neoforged.neoforge.event.OnDatapackSyncEvent e) -> {
+            var authors = Talks.authors();
+            e.getRelevantPlayers().forEach(p -> dev.rezus.vivacore.village.VillageNetwork.authors(p, authors));
+        });
         Theft.register(bus);
         Lodging.register();
         dev.rezus.vivacore.village.Builds.register(mod.getEventBus(), bus);

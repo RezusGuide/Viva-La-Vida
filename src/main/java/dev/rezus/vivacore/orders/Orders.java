@@ -233,6 +233,13 @@ public final class Orders {
         if (press(p, id)) PacketDistributor.sendToPlayer(p, state(p, desk.elder()));
     }
 
+    /** Сдать заказ автору в лапы (Р3, житель): то же, что кнопка на доске, только без доски. true — сдан этим нажатием. */
+    public static boolean handIn(ServerPlayer p, String id) {
+        if (!VivaConfig.ordersEnabled() || progress(p).done().contains(id)) return false;
+        press(p, id);
+        return progress(p).done().contains(id);
+    }
+
     /** @return true — экран нужно обновить */
     static boolean press(ServerPlayer p, String id) {
         Order o = today(p).stream().filter(x -> x.id().equals(id)).findFirst().orElse(null);

@@ -24,6 +24,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
@@ -122,16 +123,44 @@ public final class Talks {
         };
     }
 
-    /** Просьба этого жителя среди заказов дня: сдана сегодня — «уже»; есть — какая; нет — «ничего не надо». */
+    /**
+     * Просьба этого жителя среди заказов дня: сдана сегодня — «уже»; собрано всё — сдаётся ему в лапы, и он благодарит; иначе — какая; нет — «ничего
+     * не надо».
+     */
     static Component order(ServerPlayer p, Resident r) {
         String who = r.who();
-        Friends.Bond b = Friends.get(p.server).bond(p.getUUID(), who);
+        Friends f = Friends.get(p.server);
+        Friends.Bond b = f.bond(p.getUUID(), who);
         List<String> mine = Residents.file(who).orders();
         if (b.doneDay == day(p) && mine.contains(b.done) && has(who, "order.done")) return say(p, who, "order.done");
         for (Order o : Orders.today(p)) {
-            if (mine.contains(o.id())) return say(p, who, "order.ask", Component.translatable("vivacore.orders." + o.id()));
+            if (!mine.contains(o.id())) continue;
+            if (Orders.handIn(p, o.id())) { // Orders.finished → orderDone: дружба уже прибавлена; спасибо — сейчас, а не при следующей встрече
+                b.thanks = false;
+                f.setDirty();
+                r.feel(Emotion.HAPPY);
+                Component thanks = say(p, who, "order.thanks");
+                Component story = story(p, who, b, f);
+                return story == null ? thanks : thanks.copy().append("\n\n").append(story);
+            }
+            return say(p, who, "order.ask", Component.translatable("vivacore.orders." + o.id()));
         }
         return say(p, who, "order.none");
+    }
+
+    /** Чьи сегодняшние просьбы: утром он несёт их к доске. */
+    static boolean asksToday(ServerLevel level, String who) {
+        List<String> mine = Residents.file(who).orders();
+        if (mine.isEmpty() || !dev.rezus.vivacore.VivaConfig.ordersEnabled()) return false;
+        for (Order o : Orders.today(level.getServer())) if (mine.contains(o.id())) return true;
+        return false;
+    }
+
+    /** Кто автор каждого заказа — клиенту, для лиц на доске. */
+    public static java.util.Map<String, String> authors() {
+        java.util.Map<String, String> out = new HashMap<>();
+        for (String who : Residents.ids()) for (String id : Residents.file(who).orders()) out.putIfAbsent(id, who);
+        return out;
     }
 
     /** Подарок из руки: раз в день; любимое — больше дружбы. Прошли порог 3 или 5 — тут же история и вещь на память. */
