@@ -41,8 +41,8 @@ import net.minecraft.world.phys.Vec3;
  * Своих (та же сторона) не задевает.
  */
 public class OrionProjectile extends Projectile {
-    /** BOMB — бомба вертолёта-босса (падает, взрывается через запал после падения); SPORE — споровый снаряд заражения. */
-    public enum Kind { BULLET, PIERCING, SHELL, ROCKET, MISSILE, BOMB, SPORE }
+    /** BOMB — бомба вертолёта-босса (падает, взрывается через запал после падения); SPORE — споровый снаряд заражения; DEBRIS — обломок, брошенный боссом события ({@link Reach}). */
+    public enum Kind { BULLET, PIERCING, SHELL, ROCKET, MISSILE, BOMB, SPORE, DEBRIS }
 
     public static final TagKey<Block> PIERCEABLE = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "pierceable"));
     public static final TagKey<Block> BLAST_PROOF = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "blast_proof"));
@@ -185,7 +185,7 @@ public class OrionProjectile extends Projectile {
                 discard();
                 return;
             }
-            if ((kind() == Kind.MISSILE || kind() == Kind.SPORE) && homing != null && tickCount > homingDelay) {
+            if ((kind() == Kind.MISSILE || kind() == Kind.SPORE || kind() == Kind.DEBRIS) && homing != null && tickCount > homingDelay) {
                 if (homing.isRemoved() || (homing instanceof LivingEntity l && !l.isAlive())) {
                     homing = null;
                 } else {
@@ -195,6 +195,11 @@ public class OrionProjectile extends Projectile {
                     setDeltaMovement(velocity);
                     to = from.add(velocity);
                 }
+            }
+            if (flak != null && flak.isAlive() && near(from, to, flak)) {
+                explode(to);
+                discard();
+                return;
             }
             BlockHitResult blockHit = traceBlocks(level(), from, to);
             Vec3 end = blockHit != null ? blockHit.getLocation() : to;
@@ -213,6 +218,22 @@ public class OrionProjectile extends Projectile {
         if (velocity.horizontalDistanceSqr() > 1e-7) {
             setYRot((float) (Math.atan2(velocity.x, velocity.z) * (180 / Math.PI)));
         }
+    }
+
+    /** Снаряд танка по летящему: рвётся, пролетая рядом, — прямое попадание по элитрам почти невозможно. */
+    @Nullable
+    private Entity flak;
+    private static final double FLAK_RADIUS = 2.5;
+
+    OrionProjectile flak(Entity target) {
+        flak = target;
+        return this;
+    }
+
+    private static boolean near(Vec3 from, Vec3 to, Entity e) {
+        Vec3 c = e.getBoundingBox().getCenter(), d = to.subtract(from);
+        double t = d.lengthSqr() < 1e-9 ? 0 : Math.max(0, Math.min(1, c.subtract(from).dot(d) / d.lengthSqr()));
+        return from.add(d.scale(t)).distanceToSqr(c) <= FLAK_RADIUS * FLAK_RADIUS;
     }
 
     /** Бомба: падение (гравитация), посадка на блок или в воду, запал, взрыв как у TNT (блоки — по vivaArmyGriefing). */
@@ -272,6 +293,11 @@ public class OrionProjectile extends Projectile {
         Entity owner = getOwner();
         if (kind() == Kind.SPORE) {
             if (level() instanceof ServerLevel server) Infection.sporeHit(server, hit.getEntity(), owner, damage);
+            discard();
+            return;
+        }
+        if (kind() == Kind.DEBRIS) {
+            if (level() instanceof ServerLevel server) Infection.debrisHit(server, hit.getEntity(), owner, damage);
             discard();
             return;
         }

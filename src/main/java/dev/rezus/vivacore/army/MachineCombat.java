@@ -32,6 +32,8 @@ public final class MachineCombat {
     private int laserTimer;
     private int rocketCooldown;
     private int rocketPod;
+    /** Танк: сколько тиков цель рядом, но за стеной. */
+    private int wallTicks;
     /** Для тестов: сколько выстрелов сделано. */
     int shotsFired;
     /** Где и когда цель видели в последний раз (подавление — Tactics). */
@@ -71,8 +73,19 @@ public final class MachineCombat {
             case SNIPER -> sniperTick(t, target);
             case TANK -> {
                 boolean griefing = ArmyRules.griefing(m.level());
-                if (cooldown <= 0 && canShoot(target, !griefing)) {
-                    fire(aimOf(target), 0, griefing ? OrionProjectile.Kind.SHELL : OrionProjectile.Kind.PIERCING,
+                boolean sees = canShoot(target, !griefing);
+                wallTicks = sees || m.distanceTo(target) > VivaConfig.tacticsBreachRange() ? 0 : wallTicks + 1;
+                if (cooldown <= 0 && griefing && wallTicks >= VivaConfig.tacticsBreachDelay()) {
+                    // цель за стеной — снаряд в стену (как заряд пехоты; blast_proof не берёт)
+                    net.minecraft.core.BlockPos wall = Tactics.blockingBlock(m.level(), m, target);
+                    if (wall != null) {
+                        fire(Vec3.atCenterOf(wall), 0, OrionProjectile.Kind.SHELL, (float) VivaConfig.machineDamage(t),
+                                (float) VivaConfig.tankShellPower(), VivaConfig.machineProjectileSpeed(t), 0, "shoot");
+                        cooldown = VivaConfig.machineCooldown(t);
+                    }
+                }
+                if (cooldown <= 0 && sees) {
+                    fire(lead(target, VivaConfig.machineProjectileSpeed(t)), 0, griefing ? OrionProjectile.Kind.SHELL : OrionProjectile.Kind.PIERCING,
                             (float) VivaConfig.machineDamage(t), (float) VivaConfig.tankShellPower(),
                             VivaConfig.machineProjectileSpeed(t), VivaConfig.machineSpread(t), "shoot");
                     cooldown = VivaConfig.machineCooldown(t);
@@ -153,6 +166,26 @@ public final class MachineCombat {
         return new Vec3(target.getX(), target.getY(0.6), target.getZ());
     }
 
+    /** По летящему медленный снаряд пускается с упреждением — туда, где цель будет. */
+    private Vec3 lead(LivingEntity target, double speed) {
+        Vec3 aim = aimOf(target);
+        if (!Tactics.airborne(target, 3)) return aim;
+        return aim.add(target.getKnownMovement().scale(aim.distanceTo(m.getEyePosition()) / Math.max(0.1, speed)));
+    }
+
+    /** Середину цели закрывает край крыши или бруствер, а голову видно — целиться в голову. */
+    private Vec3 clearAim(Vec3 from, Vec3 aim) {
+        LivingEntity target = m.getTarget();
+        if (target == null || aim.distanceToSqr(aimOf(target)) > 1e-6 || clear(from, aim)) return aim;
+        Vec3 head = target.getEyePosition();
+        return clear(from, head) ? head : aim;
+    }
+
+    private boolean clear(Vec3 from, Vec3 to) {
+        return m.level().clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, m)).getType() == net.minecraft.world.phys.HitResult.Type.MISS;
+    }
+
     /**
      * Куда бить очередью: в цель, если видна; иначе (army.tactics.suppression) ещё suppression.ticks тиков — туда,
      * где её видели в последний раз: подавление, пока фланги обходят укрытие. null — не стрелять.
@@ -225,7 +258,7 @@ public final class MachineCombat {
                       double speed, double spread, String anim) {
         if (!(m.level() instanceof ServerLevel level)) return;
         Vec3 from = muzzle(muzzleIdx);
-        Vec3 dir = aim.subtract(from);
+        Vec3 dir = clearAim(from, aim).subtract(from);
         if (kind == OrionProjectile.Kind.BULLET && VivaConfig.armyHitscanBullets()) {
             // пули — мгновенный выстрел без сущности (задача 9, тест 38)
             MachineType t = m.machine();
@@ -237,6 +270,7 @@ public final class MachineCombat {
             if (!ArmyLimits.canSpawnProjectile(level, from)) return;
             OrionProjectile p = OrionProjectile.create(level, m, kind, damage, power);
             p.setPos(from);
+            if (kind == OrionProjectile.Kind.SHELL && m.getTarget() != null && Tactics.airborne(m.getTarget(), 3)) p.flak(m.getTarget());
             p.shoot(dir.x, dir.y, dir.z, (float) speed, (float) spread);
             level.addFreshEntity(p);
             level.sendParticles(ArmyParticles.MUZZLE_FLASH.get(), from.x, from.y, from.z, 1, 0, 0, 0, 0);

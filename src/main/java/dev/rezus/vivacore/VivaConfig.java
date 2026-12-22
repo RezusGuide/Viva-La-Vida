@@ -229,7 +229,10 @@ public final class VivaConfig {
     private static ModConfigSpec.IntValue seisCooldown, siegeDrop, testMarkSeconds, gunMissileCooldown, gunMissileCount,
             gunMissileLifetime, gunRunCooldown, gunBombs, gunBombGap, gunBombFuse, gunShaftInterval, spotMarkTicks;
     private static ModConfigSpec.ConfigValue<java.util.List<? extends String>> breachMachines, testSquad;
-    private static ModConfigSpec.BooleanValue infAntiAir;
+    private static ModConfigSpec.BooleanValue infAntiAir, reachOn;
+    private static ModConfigSpec.IntValue reachDelay, reachCooldown;
+    private static ModConfigSpec.DoubleValue reachRange, reachSpeed, reachDamage;
+    private static final ModConfigSpec.DoubleValue[] swarmChase = new ModConfigSpec.DoubleValue[1];
     /** Как враги замечают игрока по следу: перечисление в Perception. */
     private static ModConfigSpec.BooleanValue percOn;
     private static ModConfigSpec.DoubleValue percVehicle, percAir, percLoud, percShipSpeed;
@@ -255,6 +258,7 @@ public final class VivaConfig {
             case TITAN -> new double[] {4, 30, 8, 2, 2.5, 3.0}; // пулемёт титана по летящим
             case GUNSHIP -> new double[] {4, 24, 8, 2, 3.0, 3.5}; // очередь вертолёта-босса по наземным и летящим
             case GUARDIAN -> new double[] {12, 70, 2, 8, 2.0, 1.8}; // залп снарядов стража ядра (в фазах — больше и чаще)
+            case DRONE -> new double[] {2, 40, 3, 4, 3.0, 3.0}; // лёгкий пулемёт дрона-разведчика
             case NONE -> new double[] {0, 100, 1, 1, 0.0, 1.0};
         };
         return v[i];
@@ -488,6 +492,15 @@ public final class VivaConfig {
         infFollow = BUILDER.comment("Поднятым мобам Spore дальность преследования увеличивается на столько блоков").defineInRange("sporeFollowBonus", 64.0, 0.0, 256.0);
         BUILDER.pop();
 
+        BUILDER.comment("Враг не может достать игрока (крыша, угол, полёт): моб Spore и заражённая машина кидают споры (урон — army.infection_tactics.sporeDamage), босс события — обломок").push("reach");
+        reachOn = BUILDER.define("enabled", true);
+        reachDelay = BUILDER.comment("Столько секунд цель не ранена — бросок").defineInRange("delaySeconds", 8, 1, 120);
+        reachCooldown = BUILDER.comment("Промахнулся — следующий бросок через столько секунд").defineInRange("cooldownSeconds", 5, 1, 120);
+        reachRange = BUILDER.comment("Дальность броска, блоки").defineInRange("range", 48.0, 4.0, 128.0);
+        reachSpeed = BUILDER.comment("Скорость, блоки за тик").defineInRange("speed", 1.1, 0.1, 5.0);
+        reachDamage = BUILDER.comment("Урон обломка босса").defineInRange("bossDamage", 6.0, 0.0, 100.0);
+        BUILDER.pop();
+
         BUILDER.comment("Команда /viva test army <игрок> <сколько> [машина]: отряд на поверхности идёт к игроку").push("test");
         testDistance = BUILDER.comment("Отряд появляется на таком расстоянии от игрока, блоки").defineInRange("distance", 40.0, 8.0, 128.0);
         testSquad = BUILDER.comment("Состав по кругу, если машина не указана").defineListAllowEmpty("squad",
@@ -628,6 +641,7 @@ public final class VivaConfig {
             }
             if (t == dev.rezus.vivacore.army.MachineType.SWARM_UNIT) {
                 swarmRadius[0] = BUILDER.comment("Насколько дальше хитбокса роя бьют наниты, блоки").defineInRange("auraRadius", 0.5, 0.0, 8.0);
+                swarmChase[0] = BUILDER.comment("Во столько раз быстрее рой гонится за летящим").defineInRange("airChase", 2.2, 1.0, 8.0);
             }
             BUILDER.pop();
         }
@@ -1870,6 +1884,13 @@ public final class VivaConfig {
     public static double infectionRange() { return d(infRange); }
     public static int infectionCooldown() { return i(infCooldown); }
     public static int infectionShooters() { return i(infShooters); }
+    public static boolean reachEnabled() { return SPEC.isLoaded() ? reachOn.get() : reachOn.getDefault(); }
+    public static int reachDelay() { return i(reachDelay); }
+    public static int reachCooldown() { return i(reachCooldown); }
+    public static double reachRange() { return d(reachRange); }
+    public static double reachSpeed() { return d(reachSpeed); }
+    public static double reachBossDamage() { return d(reachDamage); }
+    public static double swarmAirChase() { return d(swarmChase[0]); }
     public static double infectionDamage() { return d(infDamage); }
     public static double infectionSpeed() { return d(infSpeed); }
     public static double infectionTurn() { return d(infTurn); }
@@ -2112,6 +2133,13 @@ public final class VivaConfig {
                 v.set(v.getDefault());
             }
             for (ModConfigSpec.IntValue v : java.util.List.of(g.cooldown(), g.burst(), g.burstGap())) v.set(v.getDefault());
+            changed = true;
+        }
+        // у дрона-разведчика раньше не было оружия (Н6, 23.12)
+        Machine drone = MACHINES.get(dev.rezus.vivacore.army.MachineType.SCOUT_DRONE);
+        if (drone.damage().get() == 0 && drone.projectileSpeed().get() == 1) {
+            for (ModConfigSpec.DoubleValue v : java.util.List.of(drone.damage(), drone.spread(), drone.projectileSpeed())) v.set(v.getDefault());
+            for (ModConfigSpec.IntValue v : java.util.List.of(drone.cooldown(), drone.burst(), drone.burstGap())) v.set(v.getDefault());
             changed = true;
         }
         if (!WHEELS_OFF_ONCE.get()) {

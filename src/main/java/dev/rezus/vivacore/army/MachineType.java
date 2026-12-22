@@ -71,10 +71,11 @@ public enum MachineType {
     }
 
     /** Оружие машины (задача 7). Числа — конфиг army.&lt;id&gt;.*. */
-    public enum Weapon { NONE, RIFLE, CANNON, SNIPER, HELICOPTER, MECH, TANK, SWARM, TITAN, GUNSHIP, GUARDIAN }
+    public enum Weapon { NONE, DRONE, RIFLE, CANNON, SNIPER, HELICOPTER, MECH, TANK, SWARM, TITAN, GUNSHIP, GUARDIAN }
 
     public Weapon weapon() {
         return switch (this) {
+            case SCOUT_DRONE -> Weapon.DRONE;
             case INFANTRY_LIGHT, INFANTRY_LIGHT_INFECTED -> Weapon.RIFLE;
             case INFANTRY_HEAVY, INFANTRY_HEAVY_INFECTED -> Weapon.CANNON;
             case SNIPER -> Weapon.SNIPER;
@@ -85,7 +86,7 @@ public enum MachineType {
             case MECH_TITAN -> Weapon.TITAN; // своё оружие — MechTitan, MachineCombat его не трогает
             case GUNSHIP -> Weapon.GUNSHIP; // очередь — MachineCombat, ракеты и бомбы — Gunship
             case CORE_GUARDIAN -> Weapon.GUARDIAN; // пушка, удар, ракеты, фазы — CoreGuardian
-            default -> Weapon.NONE; // дроны — разведчики
+            default -> Weapon.NONE; // наводчик только показывает цель, заражённый дрон кидает споры (Reach)
         };
     }
 

@@ -655,6 +655,10 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
         /** Тактическая точка (Tactics.position) или null — подходить как обычно. */
         @Nullable
         private Vec3 tactical;
+        /** Проверок подряд (раз в 10 тиков), когда цель не достать огнём. */
+        private int blind;
+        /** Рой упёрся в стену — столько тиков ещё набирать высоту. */
+        private int climb;
 
         ApproachTargetGoal(OrionMachine m) {
             this.m = m;
@@ -689,7 +693,11 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
             double dist = m.distanceTo(target);
             // тактика: фланги, дистанция против ближнего боя, уклонение от стрелка (Tactics.position)
             // считаем раз в 10 тиков (поиск отряда), в остальные — последняя точка
-            if ((m.tickCount + m.getId()) % 10 == 0) tactical = Tactics.position(m, target, dist, fire);
+            if ((m.tickCount + m.getId()) % 10 == 0) {
+                blind = m.combat.canEngage(target) ? 0 : blind + 1;
+                // стоит на своём месте, но цели две секунды не видно (угол, стена) — место не годится, идти к цели
+                tactical = blind >= 4 ? null : Tactics.position(m, target, dist, fire);
+            }
             if (tactical != null) {
                 direct = 0;
                 if (m.position().distanceToSqr(tactical) > 2.5 * 2.5) {
@@ -705,7 +713,17 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
             if (m.machine.weapon() == MachineType.Weapon.SWARM) {
                 // рой — облако: летит прямо на цель без поиска пути (путь до тела цели часто не строится)
                 m.getNavigation().stop();
-                m.getMoveControl().setWantedPosition(target.getX(), target.getY(0.5), target.getZ(), 1.0);
+                if (m.horizontalCollision || !m.hasLineOfSight(target)) climb = 20;
+                double up = climb > 0 ? Math.max(target.getY(0.5), m.getY() + 6) : target.getY(0.5);
+                if (climb > 0) climb--;
+                m.getMoveControl().setWantedPosition(target.getX(), up, target.getZ(), 1.0);
+                if (climb == 0 && Tactics.airborne(target, 3)) {
+                    // ванильное ускорение в воздухе — 0,02 за тик, за летящим не успеть: рой разгоняется сам, с упреждением
+                    double max = VivaConfig.machineSpeed(m.machine) * VivaConfig.swarmAirChase();
+                    double lead = Math.min(10, m.distanceTo(target) / Math.max(0.1, max)) + 1;
+                    Vec3 to = target.position().add(target.getKnownMovement().scale(lead)).subtract(m.position());
+                    m.setDeltaMovement(m.getDeltaMovement().lerp(to.normalize().scale(Math.min(to.length(), max)), 0.4));
+                }
                 return;
             }
             if (dist > fire || !m.combat.canEngage(target)) {
@@ -722,6 +740,9 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
                     boolean above = m.machine.movement == MachineType.Movement.FLYING && m.machine.weapon() != MachineType.Weapon.SWARM;
                     double y = above ? target.getY() + VivaConfig.armyPatrolHeight() : target.getY(0.3);
                     double tx = target.getX(), tz = target.getZ();
+                    if (!above && Tactics.airborne(target, 3)) { // летит — наземная машина едет под него
+                        y = m.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(tx), Mth.floor(tz));
+                    }
                     // цель дальше, чем ищет путь навигация (отмеченная), — идти к ней точками на поверхности
                     double reach = Math.max(8, m.getAttributeValue(Attributes.FOLLOW_RANGE) - 4);
                     if (dist > reach) {

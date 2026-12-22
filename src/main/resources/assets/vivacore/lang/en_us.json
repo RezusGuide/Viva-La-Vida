@@ -286,6 +286,7 @@
   "vivacore.army.spotter": "An ORION spotter drone is above you: the army knows where you are. Shoot it down!",
   "vivacore.army.seismic": "ORION placed a seismic sensor: the army hears you underground. Find and break it!",
   "vivacore.army.spores": "Infection spores clogged your flight systems!",
+  "vivacore.army.debris": "A chunk of debris knocked you out of the sky!",
   "vivacore.army.test.army": "ORION squad: %s machines heading for %s",
   "vivacore.army.test.spotter": "A spotter drone is watching %s",
   "vivacore.army.test.seismic": "Seismic sensor placed: %s %s %s",

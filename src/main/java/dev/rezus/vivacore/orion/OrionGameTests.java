@@ -236,6 +236,9 @@ public final class OrionGameTests {
             h.assertTrue(!proto.hurt(h.getLevel().damageSources().playerAttack(p), 50) && proto.getHealth() == full, "стадия 3 — спит");
             dev.rezus.vivacore.stage.ServerStage.set(server, VivaConfig.orionFinaleStage());
             h.assertTrue(proto.hurt(h.getLevel().damageSources().playerAttack(p), 50) && proto.getHealth() < full, "стадия 4 — ранен");
+        } catch (NullPointerException e) {
+            dev.rezus.vivacore.VivaCore.LOGGER.error("protoSleepsEarly", e); // стек: GameTest пишет только имя ошибки
+            throw e;
         } finally {
             dev.rezus.vivacore.stage.ServerStage.set(server, stageBefore);
         }

@@ -36,7 +36,7 @@ public class OrionProjectileRenderer extends EntityRenderer<OrionProjectile> {
             case BULLET -> BULLET;
             case PIERCING -> PIERCING;
             case SHELL, ROCKET, MISSILE, BOMB -> SHELL;
-            case SPORE -> PIERCING;
+            case SPORE, DEBRIS -> PIERCING;
         };
     }
 
@@ -56,7 +56,19 @@ public class OrionProjectileRenderer extends EntityRenderer<OrionProjectile> {
             case SHELL, ROCKET, MISSILE -> 0.6f;
             case BOMB -> 0.8f;
             case SPORE -> 0.5f;
+            case DEBRIS -> 0.7f;
         };
+        if (entity.kind() == OrionProjectile.Kind.DEBRIS) { // обломок — вращающийся камень
+            pose.pushPose();
+            pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees((entity.tickCount + partialTick) * 18));
+            pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees((entity.tickCount + partialTick) * 11));
+            pose.scale(size, size, size);
+            pose.translate(-0.5, -0.5, -0.5);
+            net.minecraft.client.Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
+                    net.minecraft.world.level.block.Blocks.COBBLESTONE.defaultBlockState(), pose, buffers, light, OverlayTexture.NO_OVERLAY);
+            pose.popPose();
+            return;
+        }
         pose.pushPose();
         pose.mulPose(entityRenderDispatcher.cameraOrientation());
         pose.scale(size, size, size);

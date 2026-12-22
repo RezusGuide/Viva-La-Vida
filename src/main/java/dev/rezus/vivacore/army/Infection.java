@@ -86,7 +86,7 @@ public final class Infection {
     /** Раз в секунду (Army.onServerTick): по каждому летящему игроку стреляют заражённые рядом. */
     public static void tick(MinecraftServer server) {
         if (!VivaConfig.infectionAntiAir()) return;
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+        for (ServerLevel level : server.getAllLevels()) for (ServerPlayer p : level.players()) {
             if (dev.rezus.vivacore.builder.Builder.untouchable(p) || !p.isAlive()) continue;
             if (!Tactics.airborne(p, VivaConfig.titanFlyingHeight())) continue;
             antiAir(p.serverLevel(), p);
@@ -127,8 +127,22 @@ public final class Infection {
         return p;
     }
 
-    /** Попадание спор: урон, сбивает с элитр и глушит транспорт (как ЭМИ). */
+    /** Попадание обломка босса: урон, сбивает с элитр. */
+    static void debrisHit(ServerLevel level, Entity hit, Entity owner, float damage) {
+        knockDown(level, hit, owner, damage, "vivacore.army.debris");
+        Vec3 at = hit.getBoundingBox().getCenter();
+        level.sendParticles(ArmyParticles.DEBRIS.get(), at.x, at.y, at.z, 12, 0.4, 0.4, 0.4, 0.1);
+    }
+
+    /** Попадание спор: урон, сбивает с элитр (как ЭМИ). */
     static void sporeHit(ServerLevel level, Entity hit, Entity owner, float damage) {
+        knockDown(level, hit, owner, damage, "vivacore.army.spores");
+        Vec3 at = hit.getBoundingBox().getCenter();
+        level.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, at.x, at.y, at.z, 30, 0.6, 0.6, 0.6, 0.02);
+        level.sendParticles(ParticleTypes.CRIMSON_SPORE, at.x, at.y, at.z, 20, 0.6, 0.6, 0.6, 0.02);
+    }
+
+    private static void knockDown(ServerLevel level, Entity hit, Entity owner, float damage, String message) {
         Entity root = hit.getRootVehicle();
         Player rider = hit instanceof Player p ? p : (root.getFirstPassenger() instanceof Player p2 ? p2 : null);
         if (hit instanceof LivingEntity l) {
@@ -142,11 +156,8 @@ public final class Infection {
                 rider.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, VivaConfig.tacticsEmpJamTicks() + 40, 0));
             }
             rider.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 80, 0));
-            if (rider instanceof ServerPlayer sp) sp.displayClientMessage(Component.translatable("vivacore.army.spores"), true);
+            if (rider instanceof ServerPlayer sp) sp.displayClientMessage(Component.translatable(message), true);
         }
-        Vec3 at = hit.getBoundingBox().getCenter();
-        level.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, at.x, at.y, at.z, 30, 0.6, 0.6, 0.6, 0.02);
-        level.sendParticles(ParticleTypes.CRIMSON_SPORE, at.x, at.y, at.z, 20, 0.6, 0.6, 0.6, 0.02);
     }
 
     public static void onServerStopped() {

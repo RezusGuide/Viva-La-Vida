@@ -42,6 +42,7 @@ public final class Army {
         Alarm.decay(server, Alarm.occupied(players), 1.0);
         Waves.tickAll(server, players, 20);
         Infection.tick(server); // споры заражения по летящим
+        Reach.tick(server); // кто не может достать игрока — кидает снаряд
         Perception.tick(server); // как враги замечают игрока по следу (корабль, небо, шум)
         Seismic.tick(server);   // сейсмодатчики слышат игроков под землёй
     }
@@ -51,6 +52,7 @@ public final class Army {
         Doctrine.onServerStopped();
         Emp.onServerStopped();
         Infection.onServerStopped();
+        Reach.onServerStopped();
         Perception.onServerStopped();
         Seismic.onServerStopped();
     }

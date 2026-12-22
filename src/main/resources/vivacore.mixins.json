@@ -27,6 +27,7 @@
     "RaidAccessor",
     "RaidMixin",
     "RaidsAccessor",
+    "SporeProtoMixin",
     "WaterWheelBlockEntityMixin",
     "ZombieMixin"
   ],

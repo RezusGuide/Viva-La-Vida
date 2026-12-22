@@ -106,7 +106,7 @@ public final class Tactics {
         if (away.lengthSqr() < 1e-4) away = new Vec3(1, 0, 0);
         away = away.normalize();
         // против бойца ближнего боя: подошёл — отойти, не подпуская
-        if (style == Doctrine.Style.MELEE && dist < VivaConfig.tacticsKiteDistance()) {
+        if (style == Doctrine.Style.MELEE && m.combat.canEngage(target) && dist < VivaConfig.tacticsKiteDistance()) {
             return t.add(away.scale(VivaConfig.tacticsKiteDistance() + 4));
         }
         // против стрелка: в зоне огня — шаги в сторону, меняя сторону

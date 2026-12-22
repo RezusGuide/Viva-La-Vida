@@ -286,6 +286,7 @@
   "vivacore.army.spotter": "Над вами дрон-наводчик ОРИОНа: армия знает, где вы. Собейте его!",
   "vivacore.army.seismic": "ОРИОН поставил сейсмодатчик: армия слышит вас под землёй. Найдите и сломайте его!",
   "vivacore.army.spores": "Споры заражения забили механизмы полёта!",
+  "vivacore.army.debris": "Обломок сбил тебя на землю!",
   "vivacore.army.test.army": "Отряд ОРИОНа: %s машин идёт к %s",
   "vivacore.army.test.spotter": "Дрон-наводчик следит за %s",
   "vivacore.army.test.seismic": "Сейсмодатчик поставлен: %s %s %s",

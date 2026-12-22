@@ -106,7 +106,26 @@ public final class ArmyBehaviorGameTests {
         return out;
     }
 
-    /** Дрон без оружия видит врага, пехота за стеной — нет: дрон показывает цель, пехота её берёт. */
+    /** Н6: враг, который не может достать игрока, через delaySeconds кидает снаряд; ранил — отсчёт заново. */
+    @GameTest(template = AREA, batch = "army_reach", timeoutTicks = 400)
+    public static void reachThrowsAtUnreachable(GameTestHelper h) {
+        Zombie boss = dummy(h.spawn(EntityType.ZOMBIE, new BlockPos(3, 1, 7)));
+        boss.getPersistentData().putBoolean(Reach.TAG, true);
+        var p = dev.rezus.vivacore.gametest.TestPlayers.player(h, new BlockPos(10, 4, 7));
+        int[] first = {-1};
+        h.onEachTick(() -> {
+            if (first[0] < 0 && h.getTick() % 20 == 0 && Reach.step(h.getLevel(), boss, p)) first[0] = (int) h.getTick();
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(first[0] >= dev.rezus.vivacore.VivaConfig.reachDelay() * 20, "бросок через " + first[0] + " тиков");
+            var shots = h.getLevel().getEntitiesOfClass(OrionProjectile.class, boss.getBoundingBox().inflate(24), s -> s.getOwner() == boss);
+            h.assertTrue(shots.size() == 1 && shots.get(0).kind() == OrionProjectile.Kind.DEBRIS && shots.get(0).homingTarget() == p, "обломок летит в игрока: " + shots);
+            shots.forEach(net.minecraft.world.entity.Entity::discard);
+            boss.discard();
+        });
+    }
+
+    /** Дрон видит врага, пехота за стеной — нет: дрон показывает цель, пехота её берёт. */
     @GameTest(template = AREA, batch = "army_alert", timeoutTicks = 200)
     public static void dronePointsTargetToAllies(GameTestHelper h) {
         for (int y = 0; y < 6; y++) for (int z = 0; z < 14; z++) h.setBlock(new BlockPos(5, y, z), OrionBlocks.ORION_WALL.get());

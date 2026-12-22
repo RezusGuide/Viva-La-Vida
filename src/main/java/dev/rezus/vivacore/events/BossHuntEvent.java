@@ -108,6 +108,7 @@ public final class BossHuntEvent extends EventLogic {
         Vec3 pos = e.data().contains(Y) ? Vec3.atBottomCenterOf(at.atY(e.data().getInt(Y))) : ground(level, boss, at);
         boss.moveTo(pos.x, pos.y, pos.z, level.getRandom().nextFloat() * 360, 0);
         boss.getPersistentData().putInt(TAG, e.id());
+        boss.getPersistentData().putBoolean(dev.rezus.vivacore.army.Reach.TAG, true); // игрока на крыше и в небе достаёт обломками
         boss.finalizeSpawn(level, level.getCurrentDifficultyAt(boss.blockPosition()), MobSpawnType.EVENT, null);
         if (boss instanceof OrionMachine machine) machine.keepAfterCancel(); // босс ивента живёт, даже если программа отменена
         boss.setPersistenceRequired();

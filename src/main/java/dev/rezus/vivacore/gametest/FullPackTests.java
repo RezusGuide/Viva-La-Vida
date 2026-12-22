@@ -28,6 +28,7 @@ public final class FullPackTests {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         if (!Boolean.getBoolean("vivacore.fullPackTests")) return;
         TestCommand.register(dispatcher);
+        EnemyBench.register(dispatcher);
         if (registered) return; // команды собираются заново при /reload
         registered = true;
         // тикер тестов сервер тоже крутит только в среде разработки
