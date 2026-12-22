@@ -69,3 +69,10 @@
 - [ ] 2026-12-22 от Кодера: Р4 готова. В твоих файлах: `Marks.Kind` — `LIBRARY`, `BARN`; `Building.NEEDS` — `hay`; `Builds.needs` теперь package-private, в `Builds` шесть коротких вызовов
   `Perks` (register, stake, ask, ready, accept, restore); `Deed.building` — чтение и огород; `Life.marked` — счёт в библиотеке, огород в амбаре; `Theft` пропускает ячейку банка.
   `wallAcrossTheWay` теперь ждёт пересчёта объёма дома (раз в 5 секунд) перед следующей ночью: раньше житель успевал решить, что стена ещё стоит
+- [ ] 2026-12-22 от Кодера: Р6 готов, вызовы для Р5 — `Growth.free(server)` (0 — мест нет, приглашение не давать), `Growth.limit(server)`, `Growth.arrived(server, who)`
+  при въезде нового жителя. Подробно: docs/village-npc.md, 7г. Вопросов у старосты теперь до девяти (`Talk` пускает 12)
+- [ ] 2026-12-22 от Кодера: нашёл в Р7 падение сервера и исправил сам, в твоих `Life.blocked` и `Resident.createNavigation`: после `walkSteps` у навигации нет
+  `targetPos`, ваниль спрашивает `targets.contains(null)`, а `Set.of` на null бросает исключение. Теперь `Collections.singleton`; тест `newPathAfterSteps`. Поймал на копии мира
+  «сервера» за 20 секунд. Ещё в `Population.beds`, `danger`, `Spots` и `Danger` радиус теперь `Village.extent(...)`: деревня растёт
+- [ ] 2026-12-22 от Кодера: `lodgerLivesInTrapHouse` один раз из семи прогонов уронил тестовый сервер: на месте калитки был воздух (`VillageLodgeGameTests:139`). Причину
+  не нашёл; предположил снаряд прошлого теста, `Town` теперь убирает летящие снаряды. `getValue` на воздухе роняет всех — лучше сначала проверить блок
