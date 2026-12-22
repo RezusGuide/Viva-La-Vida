@@ -579,12 +579,16 @@ public final class TabletScreen extends Screen {
         boolean known = knows(k);
         t.draw(g, known ? "medal_known" : "medal_open", x, y, MEDAL, MEDAL);
         if (known || k.kind() == Knowledge.Kind.FEAT) g.renderFakeItem(icon(k), x + 4, y + 4);
-        else if (k.kind() == Knowledge.Kind.ENCOUNTER) silhouette(g, icon(k), x + 4, y + 4);
+        else if (k.kind() == Knowledge.Kind.ENCOUNTER) silhouette(g, t, icon(k), x + 4, y + 4);
         else t.draw(g, "question", x + 8, y + 7, 8, 10);
     }
 
     /** Предмет одним тёмным пятном. */
-    private static void silhouette(GuiGraphics g, ItemStack stack, int x, int y) {
+    private static void silhouette(GuiGraphics g, TabletTheme t, ItemStack stack, int x, int y) {
+        int light = 0x90000000 | t.dim & 0xFFFFFF; // светлое пятно позади: тёмное на тёмном не видно
+        g.fill(x + 1, y - 1, x + 15, y + 17, light);
+        g.fill(x - 1, y + 1, x + 1, y + 15, light);
+        g.fill(x + 15, y + 1, x + 17, y + 15, light);
         g.setColor(0, 0, 0, 1); // сам дорисует то, что было раньше
         g.renderFakeItem(stack, x, y);
         g.setColor(1, 1, 1, 1);
@@ -957,6 +961,11 @@ public final class TabletScreen extends Screen {
     void devSelect(String id) {
         select(ClientKnowledge.index().get(id));
         reveal = true;
+        rebuildWidgets();
+    }
+
+    void devFold(int stage) {
+        folded.add(stage);
         rebuildWidgets();
     }
 

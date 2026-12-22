@@ -101,6 +101,33 @@ public final class SableCompat {
         }
     }
 
+    /** Корабль Sable: постоянный id, место в мире и габариты. */
+    public record Ship(java.util.UUID id, Vec3 pos, net.minecraft.world.phys.AABB box) {}
+
+    private static Method idMethod, poseMethod, positionMethod;
+
+    /** Корабль, на котором стоит или едет entity, иначе null. Подвиги части Б. */
+    @javax.annotation.Nullable
+    public static Ship ship(net.minecraft.world.entity.Entity entity) {
+        net.minecraft.world.phys.AABB box = shipBox(entity); // заодно находит методы
+        if (box == null) return null;
+        try {
+            if (positionMethod == null) {
+                ClassLoader cl = SableCompat.class.getClassLoader();
+                Class<?> sub = Class.forName("dev.ryanhcode.sable.companion.SubLevelAccess", true, cl);
+                idMethod = sub.getMethod("getUniqueId");
+                poseMethod = sub.getMethod("logicalPose");
+                positionMethod = Class.forName("dev.ryanhcode.sable.companion.math.Pose3dc", true, cl).getMethod("position");
+            }
+            Object ship = tracking.invoke(companion, entity);
+            if (ship == null) return null;
+            org.joml.Vector3dc at = (org.joml.Vector3dc) positionMethod.invoke(poseMethod.invoke(ship));
+            return new Ship((java.util.UUID) idMethod.invoke(ship), new Vec3(at.x(), at.y(), at.z()), box);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            return null;
+        }
+    }
+
     /** Для тестов: API Sable найдено. */
     public static boolean available() {
         return ready();

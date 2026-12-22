@@ -49,6 +49,7 @@ public final class Feats {
     public static void register(IEventBus bus) {
         bus.addListener(Feats::onDamage);
         bus.addListener(Feats::onDeath);
+        MachineFeats.register(bus);
     }
 
     private static List<Knowledge> feats(MinecraftServer server) {
@@ -89,9 +90,11 @@ public final class Feats {
 
     /** @param slow проверить и то, что стоит дороже: биом и импланты */
     static void check(ServerPlayer p, boolean slow) {
+        MachineFeats.Sample machines = new MachineFeats.Sample();
         for (Knowledge k : feats(p.server)) {
             if (KnowledgeManager.knows(p.getUUID(), k)) continue;
             sample(p, k, slow);
+            machines.take(p, k, VivaConfig.knowledgeFeatCheckSeconds());
             if (done(p, k)) Learning.learn(p, k); // стадия закрыта — придёт, когда откроется
         }
     }
@@ -136,6 +139,11 @@ public final class Feats {
         Entity by = source.getEntity();
         if (by instanceof OwnableEntity pet && pet.getOwner() != null) by = pet.getOwner();
         return by instanceof ServerPlayer p && !(p instanceof FakePlayer) ? p : null;
+    }
+
+    /** Враг: монстр или машина армии. */
+    static boolean enemy(LivingEntity e) {
+        return e instanceof net.minecraft.world.entity.monster.Enemy || e instanceof dev.rezus.vivacore.army.OrionMachine;
     }
 
     private static boolean wanted(MinecraftServer server, LivingEntity e) {

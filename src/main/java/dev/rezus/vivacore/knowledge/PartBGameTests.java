@@ -418,4 +418,138 @@ public final class PartBGameTests {
             h.assertTrue(dev.rezus.vivacore.knowledge.net.TabletNetwork.State.CODEC.decode(buf).equals(state) && !buf.isReadable(), "пакет");
         });
     }
+
+    /** Корабль: путь — только в воздухе и того же корабля; посадка — высота полёта и скорость касания. Под днищем и под водой. */
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void shipFeatsMath(GameTestHelper h) {
+        java.util.UUID a = java.util.UUID.randomUUID(), b = java.util.UUID.randomUUID();
+        MachineFeats.Flight f = new MachineFeats.Flight();
+        h.assertTrue(f.next(a, new net.minecraft.world.phys.Vec3(0, 64, 0), false, 0).equals(MachineFeats.Move.NONE), "стоит на земле");
+        f.next(a, new net.minecraft.world.phys.Vec3(0, 90, 0), true, 20);
+        var move = f.next(a, new net.minecraft.world.phys.Vec3(30, 90, 40), true, 40);
+        h.assertTrue(move.path() == 50 && move.speed() == 50 && move.landed() == 0, "50 блоков за секунду: " + move);
+        f.next(a, new net.minecraft.world.phys.Vec3(30, 310, 40), true, 240);
+        f.next(a, new net.minecraft.world.phys.Vec3(30, 70, 40), true, 440);
+        f.next(a, new net.minecraft.world.phys.Vec3(30, 66, 40), true, 460);
+        move = f.next(a, new net.minecraft.world.phys.Vec3(30, 64, 40), false, 480);
+        h.assertTrue(move.landed() == 310 && move.touch() == 4, "сел с 310 на 4 блоках в секунду: " + move);
+        h.assertTrue(f.next(a, new net.minecraft.world.phys.Vec3(30, 64, 40), false, 500).landed() == 0, "посадка одна");
+        f.next(a, new net.minecraft.world.phys.Vec3(30, 310, 40), true, 520);
+        h.assertTrue(f.next(b, new net.minecraft.world.phys.Vec3(900, 64, 40), false, 540).equals(MachineFeats.Move.NONE), "другой корабль — всё сначала");
+
+        var level = h.getLevel();
+        BlockPos o = h.absolutePos(new BlockPos(1, 1, 1));
+        for (int y = 0; y < 8; y++) level.setBlockAndUpdate(o.above(y), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        var box = new net.minecraft.world.phys.AABB(o.above(3)).inflate(0.01, 0, 0.01);
+        h.assertTrue(MachineFeats.airborne(level, box), "под днищем пусто");
+        level.setBlockAndUpdate(o.above(1), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        h.assertTrue(!MachineFeats.airborne(level, box), "земля в двух блоках");
+        var in = o.getBottomCenter();
+        var hull = new net.minecraft.world.phys.AABB(o);
+        h.assertTrue(MachineFeats.depth(level, in, hull) == 0, "воды нет");
+        for (int y = 1; y < 6; y++) level.setBlock(o.above(y), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2);
+        double deep = MachineFeats.depth(level, in, hull);
+        for (int y = 1; y < 6; y++) level.setBlockAndUpdate(o.above(y), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        h.assertTrue(deep == 6, "глубина от воды над корпусом: " + deep);
+        h.succeed();
+    }
+
+    /** Поезд идёт по расписанию — путь хозяину; стоит, без расписания, сошёл или чужой — нет. */
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void trainFeat(GameTestHelper h) {
+        Knowledge way = feat("train", 1, "'type':'train_distance','goal':25,'mode':'sum','credit':'owner'");
+        with(h, 1, List.of(way), () -> {
+            ServerPlayer p = player(h), other = player(h);
+            var trains = com.simibubi.create.Create.RAILWAYS.trains;
+            var train = new com.simibubi.create.content.trains.entity.Train(java.util.UUID.randomUUID(), p.getUUID(), null, new java.util.ArrayList<>(), new java.util.ArrayList<>(), false, 0);
+            trains.put(train.id, train);
+            try {
+                train.speed = 0.5;
+                Feats.check(p, false);
+                h.assertTrue(Feats.value(p, way) == 0, "без расписания");
+                train.runtime.setSchedule(new com.simibubi.create.content.trains.schedule.Schedule(), false);
+                train.runtime.completed = false;
+                train.runtime.paused = false;
+                train.runtime.state = com.simibubi.create.content.trains.schedule.ScheduleRuntime.State.IN_TRANSIT;
+                train.speed = 0;
+                Feats.check(p, false);
+                h.assertTrue(Feats.value(p, way) == 0, "стоит");
+                train.speed = -0.5;
+                Feats.check(p, false);
+                Feats.check(other, false);
+                h.assertTrue(Feats.value(p, way) == 10 && Feats.value(other, way) == 0, "полблока в тик — 10 блоков за секунду, хозяину");
+                train.derailed = true;
+                Feats.check(p, false);
+                train.derailed = false;
+                h.assertTrue(Feats.value(p, way) == 10 && !knows(p, way), "сошёл с рельсов");
+                Feats.check(p, false);
+                Feats.check(p, false);
+                h.assertTrue(knows(p, way), "25 блоков");
+            } finally {
+                trains.remove(train.id);
+            }
+        });
+    }
+
+    /** Нагрузка сети Create: настоящий мотор и пресс; стоящая сеть — ноль. */
+    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 100)
+    public static void stressFeat(GameTestHelper h) {
+        BlockPos motor = new BlockPos(0, 2, 1), press = new BlockPos(1, 2, 1);
+        h.setBlock(press, com.simibubi.create.AllBlocks.CRUSHING_WHEEL.getDefaultState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS, net.minecraft.core.Direction.Axis.X));
+        h.setBlock(motor, com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, net.minecraft.core.Direction.EAST));
+        h.runAfterDelay(20, () -> {
+            var be = (com.simibubi.create.content.kinetics.base.KineticBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(press));
+            h.assertTrue(be != null && be.getSpeed() != 0, "сеть крутится");
+            double su = MachineFeats.stress(be), want = Math.abs(be.getSpeed()) * be.calculateStressApplied();
+            h.assertTrue(want > 0 && su == want, "нагрузка " + su + ", ждали " + want);
+            ServerPlayer p = player(h);
+            BlockPos at = h.absolutePos(press);
+            p.setPos(at.getX() + 0.5, at.getY() + 1.5, at.getZ() + 0.5);
+            p.setXRot(90);
+            h.assertTrue(MachineFeats.stress(p) == su, "под взглядом игрока: " + MachineFeats.stress(p));
+            p.setXRot(-90);
+            h.assertTrue(MachineFeats.stress(p) == 0, "смотрит в небо");
+            h.setBlock(motor, net.minecraft.world.level.block.Blocks.AIR);
+            h.setBlock(press, net.minecraft.world.level.block.Blocks.AIR);
+            h.succeed();
+        });
+    }
+
+    /** Пушка: дальность от места выстрела, стрелок — ближайший к ней; не враг не в счёт. Снаряд изображает стрела. */
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void cannonFeat(GameTestHelper h) {
+        Knowledge far = feat("cannon", 1, "'type':'cannon_range','goal':200,'mode':'best','enemies_only':true");
+        with(h, 1, List.of(far), () -> {
+            var level = h.getLevel();
+            ServerPlayer p = player(h);
+            Feats.OFF_LIST.put(p.getUUID(), p);
+            level.players().add(p);
+            var shell = new net.minecraft.world.entity.projectile.Arrow(EntityType.ARROW, level);
+            var cow = EntityType.COW.create(level);
+            var zombie = EntityType.ZOMBIE.create(level);
+            try {
+                shell.setPos(p.position().add(5, 0, 0));
+                MachineFeats.shot(level, shell);
+                shell.setPos(p.position().add(150, 0, 0));
+                shell.setDeltaMovement(10, 0, 0);
+                zombie.setPos(p.position().add(155, 0, 0));
+                MachineFeats.hit(level, zombie);
+                h.assertTrue(Feats.value(p, far) == 150 && !knows(p, far), "150 блоков: " + Feats.value(p, far));
+                zombie.setPos(p.position().add(400, 0, 0));
+                MachineFeats.hit(level, zombie);
+                h.assertTrue(Feats.value(p, far) == 150, "снаряд не рядом с целью");
+                shell.setPos(p.position().add(206, 0, 0));
+                cow.setPos(p.position().add(206, 0, 0));
+                MachineFeats.hit(level, cow);
+                h.assertTrue(!knows(p, far), "корова не враг");
+                zombie.setPos(p.position().add(206, 0, 0));
+                MachineFeats.hit(level, zombie);
+                h.assertTrue(knows(p, far), "201 блок");
+            } finally {
+                level.players().remove(p);
+                Feats.OFF_LIST.clear();
+                shell.discard();
+            }
+        });
+    }
 }

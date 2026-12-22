@@ -117,6 +117,7 @@ final class TabletDevScene {
                 mc.setScreen(null);
                 mc.player.getInventory().selected = 1;
             }
+            case 546 -> VivaCore.LOGGER.info("Viva Core: в руке перед ПКМ: {}, слоты {}", mc.player.getMainHandItem(), mc.player.getInventory().items.subList(0, 9));
             case 547 -> mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND);
             case 555 -> {
                 check("ПКМ планшетом", mc.screen instanceof TabletScreen);
@@ -140,6 +141,10 @@ final class TabletDevScene {
             }
             case 670 -> TabletClient.request("ghast");
             case 700 -> TabletClient.request("");
+            case 710 -> screen(mc, s -> {
+                s.devFold(1);
+                s.devFold(2);
+            });
             default -> { }
         }
         if (t >= 90 && t % 30 == 5) log(mc);

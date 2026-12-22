@@ -28,6 +28,11 @@ public final class CbcCompat {
         return new InterceptorRoundItem(properties);
     }
 
+    /** Снаряд большой пушки (не автопушки). */
+    public static boolean isBigShell(net.minecraft.world.entity.Entity e) {
+        return e instanceof rbasamoyai.createbigcannons.munitions.big_cannon.AbstractBigCannonProjectile;
+    }
+
     static final class InterceptorRoundItem extends AutocannonRoundItem {
         InterceptorRoundItem(Properties properties) {
             super(properties);
