@@ -1,4 +1,4 @@
-# Часть Б: 32 подвига (docs/knowledge/part-b.md, раздел 3). Данные и честные черновики текстов.
+# Часть Б: 32 подвига (docs/knowledge/part-b.md, раздел 3). Данные и тексты (тексты — писатель, 22.12; название до 13 букв).
 #
 #   python -I tools/knowledge/feats.py [папка mods полной сборки]   — проверить и собрать feats.json + docs/knowledge/feats.md
 #   python -I tools/knowledge/feats.py --install                    — положить в ресурсы мода (файлы знаний и ключи lang)
@@ -59,49 +59,57 @@ def machine(type_, goal, mode="sum", credit="player", **more):
 
 # ---- стадия 1
 feat("feat_boat", 1, "oak_boat", stat("boat_one_cm", 3000),
-     ("Своим веслом", "Три тысячи блоков по воде. Берег давно пропал из виду, а лодка всё ещё держит.", "Проплыви на лодке 3000 блоков."),
-     ("Under Your Own Oar", "Three thousand blocks of water. The shore is long out of sight, and the boat still holds.", "Travel 3000 blocks by boat."))
+     ("Своим веслом", "Берег давно пропал из виду, а лодка всё держит. Весло уже само знает, куда грести.", "Проплыви на лодке 3000 блоков."),
+     ("Steady Oar", "The shore is long out of sight, and the boat still holds. The oar knows the way by itself now.", "Travel 3000 blocks by boat."))
 feat("feat_ten_days", 1, "clock",
      {"type": "stat", "stat": "minecraft:play_time", "goal": 240000, "scale": 24000, "mode": "sum", "credit": "player"},
-     ("Десять рассветов", "Десять дней в мире, где всё впервые. Ночь по-прежнему тёмная, но уже знакомая.", "Проживи в этом мире 10 дней."),
-     ("Ten Dawns", "Ten days in a world where everything is new. The night is still dark, but you know it now.", "Live in this world for 10 days."))
+     ("10 рассветов", "Десять дней в мире, где всё впервые. Ночь по-прежнему тёмная, но уже знакомая.",
+      "Проведи в этом мире 10 полных дней. Проспанные ночи не в счёт."),
+     ("Ten Dawns", "Ten days in a world where everything is new. The night is still dark, but you know it now.",
+      "Spend 10 full days in this world. Nights you sleep through don't count."))
 
 # ---- стадия 2
 feat("feat_rider", 2, "saddle", stat("horse_one_cm", 3000),
-     ("В одном ритме", "Три тысячи блоков верхом. Теперь вы дышите в такт.", "Проезжай верхом 3000 блоков."),
-     ("In Step", "Three thousand blocks in the saddle. You breathe in time now.", "Ride 3000 blocks on horseback."))
+     ("Шаг в шаг", "Сначала трясло. Теперь вы дышите в такт, и дорога сама ложится под копыта.", "Проезжай верхом на лошади 3000 блоков."),
+     ("In Step", "It was a bumpy start. Now you breathe in time, and the road lays itself under the hooves.", "Ride 3000 blocks on horseback."))
 feat("feat_minecart", 2, "minecart", stat("minecart_one_cm", 1000),
-     ("Стук колёс", "Тысяча блоков в вагонетке. Рельсы короче, когда поёшь.", "Проедь в вагонетке 1000 блоков."),
-     ("Clatter of Wheels", "A thousand blocks by minecart. The rails feel shorter when you sing.", "Travel 1000 blocks by minecart."))
+     ("Стук колёс", "Ветер в ушах, искры на поворотах. Рельсы короче, когда поёшь.", "Проедь в вагонетке 1000 блоков."),
+     ("Rattling On", "Wind in your ears, sparks on the turns. The rails feel shorter when you sing.", "Travel 1000 blocks by minecart."))
 feat("feat_yeti", 2, "block_factorys_bosses:ice_gauntlet", kill("block_factorys_bosses:yeti"),
      ("Тише, Скор", "Хозяин снегов больше не ревёт. В горах слышно, как падает снег.", "Победи йети Скора."),
      ("Hush, Skor", "The master of the snows roars no more. In the mountains you can hear the snow fall.", "Defeat Skor the yeti."))
 feat("feat_orders_10", 2, "salmon", orders(10),
-     ("Свои люди", "Десять просьб деревни. Фелины уже не прячут рыбу, когда ты входишь.", "Выполни 10 заказов деревни."),
-     ("One of Ours", "Ten favours for the village. The felines no longer hide the fish when you walk in.", "Complete 10 village orders."))
+     ("Свои люди", "Фелины уже не прячут рыбу, когда ты входишь. Ну, почти не прячут.", "Выполни 10 заказов деревни."),
+     ("One of Ours", "The Felynes no longer hide the fish when you walk in. Well, hardly ever.", "Complete 10 village orders."))
 
 # ---- стадия 3
 feat("feat_elytra", 3, "elytra", stat("aviate_one_cm", 5000),
-     ("Чужие крылья", "Пять тысяч блоков на элитрах. Крылья чужие, а небо уже своё.", "Пролети на элитрах 5000 блоков."),
-     ("Borrowed Wings", "Five thousand blocks on elytra. The wings are borrowed, but the sky is yours.", "Fly 5000 blocks on elytra."))
+     ("Чужие крылья", "Крылья чужие, с самого края света. А небо под ними уже своё.", "Пролети на элитрах 5000 блоков."),
+     ("Lent Wings", "The wings are borrowed, from the very edge of the world. The sky beneath them is yours.", "Fly 5000 blocks on elytra."))
 feat("feat_stress", 3, "create:stressometer", machine("stress", 4096, "best"),
-     ("Сердце завода", "Сеть тянет 4096 единиц нагрузки и не стонет. Пол дрожит, и это приятно.", "Нагрузи одну сеть Create на 4096 SU без перегрузки."),
-     ("Heart of the Factory", "The network pulls 4096 stress units without a groan. The floor hums, and it feels good.", "Load a single Create network to 4096 SU without overstressing it."))
+     ("Гул завода", "Валы тянут весь груз и не стонут. Пол дрожит, и это приятно.",
+      "Нагрузи сеть Create на 4096 SU без перегрузки и посмотри вблизи на любой её вал."),
+     ("Factory Heart", "The shafts pull the whole load without a groan. The floor hums, and it feels good.",
+      "Load a Create network to 4096 SU without overstressing it, then look at any of its shafts up close."))
 feat("feat_dragon", 3, "iceandfire:dragonbone",
      kill("iceandfire:fire_dragon", "iceandfire:ice_dragon", "iceandfire:lightning_dragon", min_dragon_stage=4, wild=True),
-     ("Тень упала", "Взрослый дракон лежит на своём золоте. Холмы снова видят солнце.", "Победи взрослого дикого дракона."),
-     ("The Shadow Fell", "A grown dragon lies on its own gold. The hills can see the sun again.", "Defeat a grown wild dragon."))
+     ("Тень упала", "Взрослый дракон лежит на своём золоте. Холмы снова видят солнце.", "Победи дикого дракона 4-й стадии роста или старше."),
+     ("Shadow Fallen", "A grown dragon lies on its own gold. The hills can see the sun again.", "Defeat a wild dragon of growth stage 4 or older."))
 feat("feat_dragon_rider", 3, "iceandfire:dragon_horn",
      {"type": "ride", "entities": ["iceandfire:fire_dragon", "iceandfire:ice_dragon", "iceandfire:lightning_dragon"], "owned": True, "goal": 1,
       "mode": "once", "credit": "player"},
-     ("Он позволил", "Дракон вырос у тебя на руках, а теперь несёт тебя. Кто кого приручил?", "Вырасти своего дракона и сядь на него."),
-     ("It Let You", "The dragon grew up in your arms, and now it carries you. Who tamed whom?", "Raise a dragon of your own and ride it."))
+     ("Он позволил", "Дракон вырос у тебя на руках, а теперь сам несёт тебя. Ещё вопрос, кто кого приручил.",
+      "Вырасти своего дракона и сядь на него."),
+     ("It Let You", "The dragon grew up in your arms, and now it carries you. Who tamed whom is still an open question.",
+      "Raise a dragon of your own and ride it."))
 feat("feat_aether", 3, "aether:zanite_gemstone", kill_all("aether:slider", "aether:valkyrie_queen", "aether:sun_spirit"),
-     ("Три ключа неба", "Бронза, серебро, золото. Острова открыли все свои двери.", "Победи хозяев трёх подземелий Эфира."),
-     ("Three Keys of the Sky", "Bronze, silver, gold. The islands have opened every door they had.", "Defeat the masters of the three Aether dungeons."))
+     ("Три ключа", "Бронза, серебро, золото. На островах больше нет дверей, которые тебя не пускают.",
+      "Победи хозяев трёх подземелий Эфира: бронзового, серебряного и золотого."),
+     ("Three Keys", "Bronze, silver, gold. No door on the islands is closed to you anymore.",
+      "Defeat the masters of the three Aether dungeons: bronze, silver and gold."))
 feat("feat_wither", 3, "nether_star", kill("minecraft:wither"),
-     ("Звезда из пепла", "Три головы замолчали. Звезда в ладони тёплая.", "Победи Визера."),
-     ("Star from the Ashes", "Three heads fell silent. The star in your palm is warm.", "Defeat the Wither."))
+     ("Тихая звезда", "Три головы замолчали. Осталась звезда, и она почему-то тёплая.", "Победи Визера."),
+     ("A Warm Star", "Three heads fell silent. A star is all that's left, and for some reason it is warm.", "Defeat the Wither."))
 feat("feat_bosses", 3, "block_factorys_bosses:dragon_skull",
      kill_all("block_factorys_bosses:yeti", "block_factorys_bosses:sandworm", "block_factorys_bosses:underworld_knight",
               "block_factorys_bosses:infernal_dragon", "block_factorys_bosses:kraken", "block_factorys_bosses:pirate_captain"),
@@ -110,73 +118,82 @@ feat("feat_bosses", 3, "block_factorys_bosses:dragon_skull",
      ("Six Names", "Snow, sand, lava, sea. Six monsters, and a campfire story about each.",
       "Defeat the yeti, sandworm, underworld knight, infernal dragon, kraken and pirate captain."))
 feat("feat_orders_30", 3, "cooked_salmon", orders(30),
-     ("Дверь не заперта", "Тридцать просьб. В деревне для тебя держат место у огня.", "Выполни 30 заказов деревни."),
-     ("The Door Is Open", "Thirty favours. The village keeps a place by the fire for you.", "Complete 30 village orders."))
+     ("Тебя ждут", "В деревне для тебя держат место у огня. Котята греют его, пока тебя нет.", "Выполни 30 заказов деревни."),
+     ("Waited For", "The village keeps a place by the fire for you. The kittens warm it while you're away.", "Complete 30 village orders."))
 
 # ---- стадия 4
 feat("feat_ship", 4, "aeronautics:wooden_propeller", machine("ship_distance", 3000, max_step=100),
-     ("Три тысячи блоков по небу", "Корабль собран своими руками и прошёл полнеба. Внизу всё маленькое.", "Пролети 3000 блоков на своём летающем корабле."),
-     ("Three Thousand Blocks of Sky", "A ship built by hand has crossed half the sky. Everything below is small.", "Fly 3000 blocks aboard an airship."))
+     ("Полнеба", "Корабль построен, поднят и прошёл полнеба. Внизу всё стало маленьким, кроме дома.", "Пролети 3000 блоков на летающем корабле."),
+     ("Half the Sky", "The ship was built, raised, and has crossed half the sky. Everything below is small now, except home.",
+      "Fly 3000 blocks aboard an airship."))
 feat("feat_altitude", 4, "aeronautics:aviators_goggles", machine("ship_altitude", 250, "best", land_speed=8),
-     ("Выше облаков и обратно", "Подняться может каждый корабль. Сесть целым — уже мастерство.", "Поднимись на корабле выше 250 и мягко сядь."),
-     ("Above the Clouds and Back", "Any ship can go up. Coming down whole takes skill.", "Take a ship above 250 and land it softly."))
+     ("Выше облаков", "Подняться может каждый корабль. А вот сесть целым умеют немногие.", "Поднимись на корабле выше отметки 250 и мягко сядь."),
+     ("Above Clouds", "Any ship can go up. Few know how to come down whole.", "Take a ship above height 250 and land it softly."))
 feat("feat_train", 4, "create:schedule", machine("train_distance", 1000, credit="owner"),
-     ("По расписанию", "Поезд прошёл тысячу блоков сам, от станции до станции. Кто-то уже привык к нему опаздывать.", "Пусть твой поезд пройдёт 1000 блоков по расписанию."),
-     ("On Schedule", "The train ran a thousand blocks by itself, station to station. Someone is already used to missing it.", "Have your train run 1000 blocks on a schedule."))
+     ("По часам", "Поезд идёт от станции к станции сам. Кто-то уже привык на него опаздывать.", "Пусть твой поезд пройдёт 1000 блоков по расписанию."),
+     ("On Schedule", "The train runs from station to station by itself. Someone is already used to missing it.",
+      "Have your train run 1000 blocks on a schedule."))
 feat("feat_passenger", 4, "create:track", machine("passenger_distance", 3000),
-     ("Место у окна", "Три тысячи блоков в вагоне. Мир едет мимо, и спешить некуда.", "Проедь пассажиром поезда 3000 блоков."),
-     ("Window Seat", "Three thousand blocks in a carriage. The world rolls by, and there is no hurry.", "Ride 3000 blocks as a train passenger."))
+     ("Место у окна", "Мир едет мимо, и спешить некуда. Оказывается, путешествовать можно и так.", "Проедь пассажиром поезда 3000 блоков."),
+     ("Window Seat", "The world rolls by, and there is no hurry. It turns out you can travel like this, too.",
+      "Ride 3000 blocks as a train passenger."))
 feat("feat_depth", 4, "create_submarine:sonar", machine("depth", 40, "best"),
-     ("Там, где темно", "Сорок блоков воды над головой. Корпус скрипит, но держит.", "Опустись на своей подлодке на 40 блоков под воду."),
-     ("Where It Is Dark", "Forty blocks of water overhead. The hull creaks, but it holds.", "Take a submarine 40 blocks underwater."))
+     ("Тёмная вода", "Сорок блоков воды над головой. Корпус скрипит, но держит.", "Опустись на подлодке на 40 блоков под воду."),
+     ("Dark Water", "Forty blocks of water overhead. The hull creaks, but it holds.", "Take a submarine 40 blocks underwater."))
 feat("feat_cannon", 4, "createbigcannons:solid_shot", machine("cannon_range", 100, "best", enemies_only=True),
-     ("Через два холма", "Выстрел, тишина, далёкий удар. Сто блоков, и точно в цель.", "Попади из большой пушки во врага со 100 блоков."),
-     ("Over Two Hills", "A shot, a silence, a distant thud. A hundred blocks, dead on.", "Hit an enemy with a big cannon from 100 blocks away."))
+     ("Точно в цель", "Выстрел, тишина, далёкий удар. Сто блоков, а легло как в упор.", "Попади из большой пушки во врага со 100 блоков."),
+     ("Dead On", "A shot, a silence, a distant thud. A hundred blocks, and it landed as if point-blank.",
+      "Hit an enemy with a big cannon from 100 blocks away."))
 feat("feat_marauders", 4, "hostile_skies:captains_orders", {"type": "event", "event": "marauders", "result": "won", "goal": 1, "mode": "once", "credit": "near"},
-     ("Не в этот раз", "Мародёры пришли за сундуками и ушли ни с чем. Те, кто ушёл.", "Отбей налёт мародёров."),
-     ("Not This Time", "The marauders came for the chests and left with nothing. Those who left.", "Fight off a marauder raid."))
+     ("Не в этот раз", "Мародёры пришли за сундуками и ушли ни с чем. Те, кто ушёл.", "Отбей все волны налёта мародёров."),
+     ("Not This Time", "The marauders came for the chests and left with nothing. Those who left.", "Fight off every wave of a marauder raid."))
 feat("feat_machines", 4, "vivacore:orion_core",
      kill("vivacore:scout_drone", "vivacore:infantry_light", "vivacore:infantry_heavy", "vivacore:sniper", "vivacore:tank", "vivacore:helicopter",
           "vivacore:mech_walker", "vivacore:swarm_unit", "vivacore:spotter_drone", "vivacore:gunship", "vivacore:core_guardian", "vivacore:mech_titan",
           "vivacore:scout_drone_infected", "vivacore:infantry_light_infected", "vivacore:infantry_heavy_infected", "vivacore:mech_walker_infected",
           goal=100, shared=True),
-     ("Сотня", "Сто машин на всех. Завод собирает новые, но теперь он вас запомнил.", "Уничтожьте вместе 100 машин ОРИОНа."),
-     ("One Hundred", "A hundred machines between you all. The factory builds more, but now it remembers you.", "Destroy 100 ORION machines together."))
+     ("Сотня", "Сто машин на всех. Фабрика соберёт новые, но теперь она вас запомнила.", "Уничтожьте вместе 100 машин ОРИОНа."),
+     ("One Hundred", "A hundred machines between you all. The factory will build more, but now it remembers you.",
+      "Destroy 100 ORION machines together."))
 feat("feat_titan", 4, "vivacore:power_actuator", kill("vivacore:mech_titan"),
      ("Джауза упал", "Тридцать блоков брони лежат в поле. Земля ещё долго звенела.", "Победи мех-титана «Джауза»."),
-     ("Jauza Has Fallen", "Thirty blocks of armour lie in the field. The ground rang for a long time.", "Defeat the mech titan \"Jauza\"."))
+     ("Jauza Is Down", "Thirty blocks of armour lie in the field. The ground rang for a long time.", "Defeat the mech titan \"Jauza\"."))
 feat("feat_proto", 4, "spore:cerebrum", kill("spore:proto"),
-     ("Тишина в голове", "Разум грибницы погас. На минуту стало слышно только ветер.", "Победи прото-разум заражения."),
-     ("Quiet Inside", "The mind of the mycelium went dark. For a minute there was only wind.", "Defeat the proto-hivemind of the infection."))
+     ("Разум погас", "Грибница больше ни о чём не думает. На минуту стало слышно один ветер.", "Победи Прото-Разум заражения."),
+     ("Lights Out", "The mycelium has no thoughts left. For a minute there was only the wind.", "Defeat the Proto-Hivemind of the infection."))
 feat("feat_outbreak", 4, "spore:biomass", {"type": "kill", "namespaces": ["spore"], "during": "outbreak", "goal": 20, "mode": "sum", "credit": "damagers"},
-     ("Дальше не пустим", "Заражение подошло к самому порогу. Порог остался за вами.", "Уничтожь 20 заражённых, пока идёт вспышка заражения."),
-     ("No Further", "The infection came right to the doorstep. The doorstep is still yours.", "Destroy 20 infected while an outbreak is under way."))
+     ("Ни шагу ближе", "Заражение подошло к самому порогу. Порог остался за тобой.", "Уничтожь 20 заражённых, пока идёт вспышка заражения."),
+     ("No Closer", "The infection came right to the doorstep. The doorstep is still yours.", "Destroy 20 infected while an outbreak is under way."))
 feat("feat_implants", 4, "chromeware:cyber_arm", {"type": "implants", "goal": 4, "mode": "best", "credit": "player"},
-     ("Сколько осталось своего", "Четыре импланта. Руки быстрее, глаза острее. В зеркале всё ещё ты.", "Носи 4 импланта одновременно."),
-     ("How Much Is Still You", "Four implants. Faster hands, sharper eyes. It is still you in the mirror.", "Have 4 implants installed at once."))
+     ("Всё ещё ты", "Руки быстрее, глаза острее. Лицо в зеркале знакомое, но ты смотришь дважды.", "Носи 4 импланта одновременно."),
+     ("Still You", "Faster hands, sharper eyes. The face in the mirror is familiar, yet you look twice.", "Have 4 implants installed at once."))
 feat("feat_caves", 4, "alexscaves:cave_tablet",
      {"type": "biome", "ids": ["alexscaves:" + b for b in ("magnetic_caves", "primordial_caves", "toxic_caves", "abyssal_chasm", "forlorn_hollows", "candy_cavity")],
       "goal": 6, "mode": "set", "credit": "player"},
-     ("Шесть миров под ногами", "Магниты, ящеры, яд, бездна, тьма и сахар. И всё это было прямо под домом.", "Побывай во всех 6 редких пещерах."),
-     ("Six Worlds Underfoot", "Magnets, dinosaurs, poison, abyss, darkness and sugar. All of it right under the house.", "Visit all 6 rare caves."))
+     ("Шесть глубин", "Магниты, ящеры, яд, бездна, тьма и сахар. И всё это было прямо под домом.",
+      "Побывай в 6 пещерах: магнитной, первобытной, токсичной, сахарной, забытой и в бездне."),
+     ("Six Depths", "Magnets, dinosaurs, poison, abyss, darkness and sugar. All of it right under the house.",
+      "Visit 6 caves: magnetic, primordial, toxic, candy, forlorn and the abyssal chasm."))
 feat("feat_orders_60", 4, "tropical_fish", orders(60),
-     ("Имя у костра", "Шестьдесят просьб. Котята играют в тебя, и главную роль делят со ссорой.", "Выполни 60 заказов деревни."),
-     ("A Name by the Fire", "Sixty favours. The kittens play at being you and fight over the leading role.", "Complete 60 village orders."))
+     ("Главная роль", "Котята играют в тебя и ссорятся, кому быть тобой. Староста делает вид, что спит.", "Выполни 60 заказов деревни."),
+     ("Leading Role", "The kittens play at being you and squabble over who gets to be you. The elder pretends to sleep.",
+      "Complete 60 village orders."))
 
 # ---- стадия 5
 feat("feat_nuke", 5, "vivacore:interceptor_round", {"type": "event", "event": "nuke", "result": "won", "goal": 1, "mode": "once", "credit": "online"},
-     ("Небо осталось целым", "Ракета не долетела. Утро наступило, как обычно, и это лучшее утро.", "Перехватите ядерную ракету."),
-     ("The Sky Stayed Whole", "The missile never arrived. Morning came as usual, and it was the best morning.", "Intercept a nuclear missile."))
+     ("Целое небо", "Ракета не долетела. Утро наступило как обычно, и лучше его ещё не было.", "Перехватите ядерную ракету."),
+     ("Whole Sky", "The missile never arrived. Morning came as usual, and there has never been a better one.", "Intercept a nuclear missile."))
 feat("feat_moon", 5, "northstar:moon_stone", {"type": "dimension", "ids": ["northstar:moon"], "goal": 1, "mode": "once", "credit": "player"},
      ("Первый след", "Серая пыль, чёрное небо и дом размером с ноготь.", "Ступи на Луну."),
-     ("First Footprint", "Grey dust, a black sky, and home the size of a fingernail.", "Set foot on the Moon."))
+     ("First Step", "Grey dust, a black sky, and home the size of a fingernail.", "Set foot on the Moon."))
 feat("feat_planets", 5, "northstar:chiseled_mars_stone",
      {"type": "dimension", "ids": ["northstar:moon", "northstar:mars", "northstar:venus", "northstar:mercury"], "goal": 4, "mode": "set", "credit": "player"},
-     ("Четыре чужих неба", "Луна, Марс, Венера, Меркурий. Везде непривычно, и везде скучаешь по траве.", "Побывай на Луне, Марсе, Венере и Меркурии."),
-     ("Four Foreign Skies", "The Moon, Mars, Venus, Mercury. Strange everywhere, and everywhere you miss the grass.", "Visit the Moon, Mars, Venus and Mercury."))
+     ("Четыре неба", "Луна, Марс, Венера, Меркурий. Везде непривычно, и везде скучаешь по траве.", "Побывай на Луне, Марсе, Венере и Меркурии."),
+     ("Four Skies", "The Moon, Mars, Venus, Mercury. Strange everywhere, and everywhere you miss the grass.",
+      "Visit the Moon, Mars, Venus and Mercury."))
 feat("feat_tales", 5, "campfire", {"type": "journal", "ids": [f"tale_{i}" for i in range(1, 6)], "goal": 5, "mode": "set", "credit": "player"},
-     ("Кто помнит", "Все пять сказаний старосты. Теперь их помнят двое.", "Услышь все 5 сказаний старосты."),
-     ("The One Who Remembers", "All five of the elder's tales. Now two of you remember them.", "Hear all 5 of the elder's tales."))
+     ("Кто помнит", "Все пять сказаний старосты. Теперь их помнит не он один.", "Услышь все 5 сказаний старосты."),
+     ("Tale Keeper", "All five of the elder's tales. Now he is not the only one who remembers.", "Hear all 5 of the elder's tales."))
 
 
 def check(mods):
@@ -277,7 +294,7 @@ def main():
         return
     dump(os.path.join(HERE, "feats.json"), files())
     with open(os.path.join(ROOT, "docs", "knowledge", "feats.md"), "w", encoding="utf-8", newline="\n") as f:
-        f.write("# Подвиги\n\nФайл собирает `tools/knowledge/feats.py` — руками не править. Тексты — черновики геймдизайнера.\n"
+        f.write("# Подвиги\n\nФайл собирает `tools/knowledge/feats.py` — руками не править. Тексты — писатель, 22.12.\n"
                 "«Машина» — свой замер, делается после простых. В игре с 22.12; в ресурсы их кладёт `feats.py --install`.\n")
         for n in range(1, 6):
             rows = [(i, k) for i, k in FEATS.items() if k["stage"] == n]
