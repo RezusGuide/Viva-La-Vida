@@ -23,7 +23,34 @@ public final class Newcomers {
     static List<String> candidates(MinecraftServer server) {
         ResidentData d = ResidentData.get(server);
         List<? extends String> off = ResidentConfig.get(ResidentConfig.DISABLED);
-        return Residents.ids().stream().filter(w -> Residents.file(w).invited() && !d.came.contains(w) && !off.contains(w)).sorted().toList();
+        return Residents.ids().stream().filter(w -> Residents.file(w).invited() && !d.came.contains(w) && !off.contains(w) && ready(server, w)).sorted().toList();
+    }
+
+    /** Условие прихода из файла: {@code nether} — кто-то из игроков уже был в Незере (запомнено или видно по достижению у тех, кто в сети). */
+    static boolean ready(MinecraftServer server, String who) {
+        String after = Residents.file(who).after();
+        if (after.isEmpty()) return true;
+        if (!after.equals("nether")) return false; // неизвестное условие — не приходит, пока не научим
+        ResidentData d = ResidentData.get(server);
+        if (d.nether) return true;
+        var adv = server.getAdvancements().get(net.minecraft.resources.ResourceLocation.withDefaultNamespace("story/enter_the_nether"));
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (p.level().dimension() == net.minecraft.world.level.Level.NETHER || adv != null && p.getAdvancements().getOrStartProgress(adv).isDone()) {
+                d.nether = true;
+                d.setDirty();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Жребий: редкие — вчетверо реже. */
+    static String pick(List<String> can, net.minecraft.util.RandomSource rnd) {
+        int sum = 0;
+        for (String w : can) sum += Residents.file(w).rare() ? 1 : 4;
+        int roll = rnd.nextInt(sum);
+        for (String w : can) if ((roll -= Residents.file(w).rare() ? 1 : 4) < 0) return w;
+        return can.getLast();
     }
 
     /** Житель в деревне: местный — всегда, новый — когда пришёл. */
@@ -82,7 +109,7 @@ public final class Newcomers {
             return;
         }
         if (Growth.free(level.getServer()) <= 0 || room(level) == null) return;
-        come(level, can.get(level.getRandom().nextInt(can.size())));
+        come(level, pick(can, level.getRandom()));
     }
 
     /** Пришёл: место в деревне, очки, слова старосты всем и первые слова новичка. */

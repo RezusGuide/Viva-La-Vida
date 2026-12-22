@@ -17,9 +17,13 @@ import net.minecraft.util.RandomSource;
  * @param gifts    любимые подарки: id предмета или {@code #тег}
  * @param invited  новый житель (Р5): в деревне его нет, пока не позвали у старосты
  * @param race     народ (Р5): cat, human, demon, fox, rabbit…; слова о приходе — {@code race.<народ>.*}
+ * @param entity   чужая сущность (Р5, «особенные жители» из другого мода): её id; мода нет — файл пропускается. Пусто — свой житель
+ * @param after    когда может прийти: {@code nether} — после того, как хоть один игрок побывал в Незере; пусто — когда угодно
+ * @param rare     приходит редко: в жребии вчетверо реже
  */
-record ResidentFile(ResidentLook look, int shift, List<Chore> personal, List<String> orders, List<String> gifts, boolean invited, String race) {
-    static final ResidentFile DEFAULT = new ResidentFile(ResidentLook.DEFAULT, 0, List.of(), List.of(), List.of(), false, "cat");
+record ResidentFile(ResidentLook look, int shift, List<Chore> personal, List<String> orders, List<String> gifts, boolean invited, String race,
+                    String entity, String after, boolean rare) {
+    static final ResidentFile DEFAULT = new ResidentFile(ResidentLook.DEFAULT, 0, List.of(), List.of(), List.of(), false, "cat", "", "", false);
 
     record Chore(Deed deed, int weight, double from, double to) {
         private static final Codec<Deed> DEED = Codec.STRING.comapFlatMap(s -> {
@@ -41,8 +45,18 @@ record ResidentFile(ResidentLook look, int shift, List<Chore> personal, List<Str
             Codec.STRING.listOf().optionalFieldOf("orders", List.of()).forGetter(ResidentFile::orders),
             Codec.STRING.listOf().optionalFieldOf("gifts", List.of()).forGetter(ResidentFile::gifts),
             Codec.BOOL.optionalFieldOf("invited", false).forGetter(ResidentFile::invited),
-            Codec.STRING.optionalFieldOf("race", "cat").forGetter(ResidentFile::race)
+            Codec.STRING.optionalFieldOf("race", "cat").forGetter(ResidentFile::race),
+            Codec.STRING.optionalFieldOf("entity", "").forGetter(ResidentFile::entity),
+            Codec.STRING.optionalFieldOf("after", "").forGetter(ResidentFile::after),
+            Codec.BOOL.optionalFieldOf("rare", false).forGetter(ResidentFile::rare)
     ).apply(i, ResidentFile::new));
+
+    /** Чужая сущность указана, а её мода в сборке нет. */
+    boolean missing() {
+        if (entity.isEmpty()) return false;
+        net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.tryParse(entity);
+        return id == null || !net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(id);
+    }
 
     /** Личное дело: по весам, для одного отрезка всегда одно; last — недавние, их не повторяем. */
     @Nullable

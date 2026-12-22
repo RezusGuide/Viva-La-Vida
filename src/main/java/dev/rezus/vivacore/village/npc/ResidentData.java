@@ -44,6 +44,8 @@ final class ResidentData extends SavedData {
     final java.util.Set<String> came = new java.util.TreeSet<>();
     /** Р5: день, когда позвали соседа (придёт наутро); -1 — никого не ждут. */
     long invitedDay = -1;
+    /** Р5: хоть один игрок побывал в Незере — могут приходить гости из красной земли. */
+    boolean nether;
     /** Отметки домов, записанные до Р2: чей — дом. Переезжают в {@link HomeData} при первом обращении. */
     private final Map<UUID, PlayerHomes.Home> old = new LinkedHashMap<>();
     private boolean moved = true;
@@ -94,6 +96,7 @@ final class ResidentData extends SavedData {
         net.minecraft.nbt.ListTag came = new net.minecraft.nbt.ListTag();
         for (String w : this.came) came.add(net.minecraft.nbt.StringTag.valueOf(w));
         inv.put("came", came);
+        inv.putBoolean("nether", nether);
         tag.put(INVITE, inv);
         return tag;
     }
@@ -107,6 +110,7 @@ final class ResidentData extends SavedData {
         if (tag.contains(INVITE)) {
             CompoundTag inv = tag.getCompound(INVITE);
             d.invitedDay = inv.getLong("day");
+            d.nether = inv.getBoolean("nether");
             for (net.minecraft.nbt.Tag w : inv.getList("came", Tag.TAG_STRING)) d.came.add(w.getAsString());
         }
         for (String who : tag.getAllKeys()) {

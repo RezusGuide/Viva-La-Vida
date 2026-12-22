@@ -82,7 +82,10 @@ public final class Residents {
         protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
             Map<String, ResidentFile> out = new TreeMap<>();
             files.forEach((id, json) -> ResidentFile.CODEC.parse(JsonOps.INSTANCE, json).resultOrPartial(e -> VivaCore.LOGGER.warn("Viva Core: житель {} — {}", id, e))
-                    .ifPresent(f -> out.put(id.getPath(), f)));
+                    .ifPresent(f -> {
+                        if (f.missing()) VivaCore.LOGGER.info("Viva Core: житель {} пропущен — нет мода с сущностью {}", id, f.entity()); // Р5: мода нет — без него
+                        else out.put(id.getPath(), f);
+                    }));
             Residents.files = Map.copyOf(out);
         }
     }

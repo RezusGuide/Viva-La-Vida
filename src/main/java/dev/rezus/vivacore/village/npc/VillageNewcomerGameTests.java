@@ -33,6 +33,35 @@ public final class VillageNewcomerGameTests {
         return c.getContents() instanceof TranslatableContents t ? t.getKey() : "?";
     }
 
+    /** Условия из файла: демон — только после Незера; чужая сущность без мода — файла нет; редкий реже обычного. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void conditionsAndRaces(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        ResidentData d = ResidentData.get(server);
+        boolean was = d.nether;
+        try {
+            ResidentFile demon = new ResidentFile(ResidentLook.DEFAULT, 0, List.of(), List.of(), List.of(), true, "demon", "", "nether", false);
+            Residents.test(NEW, demon);
+            d.nether = false;
+            h.assertFalse(Newcomers.candidates(server).contains(NEW), "демон пришёл до Незера");
+            d.nether = true;
+            h.assertTrue(Newcomers.candidates(server).contains(NEW), "после Незера демона не зовут");
+            h.assertTrue(new ResidentFile(ResidentLook.DEFAULT, 0, List.of(), List.of(), List.of(), true, "x", "nosuchmod:thing", "", false).missing(), "чужая сущность без мода — не пропущена");
+            h.assertFalse(new ResidentFile(ResidentLook.DEFAULT, 0, List.of(), List.of(), List.of(), true, "x", "minecraft:villager", "", false).missing(), "сущность есть, а файл пропущен");
+            Residents.test("zz_rare", new ResidentFile(ResidentLook.DEFAULT, 0, List.of(), List.of(), List.of(), true, "x", "", "", true));
+            int rare = 0;
+            var rnd = net.minecraft.util.RandomSource.create(7);
+            for (int i = 0; i < 1000; i++) if (Newcomers.pick(List.of(NEW, "zz_rare"), rnd).equals("zz_rare")) rare++;
+            h.assertTrue(rare > 120 && rare < 290, "редкий выпал " + rare + " из 1000, ждали около 200");
+            h.assertTrue(Newcomers.voice(NEW, "arrive").equals("vivacore.race.demon.arrive"), "слова народа: " + Newcomers.voice(NEW, "arrive"));
+        } finally {
+            d.nether = was;
+            Residents.test(NEW, null);
+            Residents.test("zz_rare", null);
+        }
+        h.succeed();
+    }
+
     /** Позвали — наутро пришёл, занял свободную кровать, деревне +1 житель; уровень мал или кровати нет — староста объясняет. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 1600)
     public static void invitedComesInTheMorning(GameTestHelper h) {
@@ -40,7 +69,7 @@ public final class VillageNewcomerGameTests {
         var off = ResidentConfig.DISABLED.get();
         List<String> others = new ArrayList<>(Residents.ids().stream().filter(w -> !w.equals("fisher") && !w.equals("elder")).toList());
         ResidentConfig.DISABLED.set(others); // в деревне один рыбак: вторая кровать — для новичка
-        Residents.test(NEW, new ResidentFile(ResidentLook.DEFAULT, 0, List.of(), List.of(), List.of(), true, "fox"));
+        Residents.test(NEW, new ResidentFile(ResidentLook.DEFAULT, 0, List.of(), List.of(), List.of(), true, "fox", "", "", false));
         Runnable restore = () -> {
             ResidentConfig.LEVELS.set(levels);
             ResidentConfig.DISABLED.set(off);
