@@ -258,6 +258,7 @@ public final class Population {
             if (t % 100 == 0) settle(level, point);
             Speech.tick(level);
             Newcomers.tick(level);
+            Moves.tick(level);
         }
         routes.tick(level);
         spent += System.nanoTime() - from;

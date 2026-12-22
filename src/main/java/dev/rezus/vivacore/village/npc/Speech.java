@@ -112,6 +112,14 @@ final class Speech {
         if (best != null) bubble(best, what);
     }
 
+    /** Свои слова жителя {@code vivacore.resident.<кто>.<what>} со случайным вариантом; null — своих нет (тогда — общие). */
+    @Nullable
+    static String own(String who, String what, net.minecraft.util.RandomSource random) {
+        String key = key(who, what);
+        if (key == null) return null;
+        return Talks.known(key + ".1") ? key + "." + (1 + random.nextInt(count(key))) : key;
+    }
+
     /** Ключ без номера варианта; null — у жителя таких слов нет. */
     @Nullable
     private static String key(String who, String what) {

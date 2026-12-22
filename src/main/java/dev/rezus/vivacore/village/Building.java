@@ -18,7 +18,7 @@ import net.minecraft.network.chat.Component;
  */
 public record Building(String id, Marks.Kind kind, int stage, List<Order> orders, List<String> voices, List<String> needs) {
     /** Что староста ищет в здании перед открытием (шестое поле строки): seat, cook, bed, chest, books, stall, hay, light. */
-    public static final List<String> NEEDS = List.of("seat", "cook", "bed", "chest", "books", "stall", "hay", "light");
+    public static final List<String> NEEDS = List.of("seat", "cook", "bed", "graybed", "chest", "books", "stall", "hay", "light");
 
     @Nullable
     public static Building parse(String line) {

@@ -207,7 +207,8 @@ public final class Elder {
             return Component.translatable(later ? "vivacore.elder.tale.later" : "vivacore.elder.tale.done");
         }
         if (option.equals("build")) return Builds.ask(p);
-        if (option.equals("invite")) return dev.rezus.vivacore.village.npc.Newcomers.invite(p);
+        if (option.equals("newcomers")) return dev.rezus.vivacore.village.npc.Newcomers.news(p);
+        if (option.equals("cottage")) return Builds.cottage(p);
         if (option.equals("uses")) return Perks.any(p.server) ? Perks.list(p.server) : null;
         if (option.equals("news")) { // уровень деревни (Р6), сколько осталось, и граница огоньками
             Growth.show(p);
