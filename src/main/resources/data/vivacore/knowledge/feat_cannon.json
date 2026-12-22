@@ -5,7 +5,7 @@
   "icon": "createbigcannons:solid_shot",
   "feat": {
     "type": "cannon_range",
-    "goal": 200,
+    "goal": 100,
     "mode": "best",
     "credit": "player",
     "enemies_only": true

@@ -25,7 +25,7 @@ TRIAL_NEW = {1: 80, 2: 65, 3: 65, 4: 60}
 WAS = [(1, 50, "fullmoon"), (2, 37, "zombie"), (2, 48, "boss:yeti"), (3, 50, "meteor"), (3, 60, "marauders"),
        (4, 40, "noticed"), (4, 49, "outbreak"), (4, 57, "army")]
 NEW = [(1, 50, "fullmoon"), (2, 50, "zombie"), (2, 63, "boss:yeti"), (3, 58, "meteor"), (3, 64, "marauders"),
-       (4, 41, "noticed"), (4, 51, "outbreak"), (4, 57, "army")]
+       (4, 28, "noticed"), (4, 44, "outbreak"), (4, 50, "army")]
 HOME = "приятный дом"
 # шаг → после каких шагов он возможен
 AFTER = {"дерево": ["очнулись в отсеке, дорога за котом"], "инструменты, камень, уголь": ["дерево"], "шахта без железа": ["инструменты, камень, уголь"],
@@ -47,7 +47,7 @@ def need(total, percent):
     return max(1, total * percent // 100)
 
 
-def play(rng, table, skip, know, steps, gives, total, TRIAL, counts):
+def play(rng, table, skip, know, steps, gives, total, TRIAL, counts, chains):
     todo = [t for t in steps if steps[t][1] == "must" or rng.random() > skip]
     must = {s: {t for t in steps if steps[t][0] == s and steps[t][1] == "must"} for s in total}
     done, pos, cur = set(), {}, []
@@ -58,7 +58,7 @@ def play(rng, table, skip, know, steps, gives, total, TRIAL, counts):
         nonlocal stage
         while True:
             for k in know.values():
-                if k.stage <= stage and k.id not in learned and k.how(seen, looked):
+                if k.stage <= stage and k.id not in learned and k.how(seen, looked) and (not chains or k.requires <= learned):
                     learned.add(k.id)
                     if counts(k):
                         count[k.stage] += 1
@@ -115,7 +115,7 @@ def main():
     for title, table, total, trial, counts in (("было: все знания", WAS, every, TRIAL_WAS, lambda k: True),
                                                ("стало: только умения", NEW, skills, TRIAL_NEW, lambda k: k.id not in kinds.ENCOUNTERS)):
         rng = random.Random(11)
-        runs = [play(rng, table, rng.choice([0, .3, .6, .9]), know, steps, gives, total, trial, counts) for _ in range(n)]
+        runs = [play(rng, table, rng.choice([0, .3, .6, .9]), know, steps, gives, total, trial, counts, title.startswith("стало")) for _ in range(n)]
         print(f"\n== {title}; прогонов {n}, до стадии 4 дошли {100 * sum(r[0] == 4 for r in runs) // n} %")
         for s, pc, e in table:
             got = [r[1][e] for r in runs if e in r[1]]

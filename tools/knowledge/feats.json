@@ -259,7 +259,7 @@
     "icon": "aeronautics:aviators_goggles",
     "feat": {
       "type": "ship_altitude",
-      "goal": 300,
+      "goal": 250,
       "mode": "best",
       "credit": "player",
       "land_speed": 8
@@ -316,7 +316,7 @@
     "icon": "createbigcannons:solid_shot",
     "feat": {
       "type": "cannon_range",
-      "goal": 200,
+      "goal": 100,
       "mode": "best",
       "credit": "player",
       "enemies_only": true

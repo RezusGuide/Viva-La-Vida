@@ -117,9 +117,9 @@ feat("feat_orders_30", 3, "cooked_salmon", orders(30),
 feat("feat_ship", 4, "aeronautics:wooden_propeller", machine("ship_distance", 3000, max_step=100),
      ("Три тысячи блоков по небу", "Корабль собран своими руками и прошёл полнеба. Внизу всё маленькое.", "Пролети 3000 блоков на своём летающем корабле."),
      ("Three Thousand Blocks of Sky", "A ship built by hand has crossed half the sky. Everything below is small.", "Fly 3000 blocks aboard an airship."))
-feat("feat_altitude", 4, "aeronautics:aviators_goggles", machine("ship_altitude", 300, "best", land_speed=8),
-     ("Выше облаков и обратно", "Подняться может каждый корабль. Сесть целым — уже мастерство.", "Поднимись на корабле выше 300 и мягко сядь."),
-     ("Above the Clouds and Back", "Any ship can go up. Coming down whole takes skill.", "Take a ship above 300 and land it softly."))
+feat("feat_altitude", 4, "aeronautics:aviators_goggles", machine("ship_altitude", 250, "best", land_speed=8),
+     ("Выше облаков и обратно", "Подняться может каждый корабль. Сесть целым — уже мастерство.", "Поднимись на корабле выше 250 и мягко сядь."),
+     ("Above the Clouds and Back", "Any ship can go up. Coming down whole takes skill.", "Take a ship above 250 and land it softly."))
 feat("feat_train", 4, "create:schedule", machine("train_distance", 1000, credit="owner"),
      ("По расписанию", "Поезд прошёл тысячу блоков сам, от станции до станции. Кто-то уже привык к нему опаздывать.", "Пусть твой поезд пройдёт 1000 блоков по расписанию."),
      ("On Schedule", "The train ran a thousand blocks by itself, station to station. Someone is already used to missing it.", "Have your train run 1000 blocks on a schedule."))
@@ -129,9 +129,9 @@ feat("feat_passenger", 4, "create:track", machine("passenger_distance", 3000),
 feat("feat_depth", 4, "create_submarine:sonar", machine("depth", 40, "best"),
      ("Там, где темно", "Сорок блоков воды над головой. Корпус скрипит, но держит.", "Опустись на своей подлодке на 40 блоков под воду."),
      ("Where It Is Dark", "Forty blocks of water overhead. The hull creaks, but it holds.", "Take a submarine 40 blocks underwater."))
-feat("feat_cannon", 4, "createbigcannons:solid_shot", machine("cannon_range", 200, "best", enemies_only=True),
-     ("Через два холма", "Выстрел, тишина, далёкий удар. Двести блоков, и точно в цель.", "Попади из большой пушки во врага с 200 блоков."),
-     ("Over Two Hills", "A shot, a silence, a distant thud. Two hundred blocks, dead on.", "Hit an enemy with a big cannon from 200 blocks away."))
+feat("feat_cannon", 4, "createbigcannons:solid_shot", machine("cannon_range", 100, "best", enemies_only=True),
+     ("Через два холма", "Выстрел, тишина, далёкий удар. Сто блоков, и точно в цель.", "Попади из большой пушки во врага со 100 блоков."),
+     ("Over Two Hills", "A shot, a silence, a distant thud. A hundred blocks, dead on.", "Hit an enemy with a big cannon from 100 blocks away."))
 feat("feat_marauders", 4, "hostile_skies:captains_orders", {"type": "event", "event": "marauders", "result": "won", "goal": 1, "mode": "once", "credit": "near"},
      ("Не в этот раз", "Мародёры пришли за сундуками и ушли ни с чем. Те, кто ушёл.", "Отбей налёт мародёров."),
      ("Not This Time", "The marauders came for the chests and left with nothing. Those who left.", "Fight off a marauder raid."))
@@ -278,7 +278,7 @@ def main():
     dump(os.path.join(HERE, "feats.json"), files())
     with open(os.path.join(ROOT, "docs", "knowledge", "feats.md"), "w", encoding="utf-8", newline="\n") as f:
         f.write("# Подвиги\n\nФайл собирает `tools/knowledge/feats.py` — руками не править. Тексты — черновики геймдизайнера.\n"
-                "«Машина» — свой замер, делается после простых. В игре подвигов ещё нет: ждут движок.\n")
+                "«Машина» — свой замер, делается после простых. В игре с 22.12; в ресурсы их кладёт `feats.py --install`.\n")
         for n in range(1, 6):
             rows = [(i, k) for i, k in FEATS.items() if k["stage"] == n]
             f.write(f"\n## Стадия {n} — {len(rows)}\n\n| id | Название | Как получить | Запись | Мерить | Система |\n|---|---|---|---|---|---|\n")

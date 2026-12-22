@@ -55,7 +55,10 @@
     "chromeware:para_bellum",
     "chromeware:time_clock",
     "chromeware:self_ice",
-    "chromeware:capri_relic"
+    "chromeware:capri_relic",
+    "chromeware:relic_together_forever",
+    "chromeware:cellular_adapter",
+    "chromeware:behavioral_imprint_synced_faceplate"
   ],
   "learn": [
     {

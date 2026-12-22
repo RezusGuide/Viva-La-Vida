@@ -258,11 +258,11 @@
 | numismatics | Своя лавка и банк | 55 |  | ingredients, ingredients, look | Чтобы продать одну вещь, приходится весь день стоять рядом. |
 | radios | Рация | 10 |  | ingredients, ingredients, look, look_player | Друг далеко, а кричать бесполезно. |
 | mob_spawners | Механический спавнер | 3 |  | ingredients, look | Мобов мало, а кости нужны. |
-| cyber_surgery | Кушетка имплантов | 15 | surgery_seat | ingredients, ingredients, look | Кресло, лампа, тонкие лезвия. Кому-то здесь уже меняли глаза. |
+| cyber_surgery | Кушетка имплантов | 20 | surgery_seat | ingredients, ingredients, look | Кресло, лампа, тонкие лезвия. Кому-то здесь уже меняли глаза. |
 | cyber_optics | Оптика | 9 |  | ingredients, look_player | Глаз видит не всё. А если заменить его? |
-| cyber_limbs | Кибер-руки и ноги | 36 |  | ingredients, ingredients, ingredients, ingredients, ingredients, ingredients, look_player | Рука устаёт и ломается. А железная? |
-| cyber_organs | Кибер-органы | 54 |  | ingredients, ingredients, ingredients, ingredients, ingredients, ingredients, look_player | Сердце бьётся одно. А если их будет два? |
-| sandevistan | Сандевистан и Берсерк | 14 |  | ingredients, ingredients, ingredients, ingredients, ingredients, ingredients, look_player | Мир слишком быстрый. А если ускорить себя? |
+| cyber_limbs | Кибер-руки и ноги | 41 |  | ingredients, ingredients, ingredients, ingredients, ingredients, ingredients, look_player | Рука устаёт и ломается. А железная? |
+| cyber_organs | Кибер-органы | 57 |  | ingredients, ingredients, ingredients, ingredients, ingredients, ingredients, look_player | Сердце бьётся одно. А если их будет два? |
+| sandevistan | Сандевистан и Берсерк | 17 |  | ingredients, ingredients, ingredients, ingredients, ingredients, ingredients, look_player | Мир слишком быстрый. А если ускорить себя? |
 | cyberdecks | Кибердека и взломы | 62 |  | ingredients, ingredients, ingredients, ingredients, look_player | У врага тоже импланты. Их можно взломать? |
 | infection | Заражение | 7 | inf_human, inf_villager, inf_pillager, inf_vindicator, inf_evoker, inf_witch, inf_wanderer, inf_drowned, inf_husk, inf_player, inf_hazmat, inf_diseased_villager, inf_contruct | look, pickup | Человек вдалеке идёт неровно, будто его ведут. |
 | evolved | Развитые формы | 47 | knight, griefer, slasher, leaper, spitter, bloater, braiomil, busser, howler, stalker, lacerator, scamper, volatile, licker, brute, ogre, scavenger, thorn, plagued, bairn, biobloob, saugling, naiad, wendigo, hollen, jagd, mephitic, inebriater, specter, delusioner, chemist, conductor, reaper, umarmed, stahl, gargoyle, gorgon, hvindicator, protector, vanguard, verva | look, pickup | Этот заражённый больше похож на зверя, чем на человека. |

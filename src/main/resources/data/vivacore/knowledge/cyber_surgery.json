@@ -16,7 +16,12 @@
     "chromeware:mechatronic_core",
     "chromeware:bioconductor",
     "chromeware:severed_limb",
-    "chromeware:body"
+    "chromeware:body",
+    "chromeware:lullaby",
+    "chromeware:lullaby_bucket",
+    "chromeware:build_schematic",
+    "chromeware:build_schematic_and_quill",
+    "chromeware:empty_build_schematic"
   ],
   "entities": [
     "chromeware:surgery_seat"

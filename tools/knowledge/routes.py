@@ -38,7 +38,7 @@ ROUTES = {
         ("usual", "йети (сюжетное событие)", "!block_factorys_bosses:yeti block_factorys_bosses:ice_gauntlet"),
             ],
     3: [
-        ("must", "андезит и вращение", "create:andesite_alloy create:shaft create:cogwheel create:large_cogwheel create:water_wheel create:andesite_casing "
+        ("must", "андезит и вращение", "andesite create:andesite_alloy create:shaft create:cogwheel create:large_cogwheel create:water_wheel create:andesite_casing "
                                        "create:raw_zinc create:zinc_ingot create:wrench create:gearbox create:belt_connector dried_kelp"),
         ("must", "обработка", "create:millstone create:mechanical_press create:iron_sheet create:mechanical_mixer create:basin create:whisk "
                               "create:encased_fan create:propeller create:depot create:wheat_flour create:goggles create:golden_sheet "

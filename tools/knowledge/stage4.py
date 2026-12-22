@@ -553,7 +553,8 @@ def build(b, S):
     # ===== импланты (Chromeware) =====
     k("cyber_surgery", S, ["chromeware:surgery_chair", "chromeware:augment_table", "chromeware:body_pod", "chromeware:empty_syringe",
                            "chromeware:blood_syringe", "chromeware:*immunosuppressant*", "chromeware:neofiber", "chromeware:chitin",
-                           "chromeware:mechatronic_core", "chromeware:bioconductor", "chromeware:severed_limb", "chromeware:body"],
+                           "chromeware:mechatronic_core", "chromeware:bioconductor", "chromeware:severed_limb", "chromeware:body",
+                           "chromeware:lullaby", "chromeware:lullaby_bucket", "chromeware:*build_schematic*"],
       recipe("chromeware:surgery_chair", "chromeware:augment_table")
       + [{"type": "look"}],
       ("Кушетка имплантов", "Кушетка рипердока и подавители отторжения: тело принимает металл.",
@@ -575,7 +576,7 @@ def build(b, S):
                          "chromeware:fortified_ankles", "chromeware:ankles_long_jump", "chromeware:spring_joints", "chromeware:jenkins_*",
                          "chromeware:reinforced_tendons", "chromeware:titanium_bones", "chromeware:dense_marrow", "chromeware:bionic_joints",
                          "chromeware:subdermal_armor", "chromeware:carapace*", "chromeware:epimorphic_skeleton", "chromeware:kinetic_frame",
-                         "chromeware:handle_wrap", "chromeware:built_in_cooker"],
+                         "chromeware:handle_wrap", "chromeware:built_in_cooker", "chromeware:nano_plating"],
       recipe("chromeware:kinetic_frame", "chromeware:cyber_arm", "chromeware:cyber_leg", "chromeware:epimorphic_skeleton", "chromeware:gorilla_arms",
              "chromeware:mantis_blades")
       + [{"type": "look_player"}],
@@ -596,7 +597,9 @@ def build(b, S):
                           "chromeware:chrome_compressor", "chromeware:feedback_circuit", "chromeware:stabber", "chromeware:sentry",
                           "chromeware:stalker", "chromeware:scarab", "chromeware:axolotl", "chromeware:cockatrice", "chromeware:the_oracle",
                           "chromeware:black_mamba", "chromeware:*_mamba", "chromeware:doomsayer", "chromeware:rara_avis",
-                          "chromeware:para_bellum", "chromeware:time_clock", "chromeware:self_ice", "chromeware:capri_relic"],
+                          "chromeware:para_bellum", "chromeware:time_clock", "chromeware:self_ice", "chromeware:capri_relic",
+                          "chromeware:relic_together_forever", "chromeware:cellular_adapter",
+                          "chromeware:behavioral_imprint_synced_faceplate"],
       recipe("chromeware:amplifier", "chromeware:heatsink", "chromeware:microgenerator", "chromeware:tendons_extra_reserve",
              "chromeware:cox_2_cybersomatic_optimizer", "chromeware:identity_scrambler")
       + [{"type": "look_player"}],
@@ -604,7 +607,8 @@ def build(b, S):
        "Сердце бьётся одно. А если их будет два?"),
       ("Cyber Organs", "A second heart takes over if the first one stops. The body works better than it was designed to.",
        "There is one heart beating. What if there were two?"))
-    k("sandevistan", S, ["chromeware:sandevistan*", "chromeware:berserk*", "chromeware:zetatech_berserk", "chromeware:overclock"],
+    k("sandevistan", S, ["chromeware:sandevistan*", "chromeware:berserk*", "chromeware:zetatech_berserk", "chromeware:overclock",
+                          "chromeware:kerenzikov*", "chromeware:defenzikov"],
       recipe("chromeware:berserk_biodyne", "chromeware:sandevistan_warp_dancer", "chromeware:sandevistan_zetatech", "chromeware:berserk_adrenaline",
              "chromeware:berserk_open_arms", "chromeware:overclock")
       + [{"type": "look_player"}],

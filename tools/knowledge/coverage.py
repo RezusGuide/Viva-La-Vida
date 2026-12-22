@@ -112,6 +112,7 @@ class Pack:
 class Know:
     def __init__(self, pack, id_, d):
         self.id, self.stage = id_, NUM[d["stage"]]
+        self.kind, self.requires = d.get("kind", "skill"), set(d.get("requires", ()))
         self.items = set()
         for x in d.get("items", ()):
             self.items |= pack.members(x[1:]) if x.startswith("#") else {x}
@@ -158,7 +159,9 @@ def load(pack):
     for f in sorted(os.listdir(DATA)):
         if f.endswith(".json"):
             with open(os.path.join(DATA, f), encoding="utf-8") as h:
-                out[f[:-5]] = Know(pack, f[:-5], json.load(h))
+                d = json.load(h)
+                if d.get("kind") != "feat":  # подвиг не учат и в испытание не идёт
+                    out[f[:-5]] = Know(pack, f[:-5], d)
     return out
 
 

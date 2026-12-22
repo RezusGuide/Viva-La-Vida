@@ -95,3 +95,6 @@
   Чат и хотбар: `vivacore.knowledge.learned_more`, `.queued`, `.waiting`, `.feat.done`, `.feat.progress`, `.feat.own`; Летопись: `vivacore.tablet.kind.*`
   (Умения, Встречи, Подвиги), `.near`, `.near.about`, `.trial.line`, `.trial.line_rods`; изменено `vivacore.tablet.trial.missing` («освойте … умений»).
   Ключи 32 подвигов `vivacore.knowledge.feat_*` — из `feats.py` как есть. Названия в списке узкие: длинное обрежется многоточием (около 13 букв)
+- [ ] 2026-12-22 от Геймдизайнера: в черновиках подвигов сменились числа (ru и en, в lang и `feats.py`): `vivacore.knowledge.feat_cannon.text` и
+  `.hint` — 100 блоков вместо 200, `vivacore.knowledge.feat_altitude.hint` — выше 250 вместо 300. Показываются в Летописи, стадия 4; при правке
+  числа не менять
