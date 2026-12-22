@@ -2,6 +2,8 @@ package dev.rezus.vivacore.village.npc;
 
 import dev.rezus.vivacore.VivaCore;
 import dev.rezus.vivacore.gametest.TestPlayers;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -14,6 +16,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.pathfinder.Node;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -41,6 +45,21 @@ public final class ResidentGameTests {
         h.assertTrue(Residents.ids().containsAll(want), "прочитаны не все жители: " + Residents.ids());
         long coats = want.stream().map(i -> Residents.look(i).coat()).distinct().count();
         h.assertTrue(coats == want.size(), "у жителей повторяется шерсть: разных " + coats);
+        h.succeed();
+    }
+
+    /** Свернул с пути «шаг в шаг» (Р7) к новому месту: у такого пути нет цели, и поиск нового ронял сервер (22.12, копия мира «сервера»). */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void newPathAfterSteps(GameTestHelper h) {
+        floor(h, 8);
+        Resident r = spawn(h, "fisher", 1, 1);
+        r.setOnGround(true);
+        BlockPos from = h.absolutePos(new BlockPos(1, 1, 1));
+        List<Node> nodes = new ArrayList<>();
+        for (int i = 0; i < 5; i++) nodes.add(new Node(from.getX() + i, from.getY(), from.getZ()));
+        r.walkSteps(new Path(nodes, from.offset(4, 0, 0), true), 1);
+        h.assertTrue(!r.getNavigation().isDone(), "идёт шаг в шаг");
+        r.getNavigation().createPath(from.offset(0, 0, 5), 0);
         h.succeed();
     }
 

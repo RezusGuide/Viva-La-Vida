@@ -59,7 +59,7 @@ public final class Resident extends Cat {
         return new GroundPathNavigation(this, level) {
             @Override
             public net.minecraft.world.level.pathfinder.Path createPath(net.minecraft.core.BlockPos pos, int accuracy) {
-                return createPath(java.util.Set.of(pos), accuracy);
+                return createPath(java.util.Collections.singleton(pos), accuracy);
             }
 
             @Override

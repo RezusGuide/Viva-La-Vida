@@ -6,7 +6,6 @@ import dev.rezus.vivacore.village.Marks;
 import dev.rezus.vivacore.village.Village;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -555,8 +554,9 @@ final class Life {
             dead = 0;
             return false;
         }
+        // singleton, а не Set.of: после шага в шаг (walkSteps) у навигации нет цели, и ваниль спрашивает contains(null) — Set.of на это роняет сервер
         // клетка маршрута — уже та, где стоят: обычный createPath(BlockPos) поднял бы цель с двери (дверь для него твёрдая) на крышу
-        Path path = r.getNavigation().createPath(Set.of(to), 0);
+        Path path = r.getNavigation().createPath(java.util.Collections.singleton(to), 0);
         boolean nowhere = path == null || !path.canReach() && (path.getEndNode() == null || path.getEndNode().asBlockPos().distSqr(r.blockPosition()) < 3);
         dead = nowhere ? dead + 1 : 0;
         if (!nowhere) r.getNavigation().moveTo(path, ResidentConfig.get(hurry ? ResidentConfig.HURRY : ResidentConfig.WALK));
