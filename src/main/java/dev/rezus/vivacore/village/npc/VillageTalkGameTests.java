@@ -99,7 +99,7 @@ public final class VillageTalkGameTests {
         h.assertTrue("fisher".equals(Talks.author("fish")) && "elder".equals(Talks.author("coal")) && Talks.author("nobody") == null, "авторы заказов");
         Talks.orderDone(p, new Order("fish", Order.Type.BRING, 1, "minecraft:cod", 8, 2));
         Friends.Bond b = Friends.get(h.getLevel().getServer()).bond(p.getUUID(), "fisher");
-        h.assertTrue(b.points == 3 && b.thanks, "дружба за просьбу");
+        h.assertTrue(b.points == ResidentConfig.get(ResidentConfig.FRIEND_ORDER) && b.thanks, "дружба за просьбу");
         h.assertTrue(key(Talks.hello(p, r)).startsWith("vivacore.resident.fisher.order.thanks."), "первая встреча — спасибо");
         h.assertTrue(key(Talks.hello(p, r)).startsWith("vivacore.resident.fisher.hello."), "потом — обычное приветствие");
         h.assertTrue(key(Talks.order(p, r)).startsWith("vivacore.resident.fisher.order.done."), "о просьбе — уже сделано");

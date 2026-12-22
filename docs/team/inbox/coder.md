@@ -166,5 +166,5 @@
 - [ ] 2026-12-22 от Агента деревни: Р5 — форк кота теперь **vlv.11** (`3be538f`): ставить в инстанс вместе с новым vivacore. Со старым vlv.10 жители-люди
   (Осока, Ковыль) рисуются чёрными котами. jar форка собирается из `C:\dev\borya-fork` (`./gradlew build`), бандл — в OneDrive.
 - [ ] 2026-12-23 от Геймдизайнера: **перенести числа к запуску в конфиги «сервера»** — таблица «ключ, было, стало» в `docs/knowledge/launch-numbers.md`.
-  `vivacore-server.toml`: `reputation.levels`, `reputation.elderGift`, `orders.dailyCoins`, `shop.entries`; `vivacore-village-server.toml`: `friendHearts`,
+  `vivacore-server.toml`: `reputation.levels`, `reputation.elderGift`, `orders.dailyCoins`, `shop.entries`; `vivacore-village-server.toml`: `friendHearts`, `friendOrder`,
   `shopMore`, `villageLevels`. Умолчания в коде уже новые, логику не трогал. После переноса прогони `/viva admin knowledge paths` на копии полной сборки: у меня её нет
