@@ -31,6 +31,8 @@ public final class SporeGuard {
 
     /** Сколько тиков сущностей Spore сейчас идёт на серверном потоке (пассажиры тикают внутри тика транспорта). */
     static int depth;
+    /** Из них — именно Spore (без драконов из blockGuardTypes): к ним относится и фронт заражения (Н2). */
+    static int spore;
 
     public static boolean active() {
         return depth > 0;
@@ -42,39 +44,82 @@ public final class SporeGuard {
                 && (SiteProtection.isProtected(level, pos) || dev.rezus.vivacore.shield.Shields.covers(level, pos));
     }
 
+    /** То же с учётом нового блока: заражённый блок встаёт только там, где фронт уже есть ({@code Front.infects}). */
+    public static boolean denies(Level level, BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        if (depth <= 0 || level.isClientSide()) return false;
+        return denies(level, pos) || spore > 0 && isSporeBlock(state) && !finale(level) && !dev.rezus.vivacore.zones.Front.infects(level, pos);
+    }
+
+    public static boolean isSporeBlock(net.minecraft.world.level.block.state.BlockState state) {
+        return VivaConfig.protectionSporeNamespaces().contains(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace());
+    }
+
+    /** Измерение собственного финала Inquisition — там её правила. */
+    private static boolean finale(Level level) {
+        return level.dimension().location().getNamespace().equals("inqui");
+    }
+
     public static boolean isSporeType(EntityType<?> type) {
         return VivaConfig.protectionSporeNamespaces().contains(BuiltInRegistries.ENTITY_TYPE.getKey(type).getNamespace());
     }
 
     private static boolean counts(Entity e) {
-        return !e.level().isClientSide() && (isSporeType(e.getType())
+        return !e.level().isClientSide() && (isSpore(e)
                 || VivaConfig.protectionGuardTypes().contains(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString()));
+    }
+
+    /** Моб или снаряд Spore, а также падающий блок Spore: грибница бросает их обычной сущностью. */
+    private static boolean isSpore(Entity e) {
+        return isSporeType(e.getType()) || e instanceof net.minecraft.world.entity.item.FallingBlockEntity f && isSporeBlock(f.getBlockState());
     }
 
     /** Самый поздний приоритет: если тик отменят раньше нас, Post не придёт — и мы не считаем. */
     public static void onTickPre(EntityTickEvent.Pre event) {
-        if (counts(event.getEntity())) depth++;
+        if (!counts(event.getEntity())) return;
+        depth++;
+        if (isSpore(event.getEntity())) spore++;
     }
 
     public static void onTickPost(EntityTickEvent.Post event) {
-        if (depth > 0 && counts(event.getEntity())) depth--;
+        if (depth <= 0 || !counts(event.getEntity())) return;
+        depth--;
+        if (spore > 0 && isSpore(event.getEntity())) spore--;
     }
 
     /** Страховка: если чей-то обработчик отменил тик после нас, счётчик не «залипнет» дольше одного тика сервера. */
     public static void onServerTick(ServerTickEvent.Pre event) {
         depth = 0;
+        spore = 0;
     }
 
     /**
      * Замок по стадии (тест 4: «Spore закрыта до Понимания»): пока стадия сервера ниже {@code protection.sporeOpenStage},
-     * сущности Spore в мир не попадают — ни естественный спавн, ни спавнеры, ни {@code summon} из функций (курган и
+     * сущности Spore в мир не попадают (кроме земли у самого Нексуса, Н2) — ни естественный спавн, ни спавнеры, ни {@code summon} из функций (курган и
      * апостолы стартового события Inquisition), ни сущности роста грибницы ({@code FoliageSpread}), ни уже сохранённые
      * в чанках. Минус: мобы, которых генерация мира ставит в постройки Spore, тоже отбрасываются — после открытия
      * стадии такие постройки будут пустыми, пока Spore не заселит их сам.
      */
     public static void onJoin(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide() || !(event.getLevel() instanceof net.minecraft.server.level.ServerLevel level)) return;
-        if (isSporeType(event.getEntity().getType()) && locked(level.getServer())) event.setCanceled(true);
+        if (refuses(level, event.getEntity(), event.loadedFromDisk())) event.setCanceled(true);
+    }
+
+    /** Стенд врагов ставит мобов где угодно. */
+    public static boolean bench;
+
+    /**
+     * Не пускать ли сущность Spore в мир (Н2). До открытия — только у самого Нексуса и ничего растущего. Потом мобы ходят
+     * где хотят, а растущее встаёт только внутри фронта. Прото-разум один — тот, что у Нексуса; чужих нет. После смерти
+     * Нексуса новых нет, старые доживают ({@code Nexus}).
+     */
+    static boolean refuses(net.minecraft.server.level.ServerLevel level, Entity e, boolean saved) {
+        if (!isSporeType(e.getType()) || bench) return false;
+        var server = level.getServer();
+        boolean grows = dev.rezus.vivacore.zones.Front.grows(e.getType());
+        if (locked(server)) return grows || !dev.rezus.vivacore.zones.Front.covers(level, e.blockPosition());
+        if (finale(level) || saved) return false;
+        if (dev.rezus.vivacore.structures.Structures.nexusDestroyed(server)) return true;
+        return grows && !dev.rezus.vivacore.zones.Front.infects(level, e.blockPosition());
     }
 
     /** Закрыто ли заражение стадией. */
@@ -82,13 +127,15 @@ public final class SporeGuard {
         return dev.rezus.vivacore.stage.ServerStage.get(server) < VivaConfig.sporeOpenStage();
     }
 
-    /** Для тестов: выполнить действие так, будто его делает тикающая сущность Spore. */
+    /** Выполнить действие так, будто его делает тикающая сущность Spore. */
     public static void runAsSpore(Runnable action) {
         depth++;
+        spore++;
         try {
             action.run();
         } finally {
-            depth--;
+            depth = Math.max(0, depth - 1);
+            spore = Math.max(0, spore - 1);
         }
     }
 }

@@ -63,14 +63,23 @@ public final class InfluenceZones {
         if (!VivaConfig.zonesEnabled()) return Share.NONE;
         Structures.Cache c = Structures.cache(server);
         double dLab = c.labCore() != null && Army.isActive(server) ? dist(c.labCore(), x, z) : Double.POSITIVE_INFINITY;
-        double dInf = c.nexusCore() != null && !c.nexusDestroyed() ? dist(c.nexusCore(), x, z) : Double.POSITIVE_INFINITY;
-        if (dLab == Double.POSITIVE_INFINITY && dInf == Double.POSITIVE_INFINITY) return Share.NONE;
-        Side side = dLab <= dInf ? Side.LAB : Side.INFECTION;
-        double d = Math.min(dLab, dInf);
         int stage = ServerStage.get(server);
-        double skip = skipChance(d, stage);
-        if (skip <= 0) return Share.NONE;
-        return new Share(side, d, skip, factionShare(d, stage));
+        Share inf = infectionAt(server, x, z);
+        double skip = dLab == Double.POSITIVE_INFINITY ? 0 : skipChance(dLab, stage);
+        if (skip <= 0) return inf;
+        Share lab = new Share(Side.LAB, dLab, skip, factionShare(dLab, stage));
+        return inf.faction() > lab.faction() ? inf : lab;
+    }
+
+    /** Сторона заражения (Н2): до открытия Spore — только у самого Нексуса, потом — внутри фронта ({@link Front}). */
+    private static Share infectionAt(MinecraftServer server, double x, double z) {
+        double d = Front.distance(server, x, z);
+        if (d == Double.POSITIVE_INFINITY) return Share.NONE;
+        if (dev.rezus.vivacore.protection.SporeGuard.locked(server)) {
+            return d <= VivaConfig.frontRest() ? new Share(Side.INFECTION, d, 1, VivaConfig.zonesGuardChance()) : Share.NONE;
+        }
+        double share = Front.share(d, Front.radius(server), Front.nearSpawn(server.overworld(), BlockPos.containing(x, 0, z)));
+        return share > 0 ? new Share(Side.INFECTION, d, share, share) : Share.NONE;
     }
 
     private static double dist(BlockPos core, double x, double z) {
@@ -92,7 +101,7 @@ public final class InfluenceZones {
         double replace = s.skip() > 0 ? s.faction() / s.skip() : 0;
         if (random.nextDouble() >= replace) return Outcome.SKIPPED;
         boolean spawned = s.side() == Side.LAB ? LabZone.spawn(level, pos, s.distance(), random)
-                : InfectionZone.spawn(level, pos, s.faction(), random);
+                : InfectionZone.spawn(level, pos, s.distance(), random);
         return spawned ? Outcome.REPLACED : Outcome.SKIPPED;
     }
 
@@ -100,7 +109,12 @@ public final class InfluenceZones {
     public static void onPositionCheck(MobSpawnEvent.PositionCheck event) {
         if (event.getSpawnType() != MobSpawnType.NATURAL || event.getSpawner() != null) return;
         Mob mob = event.getEntity();
-        if (mob.getType().getCategory() != MobCategory.MONSTER || mob instanceof OrionMachine || Factions.isSporeMob(mob)) return;
+        // сама Spore в темноте не появляется: мобов заражения ставит только фронт (Н2)
+        if (Factions.isSporeMob(mob)) {
+            event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
+            return;
+        }
+        if (mob.getType().getCategory() != MobCategory.MONSTER || mob instanceof OrionMachine) return;
         ServerLevel level = event.getLevel().getLevel();
         if (level.dimension() != Level.OVERWORLD) return;
         long t0 = System.nanoTime();

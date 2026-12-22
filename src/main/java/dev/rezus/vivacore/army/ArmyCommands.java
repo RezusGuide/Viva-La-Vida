@@ -36,6 +36,17 @@ public final class ArmyCommands {
                                     Alarm.sector(src.getLevel() != null ? src.getLevel() : src.getServer().overworld(), BlockPos.containing(src.getPosition())), level), true);
                             return level;
                         })))
+                // фронт заражения (Н2): радиус; set — задать вручную
+                .then(Commands.literal("front").executes(ctx -> {
+                    var server = ctx.getSource().getServer();
+                    ctx.getSource().sendSuccess(() -> dev.rezus.vivacore.zones.Front.status(server), false);
+                    return (int) dev.rezus.vivacore.zones.Front.radius(server);
+                }).then(Commands.literal("set").then(Commands.argument("radius", IntegerArgumentType.integer(0, 1_000_000)).executes(ctx -> {
+                    var server = ctx.getSource().getServer();
+                    dev.rezus.vivacore.zones.Front.set(server, IntegerArgumentType.getInteger(ctx, "radius"));
+                    ctx.getSource().sendSuccess(() -> dev.rezus.vivacore.zones.Front.status(server), true);
+                    return 1;
+                }))))
                 // гарнизон фабрики (Н3): кто на посту, кто убит; restore — вернуть всех
                 .then(Commands.literal("garrison").executes(ctx -> {
                     var server = ctx.getSource().getServer();

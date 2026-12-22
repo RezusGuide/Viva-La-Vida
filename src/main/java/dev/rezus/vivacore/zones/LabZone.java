@@ -25,7 +25,13 @@ public final class LabZone {
     /** Тип машины для расстояния до ядра. null — список пуст или кривой. */
     @Nullable
     public static MachineType pick(double distance, RandomSource random) {
-        List<? extends String> rows = VivaConfig.zonesLabComposition();
+        String id = pick(VivaConfig.zonesLabComposition(), distance, random);
+        return id == null ? null : MachineType.byId(id);
+    }
+
+    /** Случайный id из первой строки «до расстояния=тип|тип», которая достаёт до distance. */
+    @Nullable
+    static String pick(List<? extends String> rows, double distance, RandomSource random) {
         String chosen = null;
         for (String row : rows) {
             int eq = row.indexOf('=');
@@ -41,7 +47,7 @@ public final class LabZone {
         }
         if (chosen == null) return null;
         String[] options = chosen.split("\\|");
-        return MachineType.byId(options[random.nextInt(options.length)].trim());
+        return options[random.nextInt(options.length)].trim();
     }
 
     static boolean spawn(ServerLevel level, BlockPos pos, double distance, RandomSource random) {

@@ -118,6 +118,8 @@ public final class VivaCore {
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.structures.Structures::onServerTick);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.structures.Garrison::onServerTick);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.zones.InfluenceZones::onServerTick);
+        NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.zones.Front::onServerTick);
+        NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.zones.Front::onDeath);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.zones.InfluenceZones::onPositionCheck);
         if (!FMLEnvironment.production) {
             NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.zones.DevBench::onTickPre);

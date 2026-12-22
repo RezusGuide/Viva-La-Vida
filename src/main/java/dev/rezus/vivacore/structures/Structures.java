@@ -96,6 +96,7 @@ public final class Structures {
     public static void onServerStopped() {
         cache = null;
         Garrison.reset();
+        dev.rezus.vivacore.zones.Front.reset();
     }
 
     // ---------- API ----------

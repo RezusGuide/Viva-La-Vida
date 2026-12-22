@@ -212,7 +212,10 @@ public final class EnemyBench {
         mob.finalizeSpawn(a.level, a.level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
         mob.setPersistenceRequired();
         if (BossType.all().values().stream().anyMatch(b -> b.entity() == mob.getType())) mob.getPersistentData().putBoolean(dev.rezus.vivacore.army.Reach.TAG, true);
-        if (!a.level.addFreshEntity(mob)) {
+        dev.rezus.vivacore.protection.SporeGuard.bench = true;
+        boolean added = a.level.addFreshEntity(mob);
+        dev.rezus.vivacore.protection.SporeGuard.bench = false;
+        if (!added) {
             finish(a, "НЕ ПУЩЕН В МИР");
             return;
         }

@@ -741,6 +741,25 @@ public final class VivaConfig {
     public static final ModConfigSpec.IntValue ZONES_FULL_STAGE;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> ZONES_LAB_COMPOSITION;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> ZONES_INFECTION_STUB;
+    public static final ModConfigSpec.DoubleValue FRONT_REST;
+    public static final ModConfigSpec.DoubleValue FRONT_START;
+    public static final ModConfigSpec.DoubleValue FRONT_PER_DAY;
+    public static final ModConfigSpec.DoubleValue FRONT_MAX;
+    public static final ModConfigSpec.DoubleValue FRONT_SPAWN_SAFE;
+    public static final ModConfigSpec.DoubleValue FRONT_SPAWN_SHARE;
+    public static final ModConfigSpec.DoubleValue FRONT_EDGE_SHARE;
+    public static final ModConfigSpec.IntValue FRONT_MOBS_PER_PLAYER;
+    public static final ModConfigSpec.IntValue FRONT_HEARTH_SECONDS;
+    public static final ModConfigSpec.IntValue FRONT_HEARTHS_NEAR;
+    public static final ModConfigSpec.IntValue FRONT_HEARTH_MIN;
+    public static final ModConfigSpec.IntValue FRONT_HEARTH_MAX;
+    public static final ModConfigSpec.DoubleValue FRONT_HEARTH_PUSH;
+    public static final ModConfigSpec.IntValue FRONT_HORDE_STAGE;
+    public static final ModConfigSpec.IntValue FRONT_HORDE_MINUTES;
+    public static final ModConfigSpec.IntValue FRONT_HORDE_COUNT;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> FRONT_MOBS;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> FRONT_HORDE_MOBS;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> FRONT_GROWTH;
 
     public static final ModConfigSpec.BooleanValue PROTECTION_ENABLED;
     public static final ModConfigSpec.IntValue PROTECTION_MARGIN;
@@ -828,6 +847,30 @@ public final class VivaConfig {
                 java.util.List.of(LAB_COMPOSITION_DEFAULT.toArray(String[]::new)), () -> "", o -> o instanceof String);
         ZONES_INFECTION_STUB = BUILDER.comment("Сторона заражения, заглушка до Spore: какие заражённые машины ставить").defineListAllowEmpty("infectionStubTypes",
                 java.util.List.of("scout_drone_infected", "infantry_light_infected"), () -> "", o -> o instanceof String);
+        BUILDER.comment("Фронт заражения вокруг Нексуса (Н2)").push("front");
+        FRONT_REST = BUILDER.comment("До открытия Spore её мобы живут только ближе этого к Нексусу, блоки").defineInRange("restRadius", 1000.0, 0.0, 100000.0);
+        FRONT_START = BUILDER.comment("С какого радиуса фронт начинает расти; меньше него очаги его не отодвинут").defineInRange("startRadius", 1000.0, 0.0, 1000000.0);
+        FRONT_PER_DAY = BUILDER.comment("На сколько блоков фронт растёт за игровой день (20 минут), пока кто-то в сети").defineInRange("perDay", 1000.0, 0.0, 1000000.0);
+        FRONT_MAX = BUILDER.comment("Больше этого радиуса фронт не растёт").defineInRange("maxRadius", 60000.0, 0.0, 10000000.0);
+        FRONT_SPAWN_SAFE = BUILDER.comment("Ближе этого к спавну блоки не заражаются и курганы не встают никогда").defineInRange("spawnSafe", 1000.0, 0.0, 1000000.0);
+        FRONT_SPAWN_SHARE = BUILDER.comment("Доля заражённых среди враждебных мобов у спавна, когда фронт дошёл").defineInRange("spawnShare", 0.1, 0.0, 1.0);
+        FRONT_EDGE_SHARE = BUILDER.comment("Наименьшая доля заражённых внутри фронта (к Нексусу растёт до 1 по zones.dropPer1000)").defineInRange("edgeShare", 0.05, 0.0, 1.0);
+        FRONT_MOBS_PER_PLAYER = BUILDER.comment("Сколько мобов Spore на игрока в сети держит фронт; больше — новые не ставятся").defineInRange("mobsPerPlayer", 30, 0, 1000);
+        FRONT_HEARTH_SECONDS = BUILDER.comment("Раз во сколько секунд у каждого игрока внутри фронта пробует встать очаг (шанс — доля заражения)").defineInRange("hearthSeconds", 180, 5, 86400);
+        FRONT_HEARTHS_NEAR = BUILDER.comment("Больше стольких курганов рядом очаг не встаёт").defineInRange("hearthsNear", 2, 0, 100);
+        FRONT_HEARTH_MIN = BUILDER.comment("Очаг не ближе этого к игроку").defineInRange("hearthMinDistance", 40, 8, 256);
+        FRONT_HEARTH_MAX = BUILDER.comment("Очаг не дальше этого от игрока").defineInRange("hearthMaxDistance", 90, 8, 256);
+        FRONT_HEARTH_PUSH = BUILDER.comment("На сколько блоков отступает фронт за уничтоженный очаг").defineInRange("hearthPush", 250.0, 0.0, 1000000.0);
+        FRONT_HORDE_STAGE = BUILDER.comment("С какой стадии бывают орды (6 — только после отмены программы ОРИОНа)").defineInRange("hordeStage", 5, 1, 6);
+        FRONT_HORDE_MINUTES = BUILDER.comment("Как часто орда, минуты; считается, только пока внутри фронта есть игрок").defineInRange("hordeMinutes", 25, 1, 1440);
+        FRONT_HORDE_COUNT = BUILDER.comment("Сколько мобов в орде").defineInRange("hordeCount", 10, 0, 100);
+        FRONT_MOBS = BUILDER.comment("Мобы фронта: «до расстояния от Нексуса=тип|тип» по возрастанию").defineListAllowEmpty("mobs",
+                java.util.List.of("4000=spore:slasher|spore:leaper|spore:knight|spore:griefer|spore:inf_husk", "15000=spore:inf_human|spore:inf_villager|spore:inf_husk|spore:leaper|spore:slasher", "1000000=spore:inf_human|spore:inf_villager|spore:inf_husk"), () -> "", o -> o instanceof String);
+        FRONT_HORDE_MOBS = BUILDER.comment("Мобы орды").defineListAllowEmpty("hordeMobs",
+                java.util.List.of("spore:inf_human", "spore:inf_husk", "spore:slasher", "spore:leaper", "spore:knight"), () -> "", o -> o instanceof String);
+        FRONT_GROWTH = BUILDER.comment("Растущее: стоит на месте и разносит заражение; вне фронта и у спавна не встаёт").defineListAllowEmpty("growthTypes",
+                java.util.List.of("spore:mound", "spore:hivetumor", "spore:umarmed", "spore:usurper", "spore:braurei", "spore:verva", "spore:delusioner", "spore:vigil", "spore:reconstructor", "spore:tendril", "spore:arena_tendril", "spore:proto"), () -> "", o -> o instanceof String);
+        BUILDER.pop();
         BUILDER.pop();
 
         BUILDER.comment("Защита построек (тест 34): коробка шаблона + отступ").push("protection");
@@ -2480,6 +2523,25 @@ public final class VivaConfig {
     public static double zonesGuardChance() { return d(ZONES_GUARD_CHANCE); }
     public static int zonesFullStage() { return i(ZONES_FULL_STAGE); }
     public static java.util.List<? extends String> zonesLabComposition() { return c(ZONES_LAB_COMPOSITION); }
+    public static double frontRest() { return d(FRONT_REST); }
+    public static double frontStart() { return d(FRONT_START); }
+    public static double frontPerDay() { return d(FRONT_PER_DAY); }
+    public static double frontMax() { return d(FRONT_MAX); }
+    public static double frontSpawnSafe() { return d(FRONT_SPAWN_SAFE); }
+    public static double frontSpawnShare() { return d(FRONT_SPAWN_SHARE); }
+    public static double frontEdgeShare() { return d(FRONT_EDGE_SHARE); }
+    public static int frontMobsPerPlayer() { return i(FRONT_MOBS_PER_PLAYER); }
+    public static int frontHearthSeconds() { return i(FRONT_HEARTH_SECONDS); }
+    public static int frontHearthsNear() { return i(FRONT_HEARTHS_NEAR); }
+    public static int frontHearthMin() { return i(FRONT_HEARTH_MIN); }
+    public static int frontHearthMax() { return i(FRONT_HEARTH_MAX); }
+    public static double frontHearthPush() { return d(FRONT_HEARTH_PUSH); }
+    public static int frontHordeStage() { return i(FRONT_HORDE_STAGE); }
+    public static int frontHordeMinutes() { return i(FRONT_HORDE_MINUTES); }
+    public static int frontHordeCount() { return i(FRONT_HORDE_COUNT); }
+    public static java.util.List<? extends String> frontMobs() { return c(FRONT_MOBS); }
+    public static java.util.List<? extends String> frontHordeMobs() { return c(FRONT_HORDE_MOBS); }
+    public static java.util.List<? extends String> frontGrowth() { return c(FRONT_GROWTH); }
     public static java.util.List<? extends String> zonesInfectionStubTypes() { return c(ZONES_INFECTION_STUB); }
     public static boolean protectionEnabled() { return b(PROTECTION_ENABLED); }
     public static int protectionMargin() { return i(PROTECTION_MARGIN); }

@@ -7,28 +7,23 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.MobSpawnType;
+import net.neoforged.fml.ModList;
 
 /**
- * Сторона заражения в зоне влияния (тест 32). Точка входа для Spore.
- * <p>
- * Когда Spore (Spore Inquisition) и Infnexus будут в сборке: здесь при доле заражения share в точке pos надо ставить
- * моба Spore — или, как предлагает заметка 17 («Как сделать»), курган / очаг Spore: заражённые Inquisition растут из
- * курганов, а не спавнятся в темноте. Тогда share — это как часто Viva Core ставит очаг в этой точке. Как это
- * сочетается с распространением Inquisition, проверит тест 32 со Spore.
- * <p>
- * Пока Spore в dev нет — заглушка: заражённые машины из конфига zones.infection.stubTypes
- * (scout_drone_infected, infantry_light_infected). После флага «Нексус уничтожен» зона не работает
- * (это проверяет {@link InfluenceZones#shareAt}).
+ * Сторона заражения в зоне влияния (тест 32, Н2): моб Spore вместо пропущенного обычного. Состав — по расстоянию до Нексуса
+ * (zones.front.mobs). Spore в сборке нет — заглушка: заражённые машины zones.infectionStubTypes. Где и как часто —
+ * {@link InfluenceZones} и {@link Front}.
  */
 public final class InfectionZone {
     private InfectionZone() {}
 
-    /**
-     * Место для моба заражения: обычный моб в pos пропущен, доля заражения тут — share.
-     * @return поставлен ли моб заражения
-     */
-    static boolean spawn(ServerLevel level, BlockPos pos, double share, RandomSource random) {
-        // TODO(Spore): моб Spore или очаг вместо заглушки
+    /** @return поставлен ли моб заражения */
+    static boolean spawn(ServerLevel level, BlockPos pos, double distance, RandomSource random) {
+        if (ModList.get().isLoaded("spore")) {
+            String id = LabZone.pick(VivaConfig.frontMobs(), distance, random);
+            return id != null && Front.room(level.getServer()) && Front.spawn(level, id, pos, MobSpawnType.NATURAL) != null;
+        }
         List<? extends String> stub = VivaConfig.zonesInfectionStubTypes();
         if (stub.isEmpty() || InfluenceZones.machineCount() >= VivaConfig.armyMaxMachines()) return false;
         MachineType t = MachineType.byId(stub.get(random.nextInt(stub.size())).trim());
