@@ -65,7 +65,7 @@ public final class JournalGameTests {
             h.assertTrue(Journal.opened(p).equals(java.util.Set.of("crew_1", "crew_2")), "стадия 1 — две записи: " + Journal.opened(p));
             h.assertTrue(p.getMainHandItem().getCount() == 1, "третий дневник не потрачен");
             var state = Tablet.state(p, Tablet.PAGE_JOURNAL);
-            h.assertTrue(state.journal().size() == Journal.entries().size() && state.journal().stream().filter(x -> !x.id().isEmpty()).count() == 2,
+            h.assertTrue(state.journal().size() == Journal.entries().stream().filter(x -> !x.source().equals(Journal.EARLY)).count() && state.journal().stream().filter(x -> !x.id().isEmpty()).count() == 2,
                     "экрану — две открытые, остальные без имени");
             ServerStage.set(p.server, 2);
             p.gameMode.useItem(p, p.serverLevel(), p.getMainHandItem(), InteractionHand.MAIN_HAND);

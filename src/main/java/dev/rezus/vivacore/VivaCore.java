@@ -58,6 +58,8 @@ public final class VivaCore {
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) ->
                 dev.rezus.vivacore.orion.Orion.forget(e.getEntity().getUUID()));
+        NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.orion.Early::onDamage);
+        NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.orion.Early::onServerTick);
         // знания и стадии сервера (задача 12; тесты 11–13)
         dev.rezus.vivacore.knowledge.KnowledgeEvents.register(NeoForge.EVENT_BUS);
         dev.rezus.vivacore.knowledge.KnowledgePages.register(modBus, NeoForge.EVENT_BUS);

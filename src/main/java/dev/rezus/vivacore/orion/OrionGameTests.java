@@ -125,6 +125,17 @@ public final class OrionGameTests {
     @GameTest(template = AREA)
     public static void orionTerminalCode(GameTestHelper h) {
         var server = h.getLevel().getServer();
+        int stageBefore = dev.rezus.vivacore.stage.ServerStage.get(server);
+        dev.rezus.vivacore.stage.ServerStage.set(server, VivaConfig.orionFinaleStage());
+        try {
+            terminalCode(h, server);
+        } finally {
+            dev.rezus.vivacore.stage.ServerStage.set(server, stageBefore);
+        }
+        h.succeed();
+    }
+
+    private static void terminalCode(GameTestHelper h, net.minecraft.server.MinecraftServer server) {
         Orion.reset(server);
         BlockPos rel = new BlockPos(5, 1, 5);
         h.setBlock(rel, OrionBlocks.CODE_TERMINAL.get());
@@ -151,6 +162,83 @@ public final class OrionGameTests {
         h.assertTrue(Orion.submit(near, abs.above(), code, t + 20 * cooldown) == Orion.Status.TOO_FAR, "не терминал — отказ");
         h.assertTrue(!Orion.isProgramCancelled(server), "после отказов флага нет");
         Orion.reset(server);
+    }
+
+    /** Н1: до стадии 4 верный код не отменяет программу и не тратит попытку; на стадии 4 тот же игрок вводит его сразу. */
+    @GameTest(template = AREA)
+    public static void earlyTerminalKeepsTry(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        int stageBefore = dev.rezus.vivacore.stage.ServerStage.get(server);
+        Orion.reset(server);
+        try {
+            BlockPos rel = new BlockPos(5, 1, 5);
+            h.setBlock(rel, OrionBlocks.CODE_TERMINAL.get());
+            BlockPos abs = h.absolutePos(rel);
+            ServerPlayer p = TestPlayers.player(h, rel.south());
+            for (int stage = 1; stage < VivaConfig.orionFinaleStage(); stage++) {
+                dev.rezus.vivacore.stage.ServerStage.set(server, stage);
+                h.assertTrue(Orion.submit(p, abs, VivaConfig.orionAccessCode(), 1000) == Orion.Status.NOT_STARTED, "стадия " + stage + " — отменять нечего");
+                h.assertTrue(!Orion.isProgramCancelled(server) && !h.getLevel().getBlockState(abs).getValue(CodeTerminalBlock.UNLOCKED), "терминал не открыт");
+            }
+            dev.rezus.vivacore.stage.ServerStage.set(server, VivaConfig.orionFinaleStage());
+            h.assertTrue(Orion.submit(p, abs, VivaConfig.orionAccessCode(), 1000) == Orion.Status.ACCEPTED, "попытка не потрачена: код принят в тот же миг");
+        } finally {
+            Orion.reset(server);
+            dev.rezus.vivacore.stage.ServerStage.set(server, stageBefore);
+        }
+        h.succeed();
+    }
+
+    /** Н1: дошёл до лаборатории рано — запись и трофей один раз; на стадии 4, в творческом режиме и вдали — ничего. */
+    @GameTest(template = AREA, batch = "sites_plan")
+    public static void earlyVisitOnce(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        int stageBefore = dev.rezus.vivacore.stage.ServerStage.get(server);
+        var was = dev.rezus.vivacore.structures.Structures.box(server, dev.rezus.vivacore.structures.SiteType.LAB);
+        var core = was == null ? null : dev.rezus.vivacore.structures.Structures.position(server, dev.rezus.vivacore.structures.SiteType.LAB);
+        try {
+            BlockPos a = h.absolutePos(new BlockPos(2, 1, 2)), b = h.absolutePos(new BlockPos(5, 4, 5));
+            dev.rezus.vivacore.structures.Structures.setPlacedForTests(server, dev.rezus.vivacore.structures.SiteType.LAB,
+                    net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(a, b), a);
+            dev.rezus.vivacore.stage.ServerStage.set(server, 1);
+            ServerPlayer p = TestPlayers.player(h, new BlockPos(3, 1, 7)), far = TestPlayers.player(h, new BlockPos(3, 1, 60)), late = TestPlayers.player(h, new BlockPos(3, 1, 7));
+            h.assertTrue(!Early.visit(far), "вдали — ничего");
+            h.assertTrue(Early.visit(p) && !Early.visit(p), "трофей один раз");
+            h.assertTrue(dev.rezus.vivacore.journal.Journal.opened(p).equals(java.util.Set.of("early_1")), "запись в Летописи");
+            int lamps = 0;
+            for (ItemStack s : p.getInventory().items) if (s.is(OrionBlocks.EMERGENCY_LIGHT_RED_ITEM.get()) && s.has(net.minecraft.core.component.DataComponents.LORE)) lamps += s.getCount();
+            h.assertTrue(lamps == 1, "ламп: " + lamps);
+            dev.rezus.vivacore.stage.ServerStage.set(server, VivaConfig.orionFinaleStage());
+            h.assertTrue(!Early.visit(late), "на стадии 4 поход уже не ранний");
+        } finally {
+            if (was == null) dev.rezus.vivacore.structures.Structures.forget(server, dev.rezus.vivacore.structures.SiteType.LAB);
+            else dev.rezus.vivacore.structures.Structures.setPlacedForTests(server, dev.rezus.vivacore.structures.SiteType.LAB, was, core);
+            dev.rezus.vivacore.stage.ServerStage.set(server, stageBefore);
+        }
+        h.succeed();
+    }
+
+    /** Н1: Прото-разум до стадии 4 не ранить, на стадии 4 — можно. Моб Spore есть только в полной сборке. */
+    @GameTest(template = AREA)
+    public static void protoSleepsEarly(GameTestHelper h) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("spore")) {
+            h.succeed();
+            return;
+        }
+        var server = h.getLevel().getServer();
+        int stageBefore = dev.rezus.vivacore.stage.ServerStage.get(server);
+        try {
+            var proto = (net.minecraft.world.entity.LivingEntity) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(Early.PROTO).create(h.getLevel());
+            proto.setPos(Vec3.atCenterOf(h.absolutePos(new BlockPos(5, 2, 5))));
+            ServerPlayer p = TestPlayers.player(h, new BlockPos(3, 1, 5));
+            dev.rezus.vivacore.stage.ServerStage.set(server, 3);
+            float full = proto.getHealth();
+            h.assertTrue(!proto.hurt(h.getLevel().damageSources().playerAttack(p), 50) && proto.getHealth() == full, "стадия 3 — спит");
+            dev.rezus.vivacore.stage.ServerStage.set(server, VivaConfig.orionFinaleStage());
+            h.assertTrue(proto.hurt(h.getLevel().damageSources().playerAttack(p), 50) && proto.getHealth() < full, "стадия 4 — ранен");
+        } finally {
+            dev.rezus.vivacore.stage.ServerStage.set(server, stageBefore);
+        }
         h.succeed();
     }
 

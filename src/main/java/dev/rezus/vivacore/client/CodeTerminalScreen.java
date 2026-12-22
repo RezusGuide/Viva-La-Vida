@@ -41,7 +41,7 @@ public class CodeTerminalScreen extends Screen {
 
     public void setStatus(Orion.Status status) {
         this.status = status;
-        if (status == Orion.Status.ACCEPTED || status == Orion.Status.ALREADY_CANCELLED) {
+        if (status == Orion.Status.ACCEPTED || closed()) {
             input.setEditable(false);
         }
         if (status == Orion.Status.WRONG) {
@@ -58,7 +58,7 @@ public class CodeTerminalScreen extends Screen {
         input.setBordered(false);
         input.setMaxLength(OrionNetwork.MAX_CODE_LENGTH);
         input.setTextColor(0x7FFFD4);
-        input.setEditable(status != Orion.Status.ALREADY_CANCELLED);
+        input.setEditable(!closed());
         addRenderableWidget(input);
         setInitialFocus(input);
         // button_enter [28, 124, 92, 24], hover-спрайт [0, 164]; button_cancel [136, 124, 92, 24], hover [96, 164]
@@ -68,8 +68,13 @@ public class CodeTerminalScreen extends Screen {
                 Component.translatable("vivacore.orion.terminal.cancel"), this::onClose));
     }
 
+    /** Вводить нечего: программа уже отменена или ещё не запущена. */
+    private boolean closed() {
+        return status == Orion.Status.ALREADY_CANCELLED || status == Orion.Status.NOT_STARTED;
+    }
+
     private void submit() {
-        if (status == Orion.Status.ALREADY_CANCELLED || status == Orion.Status.ACCEPTED) {
+        if (closed() || status == Orion.Status.ACCEPTED) {
             return;
         }
         PacketDistributor.sendToServer(new OrionNetwork.Submit(pos, input.getValue()));
@@ -98,7 +103,7 @@ public class CodeTerminalScreen extends Screen {
         g.drawString(font, Component.translatable("vivacore.orion.terminal.prompt"), left + 28, top + 24, 0xC8C8C8, false);
         int lampU = switch (status) {
             case ACCEPTED, ALREADY_CANCELLED -> 192; // sprite_lamp_open
-            case COOLDOWN -> 216;                   // sprite_lamp_wait
+            case COOLDOWN, NOT_STARTED -> 216;                   // sprite_lamp_wait
             default -> 204;                         // sprite_lamp_locked
         };
         g.blit(TEXTURE, left + 32, top + 84, lampU, 164, 8, 8, 256, 256);

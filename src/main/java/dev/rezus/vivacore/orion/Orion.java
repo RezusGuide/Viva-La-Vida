@@ -38,7 +38,7 @@ public final class Orion {
         OrionData.get(server).reset();
     }
 
-    public enum Status { READY, WRONG, COOLDOWN, ACCEPTED, ALREADY_CANCELLED, TOO_FAR }
+    public enum Status { READY, WRONG, COOLDOWN, ACCEPTED, ALREADY_CANCELLED, TOO_FAR, NOT_STARTED }
 
     /** Когда (игровой тик) игрок последний раз вводил код. Только серверный поток. */
     private static final Map<UUID, Long> LAST_ATTEMPT = new HashMap<>();
@@ -56,6 +56,10 @@ public final class Orion {
         OrionData data = OrionData.get(server);
         if (data.programCancelled()) {
             return Status.ALREADY_CANCELLED;
+        }
+        // до «Понимания» программы ещё нет: попытка не считается, код не сравнивается (заметка 30, Н1)
+        if (Early.tooEarly(server)) {
+            return Status.NOT_STARTED;
         }
         long cooldown = Math.round(VivaConfig.orionAttemptCooldownSeconds() * 20);
         Long last = LAST_ATTEMPT.get(player.getUUID());

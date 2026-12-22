@@ -67,7 +67,7 @@ public final class OrionNetwork {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("1");
+        PayloadRegistrar registrar = event.registrar("2");
         registrar.playToClient(OpenTerminal.TYPE, OpenTerminal.CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> CodeTerminalClient.open(p.pos(), p.status())));
         registrar.playToClient(StatusUpdate.TYPE, StatusUpdate.CODEC,
@@ -78,7 +78,8 @@ public final class OrionNetwork {
     public static void openTerminal(ServerPlayer player, BlockPos pos) {
         BlockState state = player.level().getBlockState(pos);
         Orion.Status status = Orion.isProgramCancelled(player.server) || state.getOptionalValue(CodeTerminalBlock.UNLOCKED).orElse(false)
-                ? Orion.Status.ALREADY_CANCELLED : Orion.Status.READY;
+                ? Orion.Status.ALREADY_CANCELLED
+                : dev.rezus.vivacore.orion.Early.tooEarly(player.server) ? Orion.Status.NOT_STARTED : Orion.Status.READY;
         send(player, new OpenTerminal(pos, status));
     }
 

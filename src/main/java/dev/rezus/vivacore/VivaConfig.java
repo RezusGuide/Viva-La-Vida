@@ -656,6 +656,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.ConfigValue<String> ORION_ACCESS_CODE;
     public static final ModConfigSpec.DoubleValue ORION_ATTEMPT_COOLDOWN;
     public static final ModConfigSpec.BooleanValue ORION_GIVE_NOTE;
+    private static final ModConfigSpec.IntValue ORION_FINALE_STAGE;
     public static final ModConfigSpec.DoubleValue ORION_TERMINAL_REACH;
     public static final ModConfigSpec.IntValue ORION_EMERGENCY_LIGHT;
     public static final ModConfigSpec.IntValue ORION_DOOR_SLIDE_TICKS;
@@ -672,6 +673,9 @@ public final class VivaConfig {
         ORION_GIVE_NOTE = BUILDER
                 .comment("Выдавать записку с кодом каждому игроку при первом входе")
                 .define("giveNoteOnFirstJoin", true);
+        ORION_FINALE_STAGE = BUILDER
+                .comment("С какой стадии сервера можно закончить Этап 1: терминал принимает код, Прото-разум просыпается. 1 — без замка")
+                .defineInRange("finaleStage", 4, 1, 5);
         ORION_TERMINAL_REACH = BUILDER
                 .comment("Запас дальности (в блоках) сверх обычной дальности руки для ввода кода")
                 .defineInRange("terminalReachBuffer", 1.0, 0.0, 16.0);
@@ -2409,6 +2413,7 @@ public final class VivaConfig {
     public static java.util.List<? extends String> protectionNoTeleportInto() { return c(PROTECTION_NO_TELEPORT); }
     public static java.util.List<? extends String> protectionSporeNamespaces() { return c(PROTECTION_SPORE_NAMESPACES); }
     public static java.util.List<? extends String> protectionGuardTypes() { return c(PROTECTION_GUARD_TYPES); }
+    public static int orionFinaleStage() { return i(ORION_FINALE_STAGE); }
     public static int sporeOpenStage() { return i(SPORE_OPEN_STAGE); }
     public static int hostileSkiesRaidStage() { return i(SKIES_RAID_STAGE); }
 

@@ -4,7 +4,8 @@
 E(id, раздел, источник, стадия, заголовок ru, текст ru, заголовок en, текст en, **условия)
 Разделы: orion, crew, infected, zhiva, village.
 Источники: module — модуль памяти ОРИОНа; pod — мёртвая консоль жилого отсека; lab — терминал кода; diary — дневник
-экипажа; infected — дневник заражённого; bond — воспоминание Живы (уровень близости — bond=N); elder — рассказ старосты.
+экипажа; infected — дневник заражённого; bond — воспоминание Живы (уровень близости — bond=N); elder — рассказ старосты; early — дошёл до
+лаборатории или Нексуса раньше стадии 4 (orion/Early).
 truth=True — только после правды о Живе.
 """
 ENTRIES = []
@@ -36,6 +37,12 @@ E('zhiva_1', 'zhiva', 'bond', 1,
   'Five breaths',
   'You ask what came before. Before, there was darkness, and five breaths in it.\n\nI counted them. One kept stumbling, and I called to it more softly than to the others, so as not to frighten it.\n\nThen the darkness opened and you walked out into the light. I have never been so glad of the sun.',
   bond=1)
+
+E('early_1', 'zhiva', 'early', 1,
+  'Запертая дверь',
+  'Мы пришли сюда рано. Я считала твои шаги и сбилась на третьей тысяче.\n\nЗдесь всё заперто и всё спит. Стена тёплая, если приложить ладонь. Я не знаю, кто её греет, и ты пока не знаешь.\n\nЛампу возьми. Пусть дома горит и напоминает: дорога тебе уже знакома. Вернёмся, когда будет с чем.',
+  'A locked door',
+  'We came here early. I was counting your steps and lost count somewhere past three thousand.\n\nEverything here is locked, and everything is asleep. The wall is warm if you put your palm to it. I do not know who keeps it warm, and neither do you, yet.\n\nTake the lamp. Let it burn at home and remind you: you have seen the road now. We will come back when we have something to come back with.')
 
 # ------------------------------------------------------------------ стадия 2 — «Первые шаги»
 E('pod_2', 'crew', 'pod', 2,

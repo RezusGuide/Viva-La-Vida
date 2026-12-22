@@ -193,7 +193,11 @@ public final class ProtectionGameTests {
             BlockPos trel = new BlockPos(7, 1, 3);
             h.setBlock(trel, OrionBlocks.CODE_TERMINAL.get());
             ServerPlayer near = TestPlayers.player(h, trel.south());
-            h.assertTrue(Orion.submit(near, h.absolutePos(trel), VivaConfig.orionAccessCode(), 1_000_000L) == Orion.Status.ACCEPTED,
+            int stageWas = dev.rezus.vivacore.stage.ServerStage.get(server);
+            dev.rezus.vivacore.stage.ServerStage.set(server, VivaConfig.orionFinaleStage());
+            Orion.Status status = Orion.submit(near, h.absolutePos(trel), VivaConfig.orionAccessCode(), 1_000_000L);
+            dev.rezus.vivacore.stage.ServerStage.set(server, stageWas);
+            h.assertTrue(status == Orion.Status.ACCEPTED,
                     "терминал принимает код в постройке");
             // кнопка
             BlockPos brel = new BlockPos(9, 1, 3);

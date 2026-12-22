@@ -60,6 +60,8 @@ public final class Tablet {
         List<TabletNetwork.Page> journal = new ArrayList<>();
         // закрытые записи экрану не отправляем, только сколько их всего в разделе
         for (var e : dev.rezus.vivacore.journal.Journal.entries()) {
+            // за ранний поход запись не обязательна, а позже её не получить: пустого места в списке не показываем
+            if (e.source().equals(dev.rezus.vivacore.journal.Journal.EARLY) && !opened.contains(e.id())) continue;
             journal.add(new TabletNetwork.Page(opened.contains(e.id()) ? e.id() : "", e.section().ordinal(), e.stage()));
         }
         var homes = dev.rezus.vivacore.builder.HomeTrial.open(p.server) ? dev.rezus.vivacore.builder.HomeTrial.status(p.server) : null;
