@@ -231,7 +231,7 @@ public class Gunship extends AttackHelicopter {
                 g.mode = Mode.PATROL;
                 runTo = null;
                 BlockPos c = g.home() != null ? g.home() : g.blockPosition();
-                double r = VivaConfig.heliPatrolRadius();
+                double r = g.patrolRadius();
                 angle += speed * 0.6 / r;
                 g.flyTo(c.getX() + Math.cos(angle) * r, c.getZ() + Math.sin(angle) * r, speed * 0.6, VivaConfig.gunshipCruise());
                 g.turnTo(Math.cos(angle + Math.PI / 2), Math.sin(angle + Math.PI / 2));

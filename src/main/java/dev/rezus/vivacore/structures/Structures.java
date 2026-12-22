@@ -95,6 +95,7 @@ public final class Structures {
     /** Новый мир / остановка сервера — кеш от старого мира не переживает. */
     public static void onServerStopped() {
         cache = null;
+        Garrison.reset();
     }
 
     // ---------- API ----------
@@ -338,6 +339,7 @@ public final class Structures {
         BlockPos spawn = null;
         List<? extends String> guards = VivaConfig.structuresGuardTypes();
         int guardIndex = 0;
+        boolean garrison = type == SiteType.LAB && VivaConfig.garrisonEnabled(); // метки занимает гарнизон (Н3)
         for (var info : template.filterBlocks(origin, settings, Blocks.STRUCTURE_BLOCK)) {
             String m = marker(info);
             BlockPos pos = info.pos();
@@ -345,9 +347,11 @@ public final class Structures {
             switch (m) {
                 case M_CORE -> core = pos;
                 case M_PLAYER_SPAWN -> spawn = pos;
-                case M_GUARDIAN -> spawnMachine(level, VivaConfig.structuresGuardianType(), pos);
+                case M_GUARDIAN -> {
+                    if (!garrison) spawnMachine(level, VivaConfig.structuresGuardianType(), pos);
+                }
                 case M_GUARD -> {
-                    if (!guards.isEmpty()) spawnMachine(level, guards.get(guardIndex++ % guards.size()), pos);
+                    if (!garrison && !guards.isEmpty()) spawnMachine(level, guards.get(guardIndex++ % guards.size()), pos);
                 }
                 default -> VivaCore.LOGGER.warn("Viva Core: неизвестная метка «{}» в шаблоне {} ({})", m, type.template(), pos);
             }

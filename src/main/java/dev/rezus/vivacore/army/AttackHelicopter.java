@@ -214,11 +214,21 @@ public class AttackHelicopter extends FlyingMachine {
         @Override
         public void tick() {
             BlockPos c = m.home != null ? m.home : m.blockPosition();
-            double radius = VivaConfig.heliPatrolRadius(), speed = m.cruiseSpeed() * 0.6;
+            double radius = m.patrolRadius(), speed = m.cruiseSpeed() * 0.6;
             angle += speed / radius;
             m.flyTo(c.getX() + Math.cos(angle + 0.3) * radius, c.getZ() + Math.sin(angle + 0.3) * radius, speed, VivaConfig.heliCruiseHeight());
             m.turnTo(m.wantedVelocity.x, m.wantedVelocity.z);
         }
+    }
+
+    @Override
+    public boolean isAirPatrol() {
+        return true;
+    }
+
+    /** Радиус облёта без цели; гарнизон облетает всю фабрику. */
+    double patrolRadius() {
+        return garrison() != null ? VivaConfig.garrisonHeliRadius() : VivaConfig.heliPatrolRadius();
     }
 
     /** Скорость — army.helicopter.speed, блоки за тик. */

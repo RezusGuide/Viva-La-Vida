@@ -243,16 +243,23 @@ public final class SiteGameTests {
         ServerLevel level = server.overworld();
         Structures.resetForTests(server);
         BlockPos center = new BlockPos(30000, 0, 30000);
-        BoundingBox box = Structures.placeAt(level, SiteType.LAB, center, Rotation.NONE);
+        BoundingBox box = Structures.placeAt(level, SiteType.LAB, center, Rotation.CLOCKWISE_90);
         h.assertTrue(box != null, "лаборатория поставлена");
         h.assertTrue(box.getXSpan() == 64 && box.getZSpan() == 64 && box.getYSpan() == 24, "размер по шаблону: " + box);
         AABB area = AABB.of(box);
         int machines = level.getEntitiesOfClass(OrionMachine.class, area).size();
-        h.assertTrue(machines == 7, "страж ядра + 6 охранников на метках, есть " + machines);
+        // Н3: метки занимает гарнизон — машины встают, когда подходит игрок
+        h.assertTrue(machines == 0, "при постройке машины не ставятся, есть " + machines);
+        Garrison.reset();
+        var posts = Garrison.posts(level);
+        BlockPos coreMark = Structures.position(server, SiteType.LAB);
+        h.assertTrue(posts.stream().filter(p -> !p.onGround() && box.isInside(p.at())).count() == 7 && posts.size() == 22, "страж и 6 охранников — на метках: " + posts);
+        h.assertTrue(posts.stream().anyMatch(p -> p.type() == dev.rezus.vivacore.army.MachineType.CORE_GUARDIAN && p.at().equals(coreMark.offset(4, 0, 4))), "страж — на своей метке у ядра " + coreMark + ": " + posts);
+        Garrison.reset();
         h.assertTrue(noMarkers(level, box), "меток structure_block в коробке не осталось");
         BlockPos core = Structures.position(server, SiteType.LAB);
         h.assertTrue(core != null && box.isInside(core), "ядро — метка внутри коробки: " + core);
-        h.assertTrue(level.getBlockState(core.offset(0, 0, 3)).is(dev.rezus.vivacore.orion.block.OrionBlocks.CODE_TERMINAL.get()),
+        h.assertTrue(level.getBlockState(core.offset(-3, 0, 0)).is(dev.rezus.vivacore.orion.block.OrionBlocks.CODE_TERMINAL.get()),
                 "терминал кода у ядра");
         // второй раз не ставится: та же коробка, машин не прибавилось
         BoundingBox again = Structures.placeAt(level, SiteType.LAB, center.offset(500, 0, 0), Rotation.NONE);

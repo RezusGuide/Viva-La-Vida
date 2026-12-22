@@ -116,6 +116,7 @@ public final class VivaCore {
             dev.rezus.vivacore.army.ArmyLimits.reset();
         });
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.structures.Structures::onServerTick);
+        NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.structures.Garrison::onServerTick);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.zones.InfluenceZones::onServerTick);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.zones.InfluenceZones::onPositionCheck);
         if (!FMLEnvironment.production) {

@@ -26,6 +26,7 @@ public final class Army {
      * и граница участков между игроком и целью не теряет тревогу).
      */
     public static void onDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof OrionMachine g) dev.rezus.vivacore.structures.Garrison.killed(g);
         if (event.getEntity() instanceof OrionMachine m && !m.machine().infected
                 && event.getSource().getEntity() instanceof Player killer && !dev.rezus.vivacore.builder.Builder.is(killer)
                 && m.level() instanceof ServerLevel level) {

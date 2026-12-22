@@ -287,6 +287,8 @@
   "vivacore.army.seismic": "ORION placed a seismic sensor: the army hears you underground. Find and break it!",
   "vivacore.army.spores": "Infection spores clogged your flight systems!",
   "vivacore.army.debris": "A chunk of debris knocked you out of the sky!",
+  "vivacore.garrison.alarm": "Factory alarm! The \"Tabit\" gunship is taking off.",
+  "vivacore.garrison.status": "Factory garrison: %s on post, %s in service, %s destroyed. Destroyed: %s",
   "vivacore.army.test.army": "ORION squad: %s machines heading for %s",
   "vivacore.army.test.spotter": "A spotter drone is watching %s",
   "vivacore.army.test.seismic": "Seismic sensor placed: %s %s %s",

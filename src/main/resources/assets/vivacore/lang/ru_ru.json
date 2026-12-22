@@ -287,6 +287,8 @@
   "vivacore.army.seismic": "ОРИОН поставил сейсмодатчик: армия слышит вас под землёй. Найдите и сломайте его!",
   "vivacore.army.spores": "Споры заражения забили механизмы полёта!",
   "vivacore.army.debris": "Обломок сбил тебя на землю!",
+  "vivacore.garrison.alarm": "Тревога на фабрике! Взлетает «Табит».",
+  "vivacore.garrison.status": "Гарнизон фабрики: на постах %s, в строю %s, убито %s. Убиты: %s",
   "vivacore.army.test.army": "Отряд ОРИОНа: %s машин идёт к %s",
   "vivacore.army.test.spotter": "Дрон-наводчик следит за %s",
   "vivacore.army.test.seismic": "Сейсмодатчик поставлен: %s %s %s",

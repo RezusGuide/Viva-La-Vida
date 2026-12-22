@@ -370,7 +370,7 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
      * Яйцо проверяет место по точке, а хитбокс техники — до 5 блоков: у склона или дерева машина появлялась внутри блоков
      * и задыхалась. Ищем ближайшее свободное место: выше и в стороны.
      */
-    private void leaveBlocks(ServerLevelAccessor level) {
+    public void leaveBlocks(ServerLevelAccessor level) {
         if (level.noCollision(this)) return;
         for (int up = 0; up <= 12; up++) {
             for (int r = 0; r <= 4; r++) {
@@ -472,6 +472,33 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
         kill();
     }
 
+    /** Место в гарнизоне фабрики ({@link dev.rezus.vivacore.structures.Garrison}) или null. В мир такая машина не сохраняется. */
+    @Nullable
+    private String garrison;
+
+    public void garrison(String slot) {
+        garrison = slot;
+    }
+
+    @Nullable
+    public String garrison() {
+        return garrison;
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return garrison == null && super.shouldBeSaved();
+    }
+
+    public void setHome(BlockPos at) {
+        home = at;
+    }
+
+    /** Без цели облетает точку home по кругу. */
+    public boolean isAirPatrol() {
+        return false;
+    }
+
     /** Отмена программы ОРИОНа эту машину не отключает (босс ивента). */
     public void keepAfterCancel() {
         keepAfterCancel = true;
@@ -492,8 +519,8 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
     }
 
     private void tickHeavyDespawn() {
-        if (!machine.heavy || machine.boss()) return; // босс (титан) не исчезает без игроков
-        boolean player = level().getNearestPlayer(this, 64) != null;
+        if (!machine.heavy || machine.boss() || garrison != null) return; // босс (титан) не исчезает без игроков
+        boolean player = level().getNearestPlayer(this, 64) != null || inFight();
         noPlayerTicks = player ? 0 : noPlayerTicks + 20;
         if (noPlayerTicks >= VivaConfig.armyHeavyDespawn() * 20) {
             discard();
@@ -513,7 +540,12 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
 
     @Override
     public boolean removeWhenFarAway(double distance) {
-        return !machine.boss();
+        return !machine.boss() && garrison == null && !inFight();
+    }
+
+    /** Держит живого игрока целью: посреди боя машина не исчезает (Н3). */
+    private boolean inFight() {
+        return getTarget() instanceof Player p && p.isAlive() && distanceTo(p) < 128;
     }
 
     @Override

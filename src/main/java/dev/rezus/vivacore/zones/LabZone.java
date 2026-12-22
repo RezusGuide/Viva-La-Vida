@@ -51,7 +51,7 @@ public final class LabZone {
         if (t.heavy) {
             double r = VivaConfig.armyHeavyGroupRadius();
             int heavy = level.getEntitiesOfClass(OrionMachine.class, new AABB(pos).inflate(r),
-                    m -> m.isAlive() && m.machine().heavy && !m.machine().infected).size();
+                    m -> m.isAlive() && m.machine().heavy && !m.machine().infected && m.garrison() == null).size();
             if (heavy >= VivaConfig.armyMaxHeavy()) return false;
         }
         if (!place(level, ArmyEntities.type(t), pos, random)) return false;

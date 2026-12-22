@@ -168,7 +168,7 @@ public final class Waves {
         int n = 0;
         for (ServerLevel l : server.getAllLevels()) {
             for (var e : l.getAllEntities()) {
-                if (e instanceof OrionMachine m && m.isAlive() && !m.machine().infected) n++;
+                if (e instanceof OrionMachine m && m.isAlive() && !m.machine().infected && m.garrison() == null) n++;
             }
         }
         return n;
@@ -178,7 +178,7 @@ public final class Waves {
     public static int countHeavyNear(ServerLevel level, ServerPlayer player) {
         double r = VivaConfig.armyHeavyGroupRadius();
         return level.getEntitiesOfClass(OrionMachine.class, player.getBoundingBox().inflate(r),
-                m -> m.isAlive() && m.machine().heavy && !m.machine().infected).size();
+                m -> m.isAlive() && m.machine().heavy && !m.machine().infected && m.garrison() == null).size();
     }
 
     /** Машина у игрока: на поверхности — у края видимости перед ним, под землёй — в пещере рядом. */

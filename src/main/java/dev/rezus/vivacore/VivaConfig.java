@@ -728,6 +728,11 @@ public final class VivaConfig {
     public static final ModConfigSpec.ConfigValue<String> STRUCTURES_GUARDIAN;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> STRUCTURES_GUARDS;
 
+    public static final ModConfigSpec.BooleanValue GARRISON_ENABLED, GARRISON_ROAD;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> GARRISON_ROSTER, GARRISON_ROAD_DRONES, GARRISON_ROAD_PATROL;
+    public static final ModConfigSpec.IntValue GARRISON_PER_DAY, GARRISON_RELEASE_SECONDS, GARRISON_ALARM_DELAY, GARRISON_TANK_DISTANCE, GARRISON_INFANTRY_DISTANCE, GARRISON_ROAD_INTERVAL;
+    public static final ModConfigSpec.DoubleValue GARRISON_ACTIVATE, GARRISON_RELEASE, GARRISON_HELI_RADIUS, GARRISON_ROAD_CHANCE, GARRISON_DRONE_DISTANCE, GARRISON_PATROL_DISTANCE;
+
     public static final ModConfigSpec.BooleanValue ZONES_ENABLED;
     public static final ModConfigSpec.DoubleValue ZONES_CORE_RADIUS;
     public static final ModConfigSpec.DoubleValue ZONES_RADIUS;
@@ -784,6 +789,31 @@ public final class VivaConfig {
         STRUCTURES_GUARDIAN = BUILDER.comment("Машина на метке vivacore:guardian (страж ядра)").define("guardianType", "core_guardian");
         STRUCTURES_GUARDS = BUILDER.comment("Машины на метках vivacore:guard — по кругу").defineListAllowEmpty("guardTypes",
                 java.util.List.of("infantry_heavy", "infantry_light", "sniper"), () -> "", o -> o instanceof String);
+        BUILDER.pop();
+
+        BUILDER.comment("Постоянный гарнизон фабрики ОРИОНа (Н3): стоит на любой стадии и при army.enabled = false, лимиты армии его не касаются.",
+                "Убитые запоминаются; команда /viva admin army garrison [restore]").push("garrison");
+        GARRISON_ENABLED = BUILDER.comment("false — вместо гарнизона один раз ставятся structures.guardianType и guardTypes").define("enabled", true);
+        GARRISON_ROSTER = BUILDER.comment("Состав: «машина=число»").defineListAllowEmpty("roster",
+                java.util.List.of("core_guardian=1", "infantry_heavy=4", "infantry_light=6", "sniper=2", "tank=4", "helicopter=4", "gunship=1"),
+                () -> "", o -> o instanceof String);
+        GARRISON_PER_DAY = BUILDER.comment("Сколько убитых машин возвращается за игровой день").defineInRange("perDay", 1, 0, 100);
+        GARRISON_ACTIVATE = BUILDER.comment("Машины встают на посты, когда игрок ближе этого к стенам, блоки").defineInRange("activateRange", 176.0, 32.0, 512.0);
+        GARRISON_RELEASE = BUILDER.comment("Машины уходят на базу, когда все игроки дальше этого и боя нет, блоки").defineInRange("releaseRange", 256.0, 48.0, 1024.0);
+        GARRISON_RELEASE_SECONDS = BUILDER.comment("…и столько секунд подряд").defineInRange("releaseSeconds", 30, 1, 3600);
+        GARRISON_ALARM_DELAY = BUILDER.comment("«Табит» взлетает через столько секунд после начала боя").defineInRange("alarmDelaySeconds", 8, 1, 600);
+        GARRISON_HELI_RADIUS = BUILDER.comment("Радиус облёта фабрики вертолётами, блоки").defineInRange("heliRadius", 52.0, 8.0, 128.0);
+        GARRISON_TANK_DISTANCE = BUILDER.comment("Танки — в стольких блоках от стен").defineInRange("tankDistance", 16, 2, 96);
+        GARRISON_INFANTRY_DISTANCE = BUILDER.comment("Пехота снаружи — в стольких блоках от стен").defineInRange("infantryDistance", 8, 1, 96);
+        BUILDER.comment("Дорога к фабрике: одиночные дроны, ближе — патрули. Появляются рядом с игроком в пути").push("road");
+        GARRISON_ROAD = BUILDER.define("enabled", true);
+        GARRISON_ROAD_INTERVAL = BUILDER.comment("Проверка раз в столько секунд").defineInRange("intervalSeconds", 180, 5, 36000);
+        GARRISON_ROAD_CHANCE = BUILDER.comment("Шанс встречи за проверку").defineInRange("chance", 0.6, 0.0, 1.0);
+        GARRISON_DRONE_DISTANCE = BUILDER.comment("Одиночные дроны — ближе этого к фабрике, блоки").defineInRange("droneDistance", 15000.0, 0.0, 1.0e6);
+        GARRISON_PATROL_DISTANCE = BUILDER.comment("Патрули — ближе этого, блоки").defineInRange("patrolDistance", 6000.0, 0.0, 1.0e6);
+        GARRISON_ROAD_DRONES = BUILDER.defineListAllowEmpty("drones", java.util.List.of("scout_drone=1"), () -> "", o -> o instanceof String);
+        GARRISON_ROAD_PATROL = BUILDER.defineListAllowEmpty("patrol", java.util.List.of("infantry_light=2", "infantry_heavy=1", "scout_drone=1"), () -> "", o -> o instanceof String);
+        BUILDER.pop();
         BUILDER.pop();
 
         BUILDER.comment("Зоны влияния вокруг ядер (тест 32): доля стороны = 100% − dropPer1000 × (расстояние ÷ 1000)").push("zones");
@@ -2424,6 +2454,23 @@ public final class VivaConfig {
     public static String structuresFoundationBlock() { return c(STRUCTURES_FOUNDATION_BLOCK); }
     public static int structuresClearAbove() { return i(STRUCTURES_CLEAR_ABOVE); }
     public static boolean structuresCrashSpawnRadiusZero() { return b(STRUCTURES_CRASH_SPAWN_RADIUS_ZERO); }
+    public static boolean garrisonEnabled() { return b(GARRISON_ENABLED); }
+    public static java.util.List<? extends String> garrisonRoster() { return c(GARRISON_ROSTER); }
+    public static int garrisonPerDay() { return i(GARRISON_PER_DAY); }
+    public static double garrisonActivateRange() { return d(GARRISON_ACTIVATE); }
+    public static double garrisonReleaseRange() { return Math.max(d(GARRISON_RELEASE), d(GARRISON_ACTIVATE) + 16); }
+    public static int garrisonReleaseSeconds() { return i(GARRISON_RELEASE_SECONDS); }
+    public static int garrisonAlarmDelay() { return i(GARRISON_ALARM_DELAY); }
+    public static double garrisonHeliRadius() { return d(GARRISON_HELI_RADIUS); }
+    public static int garrisonTankDistance() { return i(GARRISON_TANK_DISTANCE); }
+    public static int garrisonInfantryDistance() { return i(GARRISON_INFANTRY_DISTANCE); }
+    public static boolean garrisonRoad() { return b(GARRISON_ENABLED) && b(GARRISON_ROAD); }
+    public static int garrisonRoadInterval() { return i(GARRISON_ROAD_INTERVAL); }
+    public static double garrisonRoadChance() { return d(GARRISON_ROAD_CHANCE); }
+    public static double garrisonDroneDistance() { return d(GARRISON_DRONE_DISTANCE); }
+    public static double garrisonPatrolDistance() { return d(GARRISON_PATROL_DISTANCE); }
+    public static java.util.List<? extends String> garrisonRoadDrones() { return c(GARRISON_ROAD_DRONES); }
+    public static java.util.List<? extends String> garrisonRoadPatrol() { return c(GARRISON_ROAD_PATROL); }
     public static String structuresGuardianType() { return c(STRUCTURES_GUARDIAN); }
     public static java.util.List<? extends String> structuresGuardTypes() { return c(STRUCTURES_GUARDS); }
     public static boolean zonesEnabled() { return b(ZONES_ENABLED); }

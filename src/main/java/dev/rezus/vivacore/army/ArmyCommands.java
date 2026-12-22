@@ -36,6 +36,17 @@ public final class ArmyCommands {
                                     Alarm.sector(src.getLevel() != null ? src.getLevel() : src.getServer().overworld(), BlockPos.containing(src.getPosition())), level), true);
                             return level;
                         })))
+                // гарнизон фабрики (Н3): кто на посту, кто убит; restore — вернуть всех
+                .then(Commands.literal("garrison").executes(ctx -> {
+                    var server = ctx.getSource().getServer();
+                    ctx.getSource().sendSuccess(() -> dev.rezus.vivacore.structures.Garrison.status(server), false);
+                    return 1;
+                }).then(Commands.literal("restore").executes(ctx -> {
+                    var server = ctx.getSource().getServer();
+                    dev.rezus.vivacore.structures.Garrison.restoreAll(server);
+                    ctx.getSource().sendSuccess(() -> dev.rezus.vivacore.structures.Garrison.status(server), true);
+                    return 1;
+                })))
                 .then(Commands.literal(w.status()).executes(ctx -> {
                     CommandSourceStack src = ctx.getSource();
                     // команда из консоли, прочитанная до загрузки мира, приходит без мира — берём overworld
