@@ -52,11 +52,15 @@ public final class ResidentConfig {
     static final ModConfigSpec.IntValue THEFT_BANK = B.comment("Минус репутации за кражу из сундука банка").defineInRange("theftBank", 75, 0, 1000);
     static final ModConfigSpec.IntValue THEFT_FREEZE = B.comment("После кражи из банка репутация не растёт столько игровых дней").defineInRange("theftFreezeDays", 10, 0, 365);
     // Р1, стройки деревни. Здание — строка «id|тип|стадия|заказ;заказ;заказ|кто говорит о беде»; заказ — «предмет или #тег*сколько*шпор»,
-    // по одному на каждый день беды (запасы есть, кончаются, кончились). Тип — tavern, shop, bank, house, sight, other
+    // по одному на каждый день беды (запасы есть, кончаются, кончились). Тип — tavern, shop, bank, library, barn, house, sight, other
     public static final ModConfigSpec.ConfigValue<List<? extends String>> BUILDINGS = B.comment(
             "Стройки деревни (Р1): «id|тип|стадия|заказ;заказ;заказ|жители с фразой о беде|без чего не открыть». Заказ — «предмет или #тег*сколько*шпор»; "
-                    + "без чего не открыть — seat, cook, bed, chest, books, stall, light через запятую. Порядок — порядок просьб старосты")
-            .defineList("buildings", List.of("tavern|tavern|2|minecraft:bread*8*6;minecraft:cooked_cod*8*8;minecraft:baked_potato*12*10|fisher,grumbler,counter,gardener|seat,cook"),
+                    + "без чего не открыть — seat, cook, bed, chest, books, stall, hay, light через запятую. Порядок — порядок просьб старосты")
+            .defineList("buildings", List.of("tavern|tavern|2|minecraft:bread*8*6;minecraft:cooked_cod*8*8;minecraft:baked_potato*12*10|fisher,grumbler,counter,gardener|seat,cook",
+                            "barn|barn|2|minecraft:barrel*6*6;#c:seeds*32*8;minecraft:carrot*24*10|gardener,grumbler,trader,counter|hay,chest",
+                            "library|library|2|minecraft:string*16*6;minecraft:paper*24*8;minecraft:book*6*10|reader,counter,painter,grumbler|books,seat",
+                            "bank|bank|2|minecraft:chest*6*6;minecraft:iron_ingot*12*8;minecraft:leather*8*10|counter,trader,fisher,grumbler|chest",
+                            "shop|shop|2|#minecraft:wool*16*6;#minecraft:planks*48*8;minecraft:torch*48*10|trader,painter,counter,gardener|stall"),
                     () -> "", o -> o instanceof String s && dev.rezus.vivacore.village.Building.parse(s) != null);
     public static final ModConfigSpec.IntValue BUILD_STORES = B.comment("Сколько игровых дней стройки хватает запасов: потом на доске срочные заказы").defineInRange("buildStoresDays", 1, 0, 30);
     public static final ModConfigSpec.IntValue BUILD_ORDERS = B.comment("Сколько срочных заказов всего сдают за одну стройку (все игроки вместе): потом они пропадают").defineInRange("buildOrders", 12, 0, 500);

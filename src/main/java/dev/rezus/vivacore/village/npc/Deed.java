@@ -74,6 +74,8 @@ enum Deed {
             case MEAL, COOKING -> Marks.Kind.TAVERN;
             case SHOPPING, TRADING -> Marks.Kind.SHOP;
             case COUNTING -> Marks.Kind.BANK;
+            case READING -> Marks.Kind.LIBRARY;
+            case GARDENING -> Marks.Kind.BARN;
             case WALK, PAINTING, STARGAZING -> Marks.Kind.SIGHT;
             default -> null;
         };

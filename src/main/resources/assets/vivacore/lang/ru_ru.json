@@ -788,6 +788,8 @@
   "vivacore.orders.group.minecraft.wool": "Любая шерсть",
   "vivacore.orders.group.vivacore": "машины",
   "vivacore.orders.group.spore": "заражённые",
+  "vivacore.orders.group.c.seeds": "Любые семена",
+  "vivacore.orders.group.minecraft.planks": "Любые доски",
   "vivacore.orders.done": "Просьба выполнена: «%s». Деревня благодарит: %s шп.",
   "vivacore.orders.done.no_coins": "Просьба выполнена: «%s». Монет на сегодня больше нет, но деревня запомнит.",
   "vivacore.orders.kill": "%s: %s из %s",
@@ -2223,5 +2225,6 @@
   "vivacore.build.check.chest": "хранить негде: нужен сундук или бочка",
   "vivacore.build.check.books": "книгам негде стоять: нужны полки",
   "vivacore.build.check.stall": "торговать не с чего: нужен прилавок",
+  "vivacore.build.check.hay": "сену негде лежать: нужен хотя бы один стог",
   "vivacore.build.check.light": "темно: нужен свет"
 }

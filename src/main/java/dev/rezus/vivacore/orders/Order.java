@@ -53,7 +53,7 @@ public record Order(String id, Type type, int stage, String target, int count, i
         };
     }
 
-    boolean wants(ItemStack stack) {
+    public boolean wants(ItemStack stack) {
         if (type != Type.BRING || stack.isEmpty() || stack.isDamaged()) return false;
         if (!target.startsWith("#")) return matches(BuiltInRegistries.ITEM.getKey(stack.getItem()));
         ResourceLocation tag = ResourceLocation.tryParse(target.substring(1));

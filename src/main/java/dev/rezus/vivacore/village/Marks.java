@@ -19,7 +19,7 @@ public final class Marks {
 
     /** Зачем здание. Без типа жители сами ищут места по блокам; OTHER — здание есть, но им туда не нужно. */
     public enum Kind {
-        HOUSE, TAVERN, SHOP, BANK, ELDER, SIGHT, OTHER;
+        HOUSE, TAVERN, SHOP, BANK, LIBRARY, BARN, ELDER, SIGHT, OTHER;
 
         public String id() {
             return name().toLowerCase(Locale.ROOT);
