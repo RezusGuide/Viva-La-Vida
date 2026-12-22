@@ -67,9 +67,10 @@ public final class VillageTalkGameTests {
         h.assertTrue(key(Talks.gift(p, r)).startsWith("vivacore.resident.fisher.gift.enough."), "второй подарок за день");
         h.assertTrue(p.getMainHandItem().getCount() == 3 && b.points == 2, "второй подарок не взят");
         b.giftDay = -1; // назавтра
-        b.points = 8;
+        int three = ResidentConfig.get(ResidentConfig.FRIEND_HEARTS).get(2);
+        b.points = three - 1;
         Component line = Talks.gift(p, r);
-        h.assertTrue(b.points == 9 && b.hearts() == 3 && key(line).startsWith("vivacore.resident.fisher.gift.fine."), "обычный подарок: " + b.points);
+        h.assertTrue(b.points == three && b.hearts() == 3 && key(line).startsWith("vivacore.resident.fisher.gift.fine."), "обычный подарок: " + b.points);
         h.assertTrue(line.getSiblings().stream().anyMatch(c -> key(c).equals("vivacore.resident.fisher.story.3")), "на 3 сердцах — история: " + line);
         ItemStack keep = ItemStack.EMPTY;
         for (ItemStack s : p.getInventory().items) if (s.is(Builds.KEEPSAKE.get())) keep = s;

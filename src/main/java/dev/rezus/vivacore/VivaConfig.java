@@ -1539,7 +1539,7 @@ public final class VivaConfig {
         REPUTATION_START = BUILDER.comment("С какой репутации начинает новый игрок").defineInRange("start", 50, 0, 100);
         REPUTATION_MAX = BUILDER.comment("Потолок репутации").defineInRange("max", 100, 1, 100);
         REPUTATION_LEVELS = BUILDER.comment("Пороги уровней, по убыванию: «Друг» от первого, «Свой» от второго, «Холодно» от третьего, «Чужак» от четвёртого, ниже — «Изгой»")
-                .defineList("levels", java.util.List.of(70, 30, 15, 5), () -> 0, o -> o instanceof Integer);
+                .defineList("levels", java.util.List.of(80, 30, 15, 5), () -> 0, o -> o instanceof Integer);
         REPUTATION_PRICES = BUILDER.comment("Цены лавки по уровням «Друг», «Свой», «Холодно», «Чужак» (множитель; у «Изгоя» лавка закрыта)")
                 .defineList("prices", java.util.List.of(0.9, 1.0, 1.25, 1.5), () -> 1.0, o -> o instanceof Double);
         REPUTATION_STRANGER_ITEMS = BUILDER.comment("Что лавка продаёт «Чужаку» (сырьё первой стадии): id предмета")
@@ -1563,7 +1563,7 @@ public final class VivaConfig {
         VILLAGE_CAT_HURT = BUILDER.comment("Столько урона в сумме — и кот деревни исчезает и появляется у своего дома (староста — на своём месте) целым")
                 .defineInRange("villageCatHurt", 30, 1, 10000);
         REPUTATION_ORDER = BUILDER.comment("Плюс за сданный заказ деревни").defineInRange("order", 2, 0, 100);
-        REPUTATION_ELDER_GIFT = BUILDER.comment("Плюс за угощение старосте").defineInRange("elderGift", 3, 0, 100);
+        REPUTATION_ELDER_GIFT = BUILDER.comment("Плюс за угощение старосте").defineInRange("elderGift", 1, 0, 100);
         REPUTATION_ELDER_GIFTS_PER_DAY = BUILDER.comment("Сколько угощений в игровой день староста принимает с плюсом").defineInRange("elderGiftsPerDay", 1, 0, 64);
         REPUTATION_ELDER_GIFTS = BUILDER.comment("Чем можно угостить старосту").defineListAllowEmpty("elderGifts", java.util.List.of("minecraft:cod",
                 "minecraft:salmon", "minecraft:cooked_cod", "minecraft:cooked_salmon", "minecraft:tropical_fish"), () -> "", o -> o instanceof String);
@@ -1596,7 +1596,7 @@ public final class VivaConfig {
         ordersEnabled = BUILDER.define("enabled", true);
         ordersPerDay = BUILDER.comment("Заказов на игровой день (одни на всех)").defineInRange("perDay", 4, 1, 12);
         ORDERS_DAILY_COINS = BUILDER.comment("Шпор за заказы на игрока в день, по стадиям 1–5. Лимит кончился — заказ всё равно засчитан")
-                .defineListAllowEmpty("dailyCoins", List.of(28, 48, 64, 110, 160), () -> 24, o -> o instanceof Integer i && i >= 0);
+                .defineListAllowEmpty("dailyCoins", List.of(28, 60, 76, 120, 160), () -> 24, o -> o instanceof Integer i && i >= 0);
         ordersDeliverRadius = BUILDER.comment("Посылка сдаётся ближе стольких блоков к месту").defineInRange("deliverRadius", 24, 4, 512);
         ORDERS_POOL = BUILDER.comment("id|тип|стадия|цель|сколько|шпор. bring — предмет или #тег, place — блок (поставить в деревне; подарок — сверх perDay, раз за игру на игрока), kill — моб или мод:*, deliver — site:crash, site:lab,",
                         "point:<имя> (/viva admin board point set <имя>). Текст — lang vivacore.orders.<id> и .text; нет текста — видна только цель")
@@ -1813,20 +1813,20 @@ public final class VivaConfig {
                 .defineList("entries", java.util.List.of(
                         "sell|minecraft:andesite|64|4|8",
                         "sell|minecraft:cobblestone|64|2|8",
-                        "sell|minecraft:oak_log|32|4|8",
-                        "sell|minecraft:coal|32|6|6",
+                        "sell|minecraft:oak_log|32|7|8",
+                        "sell|minecraft:coal|32|12|6",
                         "sell|minecraft:copper_ingot|32|8|4",
                         "sell|create:zinc_ingot|16|8|4",
-                        "sell|minecraft:iron_ingot|16|12|4",
-                        "sell|create:andesite_alloy|16|10|4",
-                        "sell|minecraft:bread|16|4|4",
+                        "sell|minecraft:iron_ingot|16|14|4",
+                        "sell|create:andesite_alloy|16|11|4",
+                        "sell|minecraft:bread|16|10|4",
                         "sell|create:brass_ingot|16|24|2",
                         "sell|minecraft:ender_pearl|4|16|2",
                         "sell|rubberworks:rubber|16|8|4",
-                        "buy|minecraft:rotten_flesh|32|1|8",
-                        "buy|minecraft:bone|32|2|8",
-                        "buy|minecraft:wheat|32|2|8",
-                        "buy|minecraft:kelp|64|1|8"),
+                        "buy|minecraft:rotten_flesh|32|1|4",
+                        "buy|minecraft:bone|32|2|2",
+                        "buy|minecraft:wheat|32|2|2",
+                        "buy|minecraft:kelp|64|1|4"),
                         () -> "sell|minecraft:stone|64|2|8", o -> o instanceof String s && dev.rezus.vivacore.shop.ShopEntry.parse(s) != null);
         SHOP_SYNC_SECONDS = BUILDER.comment("Как часто переписывать автоматам товар и цену (и проверять стадию), секунды")
                 .defineInRange("syncSeconds", 5, 1, 3600);

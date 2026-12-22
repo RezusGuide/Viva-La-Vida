@@ -143,7 +143,7 @@ public class GrowthGameTests {
             h.assertTrue(!Growth.arrived(server, "new_0") && Growth.points(server) == 4 && !Growth.advance(server), "4 очка — ещё Хутор");
             Growth.arrived(server, "new_2");
             h.assertTrue(Growth.advance(server) && Growth.level(server) == 2 && !Growth.advance(server), "5 очков — Деревня, и только она");
-            h.assertTrue(Growth.limit(server) == 12 && Growth.free(server) == 1 && Growth.orders(server) == 1, "мест 12, свободно одно, заказов больше");
+            h.assertTrue(Growth.limit(server) == Growth.steps().get(1).residents() && Growth.free(server) == Growth.limit(server) - Growth.LOCALS - 3 && Growth.orders(server) == 1, "мест и заказов больше: " + Growth.limit(server));
             h.assertTrue(near(server, east(server, 36), 0, true) && !near(server, east(server, 36), 0, false), "дальний дом теперь в границе");
             h.assertTrue(Growth.flag(5).getItem() instanceof BannerItem && Growth.flag(2).getHoverName().getString().contains("Village"), "флаг с именем уровня");
             h.assertTrue(Growth.voice(server, "counter") != null && Growth.voice(server, "trader") == null, "о новом уровне говорят свои");
@@ -157,7 +157,7 @@ public class GrowthGameTests {
             CompoundTag done = new CompoundTag();
             done.putBoolean("launched", true);
             server.overworld().getDataStorage().set(ProjectData.ID, ProjectData.load(done, server.registryAccess()));
-            h.assertTrue(Growth.advance(server) && Growth.level(server) == 5 && !Growth.advance(server) && Growth.limit(server) == 24, "комплекс готов — Небесная пристань");
+            h.assertTrue(Growth.advance(server) && Growth.level(server) == 5 && !Growth.advance(server) && Growth.limit(server) == Growth.steps().get(4).residents(), "комплекс готов — Небесная пристань");
             v.lands.clear();
             v.newcomers.clear();
             h.assertTrue(Growth.level(server) == 5, "уровень назад не идёт");
