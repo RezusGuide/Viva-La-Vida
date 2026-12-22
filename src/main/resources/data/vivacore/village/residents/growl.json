@@ -1,0 +1,56 @@
+{
+  "look": {
+    "coat": "skin:growl",
+    "body": "demon",
+    "iris": "#f5d24a",
+    "size": 1.12,
+    "hand": "minecraft:lantern"
+  },
+  "invited": true,
+  "race": "demon",
+  "after": "nether",
+  "shift": 40,
+  "personal": [
+    {
+      "do": "repair",
+      "weight": 2
+    },
+    {
+      "do": "sweeping",
+      "weight": 2
+    },
+    {
+      "do": "chatting",
+      "weight": 1
+    },
+    {
+      "do": "counting",
+      "weight": 1
+    },
+    {
+      "do": "livestock",
+      "weight": 1
+    },
+    {
+      "do": "flowers",
+      "weight": 1
+    },
+    {
+      "do": "stargazing",
+      "weight": 2,
+      "from": 15,
+      "to": 20
+    },
+    {
+      "do": "nap",
+      "weight": 3,
+      "from": 10,
+      "to": 17
+    }
+  ],
+  "gifts": [
+    "minecraft:lantern",
+    "minecraft:cooked_beef",
+    "minecraft:cooked_porkchop"
+  ]
+}

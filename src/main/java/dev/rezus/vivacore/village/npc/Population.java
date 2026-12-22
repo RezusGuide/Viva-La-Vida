@@ -437,7 +437,7 @@ public final class Population {
     static BlockPos square(ServerLevel level, String who) {
         BlockPos point = Village.point(level.getServer());
         if (point == null) return level.getSharedSpawnPos();
-        List<String> ids = Residents.ids().stream().sorted().toList();
+        List<String> ids = Residents.ids().stream().filter(w -> Newcomers.here(level.getServer(), w)).sorted().toList(); // незваные места в кругу не занимают
         double a = Mth.TWO_PI * Math.max(0, ids.indexOf(who)) / Math.max(1, ids.size());
         for (double r : new double[]{3, 2, 4, 1.5}) {
             BlockPos at = BlockPos.containing(point.getX() + 0.5 + Math.cos(a) * r, point.getY(), point.getZ() + 0.5 + Math.sin(a) * r);

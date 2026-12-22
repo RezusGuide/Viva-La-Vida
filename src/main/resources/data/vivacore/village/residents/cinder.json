@@ -1,0 +1,55 @@
+{
+  "look": {
+    "coat": "skin:cinder",
+    "body": "demon",
+    "slim": true,
+    "iris": "#ffb22e",
+    "size": 0.96,
+    "hand": "minecraft:coal"
+  },
+  "invited": true,
+  "race": "demon",
+  "after": "nether",
+  "shift": 10,
+  "personal": [
+    {
+      "do": "cooking",
+      "weight": 4
+    },
+    {
+      "do": "chatting",
+      "weight": 2
+    },
+    {
+      "do": "sweeping",
+      "weight": 1
+    },
+    {
+      "do": "counting",
+      "weight": 1
+    },
+    {
+      "do": "trading",
+      "weight": 1
+    },
+    {
+      "do": "flowers",
+      "weight": 1
+    },
+    {
+      "do": "repair",
+      "weight": 1
+    },
+    {
+      "do": "nap",
+      "weight": 1,
+      "from": 12,
+      "to": 17
+    }
+  ],
+  "gifts": [
+    "#minecraft:wool",
+    "minecraft:snowball",
+    "#minecraft:wool_carpets"
+  ]
+}
