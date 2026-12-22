@@ -229,7 +229,7 @@ public final class Talks {
         int h = b.hearts();
         for (int at : new int[]{3, 5}) {
             int bit = at == 3 ? 1 : 2;
-            if (h < at || (b.told & bit) != 0) continue;
+            if (h < at || (b.told & bit) != 0 || !known("vivacore.resident." + who + ".story." + at)) continue; // истории ещё нет — расскажет, когда появится
             b.told |= bit;
             f.setDirty();
             keepsake(p, who, at == 3 ? ".3" : "");

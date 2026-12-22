@@ -1,0 +1,55 @@
+{
+  "look": {
+    "coat": "skin:barley",
+    "body": "human",
+    "iris": "#5a4632",
+    "size": 1.0,
+    "hand": "minecraft:wheat"
+  },
+  "invited": true,
+  "race": "human",
+  "shift": 25,
+  "personal": [
+    {
+      "do": "livestock",
+      "weight": 6
+    },
+    {
+      "do": "nap",
+      "weight": 3,
+      "from": 11,
+      "to": 18
+    },
+    {
+      "do": "counting",
+      "weight": 1
+    },
+    {
+      "do": "chatting",
+      "weight": 1
+    },
+    {
+      "do": "stargazing",
+      "weight": 1,
+      "from": 15,
+      "to": 20
+    },
+    {
+      "do": "flowers",
+      "weight": 1
+    },
+    {
+      "do": "repair",
+      "weight": 1
+    },
+    {
+      "do": "gardening",
+      "weight": 1
+    }
+  ],
+  "gifts": [
+    "#minecraft:wool",
+    "minecraft:milk_bucket",
+    "minecraft:hay_block"
+  ]
+}

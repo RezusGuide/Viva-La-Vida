@@ -29,6 +29,8 @@ import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 @EventBusSubscriber(modid = VivaCore.MOD_ID, value = Dist.CLIENT)
 public final class ResidentRenderer extends HumanoidMobRenderer<Resident, ResidentModel> {
     private static final ModelLayerLocation BODY = layer("main"), FACE = layer("face"), CLOTHES = layer("clothes");
+    /** Р5: люди и демоны — тело игрока. */
+    static final ModelLayerLocation HUMAN = layer("human"), HUMAN_SLIM = layer("human_slim");
     private static final ResourceLocation SPARE = ResidentFace.texture("coat");
     private static final Map<String, ResourceLocation> COATS = new HashMap<>();
 
@@ -37,11 +39,21 @@ public final class ResidentRenderer extends HumanoidMobRenderer<Resident, Reside
     }
 
     private final ResidentClothes clothes;
+    private final ResidentHuman human, slim;
 
     ResidentRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new ResidentModel(ctx.bakeLayer(BODY)), 0.4f);
         addLayer(new ResidentFace(this, ctx.bakeLayer(FACE)));
         addLayer(clothes = new ResidentClothes(this, ctx.bakeLayer(CLOTHES)));
+        human = new ResidentHuman(ctx, false);
+        slim = new ResidentHuman(ctx, true);
+    }
+
+    /** Не кот (Р5) — рисует тело игрока со скином. */
+    @Override
+    public void render(Resident r, float yaw, float partial, PoseStack pose, MultiBufferSource out, int light) {
+        if (r.look().skin() != null) (r.look().slim() ? slim : human).render(r, yaw, partial, pose, out, light);
+        else super.render(r, yaw, partial, pose, out, light);
     }
 
     /**
@@ -86,10 +98,15 @@ public final class ResidentRenderer extends HumanoidMobRenderer<Resident, Reside
         e.registerLayerDefinition(BODY, ResidentModel::mesh);
         e.registerLayerDefinition(FACE, ResidentFace::mesh);
         e.registerLayerDefinition(CLOTHES, ResidentClothes::mesh);
+        e.registerLayerDefinition(HUMAN, () -> ResidentHuman.mesh(false));
+        e.registerLayerDefinition(HUMAN_SLIM, () -> ResidentHuman.mesh(true));
     }
 
     @SubscribeEvent
     static void reload(RegisterClientReloadListenersEvent e) {
-        e.registerReloadListener((ResourceManagerReloadListener) m -> COATS.clear());
+        e.registerReloadListener((ResourceManagerReloadListener) m -> {
+            COATS.clear();
+            ResidentHuman.clear();
+        });
     }
 }

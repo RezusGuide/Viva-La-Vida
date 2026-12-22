@@ -627,7 +627,7 @@ final class Life {
         puff(level);
         r.invulnerableTime = 20;
         r.feel(Emotion.ANGRY);
-        level.playSound(null, door, SoundEvents.CAT_HISS, SoundSource.NEUTRAL, 0.6f, 1.1f);
+        if (r.look().cat()) level.playSound(null, door, SoundEvents.CAT_HISS, SoundSource.NEUTRAL, 0.6f, 1.1f);
         for (Player p : level.getEntitiesOfClass(Player.class, new AABB(door).inflate(16)))
             p.sendSystemMessage(Component.translatable("vivacore.resident.mechanism", r.getDisplayName()));
         key = NONE; // за дело — заново, день не пропал
@@ -923,7 +923,7 @@ final class Life {
             if (e != Emotion.NONE) r.feel(e);
         }
         if (deed.swings) r.swing(InteractionHand.MAIN_HAND, true);
-        if (deed.sound != null) r.level().playSound(null, r, deed.sound, SoundSource.NEUTRAL, 0.35f, 0.9f + random.nextFloat() * 0.3f);
+        if (deed.sound != null && (r.look().cat() || !deed.sound.getLocation().getPath().startsWith("entity.cat"))) r.level().playSound(null, r, deed.sound, SoundSource.NEUTRAL, 0.35f, 0.9f + random.nextFloat() * 0.3f);
         if (deed == Deed.MEAL && r.level() instanceof ServerLevel level && !r.getMainHandItem().isEmpty()) {
             Vec3 at = r.getEyePosition().add(r.getLookAngle().scale(0.4));
             level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, r.getMainHandItem()), at.x, at.y - 0.6, at.z, 5, 0.1, 0.1, 0.1, 0.03);

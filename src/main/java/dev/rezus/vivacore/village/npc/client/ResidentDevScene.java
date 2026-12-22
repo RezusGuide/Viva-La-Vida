@@ -76,9 +76,21 @@ final class ResidentDevScene {
                 }
                 look(mc, 0, 7.5, 0.6, 0, 3);
             });
+            case 520 -> server(mc, (level, p) -> { // Р5: новые жители — люди и демоны (снимки 560 спереди, 600 сзади, 640 вблизи)
+                for (Entity old : level.getEntities((Entity) null, new AABB(-20, Y - 5, -20, 20, Y + 10, 20), x -> x instanceof Resident)) old.discard();
+                List<String> news = NEWS.stream().filter(Residents.ids()::contains).toList();
+                for (int i = 0; i < news.size(); i++) {
+                    Residents.spawn(level, news.get(i), new Vec3(0.5 + ((news.size() - 1) / 2.0 - i) * STEP, Y - 0.06, 0.5), 180).setNoAi(true);
+                }
+                look(mc, 0, 5.5, 0.2, 0, 4);
+            });
+            case 580 -> look(mc, 0, -5.5, 0.2, 180, 4);
+            case 620 -> look(mc, -0.85, 2.4, 0.3, 0, 3);
             default -> { }
         }
     }
+
+    private static final List<String> NEWS = List.of("sedge", "barley", "cinder", "growl", "fox", "rabbit");
 
     private interface Act {
         void run(ServerLevel level, ServerPlayer p);

@@ -1,0 +1,54 @@
+{
+  "look": {
+    "coat": "skin:sedge",
+    "body": "human",
+    "slim": true,
+    "iris": "#3c6a3a",
+    "size": 0.98,
+    "hand": "minecraft:bread"
+  },
+  "invited": true,
+  "race": "human",
+  "shift": -30,
+  "personal": [
+    {
+      "do": "cooking",
+      "weight": 6
+    },
+    {
+      "do": "chatting",
+      "weight": 2
+    },
+    {
+      "do": "trading",
+      "weight": 1
+    },
+    {
+      "do": "sweeping",
+      "weight": 1
+    },
+    {
+      "do": "nap",
+      "weight": 1,
+      "from": 13,
+      "to": 16
+    },
+    {
+      "do": "livestock",
+      "weight": 1
+    },
+    {
+      "do": "gardening",
+      "weight": 1
+    },
+    {
+      "do": "counting",
+      "weight": 1
+    }
+  ],
+  "gifts": [
+    "minecraft:wheat",
+    "minecraft:sugar",
+    "minecraft:egg"
+  ]
+}
