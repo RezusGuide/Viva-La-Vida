@@ -89,7 +89,7 @@ final class ResidentDevScene {
                 server(mc, (level, p) -> {
                     for (Entity one : level.getEntities((Entity) null, new AABB(-20, Y - 5, -20, 20, Y + 10, 20), x -> x instanceof Resident)) {
                         Resident r = (Resident) one;
-                        r.feel(switch (r.who()) { case "barley", "sedge" -> Emotion.TIRED; case "cinder" -> Emotion.ANGRY; default -> Emotion.NONE; }, 600);
+                        r.feel(switch (r.who()) { case "barley", "sedge", "clover" -> Emotion.TIRED; case "cinder", "dawn" -> Emotion.ANGRY; default -> Emotion.NONE; }, 600);
                     }
                 });
                 look(mc, -0.85, 2.4, 0.3, 0, 3);
@@ -98,7 +98,7 @@ final class ResidentDevScene {
         }
     }
 
-    private static final List<String> NEWS = List.of("sedge", "barley", "cinder", "growl", "fox", "rabbit");
+    private static final List<String> NEWS = List.of("trail", "dawn", "clover"); // показываем последних: люди и демоны уже утверждены
 
     private interface Act {
         void run(ServerLevel level, ServerPlayer p);

@@ -1,0 +1,55 @@
+{
+  "look": {
+    "coat": "skin:dawn",
+    "body": "fox",
+    "slim": true,
+    "iris": "#6a3a8a",
+    "size": 0.92,
+    "hand": "minecraft:string",
+    "eyes": 4
+  },
+  "invited": true,
+  "race": "fox",
+  "shift": 20,
+  "personal": [
+    {
+      "do": "repair",
+      "weight": 4
+    },
+    {
+      "do": "chatting",
+      "weight": 3
+    },
+    {
+      "do": "flowers",
+      "weight": 2
+    },
+    {
+      "do": "painting",
+      "weight": 1
+    },
+    {
+      "do": "reading",
+      "weight": 1
+    },
+    {
+      "do": "board",
+      "weight": 1
+    },
+    {
+      "do": "nap",
+      "weight": 1,
+      "from": 13,
+      "to": 16
+    },
+    {
+      "do": "sweeping",
+      "weight": 1
+    }
+  ],
+  "gifts": [
+    "minecraft:string",
+    "minecraft:white_wool",
+    "minecraft:sweet_berries"
+  ]
+}

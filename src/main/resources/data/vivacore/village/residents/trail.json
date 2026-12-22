@@ -1,0 +1,57 @@
+{
+  "look": {
+    "coat": "skin:trail",
+    "body": "fox",
+    "slim": true,
+    "iris": "#6b3b16",
+    "size": 0.94,
+    "hand": "minecraft:map",
+    "eyes": 4
+  },
+  "invited": true,
+  "race": "fox",
+  "shift": -20,
+  "personal": [
+    {
+      "do": "trading",
+      "weight": 5
+    },
+    {
+      "do": "chatting",
+      "weight": 3
+    },
+    {
+      "do": "board",
+      "weight": 2
+    },
+    {
+      "do": "reading",
+      "weight": 1
+    },
+    {
+      "do": "counting",
+      "weight": 1
+    },
+    {
+      "do": "stargazing",
+      "weight": 1,
+      "from": 15,
+      "to": 20
+    },
+    {
+      "do": "nap",
+      "weight": 1,
+      "from": 13,
+      "to": 16
+    },
+    {
+      "do": "sweeping",
+      "weight": 1
+    }
+  ],
+  "gifts": [
+    "minecraft:paper",
+    "minecraft:map",
+    "minecraft:compass"
+  ]
+}

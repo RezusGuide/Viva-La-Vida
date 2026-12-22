@@ -59,7 +59,7 @@ final class ResidentHuman extends HumanoidMobRenderer<Resident, ResidentHuman.Mo
 
     @Override
     public void render(Resident r, float yaw, float partial, PoseStack pose, MultiBufferSource out, int light) {
-        getModel().demon = "demon".equals(r.look().body());
+        getModel().kind = r.look().body();
         super.render(r, yaw, partial, pose, out, light);
     }
 
@@ -77,6 +77,16 @@ final class ResidentHuman extends HumanoidMobRenderer<Resident, ResidentHuman.Mo
             head.addOrReplaceChild(side + "_iris", CubeListBuilder.create().texOffs(60, 0).addBox(0, 0, 0, 1, 1, 0), PartPose.ZERO);
             head.addOrReplaceChild(side + "_lid", CubeListBuilder.create().texOffs(56, 1).addBox(0, 0, 0, 2, 1, 0), PartPose.ZERO);
         }
+        for (int s : new int[]{-1, 1}) { // лиса: острые уши с тёмным кончиком; кролик: длинные
+            String side = s < 0 ? "right" : "left";
+            head.addOrReplaceChild(side + "_fox_ear", CubeListBuilder.create().texOffs(0, 0).addBox(-1.5f, -3, -0.5f, 3, 3, 1),
+                    PartPose.offsetAndRotation(2.4f * s, -8, -1, 0, 0, 0.22f * s)).addOrReplaceChild("tip", CubeListBuilder.create().texOffs(0, 4)
+                    .addBox(-0.5f, -1, -0.5f, 1, 1, 1), PartPose.offset(0, -3, 0));
+            head.addOrReplaceChild(side + "_rabbit_ear", CubeListBuilder.create().texOffs(0, 0).addBox(-1, -6, -0.5f, 2, 6, 1),
+                    PartPose.offsetAndRotation(1.8f * s, -8, 0, -0.12f, 0, 0.1f * s));
+        }
+        head.addOrReplaceChild("fox_snout", CubeListBuilder.create().texOffs(24, 0).addBox(-1.5f, -2, -2, 3, 2, 2), PartPose.offset(0, 0, -4));
+        head.addOrReplaceChild("rabbit_snout", CubeListBuilder.create().texOffs(24, 0).addBox(-1.5f, -2, -1, 3, 2, 1), PartPose.offset(0, -0.5f, -4));
         PartDefinition p = mesh.getRoot().getChild("body");
         for (int i = 0; i < 3; i++) { // хвост: два звена и кисточка-наконечник
             boolean tip = i == 2;
@@ -88,8 +98,10 @@ final class ResidentHuman extends HumanoidMobRenderer<Resident, ResidentHuman.Mo
 
     /** Тело игрока: сидит — ноги вперёд, присел — как игрок; у демона рога и хвост, хвост покачивается. */
     static final class Model extends PlayerModel<Resident> {
-        private final ModelPart[] horns, tail = new ModelPart[3], whites, irises, lids;
-        boolean demon;
+        private final ModelPart[] horns, tail = new ModelPart[3], whites, irises, lids, foxEars, rabbitEars;
+        private final ModelPart foxSnout, rabbitSnout;
+        /** Тело из файла жителя: human, demon, fox, rabbit. */
+        String kind = "human";
 
         Model(ModelPart root, boolean slim) {
             super(root, slim);
@@ -97,6 +109,10 @@ final class ResidentHuman extends HumanoidMobRenderer<Resident, ResidentHuman.Mo
             whites = new ModelPart[]{head.getChild("right_white"), head.getChild("left_white")};
             irises = new ModelPart[]{head.getChild("right_iris"), head.getChild("left_iris")};
             lids = new ModelPart[]{head.getChild("right_lid"), head.getChild("left_lid")};
+            foxEars = new ModelPart[]{head.getChild("right_fox_ear"), head.getChild("left_fox_ear")};
+            rabbitEars = new ModelPart[]{head.getChild("right_rabbit_ear"), head.getChild("left_rabbit_ear")};
+            foxSnout = head.getChild("fox_snout");
+            rabbitSnout = head.getChild("rabbit_snout");
             ModelPart p = body;
             for (int i = 0; i < 3; i++) tail[i] = p = p.getChild("tail" + i);
         }
@@ -106,13 +122,40 @@ final class ResidentHuman extends HumanoidMobRenderer<Resident, ResidentHuman.Mo
             riding = r.isInSittingPose() || r.isPassenger();
             crouching = r.hasPose(net.minecraft.world.entity.Pose.CROUCHING);
             super.setupAnim(r, walk, speed, age, yaw, pitch);
+            boolean demon = kind.equals("demon"), fox = kind.equals("fox"), rabbit = kind.equals("rabbit");
             for (ModelPart h : horns) h.visible = demon;
             eyes(r, age);
-            tail[0].visible = demon;
             float t = age + r.getId() * 17;
+            Emotion feel = r.emotion();
+            // уши: у лисы прижаты, когда сердится или боится; у кролика висят, когда устал, и иногда подёргиваются
+            float flat = feel == Emotion.ANGRY || feel == Emotion.SCARED ? 0.5f : feel == Emotion.TIRED || feel == Emotion.REST ? 0.3f : 0;
+            boolean twitch = (int) (t * 0.7f) % 140 < 6;
+            for (int i = 0; i < 2; i++) {
+                float s = i == 0 ? -1 : 1;
+                foxEars[i].visible = fox;
+                foxEars[i].xRot = -flat * 0.8f;
+                foxEars[i].zRot = (0.22f + flat * 0.6f) * s;
+                rabbitEars[i].visible = rabbit;
+                rabbitEars[i].xRot = -0.12f + (feel == Emotion.TIRED || feel == Emotion.REST || feel == Emotion.SCARED ? 0.9f : 0) + (twitch && i == 0 ? -0.25f : 0);
+                rabbitEars[i].zRot = 0.1f * s + (feel == Emotion.TIRED ? 0.35f * s : 0);
+            }
+            foxSnout.visible = fox;
+            rabbitSnout.visible = rabbit;
+            tail[0].visible = demon || fox || rabbit;
+            tail[1].visible = !rabbit;
+            // хвост: у демона тонкий с кисточкой; у лисы пушистый — те же звенья втрое толще, тише качается; у кролика — помпон
+            float k = fox ? 2.6f : rabbit ? 2.4f : 1;
+            tail[0].xScale = tail[0].yScale = k;
+            tail[0].zScale = rabbit ? 0.8f : fox ? 1.3f : 1;
+            tail[2].xScale = fox ? 0.65f : 1; // у лисы кончик чуть толще хвоста — пушистый, а не плоский
+            tail[2].yScale = fox ? 1.3f : 1;
+            tail[2].zScale = fox ? 0.9f : 1;
+            tail[0].y = fox ? 10 : rabbit ? 9.5f : 10.5f;
+            tail[0].z = rabbit ? 1.6f : 2;
             for (int i = 0; i < 3; i++) {
-                tail[i].xRot = (i == 0 ? -0.9f : 0.45f) + Mth.sin(t * 0.05f - i * 0.6f) * 0.06f - speed * 0.1f;
-                tail[i].yRot = Mth.sin(t * 0.08f - i * 0.8f) * (0.12f + 0.08f * i);
+                float base = fox ? (i == 0 ? -1.05f : 0.3f) : rabbit ? -0.3f : i == 0 ? -0.9f : 0.45f;
+                tail[i].xRot = base + Mth.sin(t * 0.05f - i * 0.6f) * 0.06f - speed * 0.1f;
+                tail[i].yRot = rabbit ? 0 : Mth.sin(t * (fox ? 0.06f : 0.08f) - i * 0.8f) * (0.12f + 0.08f * i) * (fox ? 0.5f : 1) * (feel == Emotion.HAPPY ? 2.5f : 1);
             }
         }
 

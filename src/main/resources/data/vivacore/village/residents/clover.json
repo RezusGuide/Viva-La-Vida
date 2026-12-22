@@ -1,0 +1,55 @@
+{
+  "look": {
+    "coat": "skin:clover",
+    "body": "rabbit",
+    "slim": true,
+    "iris": "#7a2030",
+    "size": 0.88,
+    "hand": "minecraft:carrot",
+    "eyes": 4
+  },
+  "invited": true,
+  "race": "rabbit",
+  "shift": -45,
+  "personal": [
+    {
+      "do": "gardening",
+      "weight": 6
+    },
+    {
+      "do": "counting",
+      "weight": 2
+    },
+    {
+      "do": "livestock",
+      "weight": 1
+    },
+    {
+      "do": "cooking",
+      "weight": 1
+    },
+    {
+      "do": "sweeping",
+      "weight": 1
+    },
+    {
+      "do": "flowers",
+      "weight": 1
+    },
+    {
+      "do": "nap",
+      "weight": 1,
+      "from": 13,
+      "to": 16
+    },
+    {
+      "do": "chatting",
+      "weight": 1
+    }
+  ],
+  "gifts": [
+    "minecraft:carrot",
+    "minecraft:beetroot",
+    "minecraft:wheat_seeds"
+  ]
+}

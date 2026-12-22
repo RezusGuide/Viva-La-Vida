@@ -12,14 +12,15 @@ def read(path):
         elif t == b'tRNS': trns = body
         elif t == b'IDAT': idat += body
         i += 12 + n
-    assert bit == 8, bit
+    assert bit == 8 or ct in (0, 3), bit
     bpp = {2: 3, 3: 1, 6: 4, 0: 1, 4: 2}[ct]
-    raw = zlib.decompress(idat); stride = w * bpp
+    raw = zlib.decompress(idat); stride = w * bpp if bit == 8 else (w * bit + 7) // 8
     rows = []; prev = bytearray(stride); p = 0
     for y in range(h):
         f = raw[p]; line = bytearray(raw[p + 1:p + 1 + stride]); p += 1 + stride
         for x in range(stride):
-            a = line[x - bpp] if x >= bpp else 0; b = prev[x]; c = prev[x - bpp] if x >= bpp else 0
+            bpp_ = bpp if bit == 8 else 1
+            a = line[x - bpp_] if x >= bpp_ else 0; b = prev[x]; c = prev[x - bpp_] if x >= bpp_ else 0
             if f == 1: line[x] = (line[x] + a) & 255
             elif f == 2: line[x] = (line[x] + b) & 255
             elif f == 3: line[x] = (line[x] + (a + b) // 2) & 255
@@ -27,6 +28,9 @@ def read(path):
                 pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
                 line[x] = (line[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
         rows.append(line); prev = line
+    if bit < 8:  # палитра или серое по 1/2/4 бита: распаковать в байт на точку
+        per = 8 // bit; mask = (1 << bit) - 1
+        rows = [bytearray(((line[x // per] >> (8 - bit * (x % per + 1))) & mask) * (1 if ct == 3 else 255 // mask) for x in range(w)) for line in rows]
     px = []
     for line in rows:
         r = []
