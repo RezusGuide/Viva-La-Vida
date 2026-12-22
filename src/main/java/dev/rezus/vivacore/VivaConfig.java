@@ -860,7 +860,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> KNOWLEDGE_TRIAL_PERCENT;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> KNOWLEDGE_AUTO_ADVANCE;
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_RECIPE_STAGES;
-    private static final ModConfigSpec.BooleanValue DESIGN_A_ONCE, DESIGN_B_ONCE, GIFTS_ONCE, BALANCE_C_ONCE, PART_B_ONCE;
+    private static final ModConfigSpec.BooleanValue DESIGN_A_ONCE, DESIGN_B_ONCE, GIFTS_ONCE, BALANCE_C_ONCE, PART_B_ONCE, STORY_C_ONCE;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> KNOWLEDGE_NATURAL_ITEMS;
     public static final ModConfigSpec.IntValue KNOWLEDGE_RECIPE_STAGE_ITERATIONS;
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_INGREDIENT_CHECK;
@@ -1084,6 +1084,9 @@ public final class VivaConfig {
         BALANCE_C_ONCE = BUILDER
                 .comment("Служебное: конфиг уже перенесён под баланс 22.12 (стержни Всполоха в проекте, пороги репутации). Не менять")
                 .define("balanceCOnce", false);
+        STORY_C_ONCE = BUILDER
+                .comment("Служебное: пороги событий стадии 4 уже снижены под цепочки знаний (22.12). Не менять")
+                .define("storyChainsOnce", false);
         PART_B_ONCE = BUILDER
                 .comment("Служебное: конфиг уже перенесён под виды знаний (часть Б, 22.12): доли испытания и пороги событий — от умений. Не менять")
                 .define("partBOnce", false);
@@ -1113,6 +1116,10 @@ public final class VivaConfig {
     private static final ModConfigSpec.IntValue eventVillageMargin;
     /** Объявлены до блока настроек — он их читает. Пороги — доля умений, часть Б (tools/knowledge/story.py, docs/knowledge/part-b.md, раздел 2); OLD — задачи 23, для переноса. */
     private static final List<String> STORY_TABLE_DEFAULT = List.of("1|50|fullmoon|fullmoon", "2|50|zombie|zombie,bloodmoon", "2|63|boss:yeti|boss",
+            "3|58|meteor|meteor,weather:rain", "3|64|marauders|marauders", "4|28|noticed|noticed", "4|44|outbreak|outbreak,weather:snow",
+            "4|50|army|", "5|0|nuke|nuke*0.2");
+    /** Пороги части Б до проверки геймдизайнера (22.12): стадия 4 без поправки на цепочки. */
+    private static final List<String> STORY_TABLE_C = List.of("1|50|fullmoon|fullmoon", "2|50|zombie|zombie,bloodmoon", "2|63|boss:yeti|boss",
             "3|58|meteor|meteor,weather:rain", "3|64|marauders|marauders", "4|41|noticed|noticed", "4|51|outbreak|outbreak,weather:snow",
             "4|57|army|", "5|0|nuke|nuke*0.2");
     /** Пороги с 21.12 по 22.12: доля всех знаний, а не умений. */
@@ -2183,6 +2190,13 @@ public final class VivaConfig {
             if (List.of(80, 50, 60, 60, 60).equals(List.copyOf(KNOWLEDGE_TRIAL_PERCENT.get()))) KNOWLEDGE_TRIAL_PERCENT.set(KNOWLEDGE_TRIAL_PERCENT.getDefault());
             if (STORY_TABLE_B.equals(List.copyOf(STORY_TABLE.get()))) STORY_TABLE.set(STORY_TABLE_DEFAULT);
         }
+        if (!STORY_C_ONCE.get()) {
+            // один раз (22.12, проверка геймдизайнера): знание ждёт родителя в цепочке, доля умений растёт медленнее — пороги стадии 4 ниже.
+            // Отдельно от partBOnce: он в готовых конфигах уже мог сработать. Своя таблица Батыра остаётся
+            changed = true;
+            STORY_C_ONCE.set(true);
+            if (STORY_TABLE_C.equals(List.copyOf(STORY_TABLE.get()))) STORY_TABLE.set(STORY_TABLE_DEFAULT);
+        }
         List<? extends String> bosses = BOSS_TYPES.get();
         if (bosses.stream().noneMatch(s -> s.startsWith("yeti="))) {
             // один раз (метка — yeti): Bosses'Rise и пропущенные старыми конфигами Джауза и вертолёт
@@ -2227,6 +2241,10 @@ public final class VivaConfig {
     }
 
     /** То же для видов знаний (часть Б). */
+    public static void storyChainsMigrationForTests(boolean done) {
+        STORY_C_ONCE.set(done);
+    }
+
     public static void partBMigrationForTests(boolean done) {
         PART_B_ONCE.set(done);
     }

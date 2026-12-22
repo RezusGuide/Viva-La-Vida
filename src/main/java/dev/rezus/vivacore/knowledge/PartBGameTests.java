@@ -117,7 +117,7 @@ public final class PartBGameTests {
                     "4|57|army|", "5|0|nuke|nuke*0.2"));
             h.assertTrue(VivaConfig.migrateForTests(), "перенос сработал");
             h.assertTrue(VivaConfig.KNOWLEDGE_TRIAL_PERCENT.get().equals(List.of(80, 65, 65, 60, 60)), "доли: " + VivaConfig.KNOWLEDGE_TRIAL_PERCENT.get());
-            h.assertTrue(VivaConfig.STORY_TABLE.get().equals(VivaConfig.STORY_TABLE.getDefault()) && VivaConfig.STORY_TABLE.get().contains("4|51|outbreak|outbreak,weather:snow"),
+            h.assertTrue(VivaConfig.STORY_TABLE.get().equals(VivaConfig.STORY_TABLE.getDefault()) && VivaConfig.STORY_TABLE.get().contains("4|44|outbreak|outbreak,weather:snow"),
                     "пороги: " + VivaConfig.STORY_TABLE.get());
             VivaConfig.partBMigrationForTests(false);
             VivaConfig.KNOWLEDGE_TRIAL_PERCENT.set(List.of(80, 40, 60, 60, 60));
@@ -128,6 +128,34 @@ public final class PartBGameTests {
         } finally {
             VivaConfig.partBMigrationForTests(true);
             VivaConfig.KNOWLEDGE_TRIAL_PERCENT.set(trial);
+            VivaConfig.STORY_TABLE.set(table);
+        }
+        h.succeed();
+    }
+
+    /** Конфиг, где часть Б уже побывала: пороги стадии 4 снижаются один раз; своя таблица и вернувшаяся прежняя остаются. */
+    @GameTest(template = EMPTY, batch = "design_migration")
+    public static void storyMovesForChains(GameTestHelper h) {
+        var table = VivaConfig.STORY_TABLE.get();
+        List<String> before = List.of("1|50|fullmoon|fullmoon", "2|50|zombie|zombie,bloodmoon", "2|63|boss:yeti|boss", "3|58|meteor|meteor,weather:rain",
+                "3|64|marauders|marauders", "4|41|noticed|noticed", "4|51|outbreak|outbreak,weather:snow", "4|57|army|", "5|0|nuke|nuke*0.2");
+        try {
+            VivaConfig.partBMigrationForTests(true);
+            VivaConfig.storyChainsMigrationForTests(false);
+            VivaConfig.STORY_TABLE.set(before);
+            h.assertTrue(VivaConfig.migrateForTests(), "перенос сработал");
+            h.assertTrue(VivaConfig.STORY_TABLE.get().equals(List.of("1|50|fullmoon|fullmoon", "2|50|zombie|zombie,bloodmoon", "2|63|boss:yeti|boss",
+                    "3|58|meteor|meteor,weather:rain", "3|64|marauders|marauders", "4|28|noticed|noticed", "4|44|outbreak|outbreak,weather:snow", "4|50|army|",
+                    "5|0|nuke|nuke*0.2")), "пороги: " + VivaConfig.STORY_TABLE.get());
+            VivaConfig.STORY_TABLE.set(before);
+            VivaConfig.migrateForTests();
+            h.assertTrue(VivaConfig.STORY_TABLE.get().equals(before), "второй раз не трогает");
+            VivaConfig.storyChainsMigrationForTests(false);
+            VivaConfig.STORY_TABLE.set(List.of("4|41|noticed|noticed"));
+            VivaConfig.migrateForTests();
+            h.assertTrue(VivaConfig.STORY_TABLE.get().equals(List.of("4|41|noticed|noticed")), "своя таблица осталась");
+        } finally {
+            VivaConfig.storyChainsMigrationForTests(true);
             VivaConfig.STORY_TABLE.set(table);
         }
         h.succeed();

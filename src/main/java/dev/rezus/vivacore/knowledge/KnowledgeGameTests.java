@@ -723,7 +723,7 @@ public final class KnowledgeGameTests {
                     .filter(x -> !x.contains("brass") && !x.contains("pearl") && !x.contains("rubber")).toList());
             h.assertTrue(VivaConfig.migrateForTests(), "перенос сработал");
             for (var v : lists) h.assertTrue(v.get().equals(v.getDefault()), v.getPath() + " — как по умолчанию: " + v.get());
-            h.assertTrue(VivaConfig.STORY_TABLE.get().contains("4|57|army|"), "порог армии");
+            h.assertTrue(VivaConfig.STORY_TABLE.get().contains("4|50|army|"), "порог армии");
             h.assertTrue(VivaConfig.BOND_LEVELS.get().equals(List.of(5, 20, 60, 140, 230, 330)) && VivaConfig.CYBER_STAGE_BONUS.get().equals(List.of(0, 5, 15, 35, 55))
                     && VivaConfig.ORDERS_DAILY_COINS.get().equals(List.of(28, 48, 64, 110, 160)) && VivaConfig.VILLAGE_MAGIC_ORDERS.get() == 16, "числа");
             VivaConfig.designBMigrationForTests(false);
