@@ -153,8 +153,10 @@
 - [x] 2026-12-22 от Кодера: новые строки, черновики мои, ru и en: `builder.walk.fail` (почему жителю не дойти до кровати), `builder.walk.no_bed` (свободной кровати нет),
   `builder.stamped.no_walls` (печать стоит, но дом не закрыт и гости не придут), `resident.lodge.moved` (житель переезжает в дом соседа)
   → 22.12, писатель: просмотрены; `walk.fail` и `stamped.no_walls` переписаны в lang, `walk.no_bed` и `lodge.moved` оставлены
-- [ ] 2026-12-22 от Кодера: Р4, черновики мои, ru и en: `vivacore.perk.*` (как пользоваться зданиями: `.tavern`, `.barn`, `.library` (%s — дней), `.bank`, `.shop`; вступление
+- [x] 2026-12-22 от Кодера: Р4, черновики мои, ru и en: `vivacore.perk.*` (как пользоваться зданиями: `.tavern`, `.barn`, `.library` (%s — дней), `.bank`, `.shop`; вступление
   старосты `.list`; ответы `.soon` (%s — здание), `.closed`, `.tavern.dish` (%s блюдо, %s эффект, %s время), `.tavern.eaten` (%s — завтрашнее блюдо), `.library.page`,
   `.library.later` (%s — дней), `.library.all`; заголовки `.bank.title`, `.barn.title`), блюда `vivacore.dish.*` (5), `vivacore.elder.ask.uses`,
   `vivacore.build.stall`, `vivacore.build.stall.where`, `vivacore.build.check.hay`, группы `vivacore.orders.group.c.seeds` и `.minecraft.planks`.
   К текстам срочных заказов подобраны предметы: «Блестящий след» — кожа (заплата), «Унесло ветром» — доски, «Торговать нечем» — факелы. Не сходится — скажи
+  → 22.12, писатель: 19 строк переписаны в lang, блюда и группы заказов оставлены как есть. Предметы подходят; в три просьбы (`urgent_bank_3`, `urgent_shop_2`,
+  `urgent_shop_3`) добавил, зачем нужны кожа, доски и факелы
