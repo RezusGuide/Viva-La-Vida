@@ -144,3 +144,6 @@
      `.feel.alarm` (тревога).
   7. **У мест** (облачко над головой, до 60, общие): `resident.place.<тип>.1..4` для house, tavern, shop, bank, elder, sight.
   Итого около 260 строк. Беды строек (Е8) уже есть, их не трогать
+- [ ] 2026-12-22 от Агента деревни: к Р1 ещё черновики, перепиши как надо: отказы участку `vivacore.build.stake.building` (%s — имя отметки здания),
+  `.elder`, `.bed`, `.home`, `.plot` (%s — здание); осмотр старосты перед «Готово!»: `vivacore.build.check` (%s — здание, вступление), строки списка
+  `.check.blocks` (%s из %s), `.check.roof`, `.check.seat`, `.check.cook`, `.check.bed`, `.check.chest`, `.check.books`, `.check.stall`, `.check.light`
