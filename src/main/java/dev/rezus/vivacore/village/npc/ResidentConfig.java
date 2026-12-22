@@ -45,6 +45,9 @@ public final class ResidentConfig {
     static final ModConfigSpec.IntValue FRIEND_GIFT = B.comment("Очков дружбы за подарок (раз в день)").defineInRange("friendGift", 1, 0, 100);
     static final ModConfigSpec.IntValue FRIEND_LOVE = B.comment("Очков дружбы за любимый подарок").defineInRange("friendLove", 2, 0, 100);
     static final ModConfigSpec.IntValue FRIEND_ORDER = B.comment("Очков дружбы за сданную просьбу этого жителя").defineInRange("friendOrder", 3, 0, 100);
+    static final ModConfigSpec.IntValue BUBBLE_RADIUS = B.comment("Облачко у места (Р3): игрок ближе стольких блоков к зданию, житель — к игроку").defineInRange("bubbleRadius", 8, 1, 32);
+    static final ModConfigSpec.IntValue BUBBLE_PLACE_PAUSE = B.comment("Облачко у места: пауза для этого места и игрока, секунд").defineInRange("bubblePlacePause", 300, 0, 86400);
+    static final ModConfigSpec.IntValue BUBBLE_RESIDENT_PAUSE = B.comment("Облачко: житель молчит после фразы, секунд (чувства — без паузы)").defineInRange("bubbleResidentPause", 60, 0, 3600);
     static final ModConfigSpec.BooleanValue VISITS = B.comment("Жители ходят в гости к игрокам").define("visits", true);
     static final ModConfigSpec.IntValue VISIT_REPUTATION = B.comment("В гости ходят к игрокам с такой репутацией").defineInRange("visitReputation", 30, 0, 100);
     static final ModConfigSpec.IntValue VISIT_FROM = B.comment("С какого часа ходят в гости").defineInRange("visitFrom", 10, 0, 23);

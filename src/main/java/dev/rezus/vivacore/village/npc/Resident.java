@@ -35,6 +35,10 @@ import net.minecraft.world.level.Level;
 public final class Resident extends Cat {
     private static final EntityDataAccessor<CompoundTag> LOOK = SynchedEntityData.defineId(Resident.class, EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<Byte> EMOTION = SynchedEntityData.defineId(Resident.class, EntityDataSerializers.BYTE);
+    /** Облачко (Р3): «ключ#время» — время, чтобы та же фраза второй раз тоже пришла. */
+    private static final EntityDataAccessor<String> SAY = SynchedEntityData.defineId(Resident.class, EntityDataSerializers.STRING);
+    /** Клиент: когда пришло последнее облачко (время мира клиента). */
+    public long saidAt = Long.MIN_VALUE;
 
     /** Кто это: id файла жителя. */
     private String who = "";
@@ -100,12 +104,14 @@ public final class Resident extends Cat {
         super.defineSynchedData(data);
         data.define(LOOK, new CompoundTag());
         data.define(EMOTION, (byte) 0);
+        data.define(SAY, "");
     }
 
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (LOOK.equals(key)) look = ResidentLook.fromTag(entityData.get(LOOK));
+        if (SAY.equals(key) && level().isClientSide()) saidAt = level().getGameTime();
     }
 
     /** Что чувствует сейчас; на клиенте — тоже. */
@@ -122,6 +128,18 @@ public final class Resident extends Cat {
 
     public void feel(Emotion e) {
         feel(e, 0);
+    }
+
+    /** Облачко над головой: ключ реплики, текст — на языке каждого, кто рядом. */
+    public void say(String key) {
+        if (level() instanceof ServerLevel level) entityData.set(SAY, key + "#" + level.getGameTime());
+    }
+
+    /** Ключ последнего облачка; пусто — молчал. */
+    public String said() {
+        String s = entityData.get(SAY);
+        int i = s.lastIndexOf('#');
+        return i < 0 ? s : s.substring(0, i);
     }
 
     public String who() {

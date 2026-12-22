@@ -133,16 +133,20 @@ public final class Talks {
         Friends.Bond b = f.bond(p.getUUID(), who);
         List<String> mine = Residents.file(who).orders();
         if (b.doneDay == day(p) && mine.contains(b.done) && has(who, "order.done")) return say(p, who, "order.done");
-        for (Order o : Orders.today(p)) {
-            if (!mine.contains(o.id())) continue;
-            if (Orders.handIn(p, o.id())) { // Orders.finished → orderDone: дружба уже прибавлена; спасибо — сейчас, а не при следующей встрече
-                b.thanks = false;
-                f.setDirty();
-                r.feel(Emotion.HAPPY);
-                Component thanks = say(p, who, "order.thanks");
-                Component story = story(p, who, b, f);
-                return story == null ? thanks : thanks.copy().append("\n\n").append(story);
-            }
+        List<Order> asks = Orders.today(p).stream().filter(o -> mine.contains(o.id())).toList();
+        // собрано — забирает; посылку (DELIVER) он даёт сам, когда о ней спросят
+        if (asks.stream().anyMatch(o -> o.type() != Order.Type.DELIVER && Orders.handIn(p, o.id()))) {
+            b.thanks = false; // Orders.finished → orderDone: дружба уже прибавлена; спасибо — сейчас, а не при следующей встрече
+            f.setDirty();
+            r.feel(Emotion.HAPPY);
+            Component thanks = say(p, who, "order.thanks");
+            Component story = story(p, who, b, f);
+            return story == null ? thanks : thanks.copy().append("\n\n").append(story);
+        }
+        var done = Orders.done(p);
+        for (Order o : asks) {
+            if (done.contains(o.id())) continue;
+            if (o.type() == Order.Type.DELIVER) Orders.handIn(p, o.id()); // вот посылка — отнеси
             return say(p, who, "order.ask", Component.translatable("vivacore.orders." + o.id()));
         }
         return say(p, who, "order.none");

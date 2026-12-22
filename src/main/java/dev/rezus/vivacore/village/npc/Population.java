@@ -146,6 +146,7 @@ public final class Population {
         alwaysVisit = false;
         quiet = false;
         Theft.reset();
+        Speech.reset();
         PlayerHomes.LOOKED.clear();
         MISSING.clear();
         lastDay = calmAt = alarmUntil = NEVER;
@@ -248,10 +249,14 @@ public final class Population {
         if (t % 20 == 0) {
             time(level);
             if (!quiet && danger(level, point)) {
-                if (!alarm(level)) feel(level, point, 128, Emotion.SCARED, null); // тревога началась: все пугаются
+                if (!alarm(level)) { // тревога началась: все пугаются, ближний к точке кричит
+                    feel(level, point, 128, Emotion.SCARED, null);
+                    Speech.one(level, point, 128, "feel.alarm");
+                }
                 alarmUntil = level.getGameTime() + 20 + ResidentConfig.get(ResidentConfig.ALARM_SECONDS) * 20L;
             }
             if (t % 100 == 0) settle(level, point);
+            Speech.tick(level);
         }
         routes.tick(level);
         spent += System.nanoTime() - from;
@@ -464,6 +469,7 @@ public final class Population {
         if (e.getSource().getEntity() instanceof Player p) { // ударили: сам сердится, соседи удивляются
             feel(level, r.blockPosition(), 12, Emotion.SCARED, p);
             r.feel(Emotion.ANGRY);
+            Speech.bubble(r, "feel.hit");
         }
     }
 

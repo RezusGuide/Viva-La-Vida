@@ -137,8 +137,10 @@ public final class VillageLodgeGameTests {
                         h.assertTrue(r.getHealth() >= health[0] && r.life().jolts == 0, "получил урон: " + r.getHealth() + ", механизмы " + r.life().jolts);
                         h.assertTrue(r.life().lostTimes == 0, "не дошёл " + r.life().lostTimes + " раз");
                         VivaCore.LOGGER.info("Р7, дом-ловушка: день {} из {} прожит, нагрузка жителей до {} мс на тик", day / 24000, days, String.format(java.util.Locale.ROOT, "%.3f", peak));
-                        h.assertFalse(t.level.getBlockState(h.absolutePos(GATE)).getValue(FenceGateBlock.OPEN), "калитку не закрыл");
-                        h.assertFalse(t.level.getBlockState(h.absolutePos(HATCH)).getValue(TrapDoorBlock.OPEN), "люк не закрыл");
+                        var g = t.level.getBlockState(h.absolutePos(GATE)); // не getValue сразу: пропал блок — тест падает, а не сервер
+                        var hatch = t.level.getBlockState(h.absolutePos(HATCH));
+                        h.assertTrue(g.hasProperty(FenceGateBlock.OPEN) && !g.getValue(FenceGateBlock.OPEN), "калитку не закрыл: " + g);
+                        h.assertTrue(hatch.hasProperty(TrapDoorBlock.OPEN) && !hatch.getValue(TrapDoorBlock.OPEN), "люк не закрыл: " + hatch);
                     });
         }
         s.thenExecute(t::done);

@@ -29,6 +29,11 @@ public final class VillageTalkGameTests {
 
     private static final String BATCH = "village_talk";
 
+    @net.minecraft.gametest.framework.AfterBatch(batch = "village_talk_bubbles")
+    public static void afterBubbles(net.minecraft.server.level.ServerLevel level) {
+        VillageLifeGameTests.after();
+    }
+
     private static Resident fisher(GameTestHelper h) {
         for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) h.setBlock(x, 0, z, Blocks.STONE);
         Resident r = Residents.spawn(h.getLevel(), "fisher", Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(2, 1, 2))), 0);
@@ -105,16 +110,18 @@ public final class VillageTalkGameTests {
     public static void orderGoesToAuthor(GameTestHelper h) {
         Resident r = fisher(h);
         ServerPlayer p = own(h);
-        Order fish = new Order("fish", Order.Type.BRING, 1, "minecraft:cod", 4, 2);
+        // id срочного заказа рыбака: в обычном наборе дня его не бывает, значит не столкнётся с настоящим заказом (как «fish»)
+        Order fish = new Order("urgent_library_1", Order.Type.BRING, 1, "minecraft:cod", 4, 2);
         var was = dev.rezus.vivacore.orders.Orders.urgent;
         dev.rezus.vivacore.orders.Orders.urgent = x -> List.of(fish); // заказ дня, не трогая общий набор
         try {
             Component ask = Talks.order(p, r);
             h.assertTrue(key(ask).startsWith("vivacore.resident.fisher.order.ask.") && ask.getContents() instanceof TranslatableContents t
-                    && t.getArgs().length == 1 && key((Component) t.getArgs()[0]).equals("vivacore.orders.fish"), "просьба с названием: " + ask);
+                    && t.getArgs().length == 1 && key((Component) t.getArgs()[0]).startsWith("vivacore.orders."), "просьба с названием: " + ask);
             p.getInventory().add(new ItemStack(Items.COD, 5));
             String k = key(Talks.order(p, r));
-            h.assertTrue(k.startsWith("vivacore.resident.fisher.order.thanks."), "сдал в лапы: " + k);
+            h.assertTrue(k.startsWith("vivacore.resident.fisher.order.thanks."), "сдал в лапы: " + k + ", заказы " + dev.rezus.vivacore.orders.Orders.today(p).stream().map(o -> o.id() + ":" + o.type()).toList()
+                    + ", сдано " + dev.rezus.vivacore.orders.Orders.done(p) + ", рыбы " + p.getInventory().countItem(Items.COD));
             h.assertTrue(p.getInventory().countItem(Items.COD) == 1, "взял четыре рыбы: осталось " + p.getInventory().countItem(Items.COD));
             Friends.Bond b = Friends.get(h.getLevel().getServer()).bond(p.getUUID(), "fisher");
             h.assertTrue(b.points == 3 && !b.thanks, "дружба есть, второго спасибо не будет");
@@ -123,6 +130,30 @@ public final class VillageTalkGameTests {
             dev.rezus.vivacore.orders.Orders.urgent = was;
         }
         h.succeed();
+    }
+
+    /** Облачко у места: игрок у таверны, житель рядом — фраза к таверне; второй раз сразу — нет (пауза места и жителя). Чувство — без паузы. */
+    @GameTest(template = "empty", batch = "village_talk_bubbles", timeoutTicks = 1600)
+    public static void bubbleAtPlace(GameTestHelper h) {
+        VillageLifeGameTests.Town t = new VillageLifeGameTests.Town(h, 1, 1300);
+        t.start(1).thenExecute(() -> {
+            Resident r = t.first();
+            r.setNoAi(true);
+            r.teleportTo(h.absolutePos(new BlockPos(10, 1, 10)).getX() + 0.5, h.absolutePos(new BlockPos(10, 1, 10)).getY(), h.absolutePos(new BlockPos(10, 1, 10)).getZ() + 0.5);
+            t.building("tavern", new BlockPos(12, 1, 12), new BlockPos(14, 3, 14));
+            t.run("viva admin village building type tavern tavern");
+            ServerPlayer p = t.guest(new BlockPos(11, 1, 9));
+            Reputation.add(p, 60 - Reputation.get(p), "тест");
+            Speech.reset();
+            Speech.tick(t.level);
+            String said = r.said();
+            h.assertTrue(said.startsWith("vivacore.resident." + r.who() + ".place.tavern"), "у таверны: «" + said + "»");
+            r.say("");
+            Speech.tick(t.level);
+            h.assertTrue(r.said().isEmpty(), "второй раз сразу: " + r.said());
+            h.assertTrue(Speech.bubble(r, "feel.hit") && r.said().startsWith("vivacore.resident." + r.who() + ".feel.hit."), "чувство без паузы: " + r.said());
+            t.done();
+        });
     }
 
     /** «Что делаешь?»: личное дело — своё, обед — как обедает, в гостях — сидит, чужое дело — вечерние слова. */

@@ -23,7 +23,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /**
  * Только для разработки: жители в ряд на площадке в небе. {@code runClient -PvivaQuickPlay=<мир> -PvivaDevAction=residents
- * -PvivaDevShots=120,170,220,270,320,370,420,470}: все спереди, четвёрки, все сзади, староста, все ночью, чувства. Снимки делает {@code DevScreenshots}.
+ * -PvivaDevShots=120,170,220,270,320,370,420,470,500}: все спереди, четвёрки, все сзади, староста, все ночью, чувства. Снимки делает {@code DevScreenshots}.
  */
 @EventBusSubscriber(modid = VivaCore.MOD_ID, value = Dist.CLIENT)
 final class ResidentDevScene {
@@ -68,6 +68,14 @@ final class ResidentDevScene {
             });
             case 390 -> look(mc, 0, 6.5, 0.2, 0, 6);
             case 440 -> look(mc, -0.85, 3.0, 0.1, 0, 3);
+            case 480 -> server(mc, (level, p) -> { // Р3: облачка — у каждого своё приветствие (шот на 500)
+                for (Entity one : level.getEntities((Entity) null, new AABB(-20, Y - 5, -20, 20, Y + 10, 20), x -> x instanceof Resident)) {
+                    Resident r = (Resident) one;
+                    if (ROW.indexOf(r.who()) % 3 != 0) continue; // говорят не все разом — как в игре, у каждого пауза
+                    r.say("vivacore.resident." + r.who() + (r.who().equals("elder") ? ".place.elder" : ".hello.1"));
+                }
+                look(mc, 0, 7.5, 0.6, 0, 3);
+            });
             default -> { }
         }
     }

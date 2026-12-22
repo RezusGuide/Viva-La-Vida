@@ -233,6 +233,11 @@ public final class Orders {
         if (press(p, id)) PacketDistributor.sendToPlayer(p, state(p, desk.elder()));
     }
 
+    /** Что игрок уже сдал сегодня. */
+    public static java.util.Set<String> done(ServerPlayer p) {
+        return java.util.Set.copyOf(progress(p).done());
+    }
+
     /** Сдать заказ автору в лапы (Р3, житель): то же, что кнопка на доске, только без доски. true — сдан этим нажатием. */
     public static boolean handIn(ServerPlayer p, String id) {
         if (!VivaConfig.ordersEnabled() || progress(p).done().contains(id)) return false;

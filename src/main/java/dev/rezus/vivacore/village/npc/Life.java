@@ -656,6 +656,7 @@ final class Life {
         sit((ServerLevel) r.level());
         face();
         if (deed == Deed.MEAL && r.getRandom().nextInt(2) == 0) r.feel(seated ? Emotion.REST : Emotion.HAPPY);
+        if (deed == Deed.MEAL && r.getRandom().nextInt(4) == 0) Speech.bubble(r, "feel.meal");
         switch (deed.pose) {
             case SIT -> r.setInSittingPose(!r.isPassenger());
             case STAND -> r.setInSittingPose(seated && !r.isPassenger());
@@ -810,6 +811,7 @@ final class Life {
                 } else if (now - phaseAt >= ResidentConfig.get(ResidentConfig.KNOCK_WAIT) * 20L) {
                     say(level, "away"); // не открыли — ничего не стоит, просто уходит
                     r.feel(Emotion.TIRED);
+                    Speech.bubble(r, "feel.locked");
                     endVisit(true);
                 } else if (now - knockAt >= ResidentConfig.get(ResidentConfig.KNOCK_EVERY) * 20L) {
                     knock(now);

@@ -110,6 +110,7 @@ public final class Theft {
             p.sendSystemMessage(Component.translatable("vivacore.resident.theft.house", minus));
         }
         Population.feel(p.serverLevel(), chest, 24, bank ? Emotion.SCARED : Emotion.ANGRY, p);
+        Speech.one(p.serverLevel(), chest, 24, "feel.theft");
     }
 
     /** Сколько чего в ящике (без инвентаря игрока). */
