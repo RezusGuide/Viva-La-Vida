@@ -5,11 +5,13 @@ import com.mojang.brigadier.context.CommandContext;
 import dev.rezus.vivacore.VivaConfig;
 import dev.rezus.vivacore.VivaCore;
 import dev.rezus.vivacore.army.OrionMachine;
+import dev.rezus.vivacore.home.HomeData;
 import dev.rezus.vivacore.village.Elder;
 import dev.rezus.vivacore.village.Marks;
 import dev.rezus.vivacore.village.Reputation;
 import dev.rezus.vivacore.village.Village;
 import dev.rezus.vivacore.village.VillageCats;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -22,6 +24,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -95,6 +98,7 @@ public final class Population {
             if (e.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) PlayerHomes.changed(level, e.getPos());
         });
         Theft.register(bus);
+        Lodging.register();
         dev.rezus.vivacore.village.Builds.register(mod.getEventBus(), bus);
     }
 
@@ -110,6 +114,7 @@ public final class Population {
         alwaysVisit = false;
         quiet = false;
         Theft.reset();
+        PlayerHomes.LOOKED.clear();
         MISSING.clear();
         lastDay = calmAt = alarmUntil = NEVER;
         rushing = false;
@@ -152,16 +157,20 @@ public final class Population {
         if (now.hour() < ResidentConfig.get(ResidentConfig.VISIT_FROM) || now.hour() >= ResidentConfig.get(ResidentConfig.VISIT_TO)) return null;
         ResidentData data = ResidentData.get(level.getServer());
         long day = level.getDayTime() / 24000;
-        List<PlayerHomes.Home> homes = new ArrayList<>(data.homes.values());
+        List<PlayerHomes.Home> homes = new ArrayList<>(PlayerHomes.homes(level.getServer()).walled().stream().map(HomeData.Home::walls).toList());
         homes.sort(Comparator.comparingLong(h -> h.visitDay));
         for (PlayerHomes.Home h : homes) {
-            if (day - h.visitDay < ResidentConfig.get(ResidentConfig.VISIT_DAYS) || h.owner.equals(data.entry(r.who()).lodge)) continue; // к себе домой в гости не ходят
-            if (!(level.getPlayerByUUID(h.owner) instanceof ServerPlayer p) || p.isSpectator() || !h.inside(p.blockPosition())) continue;
-            if (Reputation.get(p) < ResidentConfig.get(ResidentConfig.VISIT_REPUTATION)) continue;
+            if (day - h.visitDay < ResidentConfig.get(ResidentConfig.VISIT_DAYS) || h.home.id() == data.entry(r.who()).lodge) continue; // к себе домой в гости не ходят
+            // печать ставят и далеко от деревни: туда в гости не ходят
+            if (!Village.near(level.getServer(), GlobalPos.of(level.dimension(), h.door), ResidentConfig.get(ResidentConfig.HOME_DISTANCE))) continue;
+            UUID host = h.owners().stream().filter(id -> level.getPlayerByUUID(id) instanceof ServerPlayer p && !p.isSpectator() && h.inside(p.blockPosition())
+                    && Reputation.get(p) >= ResidentConfig.get(ResidentConfig.VISIT_REPUTATION)).findFirst().orElse(null);
+            if (host == null) continue;
             if (!(level.getBlockState(h.door).getBlock() instanceof DoorBlock) || !Spots.floor(level, h.outside)) continue;
             if (!alwaysVisit && level.random.nextDouble() >= ResidentConfig.get(ResidentConfig.VISIT_CHANCE)) return null;
             h.visitDay = day;
-            data.setDirty();
+            h.host = host;
+            HomeData.get(level.getServer()).setDirty();
             visitor = r.who();
             return h;
         }
@@ -238,16 +247,16 @@ public final class Population {
 
     /** Кровать этого жителя годится: в деревне — светло-серая, у жильца в доме игрока (Р7) — любая, какую дал хозяин. */
     static boolean bedFor(ServerLevel level, String who, BlockState s) {
-        if (ResidentData.get(level.getServer()).entry(who).lodge != null) return s.getBlock() instanceof BedBlock && s.getValue(BedBlock.PART) == BedPart.HEAD;
+        if (ResidentData.get(level.getServer()).entry(who).lodge != 0) return s.getBlock() instanceof BedBlock && s.getValue(BedBlock.PART) == BedPart.HEAD;
         return isBed(s);
     }
 
     /** Р7: дом игрока, где живёт житель; null — живёт в деревне (или дом сняли). */
     @Nullable
     static PlayerHomes.Home lodging(ServerLevel level, String who) {
-        ResidentData d = ResidentData.get(level.getServer());
-        UUID owner = d.entry(who).lodge;
-        return owner == null ? null : d.homes.get(owner);
+        int id = ResidentData.get(level.getServer()).entry(who).lodge;
+        HomeData.Home h = id == 0 ? null : HomeData.get(level.getServer()).byId(id);
+        return h == null ? null : h.walls();
     }
 
     /** Все светло-серые кровати деревни (изголовья). */
@@ -268,8 +277,8 @@ public final class Population {
                 e.uuid = null;
                 data.setDirty();
             }
-            if (e.lodge != null && (gone || !data.homes.containsKey(e.lodge))) { // дом сняли — обратно в деревню
-                e.lodge = null;
+            if (e.lodge != 0 && (gone || lodging(level, who) == null)) { // дом сняли — обратно в деревню
+                e.lodge = 0;
                 e.bed = null;
                 data.setDirty();
             }
@@ -282,7 +291,7 @@ public final class Population {
         List<String> order = new ArrayList<>(Residents.ids().stream().filter(i -> !off.contains(i) && !i.equals("elder")).sorted().toList());
         BlockPos elder = Elder.home(level.getServer());
         if (elder != null) order.add(0, "elder"); // первым: ему — ближняя к его месту
-        List<String> lodgers = order.stream().filter(w -> data.entry(w).lodge != null).toList();
+        List<String> lodgers = order.stream().filter(w -> data.entry(w).lodge != 0).toList();
         order.removeAll(lodgers); // жильцы домов игроков: кровать дал хозяин, деревня её не трогает
         for (String who : lodgers) exist(level, who, data.entry(who), data);
         for (String who : order) { // дом назначили другим — кровать в нём больше не его
@@ -507,11 +516,16 @@ public final class Population {
 
     /** Подселить жителя к игроку. Вернёт ключ ответа: done, home (дома нет), bed (кровати в доме нет), taken (кровать занята другим). */
     static String lodge(ServerLevel level, String who, UUID owner, @Nullable BlockPos bedAt) {
-        ResidentData data = ResidentData.get(level.getServer());
-        PlayerHomes.Home home = data.homes.get(owner);
-        if (home == null) return "home";
         BlockPos bed = bedAt != null ? head(level, bedAt) : null;
-        if (bedAt != null && (bed == null || !touches(home, bed))) return "bed";
+        List<PlayerHomes.Home> own = PlayerHomes.homes(level.getServer()).walled().stream().filter(h -> h.members().contains(owner)).map(HomeData.Home::walls).toList();
+        if (own.isEmpty()) return "home";
+        if (bedAt != null) return own.stream().filter(h -> bed != null && touches(h, bed)).findFirst().map(h -> lodge(level, who, h, bed)).orElse("bed");
+        return lodge(level, who, own.getFirst(), null);
+    }
+
+    /** Подселить в этот дом: на эту кровать (изголовье, уже проверена) или на ближнюю к входу. */
+    static String lodge(ServerLevel level, String who, PlayerHomes.Home home, @Nullable BlockPos bed) {
+        ResidentData data = ResidentData.get(level.getServer());
         if (bed == null) {
             BlockPos door = home.door;
             bed = home.cells.longStream().mapToObj(BlockPos::of).flatMap(c -> java.util.Arrays.stream(net.minecraft.core.Direction.values()).map(c::relative))
@@ -520,7 +534,9 @@ public final class Population {
         if (bed == null) return "bed";
         for (var other : data.all.entrySet()) if (!other.getKey().equals(who) && bed.equals(other.getValue().bed)) return "taken";
         ResidentData.Entry e = data.entry(who);
-        e.lodge = owner;
+        e.lodge = home.home.id();
+        home.home.rooms().remove(bed);
+        HomeData.get(level.getServer()).setDirty();
         move(level, who, e, bed, data);
         routes.forget();
         return "done";
@@ -530,20 +546,20 @@ public final class Population {
     static boolean unlodge(ServerLevel level, String who) {
         ResidentData data = ResidentData.get(level.getServer());
         ResidentData.Entry e = data.entry(who);
-        if (e.lodge == null) return false;
-        e.lodge = null;
+        if (e.lodge == 0) return false;
+        e.lodge = 0;
         move(level, who, e, null, data);
         return true;
     }
 
     @Nullable
-    private static BlockPos head(ServerLevel level, BlockPos at) {
+    static BlockPos head(ServerLevel level, BlockPos at) {
         BlockState s = level.getBlockState(at);
         if (!(s.getBlock() instanceof BedBlock)) return null;
         return s.getValue(BedBlock.PART) == BedPart.HEAD ? at.immutable() : at.relative(s.getValue(BedBlock.FACING)).immutable();
     }
 
-    private static boolean touches(PlayerHomes.Home home, BlockPos at) {
+    static boolean touches(PlayerHomes.Home home, BlockPos at) {
         for (var d : net.minecraft.core.Direction.values()) if (home.inside(at.relative(d))) return true;
         return home.inside(at);
     }
@@ -581,31 +597,36 @@ public final class Population {
     static Routes.Trial trial(ServerLevel level, String who) {
         PlayerHomes.Home home = lodging(level, who);
         BlockPos bed = ResidentData.get(level.getServer()).entry(who).bed;
-        if (home == null || bed == null) return null;
-        BlockPos stand = Spots.stand(level, bed, RandomSource.create(who.hashCode()), home.cells);
+        return home == null || bed == null ? null : trial(level, who, home, bed);
+    }
+
+    /** То же до подселения: дом и кровать, ещё ничьи. home null — кровать в деревне. */
+    static Routes.Trial trial(ServerLevel level, String who, @Nullable PlayerHomes.Home home, BlockPos bed) {
+        LongOpenHashSet cells = home == null ? null : home.cells;
+        BlockPos stand = Spots.stand(level, bed, RandomSource.create(who.hashCode()), cells);
         if (stand == null) return new Routes.Trial(null, "bed", bed);
-        return routes.trial(level, square(level, who), stand, home.cells);
+        return routes.trial(level, square(level, who), stand, cells);
     }
 
     static boolean unmark(MinecraftServer server, UUID owner) {
-        ResidentData d = ResidentData.get(server);
-        boolean had = d.homes.remove(owner) != null;
-        if (had) d.homesChanged();
+        boolean had = PlayerHomes.homes(server).unmark(owner);
+        if (had) routes.forget();
         return had;
     }
 
     private static int homes(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack src = ctx.getSource();
-        ResidentData d = ResidentData.get(src.getServer());
-        if (d.homes.isEmpty()) src.sendSuccess(() -> Component.translatable("vivacore.resident.home.list_none"), false);
+        List<PlayerHomes.Home> all = PlayerHomes.homes(src.getServer()).walled().stream().map(HomeData.Home::walls).toList();
+        if (all.isEmpty()) src.sendSuccess(() -> Component.translatable("vivacore.resident.home.list_none"), false);
         long day = src.getServer().overworld().getDayTime() / 24000;
-        d.homes.values().forEach(h -> {
-            String who = src.getServer().getProfileCache() == null ? h.owner.toString()
-                    : src.getServer().getProfileCache().get(h.owner).map(GameProfile::getName).orElse(h.owner.toString());
+        all.forEach(h -> {
+            var names = HomeData.get(src.getServer()).knownNames();
+            String who = h.owners().isEmpty() ? "—" : String.join(", ", h.owners().stream().map(id -> names.containsKey(id) ? names.get(id)
+                    : src.getServer().getProfileCache() == null ? id.toString() : src.getServer().getProfileCache().get(id).map(GameProfile::getName).orElse(id.toString())).toList());
             String visit = h.visitDay < 0 ? "—" : String.valueOf(day - h.visitDay);
             src.sendSuccess(() -> Component.translatable("vivacore.resident.home.line", who, h.door.toShortString(), h.cells.size(), visit), false);
         });
-        return d.homes.size();
+        return all.size();
     }
 
     /** Убрать всех, кроме старосты, и забыть кровати. Через несколько секунд заселятся снова. */

@@ -118,3 +118,5 @@
   колышки, участок), `.going`, `.waiting`, `.none`, `.ready`, `.started` (%1$s — кто, %2$s — здание), `.opened`, `.returned`, `vivacore.build.stake.first`
   (%s %s — x z), `.busy`, `.big` (%s — сторона), `.small`, `.far`, `.old` (%2$s — блоков), названия `vivacore.build.<id>` и предмет `item.vivacore.stake`
   («Колышек»). Где звучит — `docs/village-npc.md`, §7б. Род: в ru я писал «… работает», чтобы подходило и банку, и таверне
+- [ ] 2026-12-22 от Кодера: новые строки, черновики мои, ru и en: `builder.walk.fail` (почему жителю не дойти до кровати), `builder.walk.no_bed` (свободной кровати нет),
+  `builder.stamped.no_walls` (печать стоит, но дом не закрыт и гости не придут), `resident.lodge.moved` (житель переезжает в дом соседа)

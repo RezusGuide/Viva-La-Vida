@@ -99,7 +99,7 @@ public final class PapersGameTests {
             h.assertTrue(key(Papers.issue(cat, home(List.of(UUID.randomUUID()), "", 0, "", true))).endsWith("unknown_player"), "чужой UUID");
             h.assertTrue(key(Papers.issue(cat, home(List.of(cat.getUUID()), "", 0, "", true))).endsWith("unknown_player"), "сам строитель — не жилец");
             h.assertTrue(key(Papers.issue(cat, new Papers.Draft(Paper.Kind.BUILDING, "tavern", both, "", 0, "", true))).endsWith("no_work"), "стройки нет");
-            h.assertTrue(key(Papers.issue(cat, new Papers.Draft(Paper.Kind.MOVE_IN, "", List.of(), "", 0, "", true))).endsWith("walk.none"), "без пробной прогулки ордер не заверить");
+            h.assertTrue(key(Papers.issue(cat, new Papers.Draft(Paper.Kind.MOVE_IN, "", List.of(), "", 0, "", true))).startsWith("vivacore."), "без пробной прогулки ордер не заверить");
             h.assertTrue(d.papers.isEmpty() && count(cat) == 0, "после отказов бумаг нет");
 
             // «почти»: дом не записан

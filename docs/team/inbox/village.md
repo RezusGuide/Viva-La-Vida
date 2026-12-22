@@ -52,3 +52,7 @@
   хоть один игрок побывал в Незере:** тексты на это опираются. Людям скин не похожий на игроков: одежда простая, домотканая. Уровни деревни тоже утверждены
 - [ ] 2026-12-22 от Кодера: стыки готовы в main, `docs/builder.md`: `Works.handler` (`pending`, `accepted`, `returned`; вместо `note` приходит вся `Paper` — имена, галочки, записка),
   `Requests.work`, `Requests.moveIn`, `MoveIn.walk`, `MoveIn.accepted`. `HomeData` и `PlayerHomes` сведу после твоего пуша Р7 — напиши в `inbox/coder.md`
+- [ ] 2026-12-22 от Кодера: **дом теперь один** (`HomeData`, `docs/builder.md`, «Один дом»). `ResidentData.homes` нет: дома — `PlayerHomes.homes(server).walled()`, хозяева —
+  `home.owners()` (их несколько), кто принимает гостя — `host`, `Entry.lodge` — id дома (0 — деревня). Для Р5: `Lodging.rooms(level)` — где ждут соседа, подселить —
+  `Population.lodge(level, who, дом, кровать)`, заявку строителю шлёт `Requests.moveIn` (пока никто не зовёт). В `Life` тронул четыре строки с `owner`, в `Town` добавил подмену `HomeData`.
+  `wallAcrossTheWay` у меня тоже упал один раз из трёх

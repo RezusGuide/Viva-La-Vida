@@ -70,14 +70,14 @@ public final class VillageVisitGameTests {
 
             PlayerHomes.Result ok = PlayerHomes.mark(p, door.above()); // смотрит на верх двери — то же
             h.assertTrue(ok.key().equals("marked") && ok.arg().equals(32), "дом 4×4×2: " + ok);
-            ResidentData data = ResidentData.get(t.level.getServer());
-            PlayerHomes.Home home = data.homes.get(p.getUUID());
+            var data = PlayerHomes.homes(t.level.getServer());
+            PlayerHomes.Home home = data.marked(p.getUUID()).walls();
             h.assertTrue(home.inside(h.absolutePos(INSIDE)) && !home.inside(door) && home.outside.equals(door.north()), "внутри, дверь и где стучать");
             h.assertTrue(PlayerHomes.inside(t.level, h.absolutePos(INSIDE)) && !Population.mayOpen(Residents.create(t.level, "fisher", Vec3.atCenterOf(door.north()), 0), door), "чужую дверь не открывают");
 
-            ResidentData copy = ResidentData.load(data.save(new CompoundTag(), t.level.registryAccess()), t.level.registryAccess());
-            PlayerHomes.Home back = copy.homes.get(p.getUUID());
-            h.assertTrue(back != null && back.cells.equals(home.cells) && back.door.equals(home.door) && copy.all.keySet().equals(data.all.keySet()), "дом не сохранился");
+            var copy = dev.rezus.vivacore.home.HomeData.load(data.save(new CompoundTag(), t.level.registryAccess()), t.level.registryAccess());
+            PlayerHomes.Home back = copy.marked(p.getUUID()).walls();
+            h.assertTrue(back != null && back.equals(home) && copy.sameContent(data) && data.homeOf(p.getUUID()).isEmpty(), "дом не сохранился");
             h.assertTrue(Population.unmark(t.level.getServer(), p.getUUID()) && !PlayerHomes.inside(t.level, h.absolutePos(INSIDE)), "отметка снимается");
             t.done();
         });

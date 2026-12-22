@@ -52,6 +52,7 @@ public final class VillageLifeGameTests {
         private final VillageData was;
         private final ResidentData wasResidents;
         private final ReputationData wasMarks;
+        private final dev.rezus.vivacore.home.HomeData wasHomes;
         private final long time;
         private boolean closed;
         private ServerPlayer guest;
@@ -63,6 +64,7 @@ public final class VillageLifeGameTests {
             was = VillageData.get(level.getServer());
             wasResidents = ResidentData.get(level.getServer());
             wasMarks = ReputationData.get(level.getServer());
+            wasHomes = dev.rezus.vivacore.home.HomeData.get(level.getServer());
             time = level.getDayTime();
             chunks(true);
             // мобы прежних тестов подняли бы тревогу
@@ -74,6 +76,7 @@ public final class VillageLifeGameTests {
             level.getDataStorage().set(VillageData.ID, new VillageData());
             level.getDataStorage().set(ResidentData.ID, new ResidentData());
             level.getDataStorage().set(ReputationData.ID, new ReputationData());
+            level.getDataStorage().set(dev.rezus.vivacore.home.HomeData.ID, new dev.rezus.vivacore.home.HomeData());
             Population.reset();
             level.setDayTime(dayTime);
             BlockPos at = h.absolutePos(new BlockPos(8, 1, 8));
@@ -124,6 +127,7 @@ public final class VillageLifeGameTests {
             level.getDataStorage().set(VillageData.ID, was);
             level.getDataStorage().set(ResidentData.ID, wasResidents);
             level.getDataStorage().set(ReputationData.ID, wasMarks);
+            level.getDataStorage().set(dev.rezus.vivacore.home.HomeData.ID, wasHomes);
             Population.reset();
             Life.visitSeconds = 0;
             level.setDayTime(time);

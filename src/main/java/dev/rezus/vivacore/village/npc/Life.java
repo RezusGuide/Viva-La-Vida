@@ -256,7 +256,7 @@ final class Life {
         else if (now.slot() != Schedule.Slot.SLEEP && (Population.alarm(level) || time < e.home)) want = HIDE;
         else want = now.key();
         if (visit != null) { // визит не прерывают ни следующее дело, ни час — только тревога, ночь или хозяин ушёл
-            if (want < 0 || now.slot() == Schedule.Slot.SLEEP || !(level.getPlayerByUUID(visit.owner) instanceof Player p) || p.isRemoved()) endVisit(false);
+            if (want < 0 || now.slot() == Schedule.Slot.SLEEP || !(level.getPlayerByUUID(visit.host) instanceof Player p) || p.isRemoved()) endVisit(false);
             else want = key;
         }
         if (want != key && (key == NONE || !Population.rushing() || want < 0)) begin(level, want, now, file);
@@ -595,7 +595,7 @@ final class Life {
         if (lodge == null || !homeward || exiled == day) return false;
         exiled = day;
         Population.routes.forget();
-        if (level.getPlayerByUUID(lodge.owner) instanceof Player owner)
+        for (java.util.UUID id : lodge.owners()) if (level.getPlayerByUUID(id) instanceof Player owner)
             owner.sendSystemMessage(Component.translatable("vivacore.resident.lodge.lost", r.getDisplayName()));
         r.feel(Emotion.TIRED);
         start(deed, find(level, deed, r.getRandom()));
@@ -809,7 +809,7 @@ final class Life {
                 }
             }
             case IN -> {
-                if (level.getPlayerByUUID(visit.owner) instanceof Player owner) r.getLookControl().setLookAt(owner);
+                if (level.getPlayerByUUID(visit.host) instanceof Player owner) r.getLookControl().setLookAt(owner);
                 if (!open || now >= until) { // закрыли дверь — выходит сам, сам её и откроет
                     if (open) {
                         say(level, "leave");
@@ -861,7 +861,7 @@ final class Life {
 
     /** Слова хозяину, если он рядом. Сами реплики — у писателя (часть 3.4). */
     private void say(ServerLevel level, String what) {
-        if (level.getPlayerByUUID(visit.owner) instanceof Player p && p.distanceToSqr(r) < 24 * 24)
+        if (level.getPlayerByUUID(visit.host) instanceof Player p && p.distanceToSqr(r) < 24 * 24)
             p.sendSystemMessage(Component.translatable("vivacore.resident.visit.say", r.getDisplayName(), Component.translatable("vivacore.resident.visit." + what)));
     }
 

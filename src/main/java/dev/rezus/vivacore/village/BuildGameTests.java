@@ -41,7 +41,7 @@ public final class BuildGameTests {
     private static final BlockPos A = new BlockPos(1, 1, 1), C = new BlockPos(7, 1, 7), OLD = new BlockPos(3, 2, 3), HOUSE = new BlockPos(11, 1, 11);
 
     /** Своя деревня, стадия 2, пустая разметка и ни одной стройки; потом всё как было. */
-    private static void with(GameTestHelper h, Runnable body) {
+    static void with(GameTestHelper h, Runnable body) {
         MinecraftServer server = h.getLevel().getServer();
         HolderLookup.Provider reg = server.registryAccess();
         VillageData v = VillageData.get(server);
@@ -91,7 +91,7 @@ public final class BuildGameTests {
         h.succeed();
     }
 
-    private static Plot start(GameTestHelper h) {
+    static Plot start(GameTestHelper h) {
         String why = Builds.start(h.getLevel(), null, Builds.building("tavern"), h.absolutePos(A), h.absolutePos(C));
         h.assertTrue(why == null, "стройка не началась: " + why);
         return Builds.active(h.getLevel().getServer());

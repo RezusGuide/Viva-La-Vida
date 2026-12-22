@@ -1,16 +1,23 @@
 package dev.rezus.vivacore.village.npc;
 
+import dev.rezus.vivacore.home.HomeData;
 import dev.rezus.vivacore.village.Marks;
 import dev.rezus.vivacore.village.Reputation;
 import dev.rezus.vivacore.village.Village;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.LongArrayTag;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -22,24 +29,29 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
- * Дом игрока (Д1, часть 3.3): игрок отмечает его сам, смотря на вход — дверь, калитку или люк вместо двери. Объём — пустые клетки от входа
- * внутрь (лестницы и люки в полу над ними — тоже объём), двери, калитки и прочие люки — стены. Жители туда сами не ходят; в гости приходят
- * и стучат ({@link Life}); жилец (Р7) живёт в своём.
+ * Стены домов игроков (Д1, часть 3.3): у дома с печатью вход находится сам ({@link #find}), дом без печати игрок отмечает, смотря на вход —
+ * дверь, калитку или люк вместо двери. Объём — пустые клетки от входа внутрь (лестницы и люки в полу над ними — тоже объём), двери, калитки и
+ * прочие люки — стены. Жители туда сами не ходят; в гости приходят и стучат ({@link Life}); жилец (Р7) живёт в своём. Чей дом и есть ли на
+ * нём печать — {@link HomeData}, там же всё и хранится.
  */
-final class PlayerHomes {
+public final class PlayerHomes {
     private PlayerHomes() {}
 
-    /** Дом: чей, дверь (нижняя половина), где стоять снаружи, клетки внутри, в какой игровой день был последний визит. */
-    static final class Home {
-        final UUID owner;
+    /** Стены дома: дверь (нижняя половина), где стоять снаружи, клетки внутри, в какой игровой день был последний визит. */
+    public static final class Home {
+        /** Чей это дом: хозяева, печать. Ставит {@link HomeData}; у только что найденных стен — null. */
+        @Nullable
+        public HomeData.Home home;
+        /** Кто из хозяев принимает гостя. */
+        @Nullable
+        UUID host;
         final BlockPos door, outside;
         LongOpenHashSet cells;
         long visitDay = Long.MIN_VALUE / 2;
         /** Рядом ставили или ломали блоки: объём пересчитать. */
         boolean dirty;
 
-        Home(UUID owner, BlockPos door, BlockPos outside, LongOpenHashSet cells) {
-            this.owner = owner;
+        Home(BlockPos door, BlockPos outside, LongOpenHashSet cells) {
             this.door = door.immutable();
             this.outside = outside.immutable();
             this.cells = cells;
@@ -47,6 +59,61 @@ final class PlayerHomes {
 
         boolean inside(BlockPos at) {
             return cells.contains(at.asLong());
+        }
+
+        public LongOpenHashSet cells() {
+            return cells;
+        }
+
+        List<UUID> owners() {
+            return home == null ? List.of() : home.members();
+        }
+
+        /** Те же стены нашли заново: счёт визитов прежний. */
+        public void visited(Home was) {
+            visitDay = was.visitDay;
+        }
+
+        public boolean overlaps(Home o) {
+            LongOpenHashSet small = cells.size() < o.cells.size() ? cells : o.cells, big = small == cells ? o.cells : cells;
+            for (long c : small) if (big.contains(c)) return true;
+            return false;
+        }
+
+        /** Не дальше d клеток от объёма или двери (по каждой оси). */
+        public boolean near(BlockPos at, int d) {
+            if (cheb(door, at) <= d) return true;
+            for (long c : cells) if (cheb(BlockPos.of(c), at) <= d) return true;
+            return false;
+        }
+
+        private static int cheb(BlockPos a, BlockPos b) {
+            return Math.max(Math.abs(a.getX() - b.getX()), Math.max(Math.abs(a.getY() - b.getY()), Math.abs(a.getZ() - b.getZ())));
+        }
+
+        public CompoundTag save() {
+            CompoundTag t = new CompoundTag();
+            t.putLong("door", door.asLong());
+            t.putLong("outside", outside.asLong());
+            t.put("cells", new LongArrayTag(cells.toLongArray()));
+            t.putLong("visit", visitDay);
+            return t;
+        }
+
+        public static Home load(CompoundTag t) {
+            Home h = new Home(BlockPos.of(t.getLong("door")), BlockPos.of(t.getLong("outside")), new LongOpenHashSet(t.getLongArray("cells")));
+            h.visitDay = t.getLong("visit");
+            return h;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof Home h && door.equals(h.door) && outside.equals(h.outside) && cells.equals(h.cells);
+        }
+
+        @Override
+        public int hashCode() {
+            return door.hashCode();
         }
 
         /** Клетка внутри у входа. */
@@ -80,20 +147,97 @@ final class PlayerHomes {
         int far = ResidentConfig.get(ResidentConfig.HOME_DISTANCE);
         if (Village.point(level.getServer()) == null || !Village.near(level.getServer(), GlobalPos.of(level.dimension(), door), far)) return new Result("far", far);
         if (Marks.village(level.getServer(), door)) return new Result("village", 0);
-        ResidentData data = ResidentData.get(level.getServer());
-        for (Home h : data.homes.values()) if (!h.owner.equals(p.getUUID()) && (h.inside(door) || h.door(door))) return new Result("taken", 0);
+        HomeData data = homes(level.getServer());
+        List<Home> others = data.walled().stream().filter(h -> !h.members().contains(p.getUUID())).map(HomeData.Home::walls).toList();
+        for (Home h : others) if (h.inside(door) || h.door(door)) return new Result("taken", 0);
 
         Direction f = level.getBlockState(door).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
         LongOpenHashSet a = fill(level, door.relative(f)), b = fill(level, door.relative(f.getOpposite()));
         LongOpenHashSet cells = a != null && b != null ? (a.contains(p.blockPosition().asLong()) ? b : a) : a != null ? a : b; // обе закрыты — дом по ту сторону, где игрока нет
         if (cells == null) return new Result("open", 0);
         BlockPos outside = cells == a ? door.relative(f.getOpposite()) : door.relative(f);
-        for (Home h : data.homes.values()) if (!h.owner.equals(p.getUUID()) && cells.stream().anyMatch(c -> h.cells.contains((long) c))) return new Result("taken", 0);
+        Home walls = new Home(door, outside, cells);
+        for (Home h : others) if (h.overlaps(walls)) return new Result("taken", 0);
         for (long c : cells) if (Marks.village(level.getServer(), BlockPos.of(c))) return new Result("village", 0);
-        data.homes.put(p.getUUID(), new Home(p.getUUID(), door, outside, cells));
-        data.homesChanged();
+        data.mark(p.getUUID(), walls);
+        Population.routes.forget();
         show(p, cells);
         return new Result("marked", cells.size());
+    }
+
+    // ---------------------------------------------------------------- дом с печатью: вход ищем сами
+
+    /**
+     * Стены дома, где это место (кровать хозяина, место строителя — в доме или у его двери). null — дом не закрыт, входа нет, чанк не загружен
+     * или это здание деревни.
+     */
+    @Nullable
+    public static Home find(ServerLevel level, BlockPos at) {
+        if (level.dimension() != Level.OVERWORLD || !level.isLoaded(at)) return null;
+        List<BlockPos> from = new ArrayList<>(List.of(at, at.above()));
+        for (Direction d : Direction.Plane.HORIZONTAL) from.addAll(List.of(at.relative(d), at.relative(d).above()));
+        List<BlockPos> doors = new ArrayList<>(); // снаружи у двери — сам дом за ней
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-5, -2, -5), at.offset(5, 3, 5))) if (level.isLoaded(p) && way(level, p) != null) doors.add(p.immutable());
+        doors.sort(Comparator.comparingDouble(p -> p.distSqr(at)));
+        for (BlockPos door : doors.subList(0, Math.min(4, doors.size()))) {
+            Direction f = way(level, door);
+            from.addAll(List.of(door.relative(f), door.relative(f.getOpposite())));
+        }
+        LongOpenHashSet tried = new LongOpenHashSet();
+        for (BlockPos p : from) {
+            if (tried.contains(p.asLong()) || !level.isLoaded(p)) continue;
+            LongOpenHashSet cells = fill(level, p);
+            if (cells == null) continue;
+            tried.addAll(cells);
+            Home h = entry(level, cells);
+            if (h != null) return h;
+        }
+        return null;
+    }
+
+    /** Куда ведёт вход: дверь (нижняя половина), калитка или люк вместо двери; null — здесь не войти. */
+    @Nullable
+    private static Direction way(ServerLevel level, BlockPos at) {
+        BlockState s = level.getBlockState(at);
+        if (!entrance(s) || Routes.floorHatch(level, at)) return null;
+        if (s.getBlock() instanceof DoorBlock ? s.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER : !level.getBlockState(at.above()).getCollisionShape(level, at.above()).isEmpty()) return null;
+        return s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
+    }
+
+    /** Вход в этот объём: дверь лучше калитки, снаружи — пол; из равных — ближний к деревне: гости идут оттуда. */
+    @Nullable
+    private static Home entry(ServerLevel level, LongOpenHashSet cells) {
+        BlockPos point = Village.point(level.getServer());
+        Home best = null;
+        double least = Double.MAX_VALUE;
+        for (long c : cells) {
+            BlockPos in = BlockPos.of(c);
+            if (Marks.village(level.getServer(), in)) return null;
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                BlockPos door = in.relative(d), outside = door.relative(d);
+                Direction f = way(level, door);
+                if (f == null || f.getAxis() != d.getAxis() || cells.contains(outside.asLong())) continue;
+                double cost = (level.getBlockState(door).getBlock() instanceof DoorBlock ? 0 : 1e6) + (Spots.floor(level, outside) ? 0 : 1e7)
+                        + (point == null ? 0 : Math.sqrt(point.distSqr(door)));
+                if (cost >= least) continue;
+                least = cost;
+                best = new Home(door, outside, cells);
+            }
+        }
+        return best;
+    }
+
+    /** Поискать стены одобренному дому, у которого их нет. */
+    public static void attach(ServerLevel level, HomeData.Home home) {
+        if (level.dimension() != Level.OVERWORLD || home.walls() != null || home.closed() || home.pos() == null || home.pos().dimension() != Level.OVERWORLD) return;
+        Home walls = find(level, home.pos().pos());
+        if (walls != null && homes(level.getServer()).attach(home, walls)) Population.routes.forget();
+    }
+
+    /** Записи домов; старые отметки из записей жителей к этому времени уже перенесены. */
+    static HomeData homes(MinecraftServer server) {
+        ResidentData.get(server);
+        return HomeData.get(server);
     }
 
     /** Пустые клетки от start; null — вышли под открытое небо или их больше {@code homeCells}: дом не закрыт. */
@@ -157,11 +301,23 @@ final class PlayerHomes {
         return !entrance(s) && s.getCollisionShape(level, at).isEmpty();
     }
 
-    /** Раз в пять секунд: дом, у которого ставили или ломали блоки, пересчитать от входа. Не закрыт теперь — объём прежний. */
+    /** Одобренные дома без стен, которые уже осмотрели: снова — когда рядом что-то построят. */
+    static final it.unimi.dsi.fastutil.ints.IntOpenHashSet LOOKED = new it.unimi.dsi.fastutil.ints.IntOpenHashSet();
+
+    /**
+     * Раз в пять секунд: дом, у которого ставили или ломали блоки, пересчитать от входа. Не закрыт теперь — объём прежний. Одобренному дому без
+     * стен — поискать их: один дом за раз.
+     */
     static void refresh(ServerLevel level) {
-        ResidentData data = ResidentData.get(level.getServer());
+        HomeData data = homes(level.getServer());
+        for (HomeData.Home h : data.homes()) {
+            if (h.walls() != null || h.closed() || h.pos() == null || h.pos().dimension() != Level.OVERWORLD || !level.isLoaded(h.pos().pos()) || !LOOKED.add(h.id())) continue;
+            attach(level, h);
+            break;
+        }
         boolean changed = false;
-        for (Home h : data.homes.values()) {
+        for (HomeData.Home home : data.walled()) {
+            Home h = home.walls();
             if (!h.dirty || !level.isLoaded(h.door)) continue;
             h.dirty = false;
             LongOpenHashSet now = fill(level, h.within());
@@ -171,7 +327,7 @@ final class PlayerHomes {
             }
         }
         if (changed) {
-            data.homesChanged();
+            data.touch();
             Population.routes.forget();
         }
     }
@@ -179,8 +335,12 @@ final class PlayerHomes {
     /** Блок поставили или сломали: чей это дом — пересчитать; дорогам — забыть клетки. */
     static void changed(ServerLevel level, BlockPos at) {
         Danger.rebuilt(level, at);
-        ResidentData data = ResidentData.get(level.getServer());
-        for (Home h : data.homes.values()) {
+        for (HomeData.Home home : homes(level.getServer()).all()) {
+            Home h = home.walls();
+            if (h == null) {
+                if (home.pos() != null && home.pos().pos().closerThan(at, 48)) LOOKED.remove(home.id());
+                continue;
+            }
             if (h.dirty) continue;
             boolean near = h.door.closerThan(at, 2);
             for (Direction d : Direction.values()) near |= h.inside(at.relative(d));
@@ -204,7 +364,7 @@ final class PlayerHomes {
 
     /** Клетка в чьём-то доме. */
     static boolean inside(ServerLevel level, BlockPos at) {
-        return ResidentData.get(level.getServer()).homeCells().contains(at.asLong());
+        return homes(level.getServer()).cells().contains(at.asLong());
     }
 
     /**
@@ -212,7 +372,7 @@ final class PlayerHomes {
      * объём с одной стороны.
      */
     static boolean covers(ServerLevel level, BlockPos at) {
-        var cells = ResidentData.get(level.getServer()).homeCells();
+        var cells = homes(level.getServer()).cells();
         if (cells.isEmpty()) return false;
         if (cells.contains(at.asLong()) || cells.contains(at.above().asLong())) return true;
         int n = 0;
@@ -223,7 +383,10 @@ final class PlayerHomes {
     /** Дом, в котором эта клетка или чья это дверь; null — ничей. */
     @Nullable
     static Home of(ServerLevel level, BlockPos at, boolean door) {
-        for (Home h : ResidentData.get(level.getServer()).homes.values()) if (h.inside(at) || door && h.door(at)) return h;
+        for (HomeData.Home home : homes(level.getServer()).walled()) {
+            Home h = home.walls();
+            if (h.inside(at) || door && h.door(at)) return h;
+        }
         return null;
     }
 }

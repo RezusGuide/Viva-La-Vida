@@ -20,7 +20,9 @@ public final class Requests {
     public static boolean offered(ServerPlayer p) {
         if (VivaConfig.builderNicks().isEmpty() || Builder.is(p)) return false;
         PapersData.Entry e = PapersData.get(p.server).home(p.getUUID());
-        return e == null || !e.paper().stamped() || dev.rezus.vivacore.home.HomeData.get(p.server).homeOf(p.getUUID()).isEmpty();
+        dev.rezus.vivacore.home.HomeData homes = dev.rezus.vivacore.home.HomeData.get(p.server);
+        // отметил другой дом — переехал, нужна новая бумага
+        return e == null || !e.paper().stamped() || homes.homeOf(p.getUUID()).isEmpty() || homes.marked(p.getUUID()) != null;
     }
 
     /** Просьба старосте «позови строителя к моему дому». Место — кровать игрока. @return ответ старосты */

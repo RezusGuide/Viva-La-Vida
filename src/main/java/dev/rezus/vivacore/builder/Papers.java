@@ -4,6 +4,8 @@ import dev.rezus.vivacore.VivaConfig;
 import dev.rezus.vivacore.VivaCore;
 import dev.rezus.vivacore.home.HomeData;
 import dev.rezus.vivacore.knowledge.StageTrial;
+import dev.rezus.vivacore.village.npc.PlayerHomes;
+import dev.rezus.vivacore.village.npc.Population;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -74,7 +76,7 @@ public final class Papers {
     // ---------------------------------------------------------------- бланк
 
     /** ПКМ бланком. */
-    static void openBlank(ServerPlayer p) {
+    public static void openBlank(ServerPlayer p) {
         if (!Builder.is(p)) {
             p.displayClientMessage(Component.translatable("vivacore.builder.error.not_builder"), true);
             return;
@@ -103,11 +105,13 @@ public final class Papers {
         if (last != null) members.addAll(last.members()); // «почти» в прошлый раз — начнём с него
         else if (near != null) members.add(near.by());
         if (near == null) { // пришёл сам: дом с записью рядом
-            for (HomeData.Home h : homes.homes()) {
-                if (h.pos() != null && h.pos().dimension() == pos.dimension() && h.pos().pos().distSqr(pos.pos()) < 24 * 24) members.addAll(h.members());
+            for (HomeData.Home h : homes.all()) {
+                boolean here = h.walls() != null ? pos.dimension() == net.minecraft.world.level.Level.OVERWORLD && h.walls().near(pos.pos(), 3)
+                        : h.pos() != null && h.pos().dimension() == pos.dimension() && h.pos().pos().distSqr(pos.pos()) < 24 * 24;
+                if (here) members.addAll(h.members());
             }
         }
-        MoveIn.Walk walk = MoveIn.walk == null ? null : MoveIn.walk.apply(p.serverLevel(), pos.pos());
+        MoveIn.Walk walk = MoveIn.handler.walk(p.serverLevel(), pos.pos());
         return new BuilderNetwork.Form(kind, near == null ? "" : near.target(), new LinkedHashSet<>(members).stream().toList(),
                 last != null && kind != Paper.Kind.BUILDING && last.paper().title().getContents() instanceof net.minecraft.network.chat.contents.PlainTextContents
                         ? last.paper().title().getString() : "",
@@ -132,7 +136,7 @@ public final class Papers {
 
     /** Подписать бланк или вернуть. @return почему нельзя; null — готово */
     @Nullable
-    static Component issue(ServerPlayer p, Draft draft) {
+    public static Component issue(ServerPlayer p, Draft draft) {
         MinecraftServer server = p.server;
         if (!Builder.is(p)) return error("not_builder");
         Session s = SESSIONS.get(p.getUUID());
@@ -162,7 +166,7 @@ public final class Papers {
             title = name.isEmpty() ? Component.translatable("vivacore.paper.home.name.none") : Component.literal(name);
         }
         if (kind == Paper.Kind.MOVE_IN && draft.stamp()) {
-            MoveIn.Walk walk = MoveIn.walk == null ? null : MoveIn.walk.apply(p.serverLevel(), pos.pos());
+            MoveIn.Walk walk = MoveIn.handler.walk(p.serverLevel(), pos.pos());
             if (walk == null) return Component.translatable("vivacore.builder.walk.none");
             if (!walk.ok()) return walk.reason();
         }
@@ -183,7 +187,7 @@ public final class Papers {
         // по бумаге на жильца: строитель раздаёт их сам
         for (int i = 0; i < Math.max(1, kind == Paper.Kind.HOME ? members.size() : 1); i++) ItemHandlerHelper.giveItemToPlayer(p, stack(paper));
         p.level().playSound(null, p.blockPosition(), draft.stamp() ? SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT : SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1f, 0.8f);
-        if (paper.stamped()) stamped(server, paper, members, pos, work);
+        if (paper.stamped()) stamped(p, paper, members, pos, work);
         else {
             for (UUID id : members) tell(server.getPlayerList().getPlayer(id), paper);
             if (work != null) Works.handler.returned(server, work.id(), paper);
@@ -191,17 +195,19 @@ public final class Papers {
         return null;
     }
 
-    private static void stamped(MinecraftServer server, Paper paper, List<UUID> members, GlobalPos pos, @Nullable Works.Work work) {
+    private static void stamped(ServerPlayer cat, Paper paper, List<UUID> members, GlobalPos pos, @Nullable Works.Work work) {
+        MinecraftServer server = cat.server;
         switch (paper.kind()) {
             case HOME -> {
-                HomeData homes = HomeData.get(server);
-                members.forEach(homes::remove); // прежний дом, если был
-                homes.approve(members, VivaConfig.homeMaxMembers(), pos);
+                // дом сразу и для гостей, и для подселённых жителей; отметка игрока на этом же доме — та же запись
+                HomeData.Home home = HomeData.get(server).stamp(members, pos, PlayerHomes.find(cat.serverLevel(), pos.pos()));
+                Population.rebuilt(server.overworld());
+                if (home.walls() == null) cat.sendSystemMessage(Component.translatable("vivacore.builder.stamped.no_walls"));
                 server.getPlayerList().broadcastSystemMessage(Component.translatable("vivacore.builder.stamped.home", paper.title()), false);
                 StageTrial.advanceIfReady(server);
             }
             case BUILDING -> Works.handler.accepted(server, work.id(), paper);
-            case MOVE_IN -> MoveIn.accepted.accept(pos, paper);
+            case MOVE_IN -> MoveIn.handler.accepted(cat.serverLevel(), pos.pos(), paper);
         }
     }
 
