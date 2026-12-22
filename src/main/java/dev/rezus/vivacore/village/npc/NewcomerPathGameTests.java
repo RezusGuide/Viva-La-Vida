@@ -361,6 +361,41 @@ public final class NewcomerPathGameTests {
             step(report, "8а. Второй домик: %s; очков роста %d из 5 до уровня 2", said(b.take()), dev.rezus.vivacore.village.Growth.points(server));
             h.assertTrue(full, "мест нет, а о втором домике староста молчит");
 
+            // ---- 8б. первая ночь без своего дома: лечь в кровать жителя (в коробке деревни на «сервере» свободных кроватей нет)
+            BlockPos fbed = ResidentData.get(server).all.get("fisher").bed;
+            Resident fisher = Population.find(level, "fisher");
+            h.assertTrue(fbed != null && fisher != null, "у рыбака нет кровати");
+            long dayWas = level.getDayTime();
+            level.setDayTime((dayWas / 24000) * 24000 + 18000);
+            level.updateSkyBrightness();
+            b.p.teleportTo(fbed.getX() + 0.5, fbed.getY() + 1, fbed.getZ() - 1.5);
+            int repBefore = Reputation.get(b.p);
+            ItemStack held = b.p.getMainHandItem().copy();
+            b.p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY); // пустая рука, как у игрока, что ложится спать
+            var bedHit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(fbed), Direction.UP, fbed, false);
+            fisher.startSleeping(fbed); // житель уже спит
+            b.p.gameMode.useItemOn(b.p, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, bedHit);
+            String asleep = said(b.take()) + (b.p.isSleeping() ? " — лёг" : " — не лёг");
+            // знания «кровать» у новичка нет — кровать не нажать вовсе. Дальше — как будто изучил
+            var bedK = dev.rezus.vivacore.knowledge.KnowledgeManager.index(server).get("bed");
+            if (bedK != null) dev.rezus.vivacore.compat.AStagesBridge.addPlayerStages(b.p.getUUID(), java.util.Set.of(bedK.stageKey()));
+            b.p.gameMode.useItemOn(b.p, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, bedHit);
+            asleep += "; со знанием «кровать» — " + said(b.take()) + (b.p.isSleeping() ? " — лёг" : " — не лёг");
+            fisher.stopSleeping(); // жителя ещё нет в кровати
+            b.p.gameMode.useItemOn(b.p, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, bedHit);
+            boolean slept = b.p.isSleeping();
+            String free = said(b.take()) + (slept ? " — лёг" : " — не лёг") + ", точка возрождения — " + (fbed.equals(b.p.getRespawnPosition()) || fbed.relative(BedBlock.getConnectedDirection(level.getBlockState(fbed))).equals(b.p.getRespawnPosition()) ? "кровать рыбака" : String.valueOf(b.p.getRespawnPosition()));
+            if (slept) b.p.stopSleepInBed(true, true);
+            Elder.talk(b.p, elder);
+            String elderSays = said(b.take());
+            step(report, "8б. Первая ночь без дома: кровать рыбака, он спит — %s; пока его нет — %s; репутация %d → %d; староста после — %s",
+                    asleep, free, repBefore, Reputation.get(b.p), elderSays);
+            b.p.setRespawnPosition(Level.OVERWORLD, null, 0, false, false);
+            b.p.setItemInHand(InteractionHand.MAIN_HAND, held);
+            if (bedK != null) dev.rezus.vivacore.compat.AStagesBridge.removePlayerStages(b.p.getUUID(), java.util.Set.of(bedK.stageKey()));
+            level.setDayTime(dayWas);
+            level.updateSkyBrightness();
+
             // ---- 9. дружба до 3 сердец: подарок в руки раз в день
             Resident n0 = Population.find(level, newcomer);
             h.assertTrue(n0 != null, "новичка нет в мире");
