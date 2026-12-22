@@ -15,7 +15,7 @@
   "vivacore.home.pos_set": "Home of %1$s moved to %2$s",
   "vivacore.home.error.full": "The home of %1$s already has %2$s residents — no room",
   "vivacore.home.error.no_source_pos": "The console has no position — give coordinates",
-  "vivacore.builder.name": "Builder Cat",
+  "vivacore.builder.name": "Bimbus Senior",
   "vivacore.wheels.limited": "Wheel stopped: this network already runs %s wheels",
   "block.vivacore.implant_device": "Advanced Implantation Device",
   "item.vivacore.zhiva_chip": "Zhiva Implant Chip",

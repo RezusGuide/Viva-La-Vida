@@ -15,7 +15,7 @@
   "vivacore.home.pos_set": "Дом игрока %1$s теперь здесь: %2$s",
   "vivacore.home.error.full": "В доме игрока %1$s уже %2$s жильцов — мест нет",
   "vivacore.home.error.no_source_pos": "У консоли нет позиции — укажи координаты",
-  "vivacore.builder.name": "Кот-строитель",
+  "vivacore.builder.name": "Бимбус Старший",
   "vivacore.wheels.limited": "Колесо стоит: в этой сети уже %s работающих колёс",
   "block.vivacore.implant_device": "Продвинутое устройство имплантирования",
   "item.vivacore.zhiva_chip": "Чип-имплант «Жива»",
