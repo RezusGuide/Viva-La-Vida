@@ -75,6 +75,19 @@ public final class ResidentGameTests {
         h.succeed();
     }
 
+    /** Житель ростом почти в два блока: спрыгнув на грядку, не вытопчет её (у кошки на это мало веса, у жителя хватило бы). */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void residentSparesFarmland(GameTestHelper h) {
+        floor(h, 3);
+        BlockPos at = new BlockPos(1, 0, 1);
+        h.setBlock(at, Blocks.FARMLAND);
+        Resident r = spawn(h, "gardener", 1, 1);
+        var state = h.getBlockState(at);
+        for (int i = 0; i < 5; i++) state.getBlock().fallOn(h.getLevel(), state, h.absolutePos(at), r, 3f);
+        h.assertBlockPresent(Blocks.FARMLAND, at);
+        h.succeed();
+    }
+
     /** Соседние чанки держим активными: тест включает только свой, а за его краем мобы стоят. */
     private static void chunks(GameTestHelper h, boolean on) {
         ChunkPos c = new ChunkPos(h.absolutePos(BlockPos.ZERO));

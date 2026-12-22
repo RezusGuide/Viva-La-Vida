@@ -24,7 +24,7 @@ public final class VillageNetwork {
         public static final Type<Talk> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "elder_talk"));
         static final StreamCodec<RegistryFriendlyByteBuf, Talk> CODEC = StreamCodec.composite(
                 ComponentSerialization.TRUSTED_STREAM_CODEC, Talk::line,
-                ByteBufCodecs.stringUtf8(32).apply(ByteBufCodecs.list(8)), Talk::options, Talk::new);
+                ByteBufCodecs.stringUtf8(32).apply(ByteBufCodecs.list(12)), Talk::options, Talk::new);
 
         @Override
         public Type<Talk> type() {

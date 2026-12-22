@@ -343,7 +343,7 @@
 |---|---|---|
 | `orders.urgent_bank_1.text` | Сапог полон. Сундук был бы надёжнее, и его никто не наденет по ошибке. | The boot is full. A chest would be safer, and no one would put it on by mistake. |
 | `orders.urgent_bank_2.text` | Засов у нас из палки. Котята утащили палку. Железную они не поднимут. | Our bolt is a stick. The kittens made off with it. They couldn't lift an iron one. |
-| `orders.urgent_bank_3.text` | В сапоге дыра. По деревне тянется блестящий след, и все очень стараются его не видеть. | The boot has a hole. A shiny trail runs through the village, and everyone tries hard not to see it. |
+| `orders.urgent_bank_3.text` | В сапоге дыра, нужна заплата. По деревне тянется блестящий след, и все стараются его не видеть. | The boot has a hole and needs a patch. A shiny trail runs through the village, and everyone tries not to see it. |
 
 | Ключ | ru | en |
 |---|---|---|
@@ -368,8 +368,8 @@
 | Ключ | ru | en |
 |---|---|---|
 | `orders.urgent_shop_1.text` | Товар лежит на одеяле, а его хозяин спит без одеяла. Шерсть выручила бы обоих. | The goods lie on a blanket, and its owner sleeps without one. Some wool would help them both. |
-| `orders.urgent_shop_2.text` | Полтовара улетело за ручей. Купчик говорит, что это доставка. | Half the goods flew off across the brook. Haggle says that's delivery. |
-| `orders.urgent_shop_3.text` | Товар кончился. Купчик продаёт место, где он раньше лежал. | The goods are gone. Haggle is selling the spot where they used to be. |
+| `orders.urgent_shop_2.text` | Полтовара улетело за ручей. Купчик зовёт это доставкой, но просит досок от ветра. | Half the goods flew off across the brook. Haggle calls it delivery, but he asks for planks against the wind. |
+| `orders.urgent_shop_3.text` | Товар кончился. Купчик продаёт место, где он лежал, и просит факелов: в темноте не видно. | The goods are gone. Haggle is selling the spot where they lay, and asks for torches: it's too dark to see it. |
 
 | Ключ | ru | en |
 |---|---|---|

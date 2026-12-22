@@ -168,8 +168,8 @@ public final class PerkGameTests {
                 Builds.accept(server, plot, List.of());
                 h.assertTrue(h.absolutePos(AT).equals(Stall.at(server)), "приняли — остался в лавке");
                 h.assertTrue(Stall.count(p) == goods + ResidentConfig.get(ResidentConfig.SHOP_MORE).size(), "товаров стало больше: " + goods + " → " + Stall.count(p));
-                h.assertTrue(Perks.any(server) && key(Elder.answer(p, "uses")).equals("vivacore.village.level.now")
-                        && Elder.answer(p, "uses").getString().contains(Perks.list(server).getString()), "староста рассказывает, что нового");
+                h.assertTrue(Perks.any(server) && key(Elder.answer(p, "uses")).equals("vivacore.perk.list")
+                        && Elder.options(p).contains("news") && key(Elder.answer(p, "news")).equals("vivacore.village.level.now"), "староста рассказывает, что нового");
             } finally {
                 Stall.placed(h.getLevel(), before, Direction.NORTH);
                 h.setBlock(AT, Blocks.AIR);

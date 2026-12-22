@@ -116,8 +116,12 @@ public final class Elder {
         d.elderHome = BlockPos.containing(at);
         d.setDirty();
         level.addFreshEntity(cat);
+        last = new java.lang.ref.WeakReference<>(cat);
         return cat;
     }
+
+    /** Последний поставленный староста: в чанке, который ещё не «виден» миру, {@code getEntity} его не найдёт, а убрать надо. */
+    private static java.lang.ref.WeakReference<Cat> last = new java.lang.ref.WeakReference<>(null);
 
     /** Убрать старосту. Из незагруженного чанка он исчезнет, когда чанк загрузится. */
     static boolean remove(ServerLevel any) {
@@ -127,6 +131,8 @@ public final class Elder {
             Entity old = level.getEntity(d.elder);
             if (old != null) old.discard();
         }
+        Cat placed = last.get();
+        if (placed != null && placed.getUUID().equals(d.elder) && !placed.isRemoved()) placed.discard();
         d.elder = null;
         d.setDirty();
         return true;
@@ -169,7 +175,8 @@ public final class Elder {
         if (dev.rezus.vivacore.builder.Requests.offered(p)) out.add("builder");
         if (dev.rezus.vivacore.builder.Papers.lost(p)) out.add("paper");
         Builds.options(p, out);
-        out.add("uses");
+        if (Perks.any(p.server)) out.add("uses");
+        out.add("news");
         return out;
     }
 
@@ -199,10 +206,10 @@ public final class Elder {
             return Component.translatable(later ? "vivacore.elder.tale.later" : "vivacore.elder.tale.done");
         }
         if (option.equals("build")) return Builds.ask(p);
-        if (option.equals("uses")) { // уровень деревни (Р6) и что даёт построенное (Р4)
+        if (option.equals("uses")) return Perks.any(p.server) ? Perks.list(p.server) : null;
+        if (option.equals("news")) { // уровень деревни (Р6), сколько осталось, и граница огоньками
             Growth.show(p);
-            var line = Growth.tell(p.server).append("\n").append(Component.translatable("vivacore.village.level.border"));
-            return Perks.any(p.server) ? line.append("\n\n").append(Perks.list(p.server)) : line;
+            return Growth.tell(p.server).append("\n").append(Component.translatable("vivacore.village.level.border"));
         }
         if (option.equals("build_ready")) return Builds.ready(p);
         if (option.equals("builder")) return dev.rezus.vivacore.builder.Requests.offered(p) ? dev.rezus.vivacore.builder.Requests.home(p) : null;
