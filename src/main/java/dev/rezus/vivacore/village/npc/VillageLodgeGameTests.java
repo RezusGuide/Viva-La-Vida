@@ -85,7 +85,8 @@ public final class VillageLodgeGameTests {
         float[] health = new float[1];
         String[] bad = new String[1];
         boolean[] gate = new boolean[1];
-        GameTestSequence s = started(t).thenExecute(() -> {
+        GameTestSequence s = started(t).thenWaitUntil(() -> h.assertTrue(t.level.getBlockEntity(h.absolutePos(WHEEL))
+                instanceof com.simibubi.create.content.kinetics.base.KineticBlockEntity k && k.getSpeed() != 0, "дробильное колесо стоит")).thenExecute(() -> {
             ServerPlayer p = owner(t);
             h.setBlock(GATE.above(), Blocks.OAK_PLANKS);
             h.assertTrue(PlayerHomes.mark(p, h.absolutePos(GATE)).key().equals("gate"), "низкую калитку приняли за вход");
@@ -202,7 +203,7 @@ public final class VillageLodgeGameTests {
                 .thenWaitUntil(() -> h.assertTrue(lodge(t).inside(h.absolutePos(WALL)), "дом не пересчитан после сноса стены"))
                 .thenExecute(() -> t.level.setDayTime(2 * 24000 + NIGHT))
                 .thenWaitUntil(() -> h.assertTrue(r(t, who[0]).isSleeping() && r(t, who[0]).getSleepingPos().orElse(BlockPos.ZERO).equals(h.absolutePos(BED)),
-                        "стену убрали, а домой не вернулся: " + r(t, who[0]).life().doing() + " " + h.relativePos(r(t, who[0]).blockPosition())))
+                        "стену убрали, а домой не вернулся: " + r(t, who[0]).life().doing() + " " + h.relativePos(r(t, who[0]).blockPosition()) + clue(t, who[0])))
                 .thenExecute(t::done);
     }
 
@@ -323,7 +324,9 @@ public final class VillageLodgeGameTests {
         h.setBlock(SLIDE.above(), slide.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
         if (iron) h.setBlock(SLIDE.north().above(), Blocks.STONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACE, AttachFace.WALL).setValue(ButtonBlock.FACING, Direction.EAST));
         h.setBlock(SAW, block("create", "mechanical_saw"));
-        h.setBlock(WHEEL, block("create", "crushing_wheel"));
+        // колесо крутится: мотор сверху (житель обходит работающий механизм, а не стоящий)
+        h.setBlock(WHEEL, block("create", "crushing_wheel").defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS, Direction.Axis.Y));
+        h.setBlock(WHEEL.above(), com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, Direction.DOWN));
         for (int y = 1; y <= 3; y++) h.setBlock(LADDER.atY(y), Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.WEST));
         h.setBlock(HATCH, Blocks.OAK_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.HALF, Half.TOP).setValue(TrapDoorBlock.FACING, Direction.NORTH));
         BlockState bed = Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.NORTH);
@@ -357,6 +360,15 @@ public final class VillageLodgeGameTests {
         return p;
     }
 
+    /** Для разбора редкого сбоя: чья кровать, жилец ли ещё, сколько домов, изгнан ли сегодня. */
+    private static String clue(Town t, String who) {
+        ResidentData d = ResidentData.get(t.level.getServer());
+        ResidentData.Entry e = d.entry(who);
+        return " [кровать " + (e.bed == null ? null : t.h.relativePos(e.bed)) + ", жилец " + (e.lodge != null) + ", домов " + d.homes.size()
+                + ", изгнан " + r(t, who).life().exiled(t.level) + ", терялся " + r(t, who).life().lostTimes + ", тревога " + Population.alarm(t.level)
+                + ", дома до " + e.home + ", сейчас " + t.level.getDayTime() + "]";
+    }
+
     /** Внутри стен дома-ловушки (по плану, а не по отметке). */
     private static boolean house(Town t, BlockPos at) {
         BlockPos a = t.h.absolutePos(new BlockPos(5, 0, 5)), b = t.h.absolutePos(new BlockPos(15, 0, 15));
@@ -368,6 +380,7 @@ public final class VillageLodgeGameTests {
     }
 
     private static Resident r(Town t, String who) {
+        t.h.assertTrue(who != null, "житель не выбран: начало теста не прошло");
         Resident r = Population.find(t.level, who);
         t.h.assertTrue(r != null, "жителя нет");
         return r;

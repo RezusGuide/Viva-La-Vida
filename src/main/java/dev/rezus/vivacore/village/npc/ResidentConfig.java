@@ -38,6 +38,8 @@ public final class ResidentConfig {
             .defineInRange("homeVolume", 16000, 50, 100000);
     static final ModConfigSpec.IntValue DANGER_MARGIN = B.comment("С каким запасом житель обходит опасное (тег vivacore:resident_danger, движущиеся машины Create), блоков")
             .defineInRange("dangerMargin", 1, 0, 3);
+    static final ModConfigSpec.ConfigValue<List<? extends String>> KEEP_OUT = B.comment("Табличка с этими словами у двери, калитки или люка — житель туда не ходит (регистр не важен)")
+            .defineListAllowEmpty("keepOutWords", List.of("не входить", "не входи", "вход запрещён", "keep out", "no entry", "do not enter"), () -> "", o -> o instanceof String);
     static final ModConfigSpec.BooleanValue VISITS = B.comment("Жители ходят в гости к игрокам").define("visits", true);
     static final ModConfigSpec.IntValue VISIT_REPUTATION = B.comment("В гости ходят к игрокам с такой репутацией").defineInRange("visitReputation", 30, 0, 100);
     static final ModConfigSpec.IntValue VISIT_FROM = B.comment("С какого часа ходят в гости").defineInRange("visitFrom", 10, 0, 23);

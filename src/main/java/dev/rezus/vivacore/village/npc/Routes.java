@@ -310,6 +310,7 @@ final class Routes {
         boolean door = door(s) && door(level.getBlockState(at.above())) || hatch(level, at) || gate(level, at) || iron(level, at) != null;
         boolean climb = climb(level, at);
         if (door || climb && s.getBlock() instanceof TrapDoorBlock) c |= DOOR;
+        if ((door || climb && s.getBlock() instanceof TrapDoorBlock) && keepOut(level, at)) return c; // табличка «Не входить»: как стена
         if (climb) c |= CLIMB;
         if (PlayerHomes.inside(level, at)) c |= HOME;
         if (danger.near(level, at, ResidentConfig.get(ResidentConfig.DANGER_MARGIN))) return c | DANGER;
@@ -362,6 +363,27 @@ final class Routes {
                 return level.getBlockState(p).getBlock() instanceof ButtonBlock ? p.immutable() : p.above().immutable();
         }
         return null;
+    }
+
+    /** У прохода табличка «Не входить» (слова — {@code keepOutWords}): на нём самом, на стене рядом или над ним. */
+    static boolean keepOut(ServerLevel level, BlockPos at) {
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-1, 0, -1), at.offset(1, 2, 1))) {
+            if (!(level.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.SignBlock)) continue;
+            if (level.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign && (says(sign.getFrontText()) || says(sign.getBackText())))
+                return true;
+        }
+        return false;
+    }
+
+    private static boolean says(net.minecraft.world.level.block.entity.SignText text) {
+        StringBuilder b = new StringBuilder();
+        for (var line : text.getMessages(false)) b.append(line.getString()).append(' ');
+        String s = b.toString().toLowerCase(java.util.Locale.ROOT).replace('ё', 'е').replaceAll("\\s+", " ");
+        for (String w : ResidentConfig.get(ResidentConfig.KEEP_OUT)) {
+            String word = w.toLowerCase(java.util.Locale.ROOT).replace('ё', 'е').trim();
+            if (!word.isEmpty() && s.contains(word)) return true;
+        }
+        return false;
     }
 
     /** Проход, который житель сам открывает и закрывает: люк, калитка, железная дверь. Обычную дверь открывает навигация. */

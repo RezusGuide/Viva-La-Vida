@@ -259,7 +259,9 @@ final class Life {
             if (want < 0 || now.slot() == Schedule.Slot.SLEEP || !(level.getPlayerByUUID(visit.host) instanceof Player p) || p.isRemoved()) endVisit(false);
             else want = key;
         }
-        if (want != key && (key == NONE || !Population.rushing() || want < 0)) begin(level, want, now, file);
+        // заблудился до ночи и «отдыхает до следующего дела» — а следующее дело утром: в час сна ложится спать, не сидит всю ночь у кровати
+        boolean restless = want >= 0 && deed == Deed.REST && now.slot() == Schedule.Slot.SLEEP;
+        if (want != key && (key == NONE || !Population.rushing() || want < 0) || restless) begin(level, want, now, file);
         if (spot == null) return;
         if (there) stay(level, e);
         else go(level);

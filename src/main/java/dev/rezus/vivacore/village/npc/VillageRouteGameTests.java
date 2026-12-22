@@ -103,6 +103,17 @@ public final class VillageRouteGameTests {
             VillageLifeGameTests.door(h, new BlockPos(11, 1, 3));
             Population.routes.forget();
             h.assertTrue(route(t, a, b, true).contains(new BlockPos(11, 1, 3)), "через дверь не пошёл");
+            // табличка «Не входить» на стене у двери (текст на двух строках) — дверь как стена; сняли — снова ходит
+            BlockPos sign = new BlockPos(10, 2, 4);
+            h.setBlock(sign, Blocks.OAK_WALL_SIGN.defaultBlockState().setValue(net.minecraft.world.level.block.WallSignBlock.FACING, net.minecraft.core.Direction.WEST));
+            if (h.getBlockEntity(sign) instanceof net.minecraft.world.level.block.entity.SignBlockEntity s) s.setText(new net.minecraft.world.level.block.entity.SignText()
+                    .setMessage(1, net.minecraft.network.chat.Component.literal("Посторонним НЕ")).setMessage(2, net.minecraft.network.chat.Component.literal("входить!")), true);
+            Population.routes.forget();
+            List<BlockPos> kept = Population.routes.now(t.level, h.absolutePos(a), h.absolutePos(b), true); // в обход стены за краем площадки — можно
+            h.assertTrue(kept == null || !kept.contains(h.absolutePos(new BlockPos(11, 1, 3))), "табличка «Не входить», а пошёл через дверь");
+            h.setBlock(sign, Blocks.AIR);
+            Population.routes.forget();
+            h.assertTrue(route(t, a, b, true).contains(new BlockPos(11, 1, 3)), "табличку сняли, а через дверь не идёт");
 
             for (int x = 13; x <= 15; x++) for (int z = 7; z <= 9; z++) for (int y = 1; y < 4; y++) if (x != 14 || z != 8 || y == 3) h.setBlock(x, y, z, Blocks.STONE);
             Population.routes.forget();

@@ -97,6 +97,17 @@ public final class Population {
         bus.addListener((net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent e) -> {
             if (e.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) PlayerHomes.changed(level, e.getPos());
         });
+        // табличку ставят пустой, текст приходит позже: через 5 секунд забыть клетки — «Не входить» вступит в силу; сменили текст — так же
+        bus.addListener((net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent e) -> {
+            if (e.getPlacedBlock().getBlock() instanceof net.minecraft.world.level.block.SignBlock && e.getLevel() instanceof ServerLevel level) signs = level.getGameTime() + 100;
+        });
+        bus.addListener((PlayerInteractEvent.RightClickBlock e) -> {
+            if (e.getLevel() instanceof ServerLevel level && level.getBlockState(e.getPos()).getBlock() instanceof net.minecraft.world.level.block.SignBlock) signs = level.getGameTime() + 100;
+        });
+        // житель тяжелее кошки: прыгнув на грядку, вытоптал бы её
+        bus.addListener((net.neoforged.neoforge.event.level.BlockEvent.FarmlandTrampleEvent e) -> {
+            if (e.getEntity() instanceof Resident) e.setCanceled(true);
+        });
         Theft.register(bus);
         Lodging.register();
         dev.rezus.vivacore.village.Builds.register(mod.getEventBus(), bus);
@@ -210,7 +221,14 @@ public final class Population {
 
     // ---------------------------------------------------------------- тик
 
+    /** Когда забыть клетки после табличек (игровое время); 0 — не надо. */
+    private static long signs;
+
     private static void onTick(ServerTickEvent.Post e) {
+        if (signs != 0 && e.getServer().overworld().getGameTime() >= signs) {
+            signs = 0;
+            routes.forget();
+        }
         ServerLevel level = e.getServer().overworld();
         BlockPos point = Village.point(e.getServer());
         if (point == null || !ResidentConfig.get(ResidentConfig.ENABLED) || !level.isPositionEntityTicking(point)) return;

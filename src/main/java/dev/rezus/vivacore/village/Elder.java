@@ -116,8 +116,12 @@ public final class Elder {
         d.elderHome = BlockPos.containing(at);
         d.setDirty();
         level.addFreshEntity(cat);
+        last = new java.lang.ref.WeakReference<>(cat);
         return cat;
     }
+
+    /** Последний поставленный староста: в чанке, который ещё не «виден» миру, {@code getEntity} его не найдёт, а убрать надо. */
+    private static java.lang.ref.WeakReference<Cat> last = new java.lang.ref.WeakReference<>(null);
 
     /** Убрать старосту. Из незагруженного чанка он исчезнет, когда чанк загрузится. */
     static boolean remove(ServerLevel any) {
@@ -127,6 +131,8 @@ public final class Elder {
             Entity old = level.getEntity(d.elder);
             if (old != null) old.discard();
         }
+        Cat placed = last.get();
+        if (placed != null && placed.getUUID().equals(d.elder) && !placed.isRemoved()) placed.discard();
         d.elder = null;
         d.setDirty();
         return true;
