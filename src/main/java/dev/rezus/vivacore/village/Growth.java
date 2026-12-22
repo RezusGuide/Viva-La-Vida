@@ -160,7 +160,7 @@ public final class Growth {
     static void sync(MinecraftServer server) {
         VillageData d = VillageData.get(server);
         if (d.point == null && d.box == null) return;
-        for (Plot p : d.plots) if (p.state == Plot.State.ACCEPTED) put(server, d, p.key(), Land.Kind.BUILDING, p.box, false);
+        for (Plot p : d.plots) if (p.state == Plot.State.ACCEPTED) put(server, d, p.key(), Builds.COTTAGE.equals(p.building) ? Land.Kind.HOUSE : Land.Kind.BUILDING, p.box, false); // Р5: домик жителя — как дом
         for (HomeData.Home h : HomeData.get(server).all()) {
             boolean players = !h.members().isEmpty(), stamped = h.approved() && players;
             if (!stamped && h.rooms().isEmpty()) continue; // дом отметил сам игрок, печати нет

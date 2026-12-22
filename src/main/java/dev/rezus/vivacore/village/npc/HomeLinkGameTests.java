@@ -215,7 +215,7 @@ public final class HomeLinkGameTests {
         });
     }
 
-    /** Бумага для соседа: кровать хозяина не предлагаем, преграду видно, житель без кровати въезжает, иначе место ждёт. */
+    /** Бумага для соседа: кровать хозяина не предлагаем, преграду видно; место ждёт, кого позовёт игрок, — само никого не вселяет. */
     @GameTest(template = "empty", batch = BATCH)
     public static void neighbourPaperChecksWay(GameTestHelper h) {
         Yard y = new Yard(h);
@@ -234,18 +234,9 @@ public final class HomeLinkGameTests {
             for (String who : Residents.ids()) data.entry(who).bed = y.o.offset(0, 200, 0); // всем есть где жить
             MoveIn.handler.accepted(y.level, y.bed, null);
             h.assertTrue(home.rooms().equals(List.of(y.spare)) && Lodging.rooms(y.level).size() == 1, "место ждёт: " + home.rooms());
-            data.entry("fisher").bed = null;
+            data.entry("fisher").bed = null; // и даже тому, кому негде жить, — сам никто не въезжает (схема Батыра 23.12): зовёт игрок
             MoveIn.handler.accepted(y.level, y.bed, null);
-            h.assertTrue(data.entry("fisher").lodge == home.id() && y.spare.equals(data.entry("fisher").bed) && home.rooms().isEmpty(), "въехал тот, кому негде жить");
-            h.assertTrue(!MoveIn.handler.walk(y.level, y.bed).ok(), "свободных кроватей больше нет");
-            h.assertTrue(Population.trial(y.level, "fisher").ok(), "и дорога домой есть");
-
-            homes.remove(A); // дом без игроков, построенный для соседа
-            data.entry("fisher").lodge = 0;
-            data.entry("fisher").bed = null;
-            MoveIn.handler.accepted(y.level, y.spare, null);
-            HomeData.Home cottage = homes.byId(data.entry("fisher").lodge);
-            h.assertTrue(cottage != null && cottage.members().isEmpty() && homes.homes().isEmpty(), "домик соседа — ничей и не в счёт стадии 3");
+            h.assertTrue(data.entry("fisher").lodge == 0 && home.rooms().equals(List.of(y.spare)) && Lodging.rooms(y.level).size() == 1, "бумага сама вселила жителя");
         });
     }
 }

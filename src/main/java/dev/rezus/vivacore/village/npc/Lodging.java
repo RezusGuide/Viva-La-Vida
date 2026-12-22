@@ -21,8 +21,8 @@ import net.minecraft.world.level.Level;
 
 /**
  * «Бумага для соседа» (Р2): какая кровать свободна, дойдёт ли до неё житель, и что делать после печати. Место с печатью запоминает дом
- * ({@link HomeData.Home#rooms}). Есть житель без кровати — он въезжает сразу; нет — место ждёт приглашения (Р5: {@link #rooms} и
- * {@link Population#lodge(ServerLevel, String, PlayerHomes.Home, BlockPos)}).
+ * ({@link HomeData.Home#rooms}). Сам туда никто не въезжает (Р5, схема Батыра 23.12): игрок
+ * зовёт знакомого жителя кнопкой «Живи у меня» ({@link Moves}).
  */
 public final class Lodging implements MoveIn.Handler {
     private Lodging() {}
@@ -70,11 +70,7 @@ public final class Lodging implements MoveIn.Handler {
         HomeData.Home home = place.home.home != null ? place.home.home : data.house(place.home);
         if (!home.rooms().contains(place.bed)) home.rooms().add(place.bed);
         data.touch();
-        Population.routes.forget();
-        String who = next(level);
-        if (who == null || !Population.lodge(level, who, home.walls(), place.bed).equals("done")) return;
-        Component line = Component.translatable("vivacore.resident.lodge.moved", Component.translatable("vivacore.resident." + who + ".name"));
-        for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) p.sendSystemMessage(line);
+        Population.routes.forget(); // комната ждёт: игрок позовёт знакомого сам ({@link Moves}), новичок сюда не въезжает
     }
 
     /** Кому из жителей негде жить; null — у всех есть кровать. */

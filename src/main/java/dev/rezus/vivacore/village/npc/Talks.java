@@ -64,6 +64,8 @@ public final class Talks {
             case "doing" -> doing(p, r);
             case "order" -> order(p, r);
             case "gift" -> gift(p, r);
+            case "live" -> Moves.live(p, r);
+            case "leave" -> Moves.leave(p, r);
             default -> null;
         };
         if (line != null) VillageNetwork.residentTalk(p, r.getId(), r.who(), title(p, r), line, options(p, r));
@@ -83,6 +85,7 @@ public final class Talks {
         if (silent(p)) return List.of();
         List<String> out = new ArrayList<>(List.of("doing", "order"));
         if (!p.getMainHandItem().isEmpty()) out.add("gift");
+        Moves.options(p, r, out);
         return out;
     }
 
