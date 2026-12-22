@@ -112,6 +112,14 @@ public final class ResidentConfig {
     public static final ModConfigSpec.IntValue POINTS_BUILDING = B.comment("Очков роста за здание деревни").defineInRange("pointsBuilding", 3, 0, 100);
     public static final ModConfigSpec.IntValue STRIP = B.comment("Полоса вокруг принятой постройки, которая входит в деревню вместе с ней, блоков").defineInRange("villageStrip", 8, 0, 32);
     public static final ModConfigSpec.IntValue LEVEL_TALK = B.comment("Сколько игровых дней жители говорят о новом уровне деревни").defineInRange("levelTalkDays", 3, 0, 100);
+    public static final ModConfigSpec.IntValue MOVE_HEARTS = B.comment("Р5: сколько сердец дружбы нужно, чтобы житель согласился переехать к игроку")
+            .defineInRange("moveHearts", 3, 0, 5);
+    public static final ModConfigSpec.IntValue MOVE_EVENING = B.comment("Р5: с какого времени суток (тики, 12000 — закат) житель переезжает, если позвали или попросили съехать")
+            .defineInRange("moveEvening", 12000, 0, 23999);
+    public static final ModConfigSpec.IntValue NEWCOMERS_MORNING = B.comment("Р5: сколько новичков приходит за одно утро, если свободных домиков несколько")
+            .defineInRange("newcomersPerMorning", 1, 0, 10);
+    public static final ModConfigSpec.IntValue NEWCOMER_SUNRISE = B.comment("Р5: новичок приходит на восходе — в первые столько тиков суток (с запасом на ускоренную ночь)")
+            .defineInRange("newcomerSunrise", 2400, 20, 12000);
     static final ModConfigSpec SPEC = B.build();
 
     /** В тестах и до загрузки мира файла ещё нет — тогда значение по умолчанию. */

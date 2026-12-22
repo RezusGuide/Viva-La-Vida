@@ -398,4 +398,42 @@ public final class BuildGameTests {
             }
         });
     }
+
+    /** Р5, схема Батыра 23.12: домик для нового жителя просит только друг деревни; строить можно много раз, по одному; нужна светло-серая кровать. */
+    @GameTest(template = "empty", batch = "builds")
+    public static void cottagesForFriends(GameTestHelper h) {
+        with(h, () -> {
+            MinecraftServer server = h.getLevel().getServer();
+            ServerPlayer p = survivor(h);
+            Reputation.set(server, p.getUUID(), 0);
+            h.assertTrue(key(Builds.cottage(p)).equals("vivacore.build.cottage.friend") || !Reputation.enabled(), "домик чужому: " + key(Builds.cottage(p)));
+            List<String> opts = new java.util.ArrayList<>();
+            Builds.options(p, opts);
+            h.assertTrue(!opts.contains("cottage") || !Reputation.enabled(), "кнопка домика чужому");
+            Reputation.set(server, p.getUUID(), 100);
+            for (int n = 1; n <= 2; n++) {
+                opts.clear();
+                Builds.options(p, opts);
+                h.assertTrue(opts.contains("cottage"), "другу кнопки домика нет: " + opts);
+                h.assertTrue(key(Builds.cottage(p)).equals("vivacore.build.cottage.ask"), "домик не просят: " + key(Builds.cottage(p)));
+                h.assertTrue(p.getInventory().countItem(Builds.STAKE.get()) >= 2, "колышков нет");
+                BlockPos a = n == 1 ? new BlockPos(6, 1, 0) : new BlockPos(0, 1, 6), c = n == 1 ? new BlockPos(10, 1, 4) : new BlockPos(4, 1, 10);
+                ItemStack stakes = p.getInventory().getItem(p.getInventory().findSlotMatchingItem(new ItemStack(Builds.STAKE.get())));
+                Builds.stake(p, h.absolutePos(a), stakes);
+                Builds.stake(p, h.absolutePos(c), stakes);
+                Plot plot = Builds.active(server);
+                h.assertTrue(plot != null && plot.building.equals(Builds.COTTAGE), n + "-й домик не начался: " + (plot == null ? Builds.start(h.getLevel(), p, Builds.building(Builds.COTTAGE), h.absolutePos(a), h.absolutePos(c)) : plot.building));
+                h.assertTrue(Builds.trouble(server) < 0, "домик принёс беду");
+                h.assertTrue(Builds.missing(h.getLevel(), plot).stream().anyMatch(m -> key(m).equals("vivacore.build.check.graybed")), "без кровати домик примут");
+                h.assertTrue(key(Builds.cottage(p)).equals("vivacore.build.stake.busy"), "второй домик, пока строят первый: " + key(Builds.cottage(p)));
+                Builds.accept(server, plot, List.of());
+            }
+            ReputationData d = ReputationData.get(server);
+            h.assertTrue(d.kinds.get(Builds.COTTAGE) == Marks.Kind.HOUSE && d.kinds.get(Builds.COTTAGE + "_2") == Marks.Kind.HOUSE, "домики не отмечены: " + d.kinds);
+        });
+    }
+
+    private static String key(net.minecraft.network.chat.Component c) {
+        return c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t ? t.getKey() : "?";
+    }
 }

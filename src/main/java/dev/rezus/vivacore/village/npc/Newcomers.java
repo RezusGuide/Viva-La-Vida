@@ -12,9 +12,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * Новые жители (Р5). Файл с {@code "invited": true} — житель не местный: в деревне его нет, пока не позвали. Есть место (кровать с «Бумагой для
- * соседа» в доме игрока или свободная кровать деревни) и {@link Growth#free} — у старосты «Позвать соседа». Позвали — наутро приходит случайный из тех,
- * кого ещё нет: въезжает, деревне очки ({@link Growth#arrived}), староста рассказывает всем, кто пришёл, а новичок говорит первые слова.
+ * Новые жители (Р5, схема Батыра 23.12). Файл с {@code "invited": true} — житель не местный: в деревне его нет, пока не пришёл. Есть свободный
+ * домик (кровать деревни) и {@link Growth#free} — на восходе приходит случайный из тех, кого ещё нет, один за утро ({@code newcomersPerMorning}):
+ * въезжает в домик, деревне очки ({@link Growth#arrived}), староста рассказывает всем, кто пришёл, новичок говорит первые слова. К игроку новичок
+ * не въезжает: игрок зовёт к себе знакомого сам ({@link Moves}). У старосты — «Кого вы ждёте?».
  */
 public final class Newcomers {
     private Newcomers() {}
@@ -58,58 +59,41 @@ public final class Newcomers {
         return !Residents.file(who).invited() || ResidentData.get(server).came.contains(who);
     }
 
-    /** Кнопка у старосты: есть кого позвать, и никого ещё не ждут. */
+    /** У старосты вместо «Позвать соседа» — «Кого вы ждёте?»: кого и чего. */
     public static void options(ServerPlayer p, List<String> out) {
         if (!ResidentConfig.get(ResidentConfig.ENABLED) || Village.point(p.server) == null) return;
-        if (ResidentData.get(p.server).invitedDay < 0 && !candidates(p.server).isEmpty()) out.add("invite");
+        out.add("newcomers");
     }
 
-    /** «Позвать соседа»: позвал — наутро придёт; нет места — чего не хватает: уровня деревни или дома. */
-    public static Component invite(ServerPlayer p) {
-        ResidentData d = ResidentData.get(p.server);
-        if (d.invitedDay >= 0) return Component.translatable("vivacore.resident.invite.waiting");
+    /** «Кого вы ждёте?»: всех ждали — пришли; деревне тесно; негде жить — домик; всё есть — на рассвете кто-нибудь придёт. */
+    public static Component news(ServerPlayer p) {
         if (candidates(p.server).isEmpty()) return Component.translatable("vivacore.resident.invite.nobody");
         if (Growth.free(p.server) <= 0) return Component.translatable("vivacore.resident.invite.level", Growth.limit(p.server));
         if (room(p.server.overworld()) == null) return Component.translatable("vivacore.resident.invite.house");
-        d.invitedDay = day(p.server.overworld());
-        d.setDirty();
-        return Component.translatable("vivacore.resident.invite.done");
+        return Component.translatable("vivacore.resident.invite.soon");
     }
 
-    /** Где будет жить новичок: свободная кровать с печатью у игрока или свободная кровать деревни; null — негде. */
+    /** Где будет жить новичок: свободная кровать деревни (домик). В дом игрока новичок не въезжает никогда — туда зовут знакомых. */
     @Nullable
-    static Object room(ServerLevel level) {
-        List<Lodging.Room> rooms = Lodging.rooms(level);
-        if (!rooms.isEmpty()) return rooms.getFirst();
-        BlockPos point = Village.point(level.getServer());
-        return point == null ? null : spare(level, point);
-    }
-
-    /** Свободная кровать деревни: ничья и не в чужом доме. */
-    @Nullable
-    private static BlockPos spare(ServerLevel level, BlockPos point) {
-        ResidentData d = ResidentData.get(level.getServer());
-        List<BlockPos> free = new ArrayList<>(Population.beds(level, point));
-        for (ResidentData.Entry e : d.all.values()) free.remove(e.bed);
-        return free.stream().filter(b -> !dev.rezus.vivacore.village.Marks.taken(level.getServer(), b)).findFirst().orElse(null);
+    static BlockPos room(ServerLevel level) {
+        return Moves.village(level);
     }
 
     private static long day(ServerLevel level) {
         return level.getDayTime() / 24000L;
     }
 
-    /** Раз в секунду: позвали вчера (или раньше), сейчас утро — пришёл. Места не стало — ждём, пока появится. */
     static void tick(ServerLevel level) {
         ResidentData d = ResidentData.get(level.getServer());
-        if (d.invitedDay < 0 || day(level) <= d.invitedDay || level.getDayTime() % 24000L >= 6000L) return;
-        List<String> can = candidates(level.getServer());
-        if (can.isEmpty()) { // все уже пришли (файлы сменили) — приглашение снимается
-            d.invitedDay = -1;
-            d.setDirty();
-            return;
+        long day = day(level);
+        if (d.morning == day || level.getDayTime() % 24000L >= ResidentConfig.get(ResidentConfig.NEWCOMER_SUNRISE)) return;
+        d.morning = day; // утро одно: смотрим один раз, на восходе
+        d.setDirty();
+        for (int i = 0; i < ResidentConfig.get(ResidentConfig.NEWCOMERS_MORNING); i++) {
+            List<String> can = candidates(level.getServer());
+            if (can.isEmpty() || Growth.free(level.getServer()) <= 0 || room(level) == null) return;
+            come(level, pick(can, level.getRandom()));
         }
-        if (Growth.free(level.getServer()) <= 0 || room(level) == null) return;
-        come(level, pick(can, level.getRandom()));
     }
 
     /** Пришёл: место в деревне, очки, слова старосты всем и первые слова новичка. */
@@ -117,10 +101,8 @@ public final class Newcomers {
         MinecraftServer server = level.getServer();
         ResidentData d = ResidentData.get(server);
         d.came.add(who);
-        d.invitedDay = -1;
         d.setDirty();
         Growth.arrived(server, who);
-        if (room(level) instanceof Lodging.Room r) Population.lodge(level, who, r.home(), r.bed());
         BlockPos point = Village.point(server);
         if (point != null) Population.settle(level, point);
         Component name = Component.translatable("vivacore.resident." + who + ".name");

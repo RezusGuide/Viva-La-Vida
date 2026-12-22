@@ -42,8 +42,12 @@ final class ResidentData extends SavedData {
     final Map<String, Entry> all = new TreeMap<>();
     /** Р5: новые жители, которые уже пришли. */
     final java.util.Set<String> came = new java.util.TreeSet<>();
-    /** Р5: день, когда позвали соседа (придёт наутро); -1 — никого не ждут. */
-    long invitedDay = -1;
+    /** Р5: день последнего утра, когда смотрели, не прийти ли новичку; -1 — ещё ни разу. */
+    long morning = -1;
+    /** Р5: переезды к игрокам и обратно, назначенные на вечер. */
+    final Map<String, Moves.Move> moves = new TreeMap<>();
+    /** Р5: в какой день игрок последний раз кого-то переселял (один переезд на игрока за день). */
+    final Map<UUID, Long> movedOn = new LinkedHashMap<>();
     /** Р5: хоть один игрок побывал в Незере — могут приходить гости из красной земли. */
     boolean nether;
     /** Отметки домов, записанные до Р2: чей — дом. Переезжают в {@link HomeData} при первом обращении. */
@@ -92,7 +96,20 @@ final class ResidentData extends SavedData {
         }
         if (!avoid.isEmpty()) tag.put(AVOID, new LongArrayTag(avoid.toLongArray()));
         CompoundTag inv = new CompoundTag();
-        inv.putLong("day", invitedDay);
+        inv.putLong("morning", morning);
+        CompoundTag mv = new CompoundTag();
+        moves.forEach((who, m) -> {
+            CompoundTag t = new CompoundTag();
+            t.putInt("home", m.home());
+            if (m.bed() != null) t.putLong("bed", m.bed().asLong());
+            t.putUUID("by", m.by());
+            t.putLong("day", m.day());
+            mv.put(who, t);
+        });
+        inv.put("moves", mv);
+        CompoundTag days = new CompoundTag();
+        movedOn.forEach((p, day) -> days.putLong(p.toString(), day));
+        inv.put("moved", days);
         net.minecraft.nbt.ListTag came = new net.minecraft.nbt.ListTag();
         for (String w : this.came) came.add(net.minecraft.nbt.StringTag.valueOf(w));
         inv.put("came", came);
@@ -109,7 +126,14 @@ final class ResidentData extends SavedData {
         d.moved = d.old.isEmpty();
         if (tag.contains(INVITE)) {
             CompoundTag inv = tag.getCompound(INVITE);
-            d.invitedDay = inv.getLong("day");
+            d.morning = inv.contains("morning") ? inv.getLong("morning") : -1;
+            CompoundTag mv = inv.getCompound("moves");
+            for (String who : mv.getAllKeys()) {
+                CompoundTag t = mv.getCompound(who);
+                d.moves.put(who, new Moves.Move(t.getInt("home"), t.contains("bed") ? BlockPos.of(t.getLong("bed")) : null, t.getUUID("by"), t.getLong("day")));
+            }
+            CompoundTag days = inv.getCompound("moved");
+            for (String p : days.getAllKeys()) d.movedOn.put(UUID.fromString(p), days.getLong(p));
             d.nether = inv.getBoolean("nether");
             for (net.minecraft.nbt.Tag w : inv.getList("came", Tag.TAG_STRING)) d.came.add(w.getAsString());
         }

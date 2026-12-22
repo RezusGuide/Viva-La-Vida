@@ -216,15 +216,19 @@ public final class EventGameTests22 {
     }
 
     // 8. Метеориты: кратер с рудой по стадии и пришельцами; над щитом — сгорает
-    @GameTest(template = "empty", batch = "events22_meteor", timeoutTicks = 120)
+    @GameTest(template = "empty", batch = "events22_meteor", timeoutTicks = 600)
     public static void meteor(GameTestHelper h) {
         MinecraftServer server = clean(h);
         ServerLevel level = h.getLevel();
         h.assertTrue(MeteorEvent.core(1).contains(Blocks.IRON_ORE) && !MeteorEvent.core(1).contains(Blocks.ANCIENT_DEBRIS), "стадия 1 — железо");
         h.assertTrue(MeteorEvent.core(3).contains(Blocks.ANCIENT_DEBRIS) && MeteorEvent.core(5).contains(Blocks.ANCIENT_DEBRIS), "стадия 3+ — обломки");
-        BlockPos at = h.absolutePos(new BlockPos(2, 1, 2)).offset(0, 0, 40);
-        loadAround(level, at, 2);
-        at = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
+        BlockPos near = h.absolutePos(new BlockPos(2, 1, 2)).offset(0, 0, 40);
+        // пришельцев ищем поиском сущностей: чанк должен быть открыт (тест падал, когда раскладка тестов сдвигала его на край загруженного)
+        whenLoaded(h, near, 2, () -> meteorFalls(h, server, level, near));
+    }
+
+    private static void meteorFalls(GameTestHelper h, MinecraftServer server, ServerLevel level, BlockPos near) {
+        BlockPos at = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, near);
         h.assertTrue(MeteorEvent.impact(level, at), "упал");
         Block heart = level.getBlockState(at.below(2)).getBlock();
         h.assertTrue(MeteorEvent.core(ServerStage.get(server)).contains(heart), "сердце метеорита по стадии: " + heart);

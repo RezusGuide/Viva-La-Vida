@@ -64,6 +64,15 @@ public final class Builds {
     /** Вещь на память от жителя (Р3, дружба 3 и 5): имя и надпись — компоненты стека, сам предмет один на всех. */
     public static final DeferredItem<Item> KEEPSAKE = ITEMS.registerSimpleItem("keepsake", new Item.Properties().stacksTo(1));
 
+    /**
+     * Р5: домик для нового жителя. Не из списка строек: просит игрок с репутацией «Друг», строить можно сколько угодно раз, по одному. Беды
+     * нет (жители живут где жили), старого здания не ищем; внутри — светло-серая кровать, как у всех в деревне. Принят — свободное место для новичка.
+     */
+    public static final String COTTAGE = "cottage";
+    static final Building HUT = new Building(COTTAGE, Marks.Kind.HOUSE, 1, List.of(), List.of(), List.of("graybed"));
+    /** Кто попросил домик: его колышки ставят домик, а не стройку из списка. Только в памяти. */
+    private static final java.util.Set<UUID> HUTS = new java.util.HashSet<>();
+
     /** Отказ в участке: причина (для тестов) и что сказать игроку. */
     public record Refusal(String reason, Component text) {}
 
@@ -129,6 +138,7 @@ public final class Builds {
 
     @Nullable
     public static Building building(String id) {
+        if (id.equals(COTTAGE)) return HUT;
         for (Building b : buildings()) if (b.id().equals(id)) return b;
         return null;
     }
@@ -165,14 +175,14 @@ public final class Builds {
     public static boolean closed(MinecraftServer server, @Nullable Marks.Kind kind) {
         Plot p = active(server);
         Building b = p == null || p.state != Plot.State.BUILDING ? null : building(p.building);
-        return b != null && kind != null && b.kind() == kind;
+        return b != null && b != HUT && kind != null && b.kind() == kind; // пока строят домик, дома жителей открыты
     }
 
     /** День беды: 0 — запасы ещё есть, 1..N — какой срочный заказ на доске; −1 — беды нет. */
     public static int trouble(MinecraftServer server) {
         Plot p = active(server);
         Building b = p == null || p.state != Plot.State.BUILDING ? null : building(p.building);
-        if (b == null) return -1;
+        if (b == null || b == HUT) return -1;
         long d = day(server) - p.start - ResidentConfig.get(ResidentConfig.BUILD_STORES);
         return d < 0 ? 0 : (int) Math.min(b.orders().size(), d + 1);
     }
@@ -250,6 +260,7 @@ public final class Builds {
         Plot plot = active(p.server);
         if (plot != null || offer(p.server) != null) out.add("build");
         if (plot != null && plot.state == Plot.State.BUILDING) out.add("build_ready");
+        if (plot == null && friend(p)) out.add("cottage");
     }
 
     /** «Чем помочь деревне?»: просьба и колышки, или как идёт стройка. */
@@ -258,11 +269,30 @@ public final class Builds {
         if (plot != null) return Perks.help(p, plot, Component.translatable(plot.state == Plot.State.OPEN ? "vivacore.build.waiting" : "vivacore.build.going", title(plot)), true);
         Building b = offer(p.server);
         if (b == null) return Component.translatable("vivacore.build.none");
+        HUTS.remove(p.getUUID()); // колышки снова для стройки из списка
+        stakes(p);
+        return Component.translatable("vivacore.build." + b.id() + ".ask").append("\n\n").append(Component.translatable("vivacore.build.stakes", b.title()));
+    }
+
+    /** Репутация «Друг»: можно просить домик для нового жителя. */
+    static boolean friend(ServerPlayer p) {
+        return !Reputation.enabled() || Reputation.level(p).ordinal() >= Reputation.Level.FRIEND.ordinal();
+    }
+
+    /** «Построим домик?»: стройка идёт — подождать; не друг — рано; иначе колышки, и следующие два колышка этого игрока — домик. */
+    static Component cottage(ServerPlayer p) {
+        if (active(p.server) != null) return Component.translatable("vivacore.build.stake.busy");
+        if (!friend(p)) return Component.translatable("vivacore.build.cottage.friend");
+        HUTS.add(p.getUUID());
+        stakes(p);
+        return Component.translatable("vivacore.build.cottage.ask").append("\n\n").append(Component.translatable("vivacore.build.stakes", HUT.title()));
+    }
+
+    private static void stakes(ServerPlayer p) {
         if (p.getInventory().countItem(STAKE.get()) < 2) {
             ItemStack stakes = new ItemStack(STAKE.get(), 2);
             if (!p.getInventory().add(stakes)) p.drop(stakes, false);
         }
-        return Component.translatable("vivacore.build." + b.id() + ".ask").append("\n\n").append(Component.translatable("vivacore.build.stakes", b.title()));
     }
 
     /** «Готово, зови строителя»: здание временно открыто, беда кончилась, заявка у строителя. */
@@ -294,7 +324,7 @@ public final class Builds {
 
     /** Колышек в землю: первый — угол, второй — участок и начало стройки. */
     static void stake(ServerPlayer p, BlockPos at, ItemStack stack) {
-        Building b = offer(p.server);
+        Building b = HUTS.contains(p.getUUID()) && active(p.server) == null ? HUT : offer(p.server);
         if (b == null) {
             p.displayClientMessage(Component.translatable(active(p.server) != null ? "vivacore.build.stake.busy" : "vivacore.build.none"), true);
             return;
@@ -312,6 +342,7 @@ public final class Builds {
             p.displayClientMessage(why.text(), true);
             return;
         }
+        HUTS.remove(p.getUUID());
         stack.shrink(Math.min(2, stack.getCount()));
         Component more = Perks.stall(p, active(p.server), false);
         if (more != null) p.sendSystemMessage(more);
@@ -345,6 +376,7 @@ public final class Builds {
         String mark = null;
         boolean any = false;
         for (var e : d.kinds.entrySet()) {
+            if (b == HUT) break; // домик — всегда новый, старый не ищем
             if (e.getValue() != b.kind() || !d.buildings.containsKey(e.getKey())) continue;
             any = true;
             for (BoundingBox old : d.buildings.get(e.getKey())) if (old.inflatedBy(near).intersects(box)) mark = e.getKey();
@@ -569,6 +601,7 @@ public final class Builds {
         if (s.is(net.minecraft.tags.BlockTags.CAMPFIRES) || b instanceof net.minecraft.world.level.block.AbstractFurnaceBlock || id.contains("stove")
                 || id.contains("cooking_pot") || id.contains("oven")) have.add("cook");
         if (b instanceof net.minecraft.world.level.block.BedBlock) have.add("bed");
+        if (b == Blocks.LIGHT_GRAY_BED) have.add("graybed");
         if (b instanceof net.minecraft.world.level.block.ChestBlock || b instanceof net.minecraft.world.level.block.BarrelBlock) have.add("chest");
         if (id.contains("bookshelf") || id.contains("bookcase")) have.add("books");
         if (id.contains("stall") || id.contains("counter")) have.add("stall");
