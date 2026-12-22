@@ -1823,10 +1823,10 @@ public final class VivaConfig {
                         "sell|create:brass_ingot|16|24|2",
                         "sell|minecraft:ender_pearl|4|16|2",
                         "sell|rubberworks:rubber|16|8|4",
-                        "buy|minecraft:rotten_flesh|32|1|4",
-                        "buy|minecraft:bone|32|2|2",
-                        "buy|minecraft:wheat|32|2|2",
-                        "buy|minecraft:kelp|64|1|4"),
+                        "buy|minecraft:rotten_flesh|32|1|2",
+                        "buy|minecraft:bone|32|2|1",
+                        "buy|minecraft:wheat|32|2|1",
+                        "buy|minecraft:kelp|64|1|2"),
                         () -> "sell|minecraft:stone|64|2|8", o -> o instanceof String s && dev.rezus.vivacore.shop.ShopEntry.parse(s) != null);
         SHOP_SYNC_SECONDS = BUILDER.comment("Как часто переписывать автоматам товар и цену (и проверять стадию), секунды")
                 .defineInRange("syncSeconds", 5, 1, 3600);
