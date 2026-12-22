@@ -868,10 +868,16 @@ final class Life {
         if (again) key = NONE;
     }
 
-    /** Слова хозяину, если он рядом. Сами реплики — у писателя (часть 3.4). */
+    /** Слова хозяину, если он рядом: свои у жителя ({@code resident.<кто>.visit.<что>.1–3}), нет своих — общие. */
     private void say(ServerLevel level, String what) {
-        if (level.getPlayerByUUID(visit.host) instanceof Player p && p.distanceToSqr(r) < 24 * 24)
-            p.sendSystemMessage(Component.translatable("vivacore.resident.visit.say", r.getDisplayName(), Component.translatable("vivacore.resident.visit." + what)));
+        if (!(level.getPlayerByUUID(visit.host) instanceof Player p) || p.distanceToSqr(r) >= 24 * 24) return;
+        p.sendSystemMessage(Component.translatable("vivacore.resident.visit.say", r.getDisplayName(), Component.translatable(visitLine(r.who(), what, r.getRandom()))));
+    }
+
+    /** Ключ слов в гостях: свои, иначе общие. */
+    static String visitLine(String who, String what, net.minecraft.util.RandomSource random) {
+        String own = Speech.own(who, "visit." + what, random);
+        return own != null ? own : "vivacore.resident.visit." + what;
     }
 
     /** Для тестов: куда идёт и что там. */
