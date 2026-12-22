@@ -165,6 +165,7 @@ public final class Elder {
         // первое приветствие после конца ОРИОНа и после Нексуса: староста не знает, что это было, но заметил тишину
         if (Orion.isProgramCancelled(p.server) && ZhivaStory.first(p, "elder.orion")) return Component.translatable("vivacore.elder.hello.orion", p.getDisplayName());
         if (Structures.nexusDestroyed(p.server) && ZhivaStory.first(p, "elder.nexus")) return Component.translatable("vivacore.elder.hello.nexus", p.getDisplayName());
+        if (dev.rezus.vivacore.zones.Nexus.saved(p.server) && ZhivaStory.first(p, "elder.earth")) return Component.translatable("vivacore.elder.hello.earth", p.getDisplayName());
         if (Magic.answer(p) == Magic.Answer.READY) return Component.translatable("vivacore.elder.magic.hint");
         return Component.translatable("vivacore.elder.hello." + ServerStage.get(p.server) + "." + (1 + p.getRandom().nextInt(HELLOS)), p.getDisplayName());
     }

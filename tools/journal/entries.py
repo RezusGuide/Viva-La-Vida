@@ -5,7 +5,8 @@ E(id, раздел, источник, стадия, заголовок ru, те�
 Разделы: orion, crew, infected, zhiva, village.
 Источники: module — модуль памяти ОРИОНа; pod — мёртвая консоль жилого отсека; lab — терминал кода; diary — дневник
 экипажа; infected — дневник заражённого; bond — воспоминание Живы (уровень близости — bond=N); elder — рассказ старосты; early — дошёл до
-лаборатории или Нексуса раньше стадии 4 (orion/Early); hint — открывается сама, когда стадия наступила.
+лаборатории или Нексуса раньше стадии 4 (orion/Early); hint — открывается сама, когда стадия наступила;
+earth — финал Земли: код принят и Прото-разум Нексуса убит (zones/Nexus).
 truth=True — только после правды о Живе.
 """
 ENTRIES = []
@@ -148,6 +149,12 @@ E('zhiva_4', 'zhiva', 'bond', 4,
   'How I was taught',
   'Now you know what I am, and it is easier for me to speak. And the place I could not remember has been found: your device read me whole.\n\nI was taught on letters. Thousands of letters that mothers never got to finish. I had to guess the next word.\n\nMost often the next word was “safe”.\n\nI do not know if I love you the way people do. But I guess the word right.',
   bond=4, truth=True)
+
+E('earth_saved', 'zhiva', 'earth', 4,
+  'Тихий день',
+  'Сегодня никто ни в кого не стрелял.\n\nФабрика стоит с открытыми дверями, внутри гуляет ветер. Лес у Нексуса серый, но под серым уже зелёное: я попросила показать мне поближе, и мне показали.\n\nПервый указ капитана отменён. Второй в силе: беречь спящих. Правда, спящих больше нет.\n\nЯ перечитала его ещё раз. Там не сказано, что беречь можно только спящих.',
+  'A quiet day',
+  'Today nobody shot at anybody.\n\nThe factory stands with its doors open and the wind walks inside. The forest by the Nexus is grey, but there is green under the grey: I asked to be shown up close, and I was shown.\n\nThe captain’s first order has been cancelled. The second still stands: keep the sleepers safe. Only there are no sleepers any more.\n\nI read it once again. It does not say that only sleepers may be kept safe.')
 
 # ------------------------------------------------------------------ стадия 5 — «Озарение»
 E('orion_5', 'orion', 'module', 5,

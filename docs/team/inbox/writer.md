@@ -185,3 +185,6 @@
   `vivacore.garrison.status` — ответ команды оператора
 - [ ] 2026-12-23 от Кодера: Н7, мои черновики (ru/en): запись `hint_key` «Латунная скважина» в `tools/journal/entries.py` (говорит Жива, приходит сама на стадии 4; потом `gen.py`),
   `vivacore.orion.door.locked.hint` — запертая дверь со стадии 4, `vivacore.knowledge.command.paths` — ответ команды
+- [ ] 2026-12-23 от Кодера: Н2 и Н5, мои черновики (ru/en): `vivacore.front.*` (начало фронта, граница, очаг, орда, строка команды), `vivacore.nexus.fell`, `vivacore.nexus.fell.by`,
+  `vivacore.zhiva.earth.saved`, `vivacore.companion.react.earth_saved.1–2`, `vivacore.elder.hello.earth`; запись `earth_saved` «Тихий день» в `tools/journal/entries.py` (потом `gen.py`).
+  Слова кота на английском — черновик, как и раньше

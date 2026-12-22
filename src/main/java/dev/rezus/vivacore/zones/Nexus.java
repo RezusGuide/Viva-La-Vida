@@ -1,0 +1,205 @@
+package dev.rezus.vivacore.zones;
+
+import dev.rezus.vivacore.VivaConfig;
+import dev.rezus.vivacore.VivaCore;
+import dev.rezus.vivacore.army.Factions;
+import dev.rezus.vivacore.journal.Journal;
+import dev.rezus.vivacore.orion.Early;
+import dev.rezus.vivacore.orion.Orion;
+import dev.rezus.vivacore.structures.SiteType;
+import dev.rezus.vivacore.structures.Structures;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTestServer;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/**
+ * Прото-разум Главного Нексуса и победа над заражением (Н5).
+ * <p>
+ * Прото-разум один: Viva Core сама ставит его в метку {@code vivacore:core} Нексуса, помечает {@link #TAG} и помнит его UUID;
+ * других Прото-разумов {@code SporeGuard} в мир не пускает. Его смерть после стадии финала, кто бы его ни убил, — конец
+ * заражения: {@code nexusDestroyed}, фронта нет, новых мобов нет, старые вымирают ({@link #fade}). Пропал или погиб раньше
+ * срока — встанет снова.
+ * <p>
+ * Spore Inquisition (проверено 23.12 на копии полной сборки): без метки {@code proto_nai} держит вокруг Прото-разума
+ * загруженной землю 400×400 и гоняет по ней fill, а её таймер {@code proto_scamp_raid} сам убивает его примерно через 10
+ * часов — это была бы ложная победа; с меткой через 45 минут превращает в другого босса. Поэтому метка стоит, а таймер
+ * держим на нуле ({@link #calm}). Номера в «09 Тесты» нет — NexusGameTests, FrontBench.
+ */
+public final class Nexus {
+    private Nexus() {}
+
+    public static final String TAG = "vivacore_nexus";
+    private static final String TIMER = "proto_scamp_raid";
+    /** Сколько проверок подряд Прото-разума не видно, прежде чем ставить нового. */
+    private static final int MISSING = 10;
+
+    static final class Data extends SavedData {
+        static final String ID = "vivacore_nexus";
+        private static final Factory<Data> FACTORY = new Factory<>(Data::new, Data::load, null);
+        @Nullable UUID proto;
+
+        static Data get(MinecraftServer server) {
+            return server.overworld().getDataStorage().computeIfAbsent(FACTORY, ID);
+        }
+
+        private static Data load(CompoundTag tag, HolderLookup.Provider registries) {
+            Data d = new Data();
+            if (tag.hasUUID("proto")) d.proto = tag.getUUID("proto");
+            return d;
+        }
+
+        @Override
+        public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+            if (proto != null) tag.putUUID("proto", proto);
+            return tag;
+        }
+    }
+
+    private static int missing;
+
+    public static boolean isOurs(Entity e) {
+        return e.getTags().contains(TAG);
+    }
+
+    // ---------------------------------------------------------------- Прото-разум на месте
+
+    public static void onServerTick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        if (server.getTickCount() % 20 == 9 && !(server instanceof GameTestServer)) guard(server);
+        if (server.getTickCount() % 100 == 29 && Structures.nexusDestroyed(server)) for (ServerLevel l : server.getAllLevels()) fade(l);
+        if (server.getTickCount() % 40 == 15 && saved(server)) for (ServerPlayer p : server.getPlayerList().getPlayers()) praise(p);
+    }
+
+    /** Земля у ядра загружена — Прото-разум должен стоять там. @return он, если на месте */
+    @Nullable
+    public static Entity guard(MinecraftServer server) {
+        BlockPos core = Structures.cache(server).nexusCore();
+        ServerLevel level = server.overworld();
+        if (core == null || Structures.nexusDestroyed(server) || !Structures.isPlaced(server, SiteType.NEXUS)
+                || !BuiltInRegistries.ENTITY_TYPE.containsKey(Early.PROTO) || !level.isPositionEntityTicking(core)
+                || !level.areEntitiesLoaded(ChunkPos.asLong(core))) {
+            missing = 0;
+            return null;
+        }
+        Data d = Data.get(server);
+        Entity e = d.proto == null ? null : level.getEntity(d.proto);
+        if (e != null && e.isAlive()) {
+            missing = 0;
+            if (e.distanceToSqr(core.getX() + 0.5, core.getY(), core.getZ() + 0.5) > 12 * 12) e.teleportTo(core.getX() + 0.5, core.getY(), core.getZ() + 0.5);
+            calm(e);
+            return e;
+        }
+        if (d.proto != null && ++missing < MISSING) return null;
+        missing = 0;
+        e = place(level, core);
+        d.proto = e == null ? null : e.getUUID();
+        d.setDirty();
+        if (e != null) VivaCore.LOGGER.info("Viva Core: Прото-разум встал у Нексуса, {}", core.toShortString());
+        return e;
+    }
+
+    @Nullable
+    private static Entity place(ServerLevel level, BlockPos core) {
+        if (!(BuiltInRegistries.ENTITY_TYPE.get(Early.PROTO).create(level) instanceof Mob m)) return null;
+        m.addTag(TAG);
+        m.addTag("proto_nai");
+        m.moveTo(core.getX() + 0.5, core.getY(), core.getZ() + 0.5, 0, 0);
+        m.finalizeSpawn(level, level.getCurrentDifficultyAt(core), MobSpawnType.EVENT, null);
+        var health = m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        if (VivaConfig.nexusHealth() > 0 && health != null) {
+            health.setBaseValue(VivaConfig.nexusHealth());
+            m.setHealth(m.getMaxHealth());
+        }
+        m.setPersistenceRequired();
+        if (!level.addFreshEntity(m)) return null;
+        calm(m);
+        return m;
+    }
+
+    /** Таймер Inquisition — на ноль: на нуле он не идёт и ничего не запускает. */
+    private static void calm(Entity e) {
+        var board = e.getServer().getScoreboard();
+        var timer = board.getObjective(TIMER);
+        if (timer == null) return;
+        var score = board.getOrCreatePlayerScore(e, timer);
+        if (score.get() != 0) score.set(0);
+    }
+
+    // ---------------------------------------------------------------- победа
+
+    /** Сам по себе Прото-разум не умирает: ни от холода, ни от тесноты. Огонь, взрыв и любой, кто бьёт, — работают. */
+    public static void onDamage(LivingIncomingDamageEvent event) {
+        if (isOurs(event.getEntity()) && !wounds(event.getSource())) event.setCanceled(true);
+    }
+
+    private static boolean wounds(DamageSource s) {
+        return s.getEntity() != null || s.getDirectEntity() != null || s.is(DamageTypeTags.IS_EXPLOSION) || s.is(DamageTypeTags.IS_FIRE)
+                || s.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+    }
+
+    public static void onDeath(LivingDeathEvent event) {
+        LivingEntity e = event.getEntity();
+        MinecraftServer server = e.getServer();
+        if (server == null || !isOurs(e) || Structures.nexusDestroyed(server)) return;
+        if (Early.tooEarly(server)) { // команда оператора до срока: победы нет, встанет новый
+            Data.get(server).proto = null;
+            Data.get(server).setDirty();
+            return;
+        }
+        Entity by = event.getSource().getEntity();
+        VivaCore.LOGGER.info("Viva Core: Прото-разум Нексуса убит ({}), заражение кончилось", by == null ? event.getSource().getMsgId() : by.getScoreboardName());
+        Structures.setNexusDestroyed(server, true);
+        server.getPlayerList().broadcastSystemMessage(by instanceof ServerPlayer p
+                ? Component.translatable("vivacore.nexus.fell.by", p.getDisplayName()) : Component.translatable("vivacore.nexus.fell"), false);
+    }
+
+    /** Старые мобы без Нексуса вымирают: раз в 5 секунд теряют седьмую часть здоровья. */
+    static void fade(ServerLevel level) {
+        List<LivingEntity> sick = new ArrayList<>();
+        for (Entity e : level.getAllEntities()) if (e instanceof LivingEntity l && Factions.isSporeMob(e) && l.isAlive()) sick.add(l);
+        for (LivingEntity e : sick) {
+            float part = e.getMaxHealth() / 7 + 1;
+            if (e.getHealth() > part) {
+                e.setHealth(e.getHealth() - part);
+            } else {
+                e.kill();
+                // в чанке без тиков тело не исчезнет само
+                if (e.isAlive() || !level.isPositionEntityTicking(e.blockPosition())) e.discard();
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- финал Земли
+
+    /** Код принят и Прото-разум убит. */
+    public static boolean saved(MinecraftServer server) {
+        return Orion.isProgramCancelled(server) && Structures.nexusDestroyed(server);
+    }
+
+    /** Запись в Летописи — каждому, кто в сети или войдёт позже. Слова Живы, кота и старосты — у них самих. */
+    static void praise(ServerPlayer p) {
+        Journal.Entry entry = Journal.next(p, Journal.EARTH);
+        if (entry != null) Journal.open(p, entry);
+    }
+}

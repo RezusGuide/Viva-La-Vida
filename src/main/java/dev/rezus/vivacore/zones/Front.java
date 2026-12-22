@@ -320,10 +320,20 @@ public final class Front {
     public static int horde(ServerPlayer p) {
         ServerLevel level = p.serverLevel();
         List<? extends String> pool = VivaConfig.frontHordeMobs();
-        BlockPos at = around(level, p.blockPosition(), 32, 56, level.random);
-        if (at == null || pool.isEmpty() || Shields.covers(level, at)) return 0;
         int n = 0;
-        for (int i = 0; i < VivaConfig.frontHordeCount(); i++) {
+        // место может оказаться тесным (лес, вода, щит) — до пяти мест, пока орда не соберётся
+        for (int spot = 0; spot < 5 && n < VivaConfig.frontHordeCount() && !pool.isEmpty(); spot++) {
+            BlockPos at = around(level, p.blockPosition(), 32, 56, level.random);
+            if (at != null && !Shields.covers(level, at)) n += pack(p, at, pool, VivaConfig.frontHordeCount() - n);
+        }
+        if (n > 0) for (ServerPlayer o : level.players()) if (o.distanceToSqr(p) < 96 * 96) o.displayClientMessage(Component.translatable("vivacore.front.horde"), true);
+        return n;
+    }
+
+    private static int pack(ServerPlayer p, BlockPos at, List<? extends String> pool, int count) {
+        ServerLevel level = p.serverLevel();
+        int n = 0;
+        for (int i = 0; i < count; i++) {
             BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     at.offset(level.random.nextInt(11) - 5, 0, level.random.nextInt(11) - 5));
             Mob m = spawn(level, pool.get(level.random.nextInt(pool.size())), pos, MobSpawnType.EVENT);
@@ -331,7 +341,6 @@ public final class Front {
             m.setTarget(p);
             n++;
         }
-        if (n > 0) for (ServerPlayer o : level.players()) if (o.distanceToSqr(p) < 96 * 96) o.displayClientMessage(Component.translatable("vivacore.front.horde"), true);
         return n;
     }
 

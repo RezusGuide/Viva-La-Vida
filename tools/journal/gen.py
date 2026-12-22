@@ -14,7 +14,7 @@ spec.loader.exec_module(mod)
 
 SECTIONS = ['orion', 'crew', 'infected', 'zhiva', 'village']
 SOURCES = {'module': 'модуль памяти ОРИОНа', 'pod': 'мёртвая консоль отсека', 'lab': 'терминал кода', 'diary': 'дневник экипажа',
-           'infected': 'дневник заражённого', 'bond': 'близость с Живой', 'elder': 'рассказ старосты', 'early': 'ранний поход', 'hint': 'сама, с наступлением стадии'}
+           'infected': 'дневник заражённого', 'bond': 'близость с Живой', 'elder': 'рассказ старосты', 'early': 'ранний поход', 'hint': 'сама, с наступлением стадии', 'earth': 'сама, когда код принят и Прото-разум убит'}
 out = os.path.join(RES, 'data', 'vivacore', 'journal')
 os.makedirs(out, exist_ok=True)
 for f in glob.glob(os.path.join(out, '*.json')):

@@ -741,6 +741,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.IntValue ZONES_FULL_STAGE;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> ZONES_LAB_COMPOSITION;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> ZONES_INFECTION_STUB;
+    public static final ModConfigSpec.DoubleValue NEXUS_HEALTH;
     public static final ModConfigSpec.DoubleValue FRONT_REST;
     public static final ModConfigSpec.DoubleValue FRONT_START;
     public static final ModConfigSpec.DoubleValue FRONT_PER_DAY;
@@ -847,6 +848,7 @@ public final class VivaConfig {
                 java.util.List.of(LAB_COMPOSITION_DEFAULT.toArray(String[]::new)), () -> "", o -> o instanceof String);
         ZONES_INFECTION_STUB = BUILDER.comment("Сторона заражения, заглушка до Spore: какие заражённые машины ставить").defineListAllowEmpty("infectionStubTypes",
                 java.util.List.of("scout_drone_infected", "infantry_light_infected"), () -> "", o -> o instanceof String);
+        NEXUS_HEALTH = BUILDER.comment("Здоровье Прото-разума у Нексуса; 0 — как в самой Spore. Ставится, когда он встаёт").defineInRange("nexusHealth", 0.0, 0.0, 1024.0);
         BUILDER.comment("Фронт заражения вокруг Нексуса (Н2)").push("front");
         FRONT_REST = BUILDER.comment("До открытия Spore её мобы живут только ближе этого к Нексусу, блоки").defineInRange("restRadius", 1000.0, 0.0, 100000.0);
         FRONT_START = BUILDER.comment("С какого радиуса фронт начинает расти; меньше него очаги его не отодвинут").defineInRange("startRadius", 1000.0, 0.0, 1000000.0);
@@ -868,8 +870,8 @@ public final class VivaConfig {
                 java.util.List.of("4000=spore:slasher|spore:leaper|spore:knight|spore:griefer|spore:inf_husk", "15000=spore:inf_human|spore:inf_villager|spore:inf_husk|spore:leaper|spore:slasher", "1000000=spore:inf_human|spore:inf_villager|spore:inf_husk"), () -> "", o -> o instanceof String);
         FRONT_HORDE_MOBS = BUILDER.comment("Мобы орды").defineListAllowEmpty("hordeMobs",
                 java.util.List.of("spore:inf_human", "spore:inf_husk", "spore:slasher", "spore:leaper", "spore:knight"), () -> "", o -> o instanceof String);
-        FRONT_GROWTH = BUILDER.comment("Растущее: стоит на месте и разносит заражение; вне фронта и у спавна не встаёт").defineListAllowEmpty("growthTypes",
-                java.util.List.of("spore:mound", "spore:hivetumor", "spore:umarmed", "spore:usurper", "spore:braurei", "spore:verva", "spore:delusioner", "spore:vigil", "spore:reconstructor", "spore:tendril", "spore:arena_tendril", "spore:proto"), () -> "", o -> o instanceof String);
+        FRONT_GROWTH = BUILDER.comment("Растущее: стоит на месте и разносит заражение (клешню Inquisition превращает в блок останков); вне фронта и у спавна не встаёт").defineListAllowEmpty("growthTypes",
+                java.util.List.of("spore:mound", "spore:hivetumor", "spore:umarmed", "spore:usurper", "spore:braurei", "spore:verva", "spore:delusioner", "spore:vigil", "spore:reconstructor", "spore:tendril", "spore:arena_tendril", "spore:proto", "spore:claw"), () -> "", o -> o instanceof String);
         BUILDER.pop();
         BUILDER.pop();
 
@@ -2523,6 +2525,7 @@ public final class VivaConfig {
     public static double zonesGuardChance() { return d(ZONES_GUARD_CHANCE); }
     public static int zonesFullStage() { return i(ZONES_FULL_STAGE); }
     public static java.util.List<? extends String> zonesLabComposition() { return c(ZONES_LAB_COMPOSITION); }
+    public static double nexusHealth() { return d(NEXUS_HEALTH); }
     public static double frontRest() { return d(FRONT_REST); }
     public static double frontStart() { return d(FRONT_START); }
     public static double frontPerDay() { return d(FRONT_PER_DAY); }

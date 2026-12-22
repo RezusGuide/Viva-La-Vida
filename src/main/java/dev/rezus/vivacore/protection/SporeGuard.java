@@ -115,6 +115,8 @@ public final class SporeGuard {
     static boolean refuses(net.minecraft.server.level.ServerLevel level, Entity e, boolean saved) {
         if (!isSporeType(e.getType()) || bench) return false;
         var server = level.getServer();
+        if (dev.rezus.vivacore.zones.Nexus.isOurs(e)) return dev.rezus.vivacore.structures.Structures.nexusDestroyed(server);
+        if (dev.rezus.vivacore.orion.Early.isProto(e) && !finale(level)) return true;
         boolean grows = dev.rezus.vivacore.zones.Front.grows(e.getType());
         if (locked(server)) return grows || !dev.rezus.vivacore.zones.Front.covers(level, e.blockPosition());
         if (finale(level) || saved) return false;
