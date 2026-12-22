@@ -1,6 +1,7 @@
 package dev.rezus.vivacore.builder;
 
 import dev.rezus.vivacore.VivaConfig;
+import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -40,7 +41,7 @@ public final class Requests {
         add(server, Paper.Kind.BUILDING, id, by.getUUID(), by.getGameProfile().getName(), title, pos);
     }
 
-    /** Дом для новосёла готов (Р5). */
+    /** Дом для соседа готов (Р5). */
     public static void moveIn(MinecraftServer server, ServerPlayer by, GlobalPos pos) {
         for (PapersData.Request r : PapersData.get(server).requests) if (r.kind() == Paper.Kind.MOVE_IN && r.pos().equals(pos)) return;
         add(server, Paper.Kind.MOVE_IN, "", by.getUUID(), by.getGameProfile().getName(), Component.translatable("vivacore.paper.move_in"), pos);
@@ -79,7 +80,8 @@ public final class Requests {
         }
         long now = System.currentTimeMillis();
         BuilderNetwork.send(p, new BuilderNetwork.RequestList(PapersData.get(p.server).requests.stream().map(r -> new BuilderNetwork.RequestRow(r.id(), r.kind(),
-                r.name(), r.title(), r.pos().pos(), r.pos().dimension().location(), (int) Math.max(0, (now - r.time()) / 60_000))).toList()));
+                r.name(), r.title(), r.pos().pos(), r.pos().dimension().location(), (int) Math.max(0, (now - r.time()) / 60_000))).toList(),
+                HomeTrial.open(p.server) ? HomeTrial.homeless(p.server) : List.of()));
     }
 
     /** Щелчок по заявке: строитель на месте. @return почему нельзя; null — готово */

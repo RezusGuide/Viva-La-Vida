@@ -80,6 +80,7 @@ public final class HomeTrial {
                     // не файл игрока
                 }
             }
+            VivaCore.LOGGER.info("Viva Core: кто когда был в игре, взято из файлов игроков: {}, активных {}", d.seen.size(), active(server, System.currentTimeMillis()).size());
         } catch (IOException e) {
             VivaCore.LOGGER.warn("Viva Core: не прочитана папка игроков {}: {}", dir, e.toString());
         }
@@ -109,7 +110,7 @@ public final class HomeTrial {
         return new Status((int) all.stream().filter(id -> homes.homeOf(id).isPresent()).count(), all.size());
     }
 
-    /** Ники активных без дома — для списка строителя и команд. */
+    /** Ники активных без дома — под списком заявок строителя. */
     public static List<String> homeless(MinecraftServer server) {
         HomeData homes = HomeData.get(server);
         return active(server, System.currentTimeMillis()).stream().filter(id -> homes.homeOf(id).isEmpty())

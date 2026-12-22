@@ -246,6 +246,34 @@ public final class PapersGameTests {
         level.setBlock(p.above(), d.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), Block.UPDATE_CLIENTS);
     }
 
+    /** Пакеты и бумага доходят по сети такими же: в одиночной игре они не кодируются, ошибка всплыла бы только на сервере. */
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void papersCrossNetwork(GameTestHelper h) {
+        UUID a = UUID.randomUUID(), b = UUID.randomUUID();
+        Component title = Component.translatable("vivacore.paper.home");
+        for (Paper.Kind k : Paper.Kind.values()) {
+            same(h, Paper.STREAM_CODEC, new Paper(300, k, title, List.of("a", "b"), k.mask(), "ы".repeat(500), true));
+            same(h, BuilderNetwork.Form.CODEC, new BuilderNetwork.Form(k, "tavern", List.of(a, b), "Нора", 5, List.of(new BuilderNetwork.Who(a, "A", true)),
+                    List.of(new BuilderNetwork.Row("tavern", title)), new HouseScan.Result(2, 1, 3, 400, true), true, title, true, 7, 4, 200));
+            same(h, BuilderNetwork.Submit.CODEC, new BuilderNetwork.Submit(new Papers.Draft(k, "tavern", List.of(a, b), "Нора", 63, "ы".repeat(500), true)));
+        }
+        same(h, BuilderNetwork.RequestList.CODEC, new BuilderNetwork.RequestList(List.of(new BuilderNetwork.RequestRow(4, Paper.Kind.HOME, "A", title,
+                new BlockPos(-30000, 70, 5), net.minecraft.world.level.Level.NETHER.location(), 90)), List.of("A", "B")));
+        same(h, BuilderNetwork.Go.CODEC, new BuilderNetwork.Go(12));
+        same(h, dev.rezus.vivacore.knowledge.net.TabletNetwork.State.CODEC, new dev.rezus.vivacore.knowledge.net.TabletNetwork.State("main", false, false, 2, java.util.Map.of(),
+                List.of(), List.of("x"), 3, List.of(), java.util.Optional.empty(), -1, 0, List.of("y"), 1, 2));
+        h.succeed();
+    }
+
+    private static <T> void same(GameTestHelper h, net.minecraft.network.codec.StreamCodec<? super net.minecraft.network.RegistryFriendlyByteBuf, T> codec, T value) {
+        var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), h.getLevel().registryAccess(),
+                net.neoforged.neoforge.network.connection.ConnectionType.NEOFORGE);
+        codec.encode(buf, value);
+        T back = codec.decode(buf);
+        h.assertTrue(value.equals(back) && buf.readableBytes() == 0, "по сети дошло другое: " + value + " → " + back);
+        buf.release();
+    }
+
     /** На стене бумага та же: повесил, сохранил, снял. */
     @GameTest(template = EMPTY, batch = BATCH)
     public static void paperHangsOnWall(GameTestHelper h) {

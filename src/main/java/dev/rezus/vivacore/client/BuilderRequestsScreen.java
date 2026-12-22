@@ -25,9 +25,13 @@ final class BuilderRequestsScreen extends Screen {
     @Override
     protected void init() {
         w = Math.min(320, width - 2 * FRAME);
-        h = Math.min(Math.max(80, 34 + PAD + data.rows().size() * ROW), height - 2 * FRAME);
+        h = Math.min(Math.max(80, 34 + PAD + data.rows().size() * ROW + foot()), height - 2 * FRAME);
         left = (width - w) / 2;
         top = (height - h) / 2;
+    }
+
+    private int foot() {
+        return data.homeless().isEmpty() ? 0 : 12;
     }
 
     @Override
@@ -35,13 +39,17 @@ final class BuilderRequestsScreen extends Screen {
         super.renderBackground(g, mx, my, partial);
         T.draw(g, "frame", left - FRAME, top - FRAME, w + 2 * FRAME, h + 2 * FRAME);
         g.drawString(font, title, left + PAD, top + 8, T.title, false);
+        if (foot() > 0) {
+            String all = Component.translatable("vivacore.builder.requests.homeless", String.join(", ", data.homeless())).getString();
+            g.drawString(font, font.plainSubstrByWidth(all, w - 2 * PAD), left + PAD, top + h - PAD - 9, T.dim, false);
+        }
         if (data.rows().isEmpty()) {
             g.drawCenteredString(font, Component.translatable("vivacore.builder.requests.none"), left + w / 2, top + h / 2, T.text);
             return;
         }
         Component tip = Component.translatable("vivacore.builder.requests.go");
         g.drawString(font, tip, left + w - PAD - font.width(tip), top + 8, T.dim, false);
-        int from = top + 22, to = top + h - PAD;
+        int from = top + 22, to = top + h - PAD - foot();
         scroll = Mth.clamp(scroll, 0, Math.max(0, data.rows().size() * ROW - (to - from)));
         g.enableScissor(left, from, left + w, to);
         int y = from - (int) scroll;
@@ -67,7 +75,7 @@ final class BuilderRequestsScreen extends Screen {
     @javax.annotation.Nullable
     private BuilderNetwork.RequestRow at(double mx, double my) {
         int from = top + 22;
-        if (mx < left + PAD || mx >= left + w - PAD || my < from || my >= top + h - PAD) return null;
+        if (mx < left + PAD || mx >= left + w - PAD || my < from || my >= top + h - PAD - foot()) return null;
         int i = (int) (my - from + scroll) / ROW;
         return i >= 0 && i < data.rows().size() ? data.rows().get(i) : null;
     }

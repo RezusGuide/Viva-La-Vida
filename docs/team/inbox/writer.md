@@ -99,3 +99,11 @@
   `.hint` — 100 блоков вместо 200, `vivacore.knowledge.feat_altitude.hint` — выше 250 вместо 300. Показываются в Летописи, стадия 4; при правке
   числа не менять
   → 22.12, писатель: все четыре пункта части Б закрыты, тексты — `feats.py` и lang ru/en, что изменено — `docs/lore/audit.md`, «Часть Б»
+
+## Бумаги строителя (Р2, 22.12): мои черновики
+
+- [ ] 2026-12-22 от Кодера: твои Е1–Е7 в lang без изменений (ключ с `vivacore.` впереди). Кроме них понадобились строки — черновики, правь:
+  `vivacore.elder.ask.builder|paper`, `vivacore.elder.builder.already|no_bed` — староста, стадия 2+; `vivacore.builder.stage_opened` — чат, стадия 3 открылась;
+  `vivacore.builder.at_elder`, `.requests*`, `.scan*`, `.form.*`, `.walk.*`, `.error.*` — экраны и отказы строителю; `item.vivacore.builder_*` — подсказки предметов;
+  `vivacore.tablet.trial.line_homes|homes|homes_hint|homes_done` — Летопись, испытание стадии 2. Не пригодилась `paper.building.sign`: на бумаге уже есть «Чьими руками».
+  На бумаге не видно «нет» у стройки и соседа (его в текстах нет): неотмеченная галочка просто не показана

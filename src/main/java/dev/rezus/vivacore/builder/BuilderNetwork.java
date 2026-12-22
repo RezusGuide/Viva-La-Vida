@@ -86,10 +86,11 @@ public final class BuilderNetwork {
         }, b -> new RequestRow(b.readVarInt(), Paper.KIND.decode(b), b.readUtf(), TEXT.decode(b), b.readBlockPos(), b.readResourceLocation(), b.readVarInt()));
     }
 
-    public record RequestList(List<RequestRow> rows) implements CustomPacketPayload {
+    /** @param homeless кого ждёт стадия 3: активные игроки без дома с печатью */
+    public record RequestList(List<RequestRow> rows, List<String> homeless) implements CustomPacketPayload {
         public static final Type<RequestList> TYPE = BuilderNetwork.type("builder_requests");
-        static final StreamCodec<RegistryFriendlyByteBuf, RequestList> CODEC =
-                RequestRow.CODEC.apply(ByteBufCodecs.<RegistryFriendlyByteBuf, RequestRow>list()).map(RequestList::new, RequestList::rows);
+        static final StreamCodec<RegistryFriendlyByteBuf, RequestList> CODEC = StreamCodec.composite(
+                RequestRow.CODEC.apply(ByteBufCodecs.list()), RequestList::rows, ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), RequestList::homeless, RequestList::new);
 
         @Override
         public Type<RequestList> type() {

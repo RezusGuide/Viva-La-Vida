@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * Стык с заселением (Р5 и Р7, агент деревни). Без удачной пробной прогулки печать на бумаге для новосёла не ставится
+ * Стык с заселением (Р5 и Р7, агент деревни). Без удачной пробной прогулки печать на бумаге для соседа не ставится
  * (заметка 29, Р7, п. 6), поэтому пока {@link #walk} пуст, бумагу можно только вернуть.
  */
 public final class MoveIn {
@@ -22,6 +22,6 @@ public final class MoveIn {
     @Nullable
     public static BiFunction<ServerLevel, BlockPos, Walk> walk;
 
-    /** Печать на бумаге для новосёла: место дома и бумага. Ставит агент деревни. */
+    /** Печать на бумаге для соседа: место дома и бумага. Ставит агент деревни. */
     public static BiConsumer<GlobalPos, Paper> accepted = (pos, paper) -> {};
 }

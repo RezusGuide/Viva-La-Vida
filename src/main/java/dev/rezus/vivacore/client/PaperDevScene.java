@@ -37,6 +37,7 @@ final class PaperDevScene {
                         "execute at @s run setblock ~3 ~ ~3 lantern", "execute at @s run setblock ~-3 ~ ~3 lantern", "execute at @s run tp @s ~ ~ ~ 0 5"}) {
                     server.getCommands().performPrefixedCommand(src, c);
                 }
+                dev.rezus.vivacore.builder.PapersData.get(server).devSeen(List.of("Alex", "Mila"));
                 p.getInventory().clearContent();
                 p.getInventory().add(new ItemStack(BuilderItems.BLANK.get()));
                 p.getInventory().add(new ItemStack(BuilderItems.STAMP.get()));

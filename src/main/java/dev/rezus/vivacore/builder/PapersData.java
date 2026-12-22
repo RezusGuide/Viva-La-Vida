@@ -64,6 +64,12 @@ public final class PapersData extends SavedData {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, ID);
     }
 
+    /** Только для dev-сцены: эти ники будто заходили сегодня; старые заявки убираем. */
+    public void devSeen(List<String> nicks) {
+        requests.clear();
+        for (String n : nicks) seen.put(UUID.nameUUIDFromBytes(n.getBytes()), System.currentTimeMillis());
+    }
+
     @Nullable
     Request request(int id) {
         for (Request r : requests) if (r.id() == id) return r;

@@ -13,7 +13,7 @@ import net.minecraft.util.StringRepresentable;
 /**
  * Бумага строителя целиком, как она лежит в предмете: читается без сервера и не меняется. Настоящая запись — в {@link PapersData}.
  *
- * @param title   дом (название), стройка или место для новосёла
+ * @param title   дом (название), стройка или место для соседа
  * @param names   кто живёт / кто построил
  * @param marks   галочки, бит на строку {@link Kind#checks}
  * @param note    записка: свой текст или «#имя» готовой ({@link Notes})
