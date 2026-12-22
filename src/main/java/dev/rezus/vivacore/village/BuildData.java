@@ -23,6 +23,8 @@ final class BuildData extends SavedData {
 
     /** Участок → шаблон старых блоков. */
     final Map<Integer, CompoundTag> blocks = new HashMap<>();
+    /** Участок → где до стройки был воздух (по биту на блок, в порядке {@code BlockPos.betweenClosed}: x, потом y, потом z): там считают построенное. */
+    final Map<Integer, long[]> air = new HashMap<>();
     /** Участок → коробки отметки старого здания (отметку перенесли на участок при открытии). */
     final Map<Integer, List<BoundingBox>> boxes = new HashMap<>();
 
@@ -42,6 +44,9 @@ final class BuildData extends SavedData {
             x.put(String.valueOf(id), l);
         });
         tag.put("boxes", x);
+        CompoundTag a = new CompoundTag();
+        air.forEach((id, bits) -> a.putLongArray(String.valueOf(id), bits));
+        tag.put("air", a);
         return tag;
     }
 
@@ -58,6 +63,8 @@ final class BuildData extends SavedData {
             }
             d.boxes.put(Integer.parseInt(k), list);
         }
+        CompoundTag a = tag.getCompound("air");
+        for (String k : a.getAllKeys()) d.air.put(Integer.parseInt(k), a.getLongArray(k));
         return d;
     }
 }

@@ -50,6 +50,8 @@ public final class BuildGameTests {
         CompoundTag rep = d.save(new CompoundTag(), reg);
         int stage = ServerStage.get(server);
         ServerStage.set(server, 2);
+        List<? extends String> buildings = ResidentConfig.get(ResidentConfig.BUILDINGS);
+        ResidentConfig.BUILDINGS.set(ResidentConfig.BUILDINGS.getDefault()); // в файле прошлых прогонов может лежать строка старого вида
         v.box = BoundingBox.fromCorners(h.absolutePos(new BlockPos(-2, 0, -2)), h.absolutePos(new BlockPos(14, 8, 14)));
         v.point = h.absolutePos(new BlockPos(9, 1, 9));
         v.plots.clear();
@@ -69,6 +71,7 @@ public final class BuildGameTests {
         } finally {
             Builds.testDay = null;
             ServerStage.set(server, stage);
+            ResidentConfig.BUILDINGS.set(buildings);
             VillageData ov = VillageData.load(village, reg);
             v.box = ov.box;
             v.point = ov.point;
@@ -92,9 +95,23 @@ public final class BuildGameTests {
     }
 
     static Plot start(GameTestHelper h) {
-        String why = Builds.start(h.getLevel(), null, Builds.building("tavern"), h.absolutePos(A), h.absolutePos(C));
+        String why = why(h, A, C);
         h.assertTrue(why == null, "стройка не началась: " + why);
         return Builds.active(h.getLevel().getServer());
+    }
+
+    /** Причина отказа участку a…c под таверну; null — стройка началась. */
+    /** Крыша и стены, которых хватает старосте. */
+    static void walls(GameTestHelper h) {
+        for (int x = 1; x <= 7; x++) for (int z = 1; z <= 7; z++) {
+            h.setBlock(x, 6, z, Blocks.SPRUCE_PLANKS); // крыша
+            if (x == 1 || x == 7 || z == 1 || z == 7) for (int y = 4; y <= 5; y++) h.setBlock(x, y, z, Blocks.SPRUCE_LOG); // стены под ней
+        }
+    }
+
+    private static String why(GameTestHelper h, BlockPos a, BlockPos c) {
+        Builds.Refusal r = Builds.start(h.getLevel(), null, Builds.building("tavern"), h.absolutePos(a), h.absolutePos(c));
+        return r == null ? null : r.reason();
     }
 
     private static ServerPlayer survivor(GameTestHelper h) {
@@ -110,7 +127,8 @@ public final class BuildGameTests {
         with(h, () -> {
             MinecraftServer server = h.getLevel().getServer();
             Building b = Builds.building("tavern");
-            h.assertTrue(b != null && b.kind() == Marks.Kind.TAVERN && b.orders().size() == 3 && b.voices().contains("fisher"), "таверна в конфиге: " + b);
+            h.assertTrue(b != null && b.kind() == Marks.Kind.TAVERN && b.orders().size() == 3 && b.voices().contains("fisher")
+                    && b.needs().equals(List.of("seat", "cook")), "таверна в конфиге: " + b);
             h.assertTrue(Builds.offer(server) == b, "на стадии 2 староста просит таверну");
             ServerStage.set(server, 1);
             h.assertTrue(Builds.offer(server) == null, "на стадии 1 — ещё рано");
@@ -121,14 +139,13 @@ public final class BuildGameTests {
             int near = ResidentConfig.get(ResidentConfig.BUILD_NEAR);
             ResidentConfig.BUILD_NEAR.set(2);
             try {
-                h.assertTrue("old".equals(Builds.start(h.getLevel(), null, b, h.absolutePos(new BlockPos(9, 1, 9)), h.absolutePos(new BlockPos(12, 1, 12)))),
-                        "дальше 2 блоков от старой таверны — нельзя");
+                h.assertTrue("old".equals(why(h, new BlockPos(9, 1, 9), new BlockPos(12, 1, 12))), "дальше 2 блоков от старой таверны — нельзя");
             } finally {
                 ResidentConfig.BUILD_NEAR.set(near);
             }
-            h.assertTrue("small".equals(Builds.start(h.getLevel(), null, b, h.absolutePos(A), h.absolutePos(new BlockPos(2, 1, 2)))), "участок 2×2 — мал");
+            h.assertTrue("small".equals(why(h, A, new BlockPos(2, 1, 2))), "участок 2×2 — мал");
             start(h);
-            h.assertTrue(Builds.offer(server) == null && "busy".equals(Builds.start(h.getLevel(), null, b, h.absolutePos(A), h.absolutePos(C))), "стройка одна за раз");
+            h.assertTrue(Builds.offer(server) == null && "busy".equals(why(h, A, C)), "стройка одна за раз");
             h.assertTrue(Builds.voice(server, "fisher") != null && Builds.voice(server, "painter") == null, "о беде говорят те, кто в списке");
         });
     }
@@ -238,7 +255,7 @@ public final class BuildGameTests {
         });
     }
 
-    /** Отменили стройку — старые блоки и сундук с вещами на месте, новые убраны, отметка старой таверны вернулась. */
+    /** Отменили стройку — старые блоки на месте, новые убраны; в сундуках то, что лежит сейчас (забранное не удваивается), отметка вернулась. */
     @GameTest(template = "empty", batch = "builds")
     public static void oldBuildingReturns(GameTestHelper h) {
         with(h, () -> {
@@ -249,17 +266,68 @@ public final class BuildGameTests {
             Plot plot = start(h);
             h.setBlock(OLD, Blocks.AIR);
             h.setBlock(6, 2, 6, Blocks.GLASS);
-            if (h.getBlockEntity(new BlockPos(5, 1, 5)) instanceof ChestBlockEntity chest) chest.clearContent();
+            if (h.getBlockEntity(new BlockPos(5, 1, 5)) instanceof ChestBlockEntity chest) { // рыбу забрали, положили хлеб
+                chest.clearContent();
+                chest.setItem(3, new ItemStack(Items.BREAD, 2));
+            }
+            h.setBlock(6, 1, 5, Blocks.BARREL); // новая бочка с алмазом: бочки после возврата нет, алмаз не пропадёт
+            if (h.getBlockEntity(new BlockPos(6, 1, 5)) instanceof net.minecraft.world.Container barrel) barrel.setItem(0, new ItemStack(Items.DIAMOND));
             Builds.open(server, plot);
             h.assertTrue(!ReputationData.get(server).buildings.get("tavern").equals(before), "при открытии отметка ушла на участок");
             h.assertTrue(Builds.restore(server, plot), "вернуть");
             h.assertBlockPresent(Blocks.OAK_PLANKS, OLD);
             h.assertBlockPresent(Blocks.AIR, new BlockPos(6, 2, 6));
             h.assertBlockPresent(Blocks.GRASS_BLOCK, new BlockPos(6, 0, 6));
-            h.assertTrue(h.getBlockEntity(new BlockPos(5, 1, 5)) instanceof ChestBlockEntity chest && chest.getItem(0).is(Items.COD) && chest.getItem(0).getCount() == 5,
-                    "рыба в сундуке вернулась");
+            h.assertBlockPresent(Blocks.AIR, new BlockPos(6, 1, 5));
+            h.assertTrue(h.getBlockEntity(new BlockPos(5, 1, 5)) instanceof ChestBlockEntity chest && chest.countItem(Items.COD) == 0 && chest.countItem(Items.BREAD) == 2
+                    && chest.countItem(Items.DIAMOND) == 1, "в сундуке то, что лежало при отмене, и алмаз из бочки; забранной рыбы нет");
             h.assertTrue(ReputationData.get(server).buildings.get("tavern").equals(before) && plot.state == Plot.State.RETURNED, "отметка старой таверны вернулась");
             h.assertTrue(Builds.active(server) == null && Builds.offer(server) != null, "можно начать заново");
+        });
+    }
+
+    /** Участок не накрывает чужое: другое здание, место старосты, другой участок; своё старое здание — можно. */
+    @GameTest(template = "empty", batch = "builds")
+    public static void plotKeepsOffOthers(GameTestHelper h) {
+        with(h, () -> {
+            MinecraftServer server = h.getLevel().getServer();
+            VillageData v = VillageData.get(server);
+            Reputation.building(server, "bank", BoundingBox.fromCorners(h.absolutePos(new BlockPos(6, 1, 6)), h.absolutePos(new BlockPos(7, 2, 7))));
+            h.assertTrue("building".equals(why(h, A, C)), "банк на участке");
+            ReputationData.get(server).buildings.remove("bank");
+            java.util.UUID elder = v.elder;
+            BlockPos elderHome = v.elderHome;
+            v.elder = java.util.UUID.randomUUID();
+            v.elderHome = h.absolutePos(new BlockPos(6, 1, 2));
+            try {
+                h.assertTrue("elder".equals(why(h, A, C)), "место старосты на участке");
+            } finally {
+                v.elder = elder;
+                v.elderHome = elderHome;
+            }
+            Plot barn = new Plot(999, "barn", BoundingBox.fromCorners(h.absolutePos(new BlockPos(7, 0, 7)), h.absolutePos(new BlockPos(9, 4, 9))));
+            barn.state = Plot.State.ACCEPTED;
+            v.plots.add(barn);
+            h.assertTrue("plot".equals(why(h, A, C)), "чужой участок");
+            v.plots.remove(barn);
+            h.assertTrue(why(h, A, C) == null, "старая таверна — не помеха");
+        });
+    }
+
+    /** «Готово!» на пустом участке — староста говорит, чего нет: блоков, крыши, где сесть, на чём готовить. Построили — можно открывать. */
+    @GameTest(template = "empty", batch = "builds")
+    public static void elderChecksTheBuilding(GameTestHelper h) {
+        with(h, () -> {
+            Plot plot = start(h);
+            List<Component> empty = Builds.missing(h.getLevel(), plot);
+            List<String> keys = empty.stream().map(c -> c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t ? t.getKey() : "?").toList();
+            h.assertTrue(keys.equals(List.of("vivacore.build.check.blocks", "vivacore.build.check.roof", "vivacore.build.check.seat", "vivacore.build.check.cook")),
+                    "на пустом участке: " + keys);
+            walls(h);
+            h.assertTrue(Builds.missing(h.getLevel(), plot).size() == 2, "крыша и стены есть, нет скамьи и огня: " + Builds.missing(h.getLevel(), plot).size());
+            h.setBlock(6, 1, 6, Blocks.CAMPFIRE);
+            h.setBlock(5, 1, 6, Blocks.OAK_STAIRS);
+            h.assertTrue(Builds.missing(h.getLevel(), plot).isEmpty(), "всё есть, а староста недоволен: " + Builds.missing(h.getLevel(), plot).size());
         });
     }
 
@@ -269,12 +337,13 @@ public final class BuildGameTests {
         with(h, () -> {
             MinecraftServer server = h.getLevel().getServer();
             ReputationData.get(server).kinds.remove("tavern");
+            ReputationData.get(server).buildings.remove("tavern");
             Plot plot = start(h);
             h.assertTrue(plot.mark == null, "старой таверны нет");
             Builds.testDay = plot.start + 2;
             plot.given = 4;
             Builds.open(server, plot);
-            h.assertTrue("tavern_2".equals(plot.mark), "новая отметка рядом со старым именем: " + plot.mark);
+            h.assertTrue("tavern".equals(plot.mark), "новая отметка по имени здания: " + plot.mark);
             h.assertTrue(ReputationData.get(server).kinds.get(plot.mark) == Marks.Kind.TAVERN, "новой отметке — тип таверны");
             VillageData copy = VillageData.load(VillageData.get(server).save(new CompoundTag(), server.registryAccess()), server.registryAccess());
             Plot back = copy.plots.getLast();

@@ -39,6 +39,11 @@ public final class BuildPaperGameTests {
                 h.assertTrue(Papers.issue(cat, draft(plot, a, true)) != null, "строится — принимать нечего");
 
                 Builds.ready(a);
+                h.assertTrue(plot.state == Plot.State.BUILDING && PapersData.get(server).open() == was, "пусто — староста строителя не зовёт");
+                BuildGameTests.walls(h);
+                h.setBlock(6, 1, 6, net.minecraft.world.level.block.Blocks.CAMPFIRE);
+                h.setBlock(5, 1, 6, net.minecraft.world.level.block.Blocks.OAK_STAIRS);
+                Builds.ready(a);
                 Builds.ready(a);
                 h.assertTrue(plot.state == Plot.State.OPEN && PapersData.get(server).open() == was + 1, "временно открыто, заявка одна");
                 Papers.openBlank(cat);

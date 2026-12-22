@@ -102,6 +102,17 @@ public final class Population {
         dev.rezus.vivacore.village.Builds.register(mod.getEventBus(), bus);
     }
 
+    /** Р1: участок стройки задевает кровать жителя ("bed") или дом игрока ("home"); null — ничего. Только читает. */
+    @Nullable
+    public static String occupied(ServerLevel level, net.minecraft.world.level.levelgen.structure.BoundingBox box) {
+        ResidentData d = ResidentData.get(level.getServer());
+        for (ResidentData.Entry e : d.all.values()) if (e.bed != null && box.isInside(e.bed)) return "bed";
+        for (PlayerHomes.Home h : PlayerHomes.homes(level.getServer()).walled().stream().map(HomeData.Home::walls).toList()) {
+            for (long c : h.cells) if (box.isInside(BlockPos.getX(c), BlockPos.getY(c), BlockPos.getZ(c))) return "home";
+        }
+        return null;
+    }
+
     /** Блоки сменились без событий (стройку отменили, старое здание вернули): маршруты и опасное — заново. */
     public static void rebuilt(ServerLevel level) {
         routes.forget();
