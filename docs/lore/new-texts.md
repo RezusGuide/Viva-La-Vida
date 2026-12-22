@@ -1542,3 +1542,38 @@
 - Ковыль в чёрном костюме, потому что костюм дедов. Так облик от Батыра стал частью истории.
 - Старшие у Клевера ушли далеко, их не слышно. Что с ними, тексты не решают. Тёплые норы — намёк на заражение, слово не звучит.
 - У Осоки и Ковыля ни слова о том, что роднит их с экипажем (`reveal-plan.md`).
+
+## И. Финал Земли (Н5, 23.12)
+
+Тексты лежат в lang, кроме `nexus_destroyed.2`. Код введён, Прото-разум убит, сделано и то и другое: порядок любой, слова не должны от него зависеть.
+
+| Ключ `vivacore.` | Когда | ru | en |
+|---|---|---|---|
+| `finale.proto.killed` | чат, всем: убит тот самый Прото-разум, код ещё не введён | Прото-разум мёртв. Новых заражённых больше не будет, а прежние долго не протянут. | The Proto-Hivemind is dead. There will be no new infected, and the old ones will not last long. |
+| `finale.earth.broadcast` | чат, всем: сделано и то и другое, порядок любой | Машины ОРИОНа стоят, Прото-разум мёртв. Война на Земле кончилась. Дальше только небо. | ORION’s machines stand still, the Proto-Hivemind is dead. The war on Earth is over. Only the sky is left. |
+| `zhiva.finale.earth` | окно Живы, до правды | Весь день слушаю и не нахожу, от чего тебя беречь. Дай мне минуту. Я к такому не привыкла. | I have listened all day and found nothing to protect you from. Give me a minute. I am not used to this. |
+| `zhiva.finale.earth.after` | окно Живы, после правды | Сегодня я считала твои вдохи, сбилась и не испугалась. Впервые за десять лет. | I was counting your breaths today, lost count and was not afraid. The first time in ten years. |
+| `companion.react.nexus_destroyed.2` | второй вариант к первому; **в lang ещё нет**: тест `catReactionLines` требует число 2 в `CatReactions.LINES` | Нос больше не чешется. Дышу и не чихаю. Это мы их прогнали? Мы? | My nose has stopped itching. I breathe and don't sneeze. Was that us? Did we do it? |
+| `companion.react.finale.1` | кот, сделано и то и другое | Спал сегодня прямо на дороге. Никто не съел, никто не наступил. Хорошая стала дорога. | I slept right on the road today. No one ate me, no one stepped on me. It's a good road now. |
+| `companion.react.finale.2` | кот, второй вариант | Ни лязга, ни плесени. Пахнет рыбой. Значит, всё правильно. | No clanking, no mould. It smells of fish. So everything is as it should be. |
+| `elder.hello.finale` | первое приветствие старосты после финала | Котята играли за ручьём до темноты, и никто не звал их домой. Я сам не заметил, как мы перестали бояться. Спасибо, %s. | The kittens played beyond the brook till dark, and no one called them home. I never noticed when we stopped being afraid. Thank you, %s. |
+
+Прежние `zhiva.orion.cancelled(.after)`, `zhiva.nexus.destroyed`, `companion.react.orion_cancelled`, `elder.hello.orion|nexus` подходят и остаются. В `orion.cancelled.broadcast` добавлено:
+«Заражённые приказа не слышат», чтобы было понятно, почему часть машин ещё воюет.
+
+- Жива до правды не называет ни ОРИОН, ни имплант. После правды её строка отвечает на `first.death` («Я считала и сбилась»).
+- Староста и кот не знают, что случилось: они замечают, что стало можно не бояться.
+- Никто не обещает, что опасностей больше нет совсем: впереди стадия 5.
+
+### Запись Летописи
+
+Источника `finale` в коде пока нет, поэтому записи нет и в `entries.py`: иначе она висела бы закрытой, и открыть её было бы нечем. Кодер вставляет строку вместе с открытием записи
+и запускает `tools/journal/gen.py` (в нём источнику нужно русское имя, например «финал Земли»).
+
+```python
+E('finale_1', 'zhiva', 'finale', 4,
+  'Тихий день',
+  'Железо стоит там, где остановилось. На нём уже сидят птицы. В лесу снова пахнет лесом.\n\nОдни слушались приказа, который забыли отменить. Другие болели и не умели остановиться. Злых там не было. Тебе решать, легче от этого или тяжелее.\n\nКотята сегодня вернулись затемно, и никто за них не испугался. Запомни этот день целиком. Он получился у вас, не у меня. А небо подождёт до завтра.',
+  'A Quiet Day',
+  'The iron stands where it stopped. Birds are already sitting on it. The forest smells of forest again.\n\nSome were following an order no one remembered to cancel. Others were ill and did not know how to stop. There was no one wicked among them. Whether that makes it easier or harder is for you to say.\n\nThe kittens came home after dark today, and no one was afraid for them. Remember this day whole. You made it, all of you, not I. And the sky can wait till tomorrow.')
+```
