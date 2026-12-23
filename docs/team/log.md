@@ -971,3 +971,7 @@ Viva Core `d740bad` (sha256 f7b9a7bd…) и кот vlv.11, клиент и «с�
 Чужие файлы: `village/Village.met`, `village/npc/Newcomers.any`, `project/Project.launched` (только чтение), `knowledge/Tablet`, `TabletNetwork.State`, `client/TabletScreen`.
 **Проверено:** GameTest (новый `marksAndMilestones`), build, runServer; FTB Quests на dev-сервере загрузил 21 главу и 646 квестов; метки — скриншоты dev-клиента, обычный и самый тесный экран.
 **Не проверено:** квесты живым игроком, полная сборка. В инстанс ничего не ставил — просьба кодеру.
+
+## 2026-12-23 08:35 — Кодер — чистый мир к запуску, клавиша голоса
+`tools/pack/clean_world.py`: копия мира без следов пробной игры, порядок — `docs/launch-archives.md`. Собрана пробная копия, по файлам чистая; **на сервере ещё не поднималась**.
+Голосовой чат: Caps Lock ставится в `options.txt` клиента с кандидатом 2, `pack.py` без него ругается.
