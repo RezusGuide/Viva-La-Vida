@@ -260,7 +260,7 @@
 | mob_spawners | Механический спавнер | 3 |  | ingredients, look | Мобов мало, а кости нужны. |
 | cyber_surgery | Кушетка имплантов | 20 | surgery_seat | ingredients, ingredients, look | Кресло, лампа, тонкие лезвия. Кому-то здесь уже меняли глаза. |
 | cyber_optics | Оптика | 9 |  | ingredients, look_player | Глаз видит не всё. А если заменить его? |
-| cyber_limbs | Кибер-руки и ноги | 41 |  | ingredients, ingredients, ingredients, ingredients, ingredients, ingredients, look_player | Рука устаёт и ломается. А железная? |
+| cyber_limbs | Кибер-руки и ноги | 37 |  | ingredients, ingredients, ingredients, ingredients, ingredients, ingredients, look_player | Рука устаёт и ломается. А железная? |
 | cyber_organs | Кибер-органы | 57 |  | ingredients, ingredients, ingredients, ingredients, ingredients, ingredients, look_player | Сердце бьётся одно. А если их будет два? |
 | sandevistan | Сандевистан и Берсерк | 17 |  | ingredients, ingredients, ingredients, ingredients, ingredients, ingredients, look_player | Мир слишком быстрый. А если ускорить себя? |
 | cyberdecks | Кибердека и взломы | 62 |  | ingredients, ingredients, ingredients, ingredients, look_player | У врага тоже импланты. Их можно взломать? |
