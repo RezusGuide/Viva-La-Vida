@@ -100,6 +100,12 @@ public final class Growth {
         return steps;
     }
 
+    /** Принята хотя бы одна постройка такого вида: домик для соседа или большое здание. */
+    public static boolean accepted(MinecraftServer server, Land.Kind kind) {
+        for (Land l : VillageData.get(server).lands) if (l.counted && l.kind == kind) return true;
+        return false;
+    }
+
     /** Уровень деревни, с 1. */
     public static int level(MinecraftServer server) {
         return Math.clamp(VillageData.get(server).level, 1, steps().size());

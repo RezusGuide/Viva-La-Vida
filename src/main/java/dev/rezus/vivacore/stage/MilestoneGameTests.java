@@ -48,6 +48,12 @@ public final class MilestoneGameTests {
                     && new BlockPos(16884, 0, -24715).equals(Milestones.site(server, SiteType.NEXUS)), "на стадии 4 обе метки");
             h.assertTrue(done(p, "stage_4") && !done(p, "stage_5"), "веха стадии 4");
             h.assertTrue(!ZhivaStory.first(p, "sites.marked"), "о метках уже сказано");
+            h.assertTrue(done(p, "bed") == (p.getRespawnPosition() != null) && !done(p, "cottage") && !done(p, "building") && !done(p, "night"), "вехи деревни");
+            h.assertTrue(Milestones.far(server, server.overworld().getSharedSpawnPos().offset(18000, 0, 24100)) == 30000, "дорога до тысяч");
+            // вошёл позже или умер: память переезжает вместе с игроком
+            var codec = dev.rezus.vivacore.zhiva.ZhivaMemory.CODEC;
+            var saved = codec.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, p.getData(dev.rezus.vivacore.VivaRegistries.ZHIVA_MEMORY)).getOrThrow();
+            h.assertTrue(codec.parse(net.minecraft.nbt.NbtOps.INSTANCE, saved).getOrThrow().said().contains("sites.marked"), "после перезапуска о метках не повторяем");
             Orion.cancel(server, "test");
             Milestones.check(p);
             h.assertTrue(done(p, "orion") && !done(p, "earth"), "ОРИОН отменён, Земля ещё нет");
@@ -55,7 +61,7 @@ public final class MilestoneGameTests {
             Milestones.check(p);
             h.assertTrue(done(p, "nexus") && done(p, "earth"), "финал Земли");
             h.assertTrue(Milestones.site(server, SiteType.NEXUS) == null && Milestones.site(server, SiteType.LAB) != null, "метки Третьего трюма больше нет");
-            h.assertTrue(List.copyOf(Milestones.ALL.keySet()).containsAll(List.of("elder", "order", "home", "neighbour", "launch")), "список вех");
+            h.assertTrue(List.copyOf(Milestones.ALL.keySet()).containsAll(List.of("elder", "bed", "order", "home", "cottage", "neighbour", "iron", "nether", "building", "night", "cogs", "press", "rod", "launch")), "список вех");
         } finally {
             Structures.resetForTests(server);
             Orion.reset(server);

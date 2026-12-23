@@ -101,6 +101,13 @@ public final class EventRewards {
         }
     }
 
+    private static final String EARNED = "event.earned";
+
+    /** Староста уже отблагодарил игрока за пережитое событие. */
+    public static boolean earned(ServerPlayer p) {
+        return p.getData(dev.rezus.vivacore.VivaRegistries.ZHIVA_MEMORY).said().contains(EARNED);
+    }
+
     public static void register(IEventBus bus) {
         bus.addListener(EventRewards::onDamage);
         bus.addListener(EventPriority.LOWEST, EventRewards::onDeath);
@@ -196,6 +203,7 @@ public final class EventRewards {
             Row row = row(w.kind());
             if (row == null) continue;
             Coins.give(p, row.spurs());
+            dev.rezus.vivacore.zhiva.ZhivaStory.first(p, EARNED); // веха для квеста
             for (int i = 0; i < row.pages(); i++) {
                 ItemStack page = KnowledgePages.page(p);
                 if (!page.isEmpty() && !p.getInventory().add(page)) p.drop(page, false);
