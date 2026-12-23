@@ -178,6 +178,31 @@ public final class PerkGameTests {
         });
     }
 
+    /** Прилавок переставили руками (мир к запуску, 24.12): первый клик по новому месту — и мод знает, где лавка. Номера в «09 Тесты» нет. */
+    @GameTest(template = "empty", batch = "builds")
+    public static void shopCounterFound(GameTestHelper h) {
+        ServerPlayer p = survivor(h);
+        BlockPos before = Stall.at(p.server), old = h.absolutePos(new BlockPos(10, 1, 3)), now = old.east(2);
+        try {
+            Stall.placed(h.getLevel(), old, Direction.WEST);
+            h.getLevel().setBlockAndUpdate(now, Stall.BLOCK.get().defaultBlockState());
+            click(h, p, now);
+            h.assertTrue(old.equals(Stall.at(p.server)), "прежний прилавок на месте — он и главный");
+            h.getLevel().setBlockAndUpdate(old, Blocks.BARREL.defaultBlockState());
+            click(h, p, now);
+            h.assertTrue(now.equals(Stall.at(p.server)), "вместо прежнего бочка — лавка там, где кликнули: " + Stall.at(p.server));
+        } finally {
+            Stall.placed(h.getLevel(), before, Direction.NORTH);
+            h.getLevel().removeBlock(old, false);
+            h.getLevel().removeBlock(now, false);
+        }
+        h.succeed();
+    }
+
+    private static void click(GameTestHelper h, ServerPlayer p, BlockPos at) {
+        h.getLevel().getBlockState(at).useWithoutItem(h.getLevel(), p, new net.minecraft.world.phys.BlockHitResult(at.getCenter(), Direction.UP, at, false));
+    }
+
     private static String key(Component c) {
         return c != null && c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t ? t.getKey() : "";
     }

@@ -102,7 +102,10 @@ public final class Stall {
 
         @Override
         protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-            if (player instanceof ServerPlayer p) open(p, pos.getCenter());
+            if (player instanceof ServerPlayer p) {
+                known(p.serverLevel(), pos);
+                open(p, pos.getCenter());
+            }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
     }
@@ -296,7 +299,11 @@ public final class Stall {
 
         @Override
         public InteractionResult place(net.minecraft.world.item.context.BlockPlaceContext c) {
-            if (c.getPlayer() == null || c.getPlayer().isCreative()) return super.place(c);
+            if (c.getPlayer() == null || c.getPlayer().isCreative()) {
+                InteractionResult r = super.place(c);
+                if (r.consumesAction() && c.getLevel() instanceof ServerLevel level) known(level, c.getClickedPos().immutable());
+                return r;
+            }
             if (!(c.getPlayer() instanceof ServerPlayer p)) return InteractionResult.CONSUME; // можно ли — знает только сервер
             BlockPos at = c.getClickedPos();
             if (c.getLevel().dimension() != Level.OVERWORLD || !Perks.stallHere(p.server, at)) {
@@ -334,6 +341,18 @@ public final class Stall {
     @Nullable
     public static BlockPos at(net.minecraft.server.MinecraftServer server) {
         return ShopData.get(server).stall;
+    }
+
+    /**
+     * Прилавок переставили руками, минуя команду, а на прежнем месте его уже нет: запомнить, где он теперь.
+     * Иначе при стройке новой лавки старый остался бы стоять (мир к запуску, 24.12: на старом месте бочка).
+     */
+    static void known(ServerLevel level, BlockPos at) {
+        ShopData d = ShopData.get(level.getServer());
+        if (d.moved || level.dimension() != Level.OVERWORLD || at.equals(d.stall)) return;
+        if (d.stall != null && (!level.isLoaded(d.stall) || level.getBlockState(d.stall).is(BLOCK.get()))) return;
+        d.stall = at.immutable();
+        d.setDirty();
     }
 
     /** Новый прилавок стоит на at: старый убрать, но запомнить — стройку могут отменить. */
