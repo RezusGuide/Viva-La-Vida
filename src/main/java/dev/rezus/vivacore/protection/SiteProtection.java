@@ -7,6 +7,8 @@ import dev.rezus.vivacore.structures.Structures;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -94,6 +96,63 @@ public final class SiteProtection {
             if (types.contains(p.type().id) && inside(p.box(), pos, m)) return true;
         }
         return false;
+    }
+
+    /** Ваниль ищет место порталу в 16 блоках от точки, сам портал — до 4, край местности у постройки — ещё 6. */
+    private static final int PORTAL_MARGIN = 28, PORTAL_FAR = 60;
+    private static final SiteType[] PORTAL_SITES = {SiteType.LAB, SiteType.NEXUS};
+
+    /**
+     * Куда ставить новый портал в верхнем мире: из лаборатории и Третьего трюма точка сдвигается наружу, к ближайшей стороне,
+     * где суша. Иначе из Незера выходят прямо внутрь, мимо латунной двери. Постройка ещё не поставлена — берём её план: она
+     * встанет, когда игрок подойдёт, и не накроет ни его, ни портал. Запас 28: ванильный поиск места уходит ещё на 16 блоков.
+     * Не вышло посчитать — точка прежняя, как в ванили.
+     */
+    public static BlockPos portalExit(ServerLevel level, BlockPos pos) {
+        try {
+            BoundingBox b = portalSite(level, pos, PORTAL_MARGIN);
+            if (b == null) return pos;
+            java.util.List<BlockPos> out = new java.util.ArrayList<>();
+            for (int m : new int[] {PORTAL_MARGIN, PORTAL_FAR}) {
+                int[] xs = {b.minX() - m, pos.getX(), b.maxX() + m}, zs = {b.minZ() - m, pos.getZ(), b.maxZ() + m};
+                for (int x : xs) for (int z : zs) if (x != pos.getX() || z != pos.getZ()) out.add(new BlockPos(x, pos.getY(), z));
+            }
+            out.sort(java.util.Comparator.comparingDouble(pos::distSqr));
+            return out.stream().filter(p -> dry(level, p)).findFirst().orElse(out.getFirst());
+        } catch (RuntimeException e) {
+            dev.rezus.vivacore.VivaCore.LOGGER.warn("Viva Core: место портала не посчитано, оставлено ванильное", e);
+            return pos;
+        }
+    }
+
+    /** Портал внутри лаборатории или Третьего трюма: выходом быть не может. */
+    public static boolean portalInside(ServerLevel level, BlockPos pos) {
+        try {
+            return portalSite(level, pos, 0) != null;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    private static BoundingBox portalSite(ServerLevel level, BlockPos pos, int margin) {
+        if (!VivaConfig.protectionEnabled() || level.dimension() != Level.OVERWORLD) return null;
+        for (SiteType type : PORTAL_SITES) {
+            BoundingBox b = Structures.footprint(level, type);
+            if (b != null && pos.getX() > b.minX() - margin - 1 && pos.getX() < b.maxX() + margin + 1
+                    && pos.getZ() > b.minZ() - margin - 1 && pos.getZ() < b.maxZ() + margin + 1) return b;
+        }
+        return null;
+    }
+
+    /** Суша по шуму генератора, без создания чанков: точка и четыре вокруг неё. */
+    private static boolean dry(ServerLevel level, BlockPos p) {
+        var cache = level.getChunkSource();
+        for (int[] d : new int[][] {{0, 0}, {8, 0}, {-8, 0}, {0, 8}, {0, -8}}) {
+            int x = p.getX() + d[0], z = p.getZ() + d[1];
+            int top = cache.getGenerator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, cache.randomState());
+            if (top != cache.getGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, cache.randomState())) return false;
+        }
+        return true;
     }
 
     /** Раздатчик в pos, повёрнутый в facing: снаружи коробки внутрь — нельзя (DispenserBlockMixin). */

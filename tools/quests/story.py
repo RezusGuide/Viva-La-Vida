@@ -20,53 +20,107 @@ def q(n):
     return ID % n
 
 
-# номер, веха или предмет, значок, зависимости, x, y, размер, прятать до выполнения прошлых, (ru), (en)
+# номер, веха или предмет, значок, зависимости, x, y, размер, прятать до выполнения прошлых, (ru), (en). Ряды — стадии 1–4, слева — порог стадии.
+# Номера не менять: по ним FTB хранит прогресс.
 QUESTS = [
+    # стадия 1
     (1, "elder", "minecraft:cod", [CAT], 0, 5, 1.5, False,
-     ("Деревня", "Кот доведёт. Если отстал, напиши &e/viva village&r.\\n\\nСтароста в красной шапке. Поговори с ним: он ждал десять зим."),
-     ("The village", "The cat will lead the way. If you fall behind, type &e/viva village&r.\\n\\nThe elder wears a red hat. Talk to him: he has waited ten winters.")),
-    (2, "order", "vivacore:parcel", [q(1)], 2.5, 5, 1, False,
-     ("Кому нужна помощь?", "У старосты есть доска с просьбами, одна на всех: кто сдал первым, тому и шпоры.\\n\\nВозьми любую. Деревня помнит, кто помогал."),
-     ("Who needs help?", "The elder keeps a board of requests, one for everybody: whoever delivers first gets the spurs.\\n\\nTake any. The village remembers who helped.")),
-    (3, "home", "minecraft:red_bed", [q(1)], 2.5, 7, 1, False,
+     ("Деревня", "Кот доведёт. Отстанешь — напиши &e/viva village&r.\\n\\nСтароста в красной шапке. Поговори с ним до темноты: он ждал десять зим."),
+     ("The village", "The cat will lead the way. If you fall behind, type &e/viva village&r.\\n\\nThe elder wears a red hat. Talk to him before dark: he has waited ten winters.")),
+    (14, "bed", "minecraft:red_bed", [q(1)], -2.5, 7, 1, False,
+     ("Своя кровать", "Кровать подарит староста. Поставь её до темноты и ляг: что бы ни случилось, проснёшься у неё."),
+     ("A bed of your own", "The elder will give you a bed. Place it before dark and lie down: whatever happens, you will wake up beside it.")),
+    (2, "order", "vivacore:parcel", [q(1)], 0, 7, 1, False,
+     ("Кому нужна помощь?", "У старосты есть доска с просьбами, одна на всех: кто сдал первым, тому и шпоры. Их берут в лавке.\\n\\nВозьми любую. Деревня помнит, кто помогал."),
+     ("Who needs help?", "The elder keeps a board of requests, one for everybody: whoever delivers first gets the spurs. The shop takes them.\\n\\nPick any. The village remembers who helped.")),
+    (3, "home", "minecraft:oak_door", [q(1)], 2.5, 7, 1, False,
      ("Дом с печатью", "Построй дом, поспи в нём и попроси старосту позвать строителя. Строитель посмотрит и поставит печать.\\n\\nБез домов с печатью вторую стадию не пройти."),
      ("A stamped home", "Build a home, sleep in it and ask the elder to call the builder. The builder will look around and leave a stamp.\\n\\nThe second stage will not end without stamped homes.")),
-    (4, "neighbour", "minecraft:light_gray_bed", [q(2), q(3)], 2.5, 9, 1, False,
-     ("Новый сосед", "Когда деревня назовёт тебя другом, спроси старосту о домике для соседа: стены, крыша, свет и светло-серая кровать.\\n\\nСосед придёт на рассвете."),
-     ("A new neighbour", "Once the village calls you a friend, ask the elder about a cottage: walls, a roof, light and a light gray bed.\\n\\nThe neighbour will come at dawn.")),
-    (5, "stage_2", "minecraft:stone_pickaxe", [CHRONICLE], -2.5, 5, 1.5, False,
+    (15, "cottage", "minecraft:light_gray_bed", [q(2)], 0, 9, 1, False,
+     ("Домик для соседа", "Когда деревня назовёт тебя другом, спроси старосту о домике. Нужны стены, крыша, свет и светло-серая кровать.\\n\\nДомик один на всех, строить можно вместе."),
+     ("A cottage for a neighbour", "Once the village calls you a friend, ask the elder about a cottage. It needs walls, a roof, light and a light gray bed.\\n\\nThe cottage counts for everybody, so build it together.")),
+    (4, "neighbour", "minecraft:bell", [q(15)], 2.5, 9, 1, False,
+     ("Новый сосед", "Домик готов. Сосед придёт на рассвете, если деревне хватает места.\\n\\nПоздоровайся с ним первым."),
+     ("A new neighbour", "The cottage is ready. The neighbour will come at dawn, if the village has room.\\n\\nBe the first to say hello.")),
+    (5, "stage_2", "minecraft:stone_pickaxe", [CHRONICLE], -5, 7, 1.5, False,
      ("Первые шаги", "Стадию открывают вместе: считаются умения всех.\\n\\nСколько осталось, видно в Летописи (&eO&r), на вкладке «Испытание»."),
      ("First steps", "You open a stage together: everyone's skills count.\\n\\nThe Chronicle (&eO&r) shows how many are left, on the Trial tab.")),
-    (6, "stage_3", "create:cogwheel", [q(5)], -2.5, 7, 1.5, False,
+    # стадия 2
+    (16, "iron", "minecraft:iron_pickaxe", [q(5)], -2.5, 12, 1, True,
+     ("Железо в руках", "Каменной кирки больше мало. Изучи железные инструменты: с них начинается почти всё на этой стадии."),
+     ("Iron in hand", "A stone pickaxe is no longer enough. Learn iron tools: almost everything on this stage starts with them.")),
+    (17, "nether", "minecraft:obsidian", [q(16)], -0.5, 12, 1, True,
+     ("По ту сторону", "Собери портал и загляни в Незер. Ненадолго и не с пустыми руками.\\n\\nЗапомни дорогу к крепости: она ещё пригодится."),
+     ("The other side", "Build a portal and look into the Nether. Not for long, and not empty-handed.\\n\\nRemember the way to the fortress: you will need it.")),
+    (18, "building", "minecraft:bricks", [q(5)], 1.5, 12, 1, True,
+     ("Стройка для всех", "Спроси старосту, чем помочь деревне. Он покажет место и скажет, что строить.\\n\\nГотово, когда строитель поставит печать."),
+     ("A build for everybody", "Ask the elder how to help the village. He will show the place and say what to build.\\n\\nIt is done when the builder leaves his stamp.")),
+    (19, "night", "minecraft:clock", [q(5)], 3.5, 12, 1, True,
+     ("Беспокойная ночь", "Бывают ночи, когда врагов приходит много. Не прячься: когда врагов побеждено достаточно, об этом скажет строка над хотбаром.\\n\\nУтром зайди к старосте, он ждёт."),
+     ("A restless night", "Some nights bring many enemies. Do not hide: a line above the hotbar will say when you have beaten enough of them.\\n\\nSee the elder in the morning, he will be waiting.")),
+    (6, "stage_3", "create:cogwheel", [q(5)], -5, 12, 1.5, True,
      ("Самосознание", "Дальше нужны две вещи: умения этой стадии и дом с печатью у каждого.\\n\\nСчёт — в Летописи, вкладка «Испытание»."),
      ("Self-awareness", "Two things are needed now: the skills of this stage and a stamped home for everyone.\\n\\nThe count is in the Chronicle, on the Trial tab.")),
-    (7, "stage_4", "minecraft:blaze_rod", [q(6)], -2.5, 9, 1.5, False,
-     ("Тепло для отсека", "Отсек, где ты проснулся, просит тепла: 20 огненных стержней в терминал у места крушения. Стержни ищут в крепости Незера.\\n\\nИ ещё умения третьей стадии. Тогда в отсеке загорится свет."),
-     ("Warmth for the bay", "The bay where you woke asks for warmth: 20 blaze rods into the terminal at the crash site. Look for the rods in a Nether fortress.\\n\\nThe skills of the third stage are needed too. Then the bay will light up.")),
-    (8, "item:vivacore:brass_key", "vivacore:brass_key", [q(7)], -2.5, 11, 1, True,
+    # стадия 3
+    (20, "cogs", "create:shaft", [q(6)], -2.5, 15, 1, True,
+     ("Первые шестерни", "Изучи валы и шестерни. Начни с андезитового сплава.\\n\\nДальше машины будут работать за тебя."),
+     ("First cogs", "Learn shafts and cogwheels. Start with andesite alloy.\\n\\nFrom here on, machines will work for you.")),
+    (21, "press", "create:mechanical_press", [q(20)], -0.5, 15, 1, True,
+     ("Пресс и чаша", "Изучи пресс и чашу. Листы и сплавы понадобятся почти для каждой машины."),
+     ("Press and basin", "Learn the press and the basin. Almost every machine needs sheets and alloys.")),
+    (22, "rod", "minecraft:blaze_powder", [q(6)], 1.5, 15, 1, True,
+     ("Первый стержень", "Отсек, где открылись капсулы, просит тепла. Принеси хотя бы один огненный стержень в терминал у места крушения.\\n\\nСтержни ищут в крепости Незера."),
+     ("The first rod", "The bay where you woke asks for warmth. Bring at least one blaze rod to the terminal at the crash site.\\n\\nLook for the rods in a Nether fortress.")),
+    (7, "stage_4", "minecraft:blaze_rod", [q(6)], -5, 15, 1.5, True,
+     ("Тепло для отсека", "Терминалу у места крушения нужно 20 огненных стержней на всех.\\n\\nИ ещё умения этой стадии. Тогда в отсеке загорится свет."),
+     ("Warmth for the bay", "The terminal at the crash site needs 20 blaze rods from all of you.\\n\\nThe skills of this stage are needed too. Then the bay will light up.")),
+    # стадия 4
+    (8, "item:vivacore:brass_key", "vivacore:brass_key", [q(7)], -2.5, 18, 1, True,
      ("Латунный ключ", "Дверь лаборатории ни рукой, ни рычагом не открыть.\\n\\nНужны слиток латуни, два латунных самородка и боевой чип. Чип носят железные солдаты. Сделай ключ дома: до двери далеко."),
      ("The brass key", "Neither hand nor lever opens the laboratory door.\\n\\nIt takes a brass ingot, two brass nuggets and a combat chip. Iron soldiers carry the chip. Make the key at home: the door is far away.")),
-    (9, "orion", "vivacore:code_note", [q(8), NOTE], -2.5, 13, 1.5, True,
-     ("Код в кармане", "Метка «Лаборатория» теперь есть в Летописи. Дорога долгая, внутри охрана: собирайтесь вместе.\\n\\nТерминал за латунной дверью ждёт код. Он в записке, с которой ты проснулся."),
-     ("The code in your pocket", "The Chronicle now has a mark: Laboratory. The road is long and there are guards inside, so go together.\\n\\nThe terminal behind the brass door wants a code. It is in the note you woke up with.")),
-    (10, "nexus", "minecraft:crimson_fungus", [q(7)], 0, 13, 1.5, True,
-     ("Третий трюм", "Он упал первым и в другой стороне. Метка — в Летописи.\\n\\nЛес вокруг него давно не лес. То, что сидит в середине, одному не победить."),
-     ("Hold Three", "It fell first, and on the other side. The mark is in the Chronicle.\\n\\nThe forest around it stopped being a forest long ago. What sits in the middle is too much for one.")),
-    (11, "earth", "minecraft:lantern", [q(9), q(10)], -1.25, 15, 2, True,
-     ("Тишина", "Машины стоят, лес молчит. Вернись в деревню и поговори со старостой."),
-     ("Silence", "The machines stand still, the forest is quiet. Go back to the village and talk to the elder.")),
-    (12, "launch", "minecraft:firework_rocket", [q(7)], 2.5, 11, 1.5, True,
-     ("Пусковой комплекс", "Терминал у места крушения теперь показывает большую стройку, одну на всех. Четыре фазы, потом кнопка.\\n\\nНажимать лучше вместе."),
-     ("The launch complex", "The terminal at the crash site now shows a great build, one for everybody. Four phases, then a button.\\n\\nBetter to press it together.")),
-    (13, "stage_5", "minecraft:end_crystal", [q(12)], 2.5, 13, 1.5, True,
-     ("Озарение", "Комплекс запущен. Осталось собрать на всех умения четвёртой стадии, и небо больше не потолок."),
-     ("Insight", "The complex is running. Gather the skills of the fourth stage together, and the sky is no longer a ceiling.")),
+    (23, "road", "minecraft:spyglass", [q(7)], -2.5, 20, 1, True,
+     ("Дальняя дорога", "До меток из Летописи около 30 000 блоков. Дорог две.\\n\\n&eКорабль&r. Сначала левитит, для него нужен камень Края: без него сборщик физики не изучить. Хватит небольшого аэростата, пропеллера на 32 паруса и пары стаков угля. Лететь около получаса.\\n\\n&eНезер&r. Там дорога в восемь раз короче: раздели x и z метки на 8. Возьми обсидиан и огниво на обратный портал."),
+     ("The long road", "The marks in the Chronicle are about 30,000 blocks away. There are two roads.\\n\\n&eA ship&r. Levitite comes first, and it takes end stone: without it you cannot learn the physics assembler. A small balloon, a 32-sail propeller and a couple of stacks of coal will do. The flight takes about half an hour.\\n\\n&eThe Nether&r. The road is eight times shorter there: divide the x and z of the mark by 8. Bring obsidian and a flint and steel for the portal back.")),
+    (9, "orion", "vivacore:code_note", [q(8), q(23), NOTE], -0.5, 18, 1.5, True,
+     ("Код в кармане", "Метка «Лаборатория» — в Летописи. Внутри охрана, идите вместе.\\n\\nТерминал за латунной дверью ждёт код. Он в записке, что лежит у тебя с первого дня.\\n\\nКод остановит машины навсегда. Сначала собери с них чипы и сервоприводы для большой стройки."),
+     ("The code in your pocket", "The Laboratory mark is in the Chronicle. There are guards inside, so go together.\\n\\nThe terminal behind the brass door wants a code. It is in the note you have carried since the first day.\\n\\nThe code stops the machines for good. Collect their chips and servos for the great build first.")),
+    (10, "nexus", "minecraft:crimson_fungus", [q(23)], -0.5, 20, 1.5, True,
+     ("Третий трюм", "Этот трюм упал в другой стороне, дорога такая же долгая. Метка — в Летописи.\\n\\nОттуда идёт заражение. То, что сидит в середине, одному не победить."),
+     ("Hold Three", "This hold fell on the other side, and the road is just as long. The mark is in the Chronicle.\\n\\nThe infection comes from there. What sits in the middle is too much for one.")),
+    (11, "earth", "minecraft:lantern", [q(9), q(10)], 1.75, 19, 2, True,
+     ("Тишина", "Машины стоят, болезнь осталась без корня, лес молчит. Вернись в деревню и поговори со старостой."),
+     ("Silence", "The machines stand still, the sickness has lost its root, the forest is quiet. Go back to the village and talk to the elder.")),
+    (12, "launch", "minecraft:firework_rocket", [q(7)], -5, 18, 1.5, True,
+     ("Пусковой комплекс", "Терминал у места крушения теперь показывает большую стройку, одну на всех. Четыре фазы, потом кнопка. Чипы и сервоприводы для неё носят машины.\\n\\nНажимать лучше вместе."),
+     ("The launch complex", "The terminal at the crash site now shows a great build, one for everybody. Four phases, then a button. The machines carry the chips and servos it needs.\\n\\nBetter to press it together.")),
+    (13, "stage_5", "minecraft:end_crystal", [q(12)], -5, 20, 1.5, True,
+     ("Озарение", "Комплекс запущен. Осталось вместе добрать умения этой стадии, и небо больше не потолок."),
+     ("Insight", "The complex is running. Learn the last skills of this stage together, and the sky is no longer a ceiling.")),
 ]
 
 STAGES = {"handy_stuff": 2, "sophisticated_systems": 2, "farmers_delight": 2, "create_58fd0ddd46ef0a83": 3, "connected": 3, "confectionary": 3,
           "enchantment_industry": 3, "create_deep_seas": 3, "cc_tweaked": 4, "aeronautics": 4, "aeroworks": 4, "gadgets_and_gizmos": 4, "synaxis": 4,
           "flight_control": 4, "propulsion": 4, "create_stuff_and_additions": 4, "crafts_and_additions": 4, "mob_spawners": 4,
           "create_diesel_generators": 4, "create_big_cannons": 4}
+
+
+# Квесты модов, у которых не было русского названия (ID: (название, описание — своими словами, коротко)).
+RU = {
+    "1F8C7E4FF3FCF23B": ("Кто тут пряничный человечек?!", "Не догонишь!"),
+    "53BC23A56A1080A0": ("&cКоннекторы&r", "Соединяют машины проводом и передают энергию (FE). Медная катушка подходит к коннекторам слабого тока."),
+    "125C1B72258B20FE": ("&cЭлектромотор и генератор&r", "Мотор крутит валы за счёт энергии (FE), генератор делает энергию из вращения."),
+    "4C476592AA64996B": ("&cКатушка Теслы&r", "Заряжает электрические предметы, а ещё бьёт током игроков и мобов."),
+    "54F19B1B03509CEE": ("Пушка", None),
+    "4C6346743A45D50A": ("Автопушка", None),
+    "6EF2FEEA043BF642": ("Пушки посложнее", None),
+    "0C89A5F227C52FA5": ("Спаренная автопушка", None),
+    "3895AD704107325F": ("Тяжёлая автопушка", None),
+    "18160A3FFCD85FD5": ("Ракетный блок", None),
+    "468F6E0151E77E71": ("Пустой ловец душ", None),
+    "167C5A3841D3B89F": ("Ловля душ", "Ослабь моба зельем слабости и лови. Чем он меньше, тем быстрее. Боссов поймать нельзя."),
+    "35AE07F6A0F11A4D": ("Механический спавнер", "Создаёт мобов из ловца душ. Нужны вращение от 128 об/мин и жидкость по трубам. Чем живучее моб, тем больше нагрузка. Область меняют ключом или пустой рукой."),
+    "401990422501F5A3": ("Первый моб", "Вставь ловец душ, подай жидкость (какую — смотри в JEI) и вращение от 128 об/мин. Если рядом уже 6 таких мобов, спавнер ждёт."),
+}
 
 
 def quest(n, goal, icon, deps, x, y, size, hide):
@@ -116,6 +170,13 @@ def apply(root):
             if f"quest.{q(x[0])}.title:" not in s:
                 title, text = x[8 + n]
                 add += [f'\tquest.{q(x[0])}.title: "{title}"', f'\tquest.{q(x[0])}.quest_desc: ["{text}"]']
+        for id_, (title, text) in RU.items() if code == "ru_ru" else ():
+            if f"quest.{id_}.title:" not in s and f"quest.{id_}.title:" in langs["en_us"]:
+                add.append(f'\tquest.{id_}.title: "{title}"')
+                if text and f"quest.{id_}.quest_desc:" not in s:
+                    add.append(f'\tquest.{id_}.quest_desc: ["{text}"]')
+                if text and f"quest.{id_}.quest_subtitle:" in langs["en_us"] and f"quest.{id_}.quest_subtitle:" not in s:
+                    add.append(f'\tquest.{id_}.quest_subtitle: ""')
         for file, stage in STAGES.items():
             m = re.search(r'^\tid: "([0-9A-F]{16})"', read(os.path.join(base, "chapters", file + ".snbt")).replace("\r\n", "\n"), re.M)
             line = re.compile(rf'^(\tchapter\.{m[1]}\.title: ")(.*?)(")(?=\r?$)', re.M)

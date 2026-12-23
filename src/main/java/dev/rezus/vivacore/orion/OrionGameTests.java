@@ -285,4 +285,42 @@ public final class OrionGameTests {
         }
         h.succeed();
     }
+
+    /** Потерянную записку возвращает староста (23.12): не при живой записке, не рано, не после отмены, раз в день. Номера в «09 Тесты» нет. */
+    @GameTest(template = AREA, batch = "orion_note")
+    public static void elderReturnsLostNote(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        var level = server.overworld();
+        long time = level.getDayTime();
+        var nicks = VivaConfig.BUILDER_NICKS.get();
+        ServerPlayer p = TestPlayers.player(h);
+        java.util.function.IntSupplier notes = () -> p.getInventory().countItem(OrionItems.CODE_NOTE.get());
+        try {
+            Orion.reset(server);
+            level.setDayTime(24000L * 40 + 1000);
+            dev.rezus.vivacore.knowledge.TestKnowledge.with(server, 3, List.of(), () ->
+                    h.assertTrue(!Orion.returnNote(p), "до стадии финала не отдаёт"));
+            dev.rezus.vivacore.knowledge.TestKnowledge.with(server, 4, List.of(), () -> {
+                VivaConfig.BUILDER_NICKS.set(List.of(p.getGameProfile().getName()));
+                h.assertTrue(!Orion.returnNote(p), "строителю не отдаёт");
+                VivaConfig.BUILDER_NICKS.set(nicks);
+                dev.rezus.vivacore.village.Elder.talk(p, p); // сам разговор, а не только проверка
+                h.assertTrue(notes.getAsInt() == 1, "потерял — получил: " + notes.getAsInt());
+                level.setDayTime(24000L * 41 + 1000);
+                h.assertTrue(!Orion.returnNote(p) && notes.getAsInt() == 1, "есть записка — не даёт");
+                p.getInventory().clearContent();
+                h.assertTrue(Orion.returnNote(p), "другой день — снова отдал");
+                p.getInventory().clearContent();
+                h.assertTrue(!Orion.returnNote(p) && notes.getAsInt() == 0, "второй раз за день — нет");
+                level.setDayTime(24000L * 42 + 1000);
+                Orion.cancel(server, "test");
+                h.assertTrue(!Orion.returnNote(p) && notes.getAsInt() == 0, "после отмены программы не нужна");
+            });
+        } finally {
+            VivaConfig.BUILDER_NICKS.set(nicks);
+            level.setDayTime(time);
+            Orion.reset(server);
+        }
+        h.succeed();
+    }
 }

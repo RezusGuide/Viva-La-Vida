@@ -108,4 +108,24 @@ public final class Orion {
         ItemHandlerHelper.giveItemToPlayer(player, new ItemStack(OrionItems.CODE_NOTE.get()));
         return true;
     }
+
+    /**
+     * Потерянная записка: без неё код не узнать, и финал запирается. Возвращает староста при разговоре ({@code Elder.talk}) со стадии
+     * финала, пока программа не отменена и записки в инвентаре нет, не чаще раза в игровой день. Дубли не страшны: код один на всех.
+     *
+     * @return true, если записка отдана сейчас
+     */
+    public static boolean returnNote(ServerPlayer player) {
+        if (!VivaConfig.orionGiveNote() || dev.rezus.vivacore.builder.Builder.is(player) || Early.tooEarly(player.server)
+                || isProgramCancelled(player.server) || player.getInventory().contains(s -> s.is(OrionItems.CODE_NOTE.get()))) {
+            return false;
+        }
+        long today = player.server.overworld().getDayTime() / 24000L;
+        if (player.getData(VivaRegistries.ORION_NOTE_DAY) == today) {
+            return false;
+        }
+        player.setData(VivaRegistries.ORION_NOTE_DAY, today);
+        ItemHandlerHelper.giveItemToPlayer(player, new ItemStack(OrionItems.CODE_NOTE.get()));
+        return true;
+    }
 }

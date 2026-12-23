@@ -153,12 +153,20 @@ public final class NewYearGameTests {
             h.assertTrue(level.getBlockState(ground.above()).is(Blocks.SPRUCE_LOG) && level.getBlockState(ground.above(7)).is(Blocks.GLOWSTONE), "ствол и звезда");
             long garland = java.util.Arrays.stream(data.getLongArray(NewYear.TREE)).filter(l -> level.getBlockState(BlockPos.of(l)).getBlock().toString().contains("froglight")).count();
             h.assertTrue(garland >= 3, "гирлянды: " + garland);
+            h.assertTrue(level.getBlockState(ground.offset(2, 1, 0)).is(Blocks.BELL), "бубенчик под веткой");
+            var frames = level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, new AABB(ground).inflate(4, 10, 4),
+                    f -> f.getTags().contains(NewYear.TOY_TAG));
+            h.assertTrue(frames.size() == 2 && frames.stream().anyMatch(f -> f.getItem().is(Items.COD)) && frames.stream().anyMatch(f -> f.getItem().is(Items.CAMEL_SPAWN_EGG)),
+                    "рыба и верблюд в рамках: " + frames.size());
+            h.assertTrue(frames.stream().allMatch(f -> f.isInvulnerable() && !f.hurt(level.damageSources().generic(), 10)), "рамку не сломать");
             BlockPos leaf = ground.offset(1, 2, 0);
             h.assertTrue(level.getBlockState(leaf).is(Blocks.SPRUCE_LEAVES) || level.getBlockState(leaf).getBlock().toString().contains("froglight"), "ветка на месте");
             level.setBlockAndUpdate(leaf, Blocks.STONE.defaultBlockState()); // игрок заменил ветку
             NewYear.finish(level.getServer(), data);
             h.assertTrue(level.getBlockState(ground.above()).isAir() && level.getBlockState(ground.above(7)).isAir(), "ёлки нет");
             h.assertTrue(level.getBlockState(leaf).is(Blocks.STONE) && level.getBlockState(mine).is(Blocks.CHEST), "чужое осталось");
+            h.assertTrue(level.getBlockState(ground.offset(2, 1, 0)).isAir(), "бубенчик убран");
+            h.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, new AABB(ground).inflate(4, 10, 4)).isEmpty(), "рамки убраны");
         });
         h.succeed();
     }

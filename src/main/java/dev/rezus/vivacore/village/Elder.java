@@ -156,6 +156,7 @@ public final class Elder {
         Component reward = dev.rezus.vivacore.events.EventRewards.claim(p);
         if (bed != null) line = line.copy().append("\n\n").append(bed);
         if (reward != null) line = line.copy().append("\n\n").append(reward);
+        if (dev.rezus.vivacore.orion.Orion.returnNote(p)) line = line.copy().append("\n\n").append(Component.translatable("vivacore.elder.note"));
         VillageNetwork.send(p, line, options(p));
     }
 

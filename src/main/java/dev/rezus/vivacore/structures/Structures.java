@@ -194,6 +194,17 @@ public final class Structures {
                 VivaConfig.structuresLandGrid(), VivaConfig.structuresIslandFactor());
     }
 
+    /** Где стоит постройка или, если её ещё нет, где встанет (по высоте — весь мир); null — плана нет. */
+    @Nullable
+    public static BoundingBox footprint(ServerLevel level, SiteType type) {
+        BoundingBox box = box(level.getServer(), type);
+        if (box != null) return box;
+        BlockPos c = position(level.getServer(), type);
+        if (c == null) return null;
+        int half = templateHalf(level, type) + 1;
+        return new BoundingBox(c.getX() - half, level.getMinBuildHeight(), c.getZ() - half, c.getX() + half, level.getMaxBuildHeight(), c.getZ() + half);
+    }
+
     /** Половина большей стороны шаблона постройки (для поиска места); нет шаблона — 0. */
     static int templateHalf(ServerLevel level, SiteType type) {
         return level.getStructureManager().get(type.template())

@@ -25,6 +25,7 @@
     "KnowledgeArmorSlotMixin",
     "KnowledgeMenuMixin",
     "KnowledgeSlotMixin",
+    "PortalForcerMixin",
     "RaidAccessor",
     "PathfindToRaidGoalMixin",
     "RaidMixin",
