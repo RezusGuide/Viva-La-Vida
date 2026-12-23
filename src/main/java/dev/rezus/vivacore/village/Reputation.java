@@ -414,8 +414,23 @@ public final class Reputation {
 
     // ---------------------------------------------------------------- плюсы
 
+    /** Сдан заказ (обычный, срочный, подарок деревне): плюс, но не больше reputation.orderPerDay в игровой день — сверх заказ засчитан и оплачен. */
     public static void orderDone(ServerPlayer p) {
-        add(p, VivaConfig.REPUTATION_ORDER.get(), "заказ");
+        int plus = VivaConfig.REPUTATION_ORDER.get(), cap = VivaConfig.REPUTATION_ORDER_PER_DAY.get();
+        if (cap > 0 && enabled()) {
+            ReputationData d = ReputationData.get(p.server);
+            long today = today(p.server);
+            if (!Long.valueOf(today).equals(d.orderDay.get(p.getUUID()))) {
+                d.orderDay.put(p.getUUID(), today);
+                d.orderPoints.remove(p.getUUID());
+            }
+            int got = d.orderPoints.getOrDefault(p.getUUID(), 0);
+            plus = Math.min(plus, cap - got);
+            if (plus <= 0) return;
+            d.orderPoints.put(p.getUUID(), got + plus);
+            d.setDirty();
+        }
+        add(p, plus, "заказ");
     }
 
     /** Угощение старосте (рыба из reputation.elderGifts). true — в руке угощение, разговор не открывать. */

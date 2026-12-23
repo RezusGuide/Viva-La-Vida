@@ -3752,5 +3752,7 @@
   "vivacore.build.almost.again": "Поправите — скажите мне «Готово!», позову его снова.",
   "vivacore.builder.requests.row": "· %1$s — %2$s: %3$s",
   "vivacore.builder.requests.uncalled": "· %1$s — готово, строителя не звали: %2$s",
-  "vivacore.builder.requests.more": "…и ещё %s. Весь список: Shift + ПКМ чистым листом."
+  "vivacore.builder.requests.more": "…и ещё %s. Весь список: Shift + ПКМ чистым листом.",
+  "vivacore.orders.goal.taken": "Сдал %s",
+  "vivacore.orders.parcel.taken": "Посылку уже отнёс %s: эта больше не нужна"
 }

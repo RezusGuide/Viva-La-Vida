@@ -69,7 +69,7 @@ public final class OrdersGameTests {
             }
             List<Order> a = Orders.today(server);
             h.assertTrue(a.stream().noneMatch(Order::gift), "подарки — не в общем наборе");
-            h.assertTrue(a.size() == VivaConfig.ordersPerDay() && a.stream().allMatch(o -> o.stage() <= 3) && a.stream().anyMatch(o -> o.stage() == 3),
+            h.assertTrue(a.size() == Orders.perDay(server) && a.stream().allMatch(o -> o.stage() <= 3) && a.stream().anyMatch(o -> o.stage() == 3),
                     "набор стадии 3: " + a);
             h.assertTrue(Orders.today(server).equals(a), "в тот же день набор тот же");
             var saved = OrdersData.load(OrdersData.get(server).save(new CompoundTag(), server.registryAccess()), server.registryAccess());
@@ -152,6 +152,7 @@ public final class OrdersGameTests {
                     if (item != Items.AIR) got += p.getInventory().countItem(item) * ShopEntry.COIN_VALUES[i];
                 }
                 h.assertTrue(got == (coins ? 27 : 0), mode + ": в инвентаре монет на " + got + " шп.");
+                Orders.testDay++; // доска общая: сданный сегодня заказ второму игроку не сдать
             }
         });
     }
@@ -186,7 +187,7 @@ public final class OrdersGameTests {
             for (int n = 1; n <= 2; n++) {
                 Order gift = Orders.gift(p);
                 h.assertTrue(gift != null && gift.stage() == 1 && given.add(gift.id()), "новый подарок стадии 1: " + gift);
-                h.assertTrue(Orders.today(p).size() == VivaConfig.ordersPerDay() + 1 && Orders.today(p).getLast().equals(gift), "пятым, сверх набора");
+                h.assertTrue(Orders.today(p).size() == Orders.today(p.server).size() + 1 && Orders.today(p).getLast().equals(gift), "пятым, сверх набора");
                 h.assertTrue(Orders.placed(p, hay), "первый блок");
                 Orders.testDay++;
                 h.assertTrue(gift.equals(Orders.gift(p)) && Orders.progress(p).placed().get(gift.id()) == 1, "новый день — начатый подарок тот же");
@@ -202,13 +203,13 @@ public final class OrdersGameTests {
             ((net.minecraft.nbt.CompoundTag) saved).remove("given");
             ((net.minecraft.nbt.CompoundTag) saved).remove("placed");
             h.assertTrue(OrderProgress.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow().total() == 2, "прежнее сохранение читается");
-            for (int i = 0; i < 10; i++, Orders.testDay++) h.assertTrue(Orders.gift(p) == null && Orders.today(p).size() == VivaConfig.ordersPerDay(), "всё подарено");
+            for (int i = 0; i < 10; i++, Orders.testDay++) h.assertTrue(Orders.gift(p) == null && Orders.today(p).size() == Orders.today(p.server).size(), "всё подарено");
             h.assertTrue(Orders.gift(other) != null, "у другого игрока — свои");
             int rep = dev.rezus.vivacore.village.Reputation.get(other);
             dev.rezus.vivacore.village.Reputation.set(other.server, other.getUUID(), 10);
             h.assertTrue(Orders.today(other).isEmpty(), "«чужаку» ни заказов, ни подарка");
             dev.rezus.vivacore.village.Reputation.set(other.server, other.getUUID(), 20);
-            h.assertTrue(Orders.today(other).size() == VivaConfig.ordersPerDay(), "«холодно» — на один обычный меньше, подарок есть");
+            h.assertTrue(Orders.today(other).size() == Orders.today(other.server).size(), "«холодно» — на один обычный меньше, подарок есть");
             dev.rezus.vivacore.village.Reputation.set(other.server, other.getUUID(), rep);
             ServerStage.set(p.server, 2);
             h.assertTrue(Orders.gift(p) != null && Orders.gift(p).id().equals("g3"), "стадия 2 — новый подарок");
@@ -256,6 +257,104 @@ public final class OrdersGameTests {
             kill(h, p, EntityType.ZOMBIE);
             Orders.press(p, "k");
             h.assertTrue(Orders.total(p) == 1 && Orders.progress(p).count().get("k") == 2, "сдано");
+        });
+    }
+
+    /**
+     * Общая доска (решение Батыра, 23.12): двое сдают один заказ — в тот же тик засчитан первому, у второго «сдал <ник>», вещи при нём;
+     * охоту второго больше не считают, его посылка пропадает с понятной строкой; перезапуск помнит, новый день — всё открыто. Репутация — с пределом.
+     */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void sharedBoard(GameTestHelper h) {
+        with(h, 1, List.of("a|bring|1|minecraft:bread|1|5", "b|bring|1|minecraft:coal|1|5", "c|bring|1|minecraft:stick|1|5",
+                "k|kill|1|minecraft:zombie|1|5", "post|deliver|1|point:shared|1|5"), () -> {
+            MinecraftServer server = h.getLevel().getServer();
+            ServerPlayer p = TestPlayers.player(h), q = TestPlayers.player(h);
+            OrdersData.get(server).points.put("shared", p.blockPosition());
+            int cap = VivaConfig.REPUTATION_ORDER_PER_DAY.get();
+            try {
+                h.assertTrue(VivaConfig.ordersShared() && Orders.today(server).size() == 5, "общая доска по умолчанию: " + Orders.today(server));
+                int repP = dev.rezus.vivacore.village.Reputation.get(p), repQ = dev.rezus.vivacore.village.Reputation.get(q);
+                p.getInventory().add(new ItemStack(net.minecraft.world.item.Items.BREAD));
+                q.getInventory().add(new ItemStack(net.minecraft.world.item.Items.BREAD));
+                Orders.press(p, "a");
+                Orders.press(q, "a"); // тот же тик
+                h.assertTrue(Orders.done(p).contains("a") && !Orders.done(q).contains("a"), "засчитан первому");
+                h.assertTrue(q.getInventory().countItem(net.minecraft.world.item.Items.BREAD) == 1 && !Orders.handIn(q, "a"), "у второго хлеб при нём, сдать нельзя");
+                String name = p.getGameProfile().getName();
+                var row = Orders.state(q, false).rows().stream().filter(r -> r.id().equals("a")).findFirst().orElseThrow();
+                h.assertTrue(row.done() && row.by().equals(name), "у второго — «сдал " + name + "»: " + row);
+                var own = Orders.state(p, false).rows().stream().filter(r -> r.id().equals("a")).findFirst().orElseThrow();
+                h.assertTrue(own.done() && own.by().isEmpty(), "у сдавшего — просто «сдано»");
+                h.assertTrue(dev.rezus.vivacore.village.Reputation.get(q) == repQ, "второму репутации нет");
+                // охота: первый закончил — второму больше не считают
+                Orders.press(q, "post"); // посылку второй взял раньше
+                kill(h, p, EntityType.ZOMBIE);
+                Orders.press(p, "k");
+                kill(h, q, EntityType.ZOMBIE);
+                h.assertTrue(Orders.done(p).contains("k") && Orders.progress(q).count().getOrDefault("k", 0) == 0, "охоту второго не считают");
+                // посылка: первый донёс свою, у второго — пропала с понятной строкой
+                Orders.press(p, "post");
+                ItemStack mine = p.getInventory().items.stream().filter(x -> x.is(OrdersRegistry.PARCEL.get())).findFirst().orElseThrow();
+                Orders.deliver(p, mine);
+                ItemStack theirs = q.getInventory().items.stream().filter(x -> x.is(OrdersRegistry.PARCEL.get())).findFirst().orElseThrow();
+                Orders.deliver(q, theirs);
+                h.assertTrue(Orders.done(p).contains("post") && theirs.isEmpty() && !Orders.done(q).contains("post"), "чужая посылка пропала");
+                // предел репутации за заказы: 3 заказа по 2 — набрано не больше 4
+                h.assertTrue(dev.rezus.vivacore.village.Reputation.get(p) - repP == Math.min(3 * VivaConfig.REPUTATION_ORDER.get(), cap > 0 ? cap : Integer.MAX_VALUE),
+                        "предел репутации за день: +" + (dev.rezus.vivacore.village.Reputation.get(p) - repP));
+                // перезапуск
+                var reg = server.registryAccess();
+                server.overworld().getDataStorage().set(OrdersData.ID, OrdersData.load(OrdersData.get(server).save(new CompoundTag(), reg), reg));
+                h.assertTrue(name.equals(Orders.takenBy(q, "a")) && Orders.takenBy(p, "a") == null, "перезапуск помнит, кто сдал");
+                // новый день — новый набор, всё открыто; репутация снова растёт
+                Orders.testDay++;
+                h.assertTrue(Orders.today(server).stream().allMatch(o -> Orders.takenBy(q, o.id()) == null), "новый день — заказы открыты");
+                int before = dev.rezus.vivacore.village.Reputation.get(q);
+                q.getInventory().add(new ItemStack(net.minecraft.world.item.Items.COAL));
+                q.getInventory().add(new ItemStack(net.minecraft.world.item.Items.STICK));
+                Orders.press(q, Orders.today(server).stream().anyMatch(o -> o.id().equals("b")) ? "b" : "c");
+                h.assertTrue(dev.rezus.vivacore.village.Reputation.get(q) > before || before >= VivaConfig.REPUTATION_MAX.get(), "новый день — репутация за заказ снова есть");
+                // доска не общая — как раньше: каждый сдаёт свой
+                VivaConfig.ORDERS_SHARED_TEST.accept(false);
+                Orders.testDay++;
+                for (ServerPlayer x : List.of(p, q)) for (var item : List.of(net.minecraft.world.item.Items.BREAD, net.minecraft.world.item.Items.COAL, net.minecraft.world.item.Items.STICK))
+                    x.getInventory().add(new ItemStack(item));
+                // «Свои» видят на один заказ меньше: берём тот, что виден обоим
+                String both = Orders.today(q).stream().filter(o -> o.type() == Order.Type.BRING && Orders.today(p).contains(o)).findFirst().orElseThrow().id();
+                Orders.press(p, both);
+                Orders.press(q, both);
+                h.assertTrue(Orders.done(p).contains(both) && Orders.done(q).contains(both), "выключено — каждый сдаёт свой");
+            } finally {
+                VivaConfig.ORDERS_SHARED_TEST.accept(true);
+                OrdersData.get(server).points.remove("shared");
+            }
+        });
+    }
+
+    /**
+     * Набор общей доски (геймдизайнер, 23.12): своей стадии — не больше половины её пула, разных не хватает — доска короче, без повторов;
+     * просьба соседа, который ещё не пришёл, на доску не попадает.
+     */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void sharedRoll(GameTestHelper h) {
+        with(h, 2, List.of("s1|bring|2|minecraft:bread|1|5", "s2|bring|2|minecraft:coal|1|5", "s3|bring|2|minecraft:stick|1|5", "s4|bring|2|minecraft:apple|1|5",
+                "s5|bring|2|minecraft:dirt|1|5", "s6|bring|2|minecraft:sand|1|5", "o1|bring|1|minecraft:clay_ball|1|5", "o2|bring|1|minecraft:flint|1|5"), () -> {
+            MinecraftServer server = h.getLevel().getServer();
+            var was = Orders.authorHere;
+            try {
+                List<Order> a = Orders.today(server);
+                long own = a.stream().filter(o -> o.stage() == 2).count();
+                h.assertTrue(own == 3 && a.size() == 5 && a.stream().distinct().count() == a.size(), "своей стадии 3 из 6, всего 5 без повторов: " + a);
+                Orders.testDay++;
+                List<Order> b = Orders.today(server);
+                h.assertTrue(b.stream().filter(o -> o.stage() == 2).noneMatch(a::contains), "назавтра — другие три своей стадии: " + b + " после " + a);
+                Orders.authorHere = (s, id) -> !id.equals("o1"); // автор «o1» ещё не пришёл
+                Orders.testDay++;
+                h.assertTrue(Orders.today(server).stream().noneMatch(o -> o.id().equals("o1")), "просьба того, кого нет в деревне");
+            } finally {
+                Orders.authorHere = was;
+            }
         });
     }
 
