@@ -329,7 +329,8 @@ public final class Population {
                 e.bed = null;
                 data.setDirty();
             }
-            if (e.bed != null && (gone || level.isLoaded(e.bed) && !bedFor(level, who, level.getBlockState(e.bed)))) {
+            // жилец дома игрока кровать не теряет: сломали — место за ним, хозяин поставит снова (иначе комната пропадала вместе с «Бумагой для соседа»)
+            if (e.bed != null && (gone || e.lodge == 0 && level.isLoaded(e.bed) && !bedFor(level, who, level.getBlockState(e.bed)))) {
                 e.bed = null;
                 data.setDirty();
             }

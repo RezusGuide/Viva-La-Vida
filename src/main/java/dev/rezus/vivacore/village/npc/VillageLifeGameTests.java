@@ -160,6 +160,14 @@ public final class VillageLifeGameTests {
             return guest;
         }
 
+        /** Свой игрок (например, с записью сообщений) вместо тестового. */
+        ServerPlayer guest(ServerPlayer p) {
+            guest = p;
+            guest.setGameMode(GameType.SURVIVAL);
+            level.players().add(guest);
+            return guest;
+        }
+
         void run(String command) {
             level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withSuppressedOutput(), command);
         }

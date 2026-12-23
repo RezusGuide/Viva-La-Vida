@@ -140,7 +140,7 @@ public final class Elder {
 
     // ---------------------------------------------------------------- разговор
 
-    static void talk(ServerPlayer p, Entity elder) {
+    public static void talk(ServerPlayer p, Entity elder) {
         if (dev.rezus.vivacore.builder.Builder.is(p)) { // кот-строитель пришёл по вызову: ему — список заявок
             dev.rezus.vivacore.builder.Requests.open(p);
             return;
@@ -179,6 +179,7 @@ public final class Elder {
         List<String> out = new ArrayList<>(List.of("orders", "tale"));
         if (Magic.answer(p) != null) out.add("magic");
         if (dev.rezus.vivacore.builder.Requests.offered(p)) out.add("builder");
+        if (dev.rezus.vivacore.village.npc.Moves.neighbourOffered(p)) out.add("neighbour");
         if (dev.rezus.vivacore.builder.Papers.lost(p)) out.add("paper");
         Builds.options(p, out);
         dev.rezus.vivacore.village.npc.Newcomers.options(p, out);
@@ -188,7 +189,7 @@ public final class Elder {
     }
 
     /** Выбор игрока в окне. Староста должен быть рядом — окно могли оставить открытым и уйти. */
-    static void ask(ServerPlayer p, String option) {
+    public static void ask(ServerPlayer p, String option) {
         Entity elder = near(p);
         if (elder == null || Reputation.elderSilent(p)) return;
         if (option.equals("orders")) {
@@ -222,6 +223,7 @@ public final class Elder {
         }
         if (option.equals("build_ready")) return Builds.ready(p);
         if (option.equals("builder")) return dev.rezus.vivacore.builder.Requests.offered(p) ? dev.rezus.vivacore.builder.Requests.home(p) : null;
+        if (option.equals("neighbour")) return dev.rezus.vivacore.village.npc.Moves.neighbour(p);
         if (option.equals("paper")) return dev.rezus.vivacore.builder.Papers.again(p);
         Magic.Answer a = option.equals("magic") ? Magic.answer(p) : null;
         if (a == null) return null;

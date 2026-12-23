@@ -112,7 +112,8 @@ public final class VillageNewcomerGameTests {
             List<String> opts = new ArrayList<>();
             Newcomers.options(p, opts);
             h.assertTrue(opts.contains("newcomers") && !opts.contains("invite"), "у старосты: " + opts);
-            h.assertTrue(key(Newcomers.news(p)).equals("vivacore.resident.invite.level"), "на Хуторе мест нет: " + key(Newcomers.news(p)));
+            ResidentConfig.LEVELS.set(List.of("0|24|8|0")); // мест ровно на местных
+            h.assertTrue(key(Newcomers.news(p)).equals("vivacore.resident.invite.level"), "мест нет: " + key(Newcomers.news(p)));
             ResidentConfig.LEVELS.set(List.of("0|24|12|0"));
             h.assertTrue(key(Newcomers.news(p)).equals("vivacore.resident.invite.house"), "домика нет: " + key(Newcomers.news(p)));
             sunrise(t);

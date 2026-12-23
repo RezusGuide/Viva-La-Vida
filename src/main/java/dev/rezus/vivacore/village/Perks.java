@@ -332,7 +332,7 @@ public final class Perks {
 
     /** Прилавок ставят только на участок идущей стройки лавки. */
     public static boolean stallHere(MinecraftServer server, BlockPos at) {
-        Plot p = Builds.active(server);
+        Plot p = Builds.underway(server);
         Building b = p == null ? null : Builds.building(p.building);
         return b != null && b.kind() == Marks.Kind.SHOP && p.box.isInside(at);
     }
