@@ -1632,7 +1632,7 @@ E('finale_1', 'zhiva', 'finale', 4,
 | `resident.reader.newyear.1` | С новым снегом. Точнее, с Новым годом. Точнее, с обоими: они, видишь ли, ровесники. | Happy New Snow. Or rather, New Year. Or rather, both: they are, you see, the same age. |
 | `resident.reader.newyear.2` | У снежинки шесть лучей. Всегда. Староста говорит, что пять. Сегодня праздник, пусть будет пять. | A snowflake has six arms. Always. The elder says five. Today is a holiday, so let it be five. |
 | `resident.trader.newyear.1` | С новым снегом! Отдаю даром. Весь, сколько видишь. Выносить самому. | Happy New Snow! It's all free. All of it, as far as you can see. Carry it off yourself. |
-| `resident.trader.newyear.2` | Видишь на ёлке верблюда? Повыше повесил. Чтобы кое-кому было видно издалека. | See the camel on the tree? I hung it high up. So that a certain someone can see it from afar. |
+| `resident.trader.newyear.2` | Видишь на ёлке верблюда? Он пока в яйце. Повыше повесил, чтобы кое-кому было видно издалека. | See the camel on the tree? It is still in the egg. I hung it high up, so that a certain someone can see it from afar. |
 | `resident.sedge.newyear.1` | С новым снегом! Один пирог на столе, второй в печи, третий в голове. Садись, пока горячий. | Happy New Snow! One pie on the table, one in the oven, one in my head. Sit down while it's hot. |
 | `resident.sedge.newyear.2` | Без шапки по снегу? Ну-ка держи пирожок. Он греет изнутри. Бабушка так говорила. | Out in the snow without a hat? Here, hold this bun. It warms you from the inside. Gran used to say so. |
 | `resident.barley.newyear.1` | С новым снегом… Я каждый год просыпаю полночь. Разбудишь? Только… не сразу. | Happy New Snow… I sleep through midnight every year. Will you wake me? Just… not right away. |
