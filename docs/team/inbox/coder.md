@@ -226,3 +226,8 @@
 - [ ] 2026-12-23 от Геймдизайнера и Мыслителя, **до установки кандидата 2**: на свежей полной сборке проверить рецепты имплантов вместе с путями: `sandevistan`, `mantis_blades`, `cyberdeck`,
   `second_heart`, `zetatech_berserk`, `gorilla_arms`, `projectile_launch_system`, `carapace`, `optical_camo`, `sandevistan_apogee` (`chromeware:*`). У каждого в просмотре рецептов один рецепт, и в нём деталь `vivacore`.
   В KubeJS и датапаках обеих папок рецептов Chromeware нет, смотрел 23.12. Ещё `events.story.table`: Джауза теперь и в случайных, готовый конфиг поправит `launchOnce`
+- [ ] 2026-12-23 от Геймдизайнера, **к кандидату 2, вместе с jar: квесты**. Игра и «сервер» закрыты, копия `config/ftbquests` обеих папок сделана, потом одной командой
+  `python -X utf8 tools/quests/story.py "<клиент>/config/ftbquests" "<сервер>/config/ftbquests"` — допишет 13 сюжетных квестов и стадии в названия глав; повтор ничего не меняет.
+  Проверка: `python -X utf8 tools/launch/check_quests.py "<папка>"`, в логе сервера `21 chapters, 637 quests`. Без нового jar квесты не засчитаются (достижения `vivacore:story/*`).
+  На стенде: `/viva admin stage set 4` → в чате строка с метками, в Летописи «Лаборатория» и «Третий трюм», квесты стадий засчитались сами. Подробно — `docs/knowledge/quests-check.md`.
+  Пакет Летописи изменился (`TabletNetwork.State` + `lab`, `hold`): клиент и «сервер» — одним jar. Ящики отсека в мире «сервера» целы, все 11, ставить заново не нужно

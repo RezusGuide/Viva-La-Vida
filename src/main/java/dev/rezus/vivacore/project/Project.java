@@ -221,6 +221,11 @@ public final class Project {
         return true;
     }
 
+    /** Пусковой комплекс запущен. */
+    public static boolean launched(MinecraftServer server) {
+        return ProjectData.get(server).launched;
+    }
+
     /** PART: до пуска стадию 5 не откроет и knowledge.autoAdvanceStages с четвёркой. */
     public static boolean holds(MinecraftServer server, int stage) {
         return stage == STAGE && VivaConfig.projectEnabled() && VivaConfig.projectMode() == Mode.PART && !ProjectData.get(server).launched;

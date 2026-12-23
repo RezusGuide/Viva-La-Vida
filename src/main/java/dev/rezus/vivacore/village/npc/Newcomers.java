@@ -54,6 +54,11 @@ public final class Newcomers {
         return can.getLast();
     }
 
+    /** Пришёл хотя бы один новый житель. */
+    public static boolean any(MinecraftServer server) {
+        return !ResidentData.get(server).came.isEmpty();
+    }
+
     /** Житель в деревне: местный — всегда, новый — когда пришёл. */
     public static boolean here(MinecraftServer server, String who) {
         return !Residents.file(who).invited() || ResidentData.get(server).came.contains(who);
