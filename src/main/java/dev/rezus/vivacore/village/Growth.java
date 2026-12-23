@@ -142,6 +142,21 @@ public final class Growth {
     }
 
     /** Сколько ещё жителей можно позвать; 0 — мест нет. */
+    /** Мобы Spore в загруженной границе деревни: заказ на заражённых выпадает, только когда они рядом (Order.sporeNear). */
+    static boolean sporeNear(MinecraftServer server) {
+        VillageData d = VillageData.get(server);
+        if (d.point == null) return false;
+        int r = Village.extent(server, dev.rezus.vivacore.VivaConfig.villageRadius());
+        net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(d.point).inflate(r, 64, r);
+        return !server.overworld().getEntities((net.minecraft.world.entity.Entity) null, box,
+                e -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace().equals("spore")).isEmpty();
+    }
+
+    /** Жителей в деревне: местные со старостой и пришедшие новички (общая доска — заказов по ним). */
+    public static int residents(MinecraftServer server) {
+        return LOCALS + VillageData.get(server).newcomers.size();
+    }
+
     public static int free(MinecraftServer server) {
         return Math.max(0, limit(server) - LOCALS - VillageData.get(server).newcomers.size());
     }

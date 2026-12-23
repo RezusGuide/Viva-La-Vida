@@ -53,6 +53,8 @@ public final class Orders {
     public static java.util.function.Function<ServerPlayer, List<Order>> urgent = p -> List.of();
     /** Сдан заказ (любой): стройка считает свои срочные. */
     public static java.util.function.BiConsumer<ServerPlayer, Order> finished = (p, o) -> {};
+    /** Автор заказа живёт в деревне (ставит деревня): просьбу соседа, который ещё не пришёл, на доску не берём. */
+    public static java.util.function.BiPredicate<MinecraftServer, String> authorHere = (s, id) -> true;
 
     private static List<? extends String> source;
     private static Map<String, Order> pool = Map.of();
@@ -143,22 +145,53 @@ public final class Orders {
     /** Новый набор: половина (с округлением вверх) — своей стадии, остальное — любые открытые. Вчерашние — только когда новых не осталось. */
     static void reroll(MinecraftServer server) {
         OrdersData d = OrdersData.get(server);
-        int stage = ServerStage.get(server), want = VivaConfig.ordersPerDay() + dev.rezus.vivacore.village.Growth.orders(server);
+        int stage = ServerStage.get(server), want = perDay(server);
         List<Order> own = new ArrayList<>(), rest = new ArrayList<>();
         for (Order o : pool().values()) {
-            if (!o.gift() && o.stage() <= stage && o.possible(server)) (o.stage() == stage ? own : rest).add(o);
+            if (!o.gift() && o.stage() <= stage && o.possible(server) && authorHere.test(server, o.id())) (o.stage() == stage ? own : rest).add(o);
         }
         RandomSource random = server.overworld().random;
         shuffle(own, d.today, random);
         int fresh = (int) own.stream().filter(o -> !d.today.contains(o.id())).count();
-        List<Order> picked = new ArrayList<>(own.subList(0, Math.min(fresh, (want + 1) / 2)));
-        rest.addAll(own.subList(picked.size(), own.size()));
+        // своей стадии — половина доски, но не больше половины её пула: иначе сегодня все свои, завтра ни одного (геймдизайнер, 23.12)
+        boolean shared = VivaConfig.ordersShared();
+        // прежних стадий нет (стадия 1) — брать не из чего, своих не ограничиваем
+        int ownMax = shared && !rest.isEmpty() ? (own.size() + 1) / 2 : own.size();
+        List<Order> picked = new ArrayList<>(own.subList(0, Math.min(Math.min(fresh, ownMax), (want + 1) / 2)));
+        if (!shared) rest.addAll(own.subList(picked.size(), own.size()));
         shuffle(rest, d.today, random);
         for (Order o : rest) if (picked.size() < want) picked.add(o);
+        // общая доска: прежних стадий не хватило — своей стадии ещё, но до половины её пула; лишние — завтра. Не хватает — доска короче
+        if (shared) for (Order o : own.subList(picked.stream().filter(own::contains).toList().size(), ownMax)) if (picked.size() < want) picked.add(o);
         d.day = day(server);
         d.roll++;
         d.today = picked.stream().map(Order::id).toList();
+        d.doneBy.clear();
+        d.doneName.clear();
         d.setDirty();
+    }
+
+    /**
+     * Сколько заказов на доске в день. Общая доска — по жителю на заказ (orders.perResident), от minPerDay до maxPerDay; разных заказов
+     * меньше — сколько есть, без повторов. Не общая — perDay и прибавка уровня деревни, как раньше.
+     */
+    public static int perDay(MinecraftServer server) {
+        if (!VivaConfig.ordersShared()) return VivaConfig.ordersPerDay() + dev.rezus.vivacore.village.Growth.orders(server);
+        int n = dev.rezus.vivacore.village.Growth.residents(server) * VivaConfig.ordersPerResident();
+        return Math.clamp(n, VivaConfig.ordersMin(), Math.max(VivaConfig.ordersMin(), VivaConfig.ordersMax()));
+    }
+
+    /**
+     * Общая доска: кто уже сдал этот заказ сегодня — имя, если не этот игрок; null — никто, доска не общая или заказ не с доски
+     * (подарок деревне и срочные — личные).
+     */
+    @Nullable
+    public static String takenBy(ServerPlayer p, String id) {
+        if (!VivaConfig.ordersShared()) return null;
+        OrdersData d = OrdersData.get(p.server);
+        if (d.day != day(p.server) || !d.today.contains(id)) return null;
+        java.util.UUID by = d.doneBy.get(id);
+        return by == null || by.equals(p.getUUID()) ? null : d.doneName.getOrDefault(id, "?");
     }
 
     /** Вчерашние — в конец: два дня подряд одно и то же, только когда больше нечего. */
@@ -193,8 +226,9 @@ public final class Orders {
         OrderProgress pr = progress(p);
         for (Order o : today) {
             BlockPos to = o.type() == Order.Type.DELIVER ? o.destination(p.server) : null;
-            rows.add(new OrdersNetwork.Row(o.id(), o.type().ordinal(), o.target(), o.count(), o.spurs(), have(p, o, pr), pr.done().contains(o.id()),
-                    to == null ? BlockPos.ZERO : to));
+            String by = takenBy(p, o.id());
+            rows.add(new OrdersNetwork.Row(o.id(), o.type().ordinal(), o.target(), o.count(), o.spurs(), have(p, o, pr), pr.done().contains(o.id()) || by != null,
+                    to == null ? BlockPos.ZERO : to, by == null ? "" : by));
         }
         return new OrdersNetwork.State(elder, rows, pr.coins(), cap(p.server), pr.total());
     }
@@ -240,7 +274,7 @@ public final class Orders {
 
     /** Сдать заказ автору в лапы (Р3, житель): то же, что кнопка на доске, только без доски. true — сдан этим нажатием. */
     public static boolean handIn(ServerPlayer p, String id) {
-        if (!VivaConfig.ordersEnabled() || progress(p).done().contains(id)) return false;
+        if (!VivaConfig.ordersEnabled() || progress(p).done().contains(id) || takenBy(p, id) != null) return false;
         press(p, id);
         return progress(p).done().contains(id);
     }
@@ -250,7 +284,7 @@ public final class Orders {
         Order o = today(p).stream().filter(x -> x.id().equals(id)).findFirst().orElse(null);
         if (o == null) return true; // день сменился при открытом экране — покажем новый набор
         OrderProgress pr = progress(p);
-        if (pr.done().contains(id)) return true;
+        if (pr.done().contains(id) || takenBy(p, id) != null) return true; // общая доска: сдал другой (и в тот же тик — он раньше)
         if (o.type() == Order.Type.DELIVER) {
             BlockPos to = o.destination(p.server);
             int roll = OrdersData.get(p.server).roll;
@@ -282,6 +316,12 @@ public final class Orders {
         OrderProgress pr = progress(p);
         int roll = OrdersData.get(p.server).roll;
         Order o = today.stream().filter(x -> ParcelItem.isFor(stack, x.id(), roll) && !pr.done().contains(x.id())).findFirst().orElse(null);
+        String by = o == null ? null : takenBy(p, o.id());
+        if (by != null) { // общая доска: другой донёс раньше — посылка больше не нужна
+            stack.shrink(1);
+            p.displayClientMessage(Component.translatable("vivacore.orders.parcel.taken", by), true);
+            return;
+        }
         BlockPos to = o == null ? null : o.destination(p.server);
         if (to == null) {
             stack.shrink(1);
@@ -303,6 +343,12 @@ public final class Orders {
 
     private static void finish(ServerPlayer p, Order o) {
         OrderProgress pr = progress(p);
+        OrdersData d = OrdersData.get(p.server);
+        if (VivaConfig.ordersShared() && d.today.contains(o.id())) { // общая доска: первый сдавший — до шпор, чтобы второй в тот же тик не прошёл
+            d.doneBy.put(o.id(), p.getUUID());
+            d.doneName.put(o.id(), p.getGameProfile().getName());
+            d.setDirty();
+        }
         int pay = Math.clamp(cap(p.server) - pr.coins(), 0, o.spurs());
         if (!Coins.give(p, pay)) pay = 0;
         OrderProgress next = pr.finish(o.id(), pay);
@@ -323,7 +369,7 @@ public final class Orders {
         ServerPlayer p = KnowledgePages.killer(dead, e.getSource());
         if (p == null) return;
         for (Order o : today(p)) {
-            if (!o.hunts(dead.getType())) continue;
+            if (!o.hunts(dead.getType()) || takenBy(p, o.id()) != null) continue;
             OrderProgress pr = progress(p);
             int n = pr.count().getOrDefault(o.id(), 0) + 1;
             if (n > o.count() || pr.done().contains(o.id())) continue;

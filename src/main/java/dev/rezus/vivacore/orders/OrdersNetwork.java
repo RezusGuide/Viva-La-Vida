@@ -16,7 +16,8 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class OrdersNetwork {
     private OrdersNetwork() {}
 
-    public record Row(String id, int type, String target, int count, int spurs, int have, boolean done, BlockPos to) {
+    /** @param by общая доска: кто сдал заказ раньше этого игрока; пусто — никто (или сдал он сам) */
+    public record Row(String id, int type, String target, int count, int spurs, int have, boolean done, BlockPos to, String by) {
         static final StreamCodec<FriendlyByteBuf, Row> CODEC = StreamCodec.of((b, r) -> {
             b.writeUtf(r.id);
             b.writeVarInt(r.type);
@@ -26,7 +27,8 @@ public final class OrdersNetwork {
             b.writeVarInt(r.have);
             b.writeBoolean(r.done);
             b.writeBlockPos(r.to);
-        }, b -> new Row(b.readUtf(), b.readVarInt(), b.readUtf(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readBlockPos()));
+            b.writeUtf(r.by);
+        }, b -> new Row(b.readUtf(), b.readVarInt(), b.readUtf(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readBlockPos(), b.readUtf()));
     }
 
     /** @param elder заказы открыл староста, а не доска */

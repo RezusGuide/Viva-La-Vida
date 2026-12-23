@@ -36,6 +36,9 @@ public final class ReputationData extends SavedData {
     /** Игровой день, до которого начислен ежедневный плюс; последняя молния; первый заход в деревню; угощения старосте. */
     final Map<UUID, Long> day = new HashMap<>(), lightning = new HashMap<>(), visit = new HashMap<>(), fishDay = new HashMap<>();
     final Map<UUID, Integer> fishCount = new HashMap<>();
+    /** Предел репутации за заказы (reputation.orderPerDay): день счёта и сколько уже набрано. */
+    final Map<UUID, Long> orderDay = new HashMap<>();
+    final Map<UUID, Integer> orderPoints = new HashMap<>();
     /** Падали до «Изгоя» и ещё не поднялись до reputation.magicRestore. */
     final Set<UUID> magicBlocked = new HashSet<>();
     /** Кража из банка: до этого дня (не включая) репутация не растёт. */
@@ -69,6 +72,8 @@ public final class ReputationData extends SavedData {
             putLong(p, "fishDay", fishDay.get(id));
             putLong(p, "frozen", frozen.get(id));
             p.putInt("fish", fishCount.getOrDefault(id, 0));
+            putLong(p, "orderDay", orderDay.get(id));
+            p.putInt("orderPts", orderPoints.getOrDefault(id, 0));
             p.putBoolean("magicBlocked", magicBlocked.contains(id));
             players.add(p);
         }
@@ -135,6 +140,8 @@ public final class ReputationData extends SavedData {
             if (p.contains("fishDay")) d.fishDay.put(id, p.getLong("fishDay"));
             if (p.contains("frozen")) d.frozen.put(id, p.getLong("frozen"));
             if (p.getInt("fish") > 0) d.fishCount.put(id, p.getInt("fish"));
+            if (p.contains("orderDay")) d.orderDay.put(id, p.getLong("orderDay"));
+            if (p.getInt("orderPts") > 0) d.orderPoints.put(id, p.getInt("orderPts"));
             if (p.getBoolean("magicBlocked")) d.magicBlocked.add(id);
         }
         for (Tag x : tag.getList("buildings", Tag.TAG_COMPOUND)) {

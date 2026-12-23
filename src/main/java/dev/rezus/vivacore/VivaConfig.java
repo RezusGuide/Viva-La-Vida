@@ -1523,7 +1523,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.BooleanValue REPUTATION_ENABLED, REPUTATION_IGNORE_CREATIVE;
     public static final ModConfigSpec.IntValue REPUTATION_START, REPUTATION_MAX, REPUTATION_DAILY, REPUTATION_DAILY_CAP, REPUTATION_MAGIC_RESTORE,
             REPUTATION_BREAK_VILLAGE, REPUTATION_BREAK_OTHERS, REPUTATION_BREAK_GIFT, REPUTATION_GIFT_LOST, REPUTATION_HIT_CAT, REPUTATION_HIT_VILLAGE_CAT,
-            REPUTATION_ORDER, REPUTATION_ELDER_GIFT, REPUTATION_ELDER_GIFTS_PER_DAY, REPUTATION_GIFT_MOVE_MINUTES, REPUTATION_LIGHTNING_DAYS,
+            REPUTATION_ORDER, REPUTATION_ORDER_PER_DAY, REPUTATION_ELDER_GIFT, REPUTATION_ELDER_GIFTS_PER_DAY, REPUTATION_GIFT_MOVE_MINUTES, REPUTATION_LIGHTNING_DAYS,
             REPUTATION_LIGHTNING_MARGIN, REPUTATION_PATH_MAX, VILLAGE_CAT_HURT;
     public static final ModConfigSpec.DoubleValue REPUTATION_LIGHTNING_DAMAGE, REPUTATION_FRIEND_GIFT_CHANCE;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> REPUTATION_LEVELS;
@@ -1563,6 +1563,8 @@ public final class VivaConfig {
         VILLAGE_CAT_HURT = BUILDER.comment("Столько урона в сумме — и кот деревни исчезает и появляется у своего дома (староста — на своём месте) целым")
                 .defineInRange("villageCatHurt", 30, 1, 10000);
         REPUTATION_ORDER = BUILDER.comment("Плюс за сданный заказ деревни").defineInRange("order", 2, 0, 100);
+        REPUTATION_ORDER_PER_DAY = BUILDER.comment("Сколько репутации за заказы игрок получает в игровой день (обычные, срочные и подарок деревне — в один счёт). Сверх — заказ засчитан и оплачен, репутация не растёт. 0 — без предела")
+                .defineInRange("orderPerDay", 4, 0, 1000);
         REPUTATION_ELDER_GIFT = BUILDER.comment("Плюс за угощение старосте").defineInRange("elderGift", 1, 0, 100);
         REPUTATION_ELDER_GIFTS_PER_DAY = BUILDER.comment("Сколько угощений в игровой день староста принимает с плюсом").defineInRange("elderGiftsPerDay", 1, 0, 64);
         REPUTATION_ELDER_GIFTS = BUILDER.comment("Чем можно угостить старосту").defineListAllowEmpty("elderGifts", java.util.List.of("minecraft:cod",
@@ -1585,8 +1587,8 @@ public final class VivaConfig {
     }
 
     // --- заказы деревни (задача 23, п. 4) ---
-    private static final ModConfigSpec.BooleanValue ordersEnabled;
-    private static final ModConfigSpec.IntValue ordersPerDay, ordersDeliverRadius;
+    private static final ModConfigSpec.BooleanValue ordersEnabled, ordersShared;
+    private static final ModConfigSpec.IntValue ordersPerDay, ordersDeliverRadius, ordersPerResident, ordersMin, ordersMax;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> ORDERS_DAILY_COINS;
     /** Открыта для тестов. */
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> ORDERS_POOL;
@@ -1594,7 +1596,12 @@ public final class VivaConfig {
     static {
         BUILDER.comment("Заказы деревни: доска и староста").push("orders");
         ordersEnabled = BUILDER.define("enabled", true);
-        ordersPerDay = BUILDER.comment("Заказов на игровой день (одни на всех)").defineInRange("perDay", 4, 1, 12);
+        ordersPerDay = BUILDER.comment("Заказов на игровой день, когда доска не общая (shared = false)").defineInRange("perDay", 4, 1, 12);
+        ordersShared = BUILDER.comment("Общая доска (решение Батыра, 23.12): сдал один — заказ закрыт для всех, шпоры и репутация — ему, у остальных «сдал <ник>». Число заказов — по жителям")
+                .define("shared", true);
+        ordersPerResident = BUILDER.comment("Общая доска: заказов в день на одного жителя деревни").defineInRange("perResident", 1, 0, 10);
+        ordersMin = BUILDER.comment("Общая доска: заказов в день не меньше").defineInRange("minPerDay", 8, 1, 64);
+        ordersMax = BUILDER.comment("Общая доска: заказов в день не больше").defineInRange("maxPerDay", 15, 1, 64);
         ORDERS_DAILY_COINS = BUILDER.comment("Шпор за заказы на игрока в день, по стадиям 1–5. Лимит кончился — заказ всё равно засчитан")
                 .defineListAllowEmpty("dailyCoins", List.of(28, 60, 76, 120, 160), () -> 24, o -> o instanceof Integer i && i >= 0);
         ordersDeliverRadius = BUILDER.comment("Посылка сдаётся ближе стольких блоков к месту").defineInRange("deliverRadius", 24, 4, 512);
@@ -1690,6 +1697,12 @@ public final class VivaConfig {
 
     public static boolean ordersEnabled() { return c(ordersEnabled); }
     public static int ordersPerDay() { return i(ordersPerDay); }
+    public static boolean ordersShared() { return c(ordersShared); }
+    /** Для тестов: переключить общую доску. */
+    public static final java.util.function.Consumer<Boolean> ORDERS_SHARED_TEST = v -> ordersShared.set(v);
+    public static int ordersPerResident() { return i(ordersPerResident); }
+    public static int ordersMin() { return i(ordersMin); }
+    public static int ordersMax() { return i(ordersMax); }
     public static int ordersDeliverRadius() { return i(ordersDeliverRadius); }
     public static java.util.List<? extends Integer> ordersDailyCoins() { return c(ORDERS_DAILY_COINS); }
     public static java.util.List<? extends String> ordersPool() { return c(ORDERS_POOL); }

@@ -139,6 +139,7 @@ public final class OrdersScreen extends Screen {
     }
 
     private static Component goal(OrdersNetwork.Row r) {
+        if (!r.by().isEmpty()) return Component.translatable("vivacore.orders.goal.taken", r.by()); // общая доска: сдал другой
         int have = r.done() ? r.count() : Math.min(r.have(), r.count());
         return switch (Order.Type.values()[r.type()]) {
             case BRING -> Component.translatable("vivacore.orders.goal.bring", name(r), have, r.count());

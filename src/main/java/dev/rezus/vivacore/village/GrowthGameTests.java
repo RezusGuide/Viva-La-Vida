@@ -129,6 +129,27 @@ public class GrowthGameTests {
         });
     }
 
+    /** Общая доска: заказов в день — по жителю, от 8 до 15; новичок въехал — назавтра на один больше (решение Батыра, 23.12). */
+    @GameTest(template = "empty", batch = "builds")
+    public static void ordersByResidents(GameTestHelper h) {
+        with(h, () -> {
+            MinecraftServer server = h.getLevel().getServer();
+            VillageData v = VillageData.get(server);
+            List<String> was = new java.util.ArrayList<>(v.newcomers);
+            v.newcomers.clear();
+            try {
+                h.assertTrue(dev.rezus.vivacore.orders.Orders.perDay(server) == 8, "восемь местных — 8 заказов: " + dev.rezus.vivacore.orders.Orders.perDay(server));
+                Growth.arrived(server, "new_a");
+                h.assertTrue(dev.rezus.vivacore.orders.Orders.perDay(server) == 9, "новичок въехал — 9");
+                for (int i = 0; i < 20; i++) Growth.arrived(server, "new_m" + i);
+                h.assertTrue(dev.rezus.vivacore.orders.Orders.perDay(server) == 15, "не больше 15");
+            } finally {
+                v.newcomers.clear();
+                v.newcomers.addAll(was);
+            }
+        });
+    }
+
     /** Очки открывают уровни по одному; с уровнем — места, заказы, даль, флаг; последний ждёт «Пускового комплекса». */
     @GameTest(template = "empty", batch = "builds")
     public static void levelsOpen(GameTestHelper h) {

@@ -55,7 +55,7 @@ public final class Newcomers {
     }
 
     /** Житель в деревне: местный — всегда, новый — когда пришёл. */
-    static boolean here(MinecraftServer server, String who) {
+    public static boolean here(MinecraftServer server, String who) {
         return !Residents.file(who).invited() || ResidentData.get(server).came.contains(who);
     }
 
