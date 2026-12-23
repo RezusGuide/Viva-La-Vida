@@ -2040,7 +2040,7 @@
   "vivacore.rods.status": "The bay is waiting for warmth. Blaze rods in the terminal: %s of %s. You carry none.",
   "vivacore.rods.full": "The bay is warm enough: %s of %s. Now it is up to knowledge.",
   "vivacore.rods.knowledge_left": "The cells are lit, but the bay does not yet understand who it is talking to. “Self-Awareness” knowledge: %s%%, needed %s%%.",
-  "vivacore.rods.opened": "For the first time in ten years there is light in the bay. The stage “%s” is open. The bay calls the laboratory, and the laboratory answers.",
+  "vivacore.rods.opened": "The bay is awake, for the first time in ten years. The stage “%s” is open. The bay calls the laboratory, and the laboratory answers.",
   "vivacore.tablet.trial.rods": "Blaze rods in the terminal at the crash site: %s of %s",
   "vivacore.tablet.trial.rods_hint": "The bay spent its last power on the capsule locks. A blaze rod never cools by itself: give the bay its warmth back, by hand or by hopper. Skills still missing: %s.",
   "vivacore.tablet.trial.rods_done": "The cells are lit, the bay is waiting for you. Skills still missing: %s.",
