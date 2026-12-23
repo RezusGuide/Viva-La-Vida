@@ -107,6 +107,31 @@ public final class LoadBench {
                     ship(ctx.getSource().getLevel(), ctx.getSource().getPosition(), StringArgumentType.getString(ctx, "id"));
                     return 1;
                 })))
+                .then(Commands.literal("captain").executes(ctx -> {
+                    log("капитан убит, кораблей уходит: " + captains());
+                    return 1;
+                }))
+                .then(Commands.literal("board").then(Commands.argument("on", StringArgumentType.word()).executes(ctx -> {
+                    aboard = StringArgumentType.getString(ctx, "on").equals("on") && !SHIPS.isEmpty() ? SHIPS.get(SHIPS.size() - 1) : null;
+                    log("бот на борту: " + (aboard != null));
+                    return 1;
+                })))
+                .then(Commands.literal("depart").executes(ctx -> {
+                    for (java.util.UUID s : SHIPS) log("корабль отпущен: " + dev.rezus.vivacore.compat.HostileSkiesCompat.depart(s));
+                    return 1;
+                }))
+                .then(Commands.literal("cut").executes(ctx -> {
+                    for (java.util.UUID s : SHIPS) cut(ctx.getSource().getLevel(), s);
+                    return 1;
+                }))
+                .then(Commands.literal("bodies").executes(ctx -> {
+                    try {
+                        bodies(ctx.getSource().getServer());
+                    } catch (Throwable ex) {
+                        VivaCore.LOGGER.warn("НАГРУЗКА тела не сосчитаны", ex);
+                    }
+                    return 1;
+                }))
                 .then(Commands.literal("shiptest").then(Commands.argument("n", IntegerArgumentType.integer(1, 40))
                         .then(Commands.argument("id", StringArgumentType.greedyString()).executes(ctx -> {
                             flight = new Flight(ctx.getSource().getLevel(), ctx.getSource().getPosition(), StringArgumentType.getString(ctx, "id"), IntegerArgumentType.getInteger(ctx, "n"));
@@ -152,9 +177,134 @@ public final class LoadBench {
             if (be) entities++;
             hash += (p.asLong() * 31 + state.toString().hashCode()) * 0x9E3779B97F4A7C15L ^ (be ? 1 : 0);
         }
+        if (plot != null) compareData(level, plot, id);
         skipTick = true;
         log("корабль " + id + ": вызов " + f(ns) + " мс | блоков " + blocks + ", с данными " + entities + ", отпечаток " + Long.toHexString(hash) + " | "
                 + dev.rezus.vivacore.compat.LoadFixes.state());
+    }
+
+    /** Данные блоков прошлого корабля того же вида: место на участке → NBT. */
+    private static final Map<String, Map<Long, net.minecraft.nbt.CompoundTag>> DATA = new HashMap<>();
+
+    /** Сверить данные блоков (сундуки, таблицы добычи, механизмы) с прошлым кораблём того же вида. */
+    private static void compareData(ServerLevel level, net.minecraft.core.BlockPos plot, String id) {
+        Map<Long, net.minecraft.nbt.CompoundTag> now = new HashMap<>();
+        int loot = 0;
+        for (net.minecraft.core.BlockPos p : net.minecraft.core.BlockPos.betweenClosed(0, 0, 0, 111, 95, 63)) {
+            var be = level.getBlockEntity(plot.offset(p));
+            if (be == null) continue;
+            net.minecraft.nbt.CompoundTag tag = be.saveWithId(level.registryAccess());
+            if (tag.toString().contains("LootTable") || tag.toString().contains("loot_table")) loot++;
+            now.put(p.asLong(), tag);
+        }
+        Map<Long, net.minecraft.nbt.CompoundTag> was = DATA.put(id, now);
+        log("данные " + id + ": блоков " + now.size() + ", с таблицей добычи " + loot);
+        if (was == null) return;
+        Map<String, Integer> keys = new java.util.TreeMap<>();
+        int differ = 0, missing = 0;
+        List<String> samples = new ArrayList<>();
+        for (Map.Entry<Long, net.minecraft.nbt.CompoundTag> e : was.entrySet()) {
+            net.minecraft.nbt.CompoundTag a = e.getValue(), b = now.get(e.getKey());
+            if (b == null) {
+                missing++;
+                continue;
+            }
+            if (a.equals(b)) continue;
+            differ++;
+            java.util.Set<String> all = new java.util.TreeSet<>(a.getAllKeys());
+            all.addAll(b.getAllKeys());
+            for (String k : all) if (!java.util.Objects.equals(a.get(k), b.get(k))) {
+                keys.merge(a.getString("id") + "/" + k, 1, Integer::sum);
+                if (samples.size() < 14) samples.add(a.getString("id") + " " + k + ": " + cut(a.get(k)) + " → " + cut(b.get(k)));
+            }
+        }
+        log("данные " + id + " против прошлого: пропало " + missing + ", лишних " + (now.size() - was.size() + missing) + ", отличаются " + differ + " " + keys);
+        for (String x : samples) log("  " + x);
+    }
+
+    private static String cut(Object o) {
+        String t = String.valueOf(o);
+        return t.length() > 130 ? t.substring(0, 130) + "…" : t;
+    }
+
+    /** Капитаны всех рейдов убиты: тем же методом, каким мод отвечает на смерть капитана. */
+    private static int captains() {
+        int n = 0;
+        try {
+            Class<?> manager = Class.forName("dev.thebluetaco.hostileskies.raid.RaidManager");
+            var active = manager.getDeclaredField("activeRaids");
+            active.setAccessible(true);
+            for (Object raid : List.copyOf((List<?>) active.get(null))) {
+                var begin = manager.getDeclaredMethod("beginEmergencyDeparture", raid.getClass());
+                begin.setAccessible(true);
+                begin.invoke(null, raid);
+                n++;
+            }
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
+            VivaCore.LOGGER.warn("НАГРУЗКА капитан не убит", ex);
+        }
+        return n;
+    }
+
+    /** Корабль перебит снарядами: два поперечных среза корпуса, дальше Sable сам делит его на части. */
+    private static void cut(ServerLevel level, java.util.UUID ship) {
+        var plot = dev.rezus.vivacore.compat.HostileSkiesCompat.plot(ship);
+        if (plot == null) return;
+        int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE, n = 0;
+        for (var p : net.minecraft.core.BlockPos.betweenClosed(0, 0, 0, 111, 95, 63)) if (!level.getBlockState(plot.offset(p)).isAir()) {
+            min = Math.min(min, p.getX());
+            max = Math.max(max, p.getX());
+        }
+        for (int part = 1; part <= 2 && max > min; part++) {
+            int x = min + (max - min) * part / 3;
+            for (var p : net.minecraft.core.BlockPos.betweenClosed(x, 0, 0, x + 1, 95, 63)) if (!level.getBlockState(plot.offset(p)).isAir()) {
+                level.removeBlock(plot.offset(p), false);
+                n++;
+            }
+        }
+        log("корпус разрублен, снято блоков " + n + ", длина " + (max - min + 1));
+    }
+
+    /** Корабль, на котором держится первый бот; null — бот ходит как обычно. */
+    private static java.util.UUID aboard;
+
+    @javax.annotation.Nullable
+    private static Vec3 shipAt(ServerLevel level, java.util.UUID ship) throws Throwable {
+        var find = java.lang.invoke.MethodHandles.publicLookup();
+        Class<?> base = Class.forName("dev.ryanhcode.sable.api.sublevel.SubLevelContainer"), cont = Class.forName("dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer");
+        Class<?> sub = Class.forName("dev.ryanhcode.sable.sublevel.SubLevel"), pose3 = Class.forName("dev.ryanhcode.sable.companion.math.Pose3d");
+        Object container = find.findStatic(base, "getContainer", java.lang.invoke.MethodType.methodType(cont, ServerLevel.class)).invoke(level);
+        Object o = find.findVirtual(base, "getSubLevel", java.lang.invoke.MethodType.methodType(sub, java.util.UUID.class)).invoke(container, ship);
+        if (o == null) return null;
+        Object pose = find.findVirtual(sub, "logicalPose", java.lang.invoke.MethodType.methodType(pose3)).invoke(o);
+        var p = (org.joml.Vector3dc) pose.getClass().getMethod("position").invoke(pose);
+        return new Vec3(p.x(), p.y(), p.z());
+    }
+
+    /** Все загруженные тела Sable: имя, место, чьё — метка рейда Hostile Skies и живой ли рейд. */
+    private static void bodies(MinecraftServer server) throws Throwable {
+        var find = java.lang.invoke.MethodHandles.publicLookup();
+        Class<?> base = Class.forName("dev.ryanhcode.sable.api.sublevel.SubLevelContainer"), cont = Class.forName("dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer");
+        Class<?> sub = Class.forName("dev.ryanhcode.sable.sublevel.SubLevel"), own = Class.forName("dev.ryanhcode.sable.sublevel.ServerSubLevel");
+        Class<?> pose3 = Class.forName("dev.ryanhcode.sable.companion.math.Pose3d");
+        int n = 0, tagged = 0;
+        for (ServerLevel level : server.getAllLevels()) {
+            Object container = find.findStatic(base, "getContainer", java.lang.invoke.MethodType.methodType(cont, ServerLevel.class)).invoke(level);
+            if (container == null) continue;
+            for (Object o : (List<?>) find.findVirtual(cont, "getAllSubLevels", java.lang.invoke.MethodType.methodType(List.class)).invoke(container)) {
+                java.util.UUID id = (java.util.UUID) find.findVirtual(sub, "getUniqueId", java.lang.invoke.MethodType.methodType(java.util.UUID.class)).invoke(o);
+                String name = (String) find.findVirtual(sub, "getName", java.lang.invoke.MethodType.methodType(String.class)).invoke(o);
+                var data = (net.minecraft.nbt.CompoundTag) find.findVirtual(own, "getUserDataTag", java.lang.invoke.MethodType.methodType(net.minecraft.nbt.CompoundTag.class)).invoke(o);
+                Object pose = find.findVirtual(sub, "logicalPose", java.lang.invoke.MethodType.methodType(pose3)).invoke(o);
+                var p = (org.joml.Vector3dc) pose.getClass().getMethod("position").invoke(pose);
+                boolean raid = dev.rezus.vivacore.compat.HostileSkiesCompat.flying(id), piece = data != null && data.contains("hostile_skies");
+                n++;
+                if (piece) tagged++;
+                if (n <= 25) log("тело " + id.toString().substring(0, 8) + " «" + name + "» " + (int) p.x() + " " + (int) p.y() + " " + (int) p.z() + " | " + (raid ? "корабль живого рейда"
+                        : piece ? "обломок рейда " + data.getCompound("hostile_skies").getUUID("raid").toString().substring(0, 8) : "НИЧЕЙ"));
+            }
+        }
+        log("тел всего " + n + ", обломков с меткой рейда " + tagged);
     }
 
     private static Flight flight;
@@ -289,6 +439,16 @@ public final class LoadBench {
         if (BOTS.isEmpty()) return;
         botTicks++;
         for (Bot b : BOTS) {
+            if (aboard != null && b == BOTS.get(0)) {
+                try {
+                    Vec3 at = shipAt(b.p.serverLevel(), aboard);
+                    if (at != null) b.p.moveTo(at.x, at.y, at.z);
+                } catch (Throwable ex) {
+                    VivaCore.LOGGER.warn("НАГРУЗКА бот не на борту", ex);
+                    aboard = null;
+                }
+                continue;
+            }
             ServerPlayer p = b.p;
             ServerLevel level = p.serverLevel();
             double x, z;
