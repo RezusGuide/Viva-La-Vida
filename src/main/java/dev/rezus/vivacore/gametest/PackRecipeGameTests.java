@@ -2,7 +2,6 @@ package dev.rezus.vivacore.gametest;
 
 import dev.rezus.vivacore.VivaCore;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -37,8 +36,10 @@ public class PackRecipeGameTests {
             }
             var recipes = h.getLevel().getRecipeManager().getRecipes().stream()
                     .filter(r -> r.value().getResultItem(h.getLevel().registryAccess()).is(item)).toList();
-            boolean ours = recipes.size() == 1 && recipes.getFirst().value().getIngredients().stream().flatMap(i -> Arrays.stream(i.getItems()))
-                    .anyMatch(s -> BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace().equals(VivaCore.MOD_ID));
+            // весь рецепт текстом: у сборки по шагам (sequenced_assembly) детали лежат внутри шагов, getIngredients их не отдаёт
+            boolean ours = recipes.size() == 1 && net.minecraft.world.item.crafting.Recipe.CODEC
+                    .encodeStart(h.getLevel().registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE), recipes.getFirst().value())
+                    .result().map(Object::toString).orElse("").replace("\"id\":\"vivacore:", "").contains("\"vivacore:");
             if (!ours) bad.add(name + ": " + recipes.stream().map(r -> r.id() + " " + r.value().getType()).toList());
         }
         h.assertTrue(bad.isEmpty(), "рецепты имплантов: " + bad);
