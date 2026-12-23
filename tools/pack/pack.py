@@ -92,6 +92,7 @@ def write(zf, src, name, sums):
     info = zipfile.ZipInfo.from_file(src, name)
     info.compress_type = zipfile.ZIP_STORED if Path(name).suffix.lower() in STORED else zipfile.ZIP_DEFLATED
     if name.endswith('.sh'):
+        info.create_system = 3  # Unix: иначе распаковщик на хостинге не смотрит на право запуска
         info.external_attr = 0o100755 << 16
     h = hashlib.sha256()
     with open(src, 'rb') as i, zf.open(info, 'w', force_zip64=True) as o:
