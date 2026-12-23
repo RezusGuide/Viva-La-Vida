@@ -80,9 +80,10 @@ public final class BoryaLoot {
 
     /** Стадия предмета для добычи кота. */
     public static int stageOf(MinecraftServer server, Item item) {
-        if (KnowledgeManager.natural(server).contains(item)) return ServerStage.MIN;
+        // знание важнее «природности»: в полной сборке латунь (4-я стадия) лежит в сундуках кораблей, и кот носил её с первой
         List<Knowledge> in = KnowledgeManager.index(server).about(item);
         if (!in.isEmpty()) return in.stream().mapToInt(Knowledge::stage).min().orElse(ServerStage.MIN);
+        if (KnowledgeManager.natural(server).contains(item)) return ServerStage.MIN;
         return ItemStages.stageOf(item);
     }
 
