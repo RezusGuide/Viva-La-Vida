@@ -115,6 +115,11 @@ public class ProjectTerminalBlock extends FacingShapedBlock {
         return Direction.getNearest(to.getX() - at.getX(), 0, to.getZ() - at.getZ());
     }
 
+    public static void onCapabilities(RegisterCapabilitiesEvent e) {
+        e.registerBlock(Capabilities.ItemHandler.BLOCK, (level, pos, state, be, side) -> level instanceof ServerLevel s ? new Intake(s.getServer()) : null,
+                BLOCK.get());
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player instanceof ServerPlayer p) {
