@@ -41,7 +41,9 @@ public final class MarauderEvent extends RaidEvent {
     private static final int SHIP_GAP = 200;
 
     static EventManager.Started start(MinecraftServer server, String playerName, GlobalPos target, int level, int ticks) {
-        return startRaid(server, EventKind.MARAUDERS, playerName, target, level, ticks);
+        EventManager.Started started = startRaid(server, EventKind.MARAUDERS, playerName, target, level, ticks);
+        HostileSkiesCompat.preload(server, fleet(ServerStage.get(server))); // корабли прилетят позже — шаблоны успеют прочитаться
+        return started;
     }
 
     /** Корабли стадии: строка самой высокой стадии ≤ stage, повторяется до shipCount. */
