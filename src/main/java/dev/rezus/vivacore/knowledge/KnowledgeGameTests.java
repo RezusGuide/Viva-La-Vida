@@ -574,6 +574,44 @@ public final class KnowledgeGameTests {
         for (int i = 0; i < times; i++) Learning.look(p, step);
     }
 
+    /**
+     * Livestock Overhaul ставит своих животных вместо ванильных (23.12): знание о корове узнают взглядом на его корову. Без мода — только
+     * ванильные. Номера в «09 Тесты» нет.
+     */
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void livestockCounts(GameTestHelper h) {
+        KnowledgeIndex real = KnowledgeManager.index(h.getLevel().getServer());
+        h.assertTrue(real.byLook(EntityType.COW).contains(real.get("cow")), "ванильная корова не учит");
+        if (!net.neoforged.fml.ModList.get().isLoaded("dragnlivestock")) {
+            h.succeed();
+            return;
+        }
+        for (String a : List.of("cow", "mooshroom", "pig", "sheep", "chicken", "horse", "donkey", "mule", "llama", "camel", "goat", "rabbit", "bee", "frog", "cod", "salmon")) {
+            var own = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(net.minecraft.resources.ResourceLocation.parse("dragnlivestock:o_" + a));
+            var vanilla = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.parse(a));
+            h.assertTrue(own.isPresent(), "в моде нет o_" + a);
+            h.assertTrue(real.of(own.get()).equals(real.of(vanilla)) && real.byLook(own.get()).equals(real.byLook(vanilla)), "o_" + a + " учит не тому же, что " + a);
+        }
+        Knowledge cow = real.get("cow");
+        with(h, 1, List.of(cow), () -> {
+            BlockPos eye = h.absolutePos(new BlockPos(1, 60, 1));
+            ServerPlayer p = player(h);
+            p.setPos(eye.getX() + 0.5, eye.getY() - p.getEyeHeight() + 0.5, eye.getZ() + 0.5);
+            p.setYRot(0);
+            p.setXRot(0);
+            p.setYHeadRot(0);
+            var beast = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.parse("dragnlivestock:o_cow")).create(h.getLevel());
+            beast.setNoGravity(true);
+            beast.setPos(eye.getX() + 0.5, eye.getY(), eye.getZ() + 6.5);
+            h.assertTrue(h.getLevel().addFreshEntity(beast), "o_cow не встала в мир");
+            int step = VivaConfig.knowledgeLookInterval();
+            look(p, VivaConfig.knowledgeLookTicks() / step, step);
+            boolean seen = knows(p, cow);
+            beast.discard();
+            h.assertTrue(seen, "взгляд на o_cow не учит корове");
+        });
+    }
+
     /** 4: у другого игрока предмет в руках или надет. Сам луч взгляда — общий с learnLook. */
     @GameTest(template = EMPTY, batch = BATCH)
     public static void learnFromPlayer(GameTestHelper h) {

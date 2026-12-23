@@ -6,7 +6,8 @@
     "minecraft:cooked_chicken"
   ],
   "entities": [
-    "minecraft:chicken"
+    "minecraft:chicken",
+    "dragnlivestock:o_chicken"
   ],
   "learn": [
     {
