@@ -81,16 +81,16 @@ def build(b, S):
     k("ion_thrusters", S, ["createpropulsion:ion_thruster", "createpropulsion:vector_thruster", "create_flight_control:smart_vector_ion_thruster*"],
       CRAFT,
       ("Ионный двигатель", "Толкает слабо, зато топлива не просит, хватит тока. Для долгой дороги это лучший попутчик.",
-       "Топливо кончается. А путь, который ты задумал, длинный."),
+       "Топливо кончается. А путь впереди длинный."),
       ("Ion Thruster", "It pushes weakly but asks for no fuel, only current. For a long road there is no better companion.",
-       "Fuel runs out. And the journey you have in mind is long."))
+       "Fuel runs out. And there is a long way ahead."))
     k("nethersteel", S, ["createbigcannons:*nethersteel*", "cbc_at:*nethersteel*"], CRAFT,
       ("Нетерсталь", "Сталь с незеритом: стволы, которые выдерживают самый тяжёлый заряд.", "Стальной ствол треснул от заряда."),
       ("Nethersteel", "Steel with netherite: barrels that withstand the heaviest charge.", "The steel barrel cracked from the charge."))
     k("apogee", S, ["chromeware:sandevistan_apogee", "chromeware:quickhack_*_t5", "chromeware:quickhack_blackwall_gateway",
                     "chromeware:quickhack_system_collapse", "chromeware:quickhack_suicide", "chromeware:quickhack_cyberpsychosis"], CRAFT,
       ("За Чёрным заслоном", "Взломы, после которых человек не встаёт, и Сандевистан, который почти останавливает время.",
-       "Импланты врага открыты, как книга. Как далеко ты готов зайти?"),
+       "Импланты врага открыты, как книга. Как далеко зайдёшь ты?"),
       ("Beyond the Blackwall", "Hacks after which a person does not get up, and a Sandevistan that nearly stops time.",
        "The enemy's implants lie open like a book. How far are you willing to go?"))
     k("northstar_telescope", S, ["northstar:telescope", "northstar:astronomy_table", "northstar:space_atlas", "northstar:astronomical_reading"],

@@ -152,14 +152,14 @@ feat("feat_machines", 4, "vivacore:orion_core",
           "vivacore:mech_walker", "vivacore:swarm_unit", "vivacore:spotter_drone", "vivacore:gunship", "vivacore:core_guardian", "vivacore:mech_titan",
           "vivacore:scout_drone_infected", "vivacore:infantry_light_infected", "vivacore:infantry_heavy_infected", "vivacore:mech_walker_infected",
           goal=100, shared=True),
-     ("Сотня", "Сто машин на всех. Фабрика соберёт новые, но теперь она вас запомнила.", "Уничтожьте вместе 100 машин ОРИОНа."),
-     ("One Hundred", "A hundred machines between you all. The factory will build more, but now it remembers you.",
+     ("Сотня", "Сто машин на всех. ОРИОН соберёт новые, но теперь он вас запомнил.", "Уничтожьте вместе 100 машин ОРИОНа."),
+     ("One Hundred", "A hundred machines between you all. ORION will build more, but now it remembers you.",
       "Destroy 100 ORION machines together."))
 feat("feat_titan", 4, "vivacore:power_actuator", kill("vivacore:mech_titan"),
      ("Джауза упал", "Тридцать блоков брони лежат в поле. Земля ещё долго звенела.", "Победи мех-титана «Джауза»."),
      ("Jauza Is Down", "Thirty blocks of armour lie in the field. The ground rang for a long time.", "Defeat the mech titan \"Jauza\"."))
 feat("feat_proto", 4, "spore:cerebrum", kill("spore:proto"),
-     ("Разум погас", "Грибница больше ни о чём не думает. На минуту стало слышно один ветер.", "Победи Прото-Разум заражения."),
+     ("Разум погас", "Грибница больше ни о чём не думает. На минуту стало слышно один ветер.", "Победи Прото-разум заражения."),
      ("Lights Out", "The mycelium has no thoughts left. For a minute there was only the wind.", "Defeat the Proto-Hivemind of the infection."))
 feat("feat_outbreak", 4, "spore:biomass", {"type": "kill", "namespaces": ["spore"], "during": "outbreak", "goal": 20, "mode": "sum", "credit": "damagers"},
      ("Ни шагу ближе", "Заражение подошло к самому порогу. Порог остался за тобой.", "Уничтожь 20 заражённых, пока идёт вспышка заражения."),

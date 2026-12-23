@@ -348,9 +348,9 @@ def build(b, S):
       entities=["breeze"])
     # ===== Незер =====
     k("nether_portal", S, [], LOOK,
-      ("Портал в Незер", "Рамка из обсидиана и искра: проход в мир огня. Восемь шагов там — один шаг здесь.",
+      ("Портал в Незер", "Рамка из обсидиана и искра: проход в мир огня. Один шаг там — восемь шагов здесь.",
        "Чёрный камень из воды и лавы. А если сложить из него рамку?"),
-      ("Nether Portal", "An obsidian frame and a spark: a passage to the world of fire. Eight steps there are one step here.",
+      ("Nether Portal", "An obsidian frame and a spark: a passage to the world of fire. One step there is eight steps here.",
        "Black stone from water and lava. What if you build a frame of it?"),
       blocks=["nether_portal"])
     k("blaze", S, ["blaze_rod", "blaze_powder", "fire_charge"], MOB,

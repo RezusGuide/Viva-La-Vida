@@ -110,7 +110,7 @@
 | `paper.home.quality` | Как здесь живётся | Life in this house |
 | `paper.home.quality.1` | Тесно | Cramped |
 | `paper.home.quality.2` | Жить можно | Livable |
-| `paper.home.quality.3` | Уютно | Cozy |
+| `paper.home.quality.3` | Уютно | Cosy |
 | `paper.home.quality.4` | Уходить не хочется | Hard to leave |
 | `paper.note` | Записка от строителя | A note from the builder |
 | `paper.home.stamped` | Здесь можно жить. Проверено лапой. | Fit to live in. Tested by paw. |
@@ -387,7 +387,7 @@
 | `village.level.2` | Деревня | Village |
 | `village.level.3` | Село | Large Village |
 | `village.level.4` | Городок | Town |
-| `village.level.5` | Небесная пристань | Sky Harbor |
+| `village.level.5` | Небесная пристань | Sky Harbour |
 | `village.level.up` | Нас стало больше: %s | We have grown: %s |
 
 Объявление — староста, в чат всем (до 200).
@@ -409,7 +409,7 @@
 | `resident.gardener.level.3` | Дорожек прибавилось, а цветов вдоль них нет. Ночью исправим. | More paths now, and no flowers along them. We'll fix that tonight. |
 | `resident.painter.level.4` | Мы больше не влезаем на один холст. Придётся рисовать на стене. На твоей можно? | We don't fit on one canvas anymore. I'll have to paint on a wall. Is yours free? |
 | `resident.reader.level.4` | В книгах у городка есть площадь, а на площади голуби. Жду голубей. С интересом. | In books, a town has a square, and the square has pigeons. I'm waiting for the pigeons. With interest. |
-| `resident.fisher.level.5` | Пристань есть, воды нет, лодки уходят вверх. А рыбу где ловить? | There's a harbor but no water, and the boats go up. So where do I fish? |
+| `resident.fisher.level.5` | Пристань есть, воды нет, лодки уходят вверх. А рыбу где ловить? | There's a harbour but no water, and the boats go up. So where do I fish? |
 | `resident.reader.level.5` | Оттуда нас, наверное, видно. Помашу на всякий случай. | They can probably see us from up there. I'll wave, just in case. |
 
 ### Е10. Новые жители: кто они и почему приходят
@@ -545,7 +545,7 @@
 |---|---|---|
 | `resident.fisher.hello.1` | О, это ты! А я вчера такую упустил. Вот такую. Нет, шире. | Oh, it's you! I lost such a fish yesterday. This big. No, wider. |
 | `resident.fisher.hello.2` | Привет! Осторожно, хвост. Не мой, рыбий. | Hi! Mind the tail. Not mine, the fish's. |
-| `resident.fisher.hello.3` | Утро клёвое! И день будет клёвый. Это рыбацкая шутка, её можно не смеяться. | They're biting! That's a good morning. Fishing talk, you'll get used to it. |
+| `resident.fisher.hello.3` | Утро клёвое! И день будет клёвый. Это рыбацкая шутка, над ней можно не смеяться. | They're biting! That's a good morning. Fishing talk, you'll get used to it. |
 | `resident.fisher.hello.friend.1` | А вот и ты! Садись, самую большую сегодня посвятим тебе. Когда поймается. | There you are! Sit down, today's biggest is in your honour. Once it's caught. |
 | `resident.fisher.hello.friend.2` | Тебя видно издалека. Поплавок дёргается, и я тоже. От радости. | I can spot you from afar. The bobber jumps, and so do I. For joy. |
 | `resident.fisher.hello.friend.3` | Старосте рыбу уже отнёс, так что я весь твой. До клёва. | I've taken the elder his fish, so I'm all yours. Till something bites. |

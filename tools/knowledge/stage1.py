@@ -90,7 +90,7 @@ def build(b, S):
     k("leather_armor", S, ["leather_helmet", "leather_chestplate", "leather_leggings", "leather_boots"],
       recipe("minecraft:leather_chestplate") + take("minecraft:leather_helmet", "minecraft:leather_chestplate", "minecraft:leather_leggings", "minecraft:leather_boots") + [{"type": "look_player"}],
       ("Кожаная броня", "Немного защищает и красится в любой цвет.", "Кожа защищала корову. Защитит и тебя?"),
-      ("Leather Armor", "It protects a little and can be dyed any color.", "Leather protected the cow. Will it protect you?"))
+      ("Leather Armor", "It protects a little and can be dyed any colour.", "Leather protected the cow. Will it protect you?"))
     k("archery", S, ["bow", "arrow"],
       recipe("minecraft:bow") + take("minecraft:bow") + [{"type": "look_player"}],
       ("Лук и стрелы", "Нить, палка, кремень и перо. Теперь страшное может и не дойти до тебя.",

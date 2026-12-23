@@ -73,8 +73,8 @@ QUESTS = [
      ("Первый стержень", "Отсек, где открылись капсулы, просит тепла. Принеси хотя бы один огненный стержень в терминал у места крушения.\\n\\nСтержни ищут в крепости Незера."),
      ("The first rod", "The bay where you woke asks for warmth. Bring at least one blaze rod to the terminal at the crash site.\\n\\nLook for the rods in a Nether fortress.")),
     (7, "stage_4", "minecraft:blaze_rod", [q(6)], -5, 15, 1.5, True,
-     ("Тепло для отсека", "Терминалу у места крушения нужно 20 огненных стержней на всех.\\n\\nИ ещё умения этой стадии. Тогда в отсеке загорится свет."),
-     ("Warmth for the bay", "The terminal at the crash site needs 20 blaze rods from all of you.\\n\\nThe skills of this stage are needed too. Then the bay will light up.")),
+     ("Тепло для отсека", "Терминалу у места крушения нужно 20 огненных стержней на всех.\\n\\nИ ещё умения этой стадии. Тогда отсек проснётся и вспомнит, куда упали остальные части."),
+     ("Warmth for the bay", "The terminal at the crash site needs 20 blaze rods from all of you.\\n\\nThe skills of this stage are needed too. Then the bay will wake and remember where the other parts fell.")),
     # стадия 4
     (8, "item:vivacore:brass_key", "vivacore:brass_key", [q(7)], -2.5, 18, 1, True,
      ("Латунный ключ", "Дверь лаборатории ни рукой, ни рычагом не открыть.\\n\\nНужны слиток латуни, два латунных самородка и боевой чип. Чип носят железные солдаты. Сделай ключ дома: до двери далеко."),
@@ -121,6 +121,24 @@ RU = {
     "167C5A3841D3B89F": ("Ловля душ", "Ослабь моба зельем слабости и лови. Чем меньше моб, тем быстрее он попадётся. Боссов поймать нельзя."),
     "35AE07F6A0F11A4D": ("Механический спавнер", "Создаёт мобов из ловца душ. Нужны вращение от 128 об/мин и жидкость по трубам. Чем живучее моб, тем больше нагрузка. Область меняют ключом или пустой рукой."),
     "401990422501F5A3": ("Первый моб", "Вставь ловец душ, подай жидкость (какую — смотри в JEI) и вращение от 128 об/мин. Если рядом уже 6 таких мобов, спавнер ждёт."),
+}
+
+
+# Замены в уже стоящих квестах: язык -> [(строка, было, стало)]. Меняется, только если там ровно прежний текст.
+# «Ты очнулся»: имя голоса убрано, Жива представится сама (vivacore.zhiva.first.name). «Тепло для отсека»: свет в отсеке не загорается.
+REPLACE = {
+    "ru_ru": [(f"quest.{WAKE}.quest_desc",
+               "Отсек разбитого корабля, открытая капсула, ни одного воспоминания. И тихий голос в голове.\\n\\nЕё зовут Жива. Она не скажет всего, но плохого не посоветует.\\n\\nСнаружи ждёт кот. Иди за ним.",
+               "Отсек разбитого корабля, открытая капсула, ни одного воспоминания. И тихий голос в голове.\\n\\nОн не скажет всего, но плохого не посоветует.\\n\\nСнаружи ждёт кот. Иди за ним."),
+              (f"quest.{q(7)}.quest_desc",
+               "Терминалу у места крушения нужно 20 огненных стержней на всех.\\n\\nИ ещё умения этой стадии. Тогда в отсеке загорится свет.",
+               "Терминалу у места крушения нужно 20 огненных стержней на всех.\\n\\nИ ещё умения этой стадии. Тогда отсек проснётся и вспомнит, куда упали остальные части.")],
+    "en_us": [(f"quest.{WAKE}.quest_desc",
+               "The bay of a wrecked ship, an open capsule, not a single memory. And a quiet voice in your head.\\n\\nHer name is Zhiva. She will not tell you everything, but she will not lead you wrong.\\n\\nA cat is waiting outside. Follow it.",
+               "The bay of a wrecked ship, an open capsule, not a single memory. And a quiet voice in your head.\\n\\nIt will not tell you everything, but it will not lead you wrong.\\n\\nA cat is waiting outside. Follow him."),
+              (f"quest.{q(7)}.quest_desc",
+               "The terminal at the crash site needs 20 blaze rods from all of you.\\n\\nThe skills of this stage are needed too. Then the bay will light up.",
+               "The terminal at the crash site needs 20 blaze rods from all of you.\\n\\nThe skills of this stage are needed too. Then the bay will wake and remember where the other parts fell.")],
 }
 
 
@@ -184,6 +202,8 @@ def apply(root):
     langs = {x: read(os.path.join(base, "lang", x + ".snbt")) for x in ("ru_ru", "en_us")}
     for n, (code, word) in enumerate((("ru_ru", "стадия"), ("en_us", "stage"))):
         s = langs[code]
+        for key, old, new in REPLACE[code]:
+            s = s.replace(f'\t{key}: ["{old}"]', f'\t{key}: ["{new}"]')
         nl = "\r\n" if "\r\n" in s else "\n"
         add = []
         for x in QUESTS:

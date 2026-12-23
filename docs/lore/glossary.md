@@ -39,7 +39,7 @@
 | Тропка, Зорька (лисы) | Trail, Dawn | |
 | Клевер (кролик) | Clover | он |
 | Бумага на дом, Бумага на стройку, Бумага для соседа | House Paper, Building Paper, Paper for a Neighbour | свидетельство, акт, ордер; новосёл |
-| Хутор, Деревня, Село, Городок, Небесная пристань | Homestead, Village, Large Village, Town, Sky Harbor | посёлок, космопорт |
+| Хутор, Деревня, Село, Городок, Небесная пристань | Homestead, Village, Large Village, Town, Sky Harbour | посёлок, космопорт |
 | Летопись | Chronicle | книга знаний, планшет |
 | знаки | signs (в книге мода — glyphs) | символы, руны |
 | третий трюм | hold three | капсула заражения |

@@ -204,9 +204,9 @@ def build(b, S):
       recipe("create:crafting/appliances/clipboard")
       + [{"type": "look"}],
       ("Чертежи", "Запиши дом пером, заряди чертёж в пушку, и она построит такой же. Блоки за тобой.",
-       "Построил один дом. А если нужен второй такой же?"),
+       "Один дом уже стоит. А если нужен второй такой же?"),
       ("Schematics", "Write a house down with a quill, load the plan into a cannon, and it builds another. The blocks are on you.",
-       "You built one house. What if you need another just like it?"))
+       "One house is standing. What if you need another just like it?"))
     # ===== Create: снаряжение и быт =====
     k("diving_gear", S, ["create:copper_backtank", "create:copper_diving_helmet", "create:copper_diving_boots"],
       recipe("create:crafting/appliances/copper_backtank")
