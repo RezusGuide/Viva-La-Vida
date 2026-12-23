@@ -177,5 +177,6 @@ public final class EventManager {
         WeatherEvent.onServerStopped();
         FullMoonEvent.forced = false;
         NukeEvent.onServerStopped();
+        RaidEvent.onServerStopped();
     }
 }

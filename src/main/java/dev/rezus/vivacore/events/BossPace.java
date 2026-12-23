@@ -36,7 +36,7 @@ public final class BossPace {
     static double[] minutes(LivingEntity e) {
         ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
         // ванильный разоритель — босс только в событии, в рейдах он обычный
-        if (id.getNamespace().equals("minecraft") && !e.getTags().contains(BossHuntEvent.TAG)) return null;
+        if (id.getNamespace().equals("minecraft") && !e.getPersistentData().contains(BossHuntEvent.TAG)) return null;
         for (String line : VivaConfig.bossMinMinutes()) {
             String[] s = line.split("\\|");
             if (s.length == 3 && s[0].trim().equals(id.toString())) return new double[] {Double.parseDouble(s[1].trim()), Double.parseDouble(s[2].trim())};

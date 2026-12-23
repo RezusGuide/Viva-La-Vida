@@ -107,7 +107,7 @@ public class CodeTerminalScreen extends Screen {
             default -> 204;                         // sprite_lamp_locked
         };
         g.blit(TEXTURE, left + 32, top + 84, lampU, 164, 8, 8, 256, 256);
-        g.drawString(font, Component.translatable("vivacore.orion.terminal.status." + status.name().toLowerCase()),
+        g.drawString(font, Component.translatable("vivacore.orion.terminal.status." + status.name().toLowerCase(java.util.Locale.ROOT)),
                 left + 44, top + 84, 0xE0E0E0, false);
     }
 

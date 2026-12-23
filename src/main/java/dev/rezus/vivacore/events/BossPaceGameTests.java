@@ -22,7 +22,7 @@ public final class BossPaceGameTests {
         h.assertTrue(BossPace.minutes(plain) == null, "разоритель рейда — обычный");
         plain.discard();
         var boss = h.spawn(EntityType.RAVAGER, new BlockPos(3, 1, 3));
-        boss.addTag(BossHuntEvent.TAG);
+        boss.getPersistentData().putInt(BossHuntEvent.TAG, 1); // как ставит само событие
         double[] t = BossPace.minutes(boss);
         h.assertTrue(t != null, "разоритель события — в таблице");
         double rate = BossPace.rate(boss.getMaxHealth(), t[0], t[1], 0), pool = rate * VivaConfig.bossBurstSeconds();

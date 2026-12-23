@@ -421,7 +421,10 @@ public final class NukeEvent extends EventLogic {
     }
 
     private static void fallout(MinecraftServer server, ActiveEvent e) {
-        if (!VivaConfig.eventsPauseWhenEmpty() || dev.rezus.vivacore.builder.Builder.players(server) > 0) e.setRemaining(e.remaining() - 1);
+        if (!VivaConfig.eventsPauseWhenEmpty() || dev.rezus.vivacore.builder.Builder.players(server) > 0) {
+            e.setRemaining(e.remaining() - 1);
+            EventData.get(server).setDirty(); // иначе после каждого перезапуска радиация начиналась бы заново
+        }
         if (server.getTickCount() % 20 == 0) irradiate(server, e);
         if (e.remaining() <= 0) EventManager.end(server, e, End.TIME);
     }

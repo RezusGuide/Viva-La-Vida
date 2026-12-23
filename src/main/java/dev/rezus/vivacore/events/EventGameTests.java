@@ -222,6 +222,11 @@ public final class EventGameTests {
             LivingEntity copy = (LivingEntity) boss.getType().create(h.getLevel());
             copy.load(saved);
             h.assertTrue(Math.abs(copy.getMaxHealth() - want) < 1 && !BossHuntEvent.staleOnLoad(server, copy), "усиление и метка переживают сохранение");
+            copy.setUUID(java.util.UUID.randomUUID());
+            h.assertTrue(BossHuntEvent.staleOnLoad(server, copy), "второй босс той же охоты (после вылета) лишний");
+            copy.setUUID(boss.getUUID());
+            e.data().remove("boss");
+            h.assertTrue(!BossHuntEvent.staleOnLoad(server, copy) && BossHuntEvent.boss(server, e) == boss, "охота, забывшая босса, узнаёт его");
             EventManager.advance(server, EventText.DAY);
             h.assertTrue(boss.isRemoved() && EventData.get(server).isEmpty(), "время вышло — босса нет");
             h.assertTrue(BossHuntEvent.staleOnLoad(server, copy), "из выгруженного чанка он тоже не вернётся");
@@ -354,6 +359,10 @@ public final class EventGameTests {
         GlobalPos target = GlobalPos.of(level.dimension(), center);
         EventManager.Started s = RaidEvent.start(server, "Steve", target, 3, 2 * EventText.DAY);
         h.assertTrue(s.event() != null, "рейд запущен: " + s.error());
+        Raid waiting = RaidEvent.raid(server, s.event());
+        h.assertTrue(RaidEvent.waits(waiting), "у дома никого — рейд стоит, победы без боя нет");
+        s.event().data().putBoolean(RaidEvent.ALONE, true);
+        h.assertFalse(RaidEvent.waits(waiting), "тест без игрока — рейд идёт");
         Raid raid = RaidEvent.raid(server, s.event());
         h.assertTrue(raid.getRaidOmenLevel() == 3 && ((RaidAccessor) raid).vivacore$numGroups() == VivaConfig.raidBaseWaves() + 3, "волны по уровню");
         h.assertTrue(RaidEvent.start(server, "Alex", target, 1, 100).error() != null, "второй рейд в том же месте — отказ");
@@ -384,6 +393,7 @@ public final class EventGameTests {
         ServerLevel level = h.getLevel();
         force(h, true);
         ActiveEvent e = RaidEvent.start(server, "Steve", GlobalPos.of(level.dimension(), h.absolutePos(BlockPos.ZERO)), 1, EventText.DAY).event();
+        e.data().putBoolean(RaidEvent.ALONE, true);
         Raid raid = RaidEvent.raid(server, e);
         boolean[] done = {false};
         h.succeedWhen(() -> {

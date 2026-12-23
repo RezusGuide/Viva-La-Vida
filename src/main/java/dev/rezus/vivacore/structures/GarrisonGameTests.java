@@ -56,12 +56,15 @@ public final class GarrisonGameTests {
     }
 
     /** Отступил и вернулся — убитых нет, подбитый ранен; за день возвращается одна машина и не на глазах у игрока. */
-    @GameTest(template = "empty", batch = "garrison", timeoutTicks = 200)
+    @GameTest(template = "empty", batch = "garrison", timeoutTicks = 1200)
     public static void garrisonRemembersLosses(GameTestHelper h) {
-        // посты могут попасть в соседний чанк — он должен тикать
+        // посты могут попасть в соседний чанк — он должен тикать; ждём сами чанки, а не время: под нагрузкой 30 тиков не хватало
         BlockPos at = h.absolutePos(new BlockPos(1, 1, 1));
         forceAround(h, at, true);
-        h.runAfterDelay(30, () -> losses(h));
+        h.startSequence().thenWaitUntil(() -> {
+            for (int x = -16; x <= 16; x += 16) for (int z = -16; z <= 16; z += 16)
+                h.assertTrue(h.getLevel().isPositionEntityTicking(at.offset(x, 0, z)), "чанк ещё не готов: " + x + ", " + z);
+        }).thenExecute(() -> losses(h));
     }
 
     private static void forceAround(GameTestHelper h, BlockPos at, boolean on) {

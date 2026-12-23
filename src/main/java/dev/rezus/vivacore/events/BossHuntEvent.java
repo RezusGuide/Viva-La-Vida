@@ -177,9 +177,19 @@ public final class BossHuntEvent extends EventLogic {
         return id == 0 ? null : EventData.get(server).byId(id);
     }
 
-    /** Босс из выгруженного чанка, чей ивент уже кончился. */
+    /**
+     * Босс из выгруженного чанка, чей ивент уже кончился, или двойник: сервер упал, чанк с боссом сохранился, а ивент — нет.
+     * Ивент ещё не знает босса — этот и есть он; знает другого — лишний.
+     */
     static boolean staleOnLoad(MinecraftServer server, Entity entity) {
-        return entity.getPersistentData().contains(TAG) && eventOf(server, entity) == null;
+        if (!entity.getPersistentData().contains(TAG)) return false;
+        ActiveEvent e = eventOf(server, entity);
+        if (e == null || e.kind() != EventKind.BOSS) return true;
+        if (!e.data().hasUUID(BOSS)) {
+            e.data().putUUID(BOSS, entity.getUUID());
+            EventData.get(server).setDirty();
+        }
+        return !e.data().getUUID(BOSS).equals(entity.getUUID());
     }
 
     public static void onDeath(LivingDeathEvent event) {

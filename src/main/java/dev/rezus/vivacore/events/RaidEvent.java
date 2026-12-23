@@ -143,6 +143,46 @@ public class RaidEvent extends EventLogic {
         return false;
     }
 
+    /** Данные ивента: рейд идёт и без игроков (GameTest). */
+    static final String ALONE = "alone";
+    /**
+     * Игрок «у дома»: волна появляется до 64 блоков от центра, и с этого расстояния весь круг у игрока загружен (дальность 8 чанков).
+     * Столько тиков после его прихода ждём, пока поднимутся вышедшие раньше разбойники.
+     */
+    private static final double AROUND = 64;
+    private static final int LOADING = 200;
+    /** Номер ивента → когда у дома появился игрок. Перезапуск начинает ожидание заново — это и нужно. */
+    private static final java.util.Map<Integer, Long> SINCE = new java.util.HashMap<>();
+
+    /**
+     * Рейд ивента стоит, пока у дома никого нет, и ещё 10 секунд после прихода. Ваниль считает волну отбитой, когда не видит живых
+     * разбойников, а после перезапуска или в базе с принудительной загрузкой чанков их чанки ещё не поднялись: выходила победа без боя.
+     */
+    public static boolean waits(Raid raid) {
+        if (!(raid.getLevel() instanceof ServerLevel level)) return false;
+        ActiveEvent mine = null;
+        for (ActiveEvent e : EventData.get(level.getServer()).events()) {
+            if (e.kind().logic instanceof RaidEvent && e.data().getInt(RAID) == raid.getId()
+                    && e.data().getString(DIMENSION).equals(level.dimension().location().toString())) mine = e;
+        }
+        if (mine == null || mine.data().getBoolean(ALONE)) return false;
+        net.minecraft.world.phys.Vec3 home = net.minecraft.world.phys.Vec3.atCenterOf(raid.getCenter());
+        boolean near = false;
+        for (ServerPlayer p : level.players()) {
+            near |= p.isAlive() && !p.isSpectator() && !dev.rezus.vivacore.builder.Builder.is(p) && p.position().distanceToSqr(home) < AROUND * AROUND;
+        }
+        if (!near) {
+            SINCE.remove(mine.id());
+            return true;
+        }
+        long now = level.getGameTime();
+        return now - SINCE.computeIfAbsent(mine.id(), i -> now) < LOADING && raid.getGroupsSpawned() > 0;
+    }
+
+    static void onServerStopped() {
+        SINCE.clear();
+    }
+
     /** Два рейда сразу — можно, если их круги не пересекаются. */
     @Nullable
     @Override
@@ -204,6 +244,7 @@ public class RaidEvent extends EventLogic {
 
     @Override
     void onEnd(MinecraftServer server, ActiveEvent e, End reason) {
+        SINCE.remove(e.id());
         if (reason == End.WON) return; // ваниль сама показывает победу и снимает рейд
         Raid raid = raid(server, e);
         ServerLevel level = level(server, e);
