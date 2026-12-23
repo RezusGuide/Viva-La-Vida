@@ -125,7 +125,7 @@ public final class Village {
 
     /** Куда вместо общего спавна; null — у игрока есть своя точка, деревни нет или это выключено. */
     @Nullable
-    static DimensionTransition respawn(ServerPlayer p, DimensionTransition was) {
+    public static DimensionTransition respawn(ServerPlayer p, DimensionTransition was) {
         VillageData d = VillageData.get(p.server);
         boolean own = p.getRespawnPosition() != null && !was.missingRespawnBlock();
         if (own || d.point == null || !VivaConfig.villageRespawn() || !Reputation.respawnsInVillage(p)) return null; // «Чужак» — у капсулы

@@ -266,7 +266,38 @@ public final class NewcomerPathGameTests {
             Elder.talk(b.p, elder);
             List<String> first = b.options;
             h.assertTrue(b.got("vivacore.elder.first") && first.contains("orders"), "староста: " + said(b.heard) + " " + first);
+            h.assertTrue(b.got("vivacore.elder.bed.gift") && beds(b.p) == 1 && knows(b.p, "bed"), "староста не подарил кровать или знание: " + said(b.heard) + ", кроватей " + beds(b.p));
             step(report, "2. Староста: %s | пункты %s", said(b.take()), first);
+            // игрок держит кровать в сумке; бот дальше кладёт угощения прямо в руку (слот 0) — уберём кровать из-под руки
+            int slot = b.p.getInventory().findSlotMatchingItem(new ItemStack(Items.RED_BED));
+            if (slot >= 0 && slot != 20) {
+                b.p.getInventory().items.set(20, b.p.getInventory().items.get(slot));
+                b.p.getInventory().items.set(slot, ItemStack.EMPTY);
+            }
+            // повтор и перезапуск: второй кровати нет
+            Elder.talk(b.p, elder);
+            boolean again = b.got("vivacore.elder.bed.gift") || b.got("vivacore.elder.bed.known");
+            b.take();
+            village(server, tag -> {});
+            Elder.talk(b.p, elder);
+            again |= b.got("vivacore.elder.bed.gift") || b.got("vivacore.elder.bed.known");
+            b.take();
+            h.assertTrue(!again && beds(b.p) == 1, "вторая кровать после повтора или перезапуска");
+            // знаком со старостой до подарка (старый мир), сумка полна: кровать у ног, взять может только он
+            Bot old = new Bot(level, b.p.position());
+            old.p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            village(server, tag -> tag.getList("met", net.minecraft.nbt.Tag.TAG_INT_ARRAY).add(net.minecraft.nbt.NbtUtils.createUUID(old.p.getUUID())));
+            for (int i = 0; i < old.p.getInventory().items.size(); i++) old.p.getInventory().items.set(i, new ItemStack(Items.COBBLESTONE, 64));
+            Elder.talk(old.p, elder);
+            var dropped = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, old.p.getBoundingBox().inflate(2), x -> x.getItem().is(Items.RED_BED));
+            h.assertTrue(old.got("vivacore.elder.bed.known") && old.got("vivacore.elder.bed.dropped") && dropped.size() == 1, "знакомому с полной сумкой: " + said(old.heard) + ", у ног " + dropped.size());
+            dropped.get(0).playerTouch(b.p);
+            h.assertTrue(!dropped.get(0).isRemoved() && beds(b.p) == 1, "чужую кровать подобрал другой");
+            old.p.getInventory().items.set(0, ItemStack.EMPTY);
+            dropped.get(0).playerTouch(old.p);
+            h.assertTrue(beds(old.p) == 1, "свою кровать с земли не поднять");
+            step(report, "2а. Кровать: повтор и перезапуск — второй нет; знакомому раньше с полной сумкой — %s, подобрать может только он", said(old.take()));
+            old.p.discard();
 
             // ---- 3. доска: первая просьба
             // набор дня мог остаться от теста на стадии 2 (наборы дня общие для мира): новый день — новый набор по стадии 1
@@ -361,38 +392,62 @@ public final class NewcomerPathGameTests {
             step(report, "8а. Второй домик: %s; очков роста %d из 5 до уровня 2", said(b.take()), dev.rezus.vivacore.village.Growth.points(server));
             h.assertTrue(full, "мест нет, а о втором домике староста молчит");
 
-            // ---- 8б. первая ночь без своего дома: лечь в кровать жителя (в коробке деревни на «сервере» свободных кроватей нет)
+            // ---- 8б. первая ночь: кровать старосты. Обычный игрок, выживание, без прав
+            b.p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            h.assertTrue(!b.p.hasPermissions(2) && !dev.rezus.vivacore.knowledge.KnowledgeAccess.exempt(b.p), "бот не обычный игрок");
             BlockPos fbed = ResidentData.get(server).all.get("fisher").bed;
             Resident fisher = Population.find(level, "fisher");
             h.assertTrue(fbed != null && fisher != null, "у рыбака нет кровати");
             long dayWas = level.getDayTime();
             level.setDayTime((dayWas / 24000) * 24000 + 18000);
             level.updateSkyBrightness();
-            b.p.teleportTo(fbed.getX() + 0.5, fbed.getY() + 1, fbed.getZ() - 1.5);
             int repBefore = Reputation.get(b.p);
             ItemStack held = b.p.getMainHandItem().copy();
-            b.p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY); // пустая рука, как у игрока, что ложится спать
-            var bedHit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(fbed), Direction.UP, fbed, false);
-            fisher.startSleeping(fbed); // житель уже спит
-            b.p.gameMode.useItemOn(b.p, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, bedHit);
-            String asleep = said(b.take()) + (b.p.isSleeping() ? " — лёг" : " — не лёг");
-            // знания «кровать» у новичка нет — кровать не нажать вовсе. Дальше — как будто изучил
-            var bedK = dev.rezus.vivacore.knowledge.KnowledgeManager.index(server).get("bed");
-            if (bedK != null) dev.rezus.vivacore.compat.AStagesBridge.addPlayerStages(b.p.getUUID(), java.util.Set.of(bedK.stageKey()));
-            b.p.gameMode.useItemOn(b.p, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, bedHit);
-            asleep += "; со знанием «кровать» — " + said(b.take()) + (b.p.isSleeping() ? " — лёг" : " — не лёг");
-            fisher.stopSleeping(); // жителя ещё нет в кровати
-            b.p.gameMode.useItemOn(b.p, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, bedHit);
+            b.p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            b.p.teleportTo(fbed.getX() + 0.5, fbed.getY() + 1, fbed.getZ() - 1.5);
+            var fisherHit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(fbed), Direction.UP, fbed, false);
+            fisher.startSleeping(fbed);
+            b.p.gameMode.useItemOn(b.p, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, fisherHit);
+            String occupied = said(b.take()) + (b.p.isSleeping() ? " — лёг" : " — не лёг");
+            fisher.stopSleeping();
+            // своя кровать на свободном месте в деревне
+            BlockPos floor = h.absolutePos(new BlockPos(4, 0, 22)), foot = floor.above();
+            for (BlockPos f : List.of(floor, floor.south())) { // площадка деревни — 16×16, тут за ней земля
+                level.setBlockAndUpdate(f, Blocks.STONE.defaultBlockState());
+                level.setBlockAndUpdate(f.above(), Blocks.AIR.defaultBlockState());
+                level.setBlockAndUpdate(f.above(2), Blocks.AIR.defaultBlockState());
+            }
+            h.assertTrue(level.getBlockState(foot).isAir() && level.getBlockState(foot.south()).isAir(), "место под кровать занято: " + level.getBlockState(foot) + " " + level.getBlockState(foot.south()));
+            b.p.teleportTo(foot.getX() + 0.5, foot.getY(), foot.getZ() - 1.5);
+            b.p.setYRot(0); // лицом на юг: изголовье — дальше на юг
+            ItemStack bedItem = b.p.getInventory().items.stream().filter(x -> x.is(Items.RED_BED)).findFirst().orElseThrow();
+            b.p.setItemInHand(InteractionHand.MAIN_HAND, bedItem.split(1));
+            b.p.gameMode.useItemOn(b.p, level, b.p.getMainHandItem(), InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false));
+            h.assertTrue(level.getBlockState(foot).getBlock() == Blocks.RED_BED, "кровать не поставилась: " + said(b.heard) + " " + level.getBlockState(foot));
+            String placed = said(b.take());
+            BlockPos head = foot.relative(BedBlock.getConnectedDirection(level.getBlockState(foot)));
+            b.p.gameMode.useItemOn(b.p, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(head), Direction.UP, head, false));
             boolean slept = b.p.isSleeping();
-            String free = said(b.take()) + (slept ? " — лёг" : " — не лёг") + ", точка возрождения — " + (fbed.equals(b.p.getRespawnPosition()) || fbed.relative(BedBlock.getConnectedDirection(level.getBlockState(fbed))).equals(b.p.getRespawnPosition()) ? "кровать рыбака" : String.valueOf(b.p.getRespawnPosition()));
-            if (slept) b.p.stopSleepInBed(true, true);
+            String sleep = said(b.take());
+            h.assertTrue(slept && (head.equals(b.p.getRespawnPosition()) || foot.equals(b.p.getRespawnPosition())), "не лёг в свою кровать: " + sleep);
+            b.p.stopSleepInBed(true, true);
+            t.settle();
+            boolean residentsTook = ResidentData.get(server).all.values().stream().anyMatch(e -> head.equals(e.bed) || foot.equals(e.bed));
+            h.assertTrue(!residentsTook && Reputation.get(b.p) == repBefore, "кровать игрока заняли жители или упала репутация: " + repBefore + " → " + Reputation.get(b.p));
+            // умер — возрождается у кровати, а не у точки деревни
+            var spawnWas = b.p.findRespawnPositionAndUseSpawnBlock(false, net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING);
+            var to = Village.respawn(b.p, spawnWas);
+            Vec3 woke = (to != null ? to : spawnWas).pos();
+            h.assertTrue(woke.distanceTo(Vec3.atCenterOf(head)) < 3, "возродился не у кровати: " + woke + ", кровать " + head);
             Elder.talk(b.p, elder);
             String elderSays = said(b.take());
-            step(report, "8б. Первая ночь без дома: кровать рыбака, он спит — %s; пока его нет — %s; репутация %d → %d; староста после — %s",
-                    asleep, free, repBefore, Reputation.get(b.p), elderSays);
+            step(report, "8б. Первая ночь: кровать спящего рыбака — %s; своя красная в деревне — %s; лёг — %s; репутация %d → %d, жители её не взяли; после смерти — у кровати (%.1f блока); староста после — %s",
+                    occupied, placed.isEmpty() ? "поставил молча" : placed, sleep, repBefore, Reputation.get(b.p), woke.distanceTo(Vec3.atCenterOf(head)), elderSays);
+            level.setBlock(head, Blocks.AIR.defaultBlockState(), 35);
+            level.setBlock(foot, Blocks.AIR.defaultBlockState(), 35);
             b.p.setRespawnPosition(Level.OVERWORLD, null, 0, false, false);
             b.p.setItemInHand(InteractionHand.MAIN_HAND, held);
-            if (bedK != null) dev.rezus.vivacore.compat.AStagesBridge.removePlayerStages(b.p.getUUID(), java.util.Set.of(bedK.stageKey()));
             level.setDayTime(dayWas);
             level.updateSkyBrightness();
 
@@ -567,6 +622,33 @@ public final class NewcomerPathGameTests {
     }
 
     /** Перезапуск сервера: записи жителей, дружбы, домов и бумаг читаются заново из сохранённого. */
+    private static int beds(ServerPlayer p) {
+        int n = 0;
+        for (ItemStack x : p.getInventory().items) if (x.is(Items.RED_BED)) n += x.getCount();
+        return n + (p.getMainHandItem().is(Items.RED_BED) && !p.getInventory().items.contains(p.getMainHandItem()) ? p.getMainHandItem().getCount() : 0);
+    }
+
+    private static boolean knows(ServerPlayer p, String id) {
+        var k = dev.rezus.vivacore.knowledge.KnowledgeManager.index(p.server).get(id);
+        return k != null && dev.rezus.vivacore.knowledge.KnowledgeManager.knows(p.getUUID(), k);
+    }
+
+    /** Перечитать данные деревни, как после перезапуска, по пути поправив сохранённое (load — не наш пакет: отражением). */
+    private static void village(net.minecraft.server.MinecraftServer server, java.util.function.Consumer<CompoundTag> edit) {
+        try {
+            var reg = server.registryAccess();
+            CompoundTag tag = dev.rezus.vivacore.village.VillageData.get(server).save(new CompoundTag(), reg);
+            edit.accept(tag);
+            var load = dev.rezus.vivacore.village.VillageData.class.getDeclaredMethod("load", CompoundTag.class, net.minecraft.core.HolderLookup.Provider.class);
+            load.setAccessible(true);
+            var id = dev.rezus.vivacore.village.VillageData.class.getDeclaredField("ID");
+            id.setAccessible(true);
+            server.overworld().getDataStorage().set((String) id.get(null), (dev.rezus.vivacore.village.VillageData) load.invoke(null, tag, reg));
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     private static void restart(net.minecraft.server.MinecraftServer server) {
         var reg = server.registryAccess();
         var storage = server.overworld().getDataStorage();
