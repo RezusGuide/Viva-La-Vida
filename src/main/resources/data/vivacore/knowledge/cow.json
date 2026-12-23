@@ -7,7 +7,9 @@
   ],
   "entities": [
     "minecraft:cow",
-    "minecraft:mooshroom"
+    "minecraft:mooshroom",
+    "dragnlivestock:o_cow",
+    "dragnlivestock:o_mooshroom"
   ],
   "learn": [
     {

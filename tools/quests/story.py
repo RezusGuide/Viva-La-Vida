@@ -21,10 +21,11 @@ def q(n):
 
 
 # номер, веха или предмет, значок, зависимости, x, y, размер, прятать до выполнения прошлых, (ru), (en). Ряды — стадии 1–4, слева — порог стадии.
-# Номера не менять: по ним FTB хранит прогресс.
+# Номера не менять: по ним FTB хранит прогресс. Зависеть от квестов-галочек («Ты очнулся», «Летопись», «Кот», записка) нельзя:
+# галочку игрок может не нажать, и тогда за ней не засчитывается ничего.
 QUESTS = [
     # стадия 1
-    (1, "elder", "minecraft:cod", [CAT], 0, 5, 1.5, False,
+    (1, "elder", "minecraft:cod", [], 0, 5, 1.5, False,
      ("Деревня", "Кот доведёт. Отстанешь — напиши &e/viva village&r.\\n\\nСтароста в красной шапке. Поговори с ним до темноты: он ждал десять зим."),
      ("The village", "The cat will lead the way. If you fall behind, type &e/viva village&r.\\n\\nThe elder wears a red hat. Talk to him before dark: he has waited ten winters.")),
     (14, "bed", "minecraft:red_bed", [q(1)], -2.5, 7, 1, False,
@@ -42,7 +43,7 @@ QUESTS = [
     (4, "neighbour", "minecraft:bell", [q(15)], 2.5, 9, 1, False,
      ("Новый сосед", "Домик готов. Сосед придёт на рассвете, если деревне хватает места.\\n\\nПоздоровайся с ним первым."),
      ("A new neighbour", "The cottage is ready. The neighbour will come at dawn, if the village has room.\\n\\nBe the first to say hello.")),
-    (5, "stage_2", "minecraft:stone_pickaxe", [CHRONICLE], -5, 7, 1.5, False,
+    (5, "stage_2", "minecraft:stone_pickaxe", [], -5, 7, 1.5, False,
      ("Первые шаги", "Стадию открывают вместе: считаются умения всех.\\n\\nСколько осталось, видно в Летописи (&eO&r), на вкладке «Испытание»."),
      ("First steps", "You open a stage together: everyone's skills count.\\n\\nThe Chronicle (&eO&r) shows how many are left, on the Trial tab.")),
     # стадия 2
@@ -81,7 +82,7 @@ QUESTS = [
     (23, "road", "minecraft:spyglass", [q(7)], -2.5, 20, 1, True,
      ("Дальняя дорога", "До меток из Летописи около 30 000 блоков. Дорог две.\\n\\n&eВоздушный корабль&r. Нужен сборщик физики, а его не изучить без левитита. Левитит делают из камня Края. Хватит небольшого аэростата, пропеллера на 32 паруса и пары стаков угля. Лететь около получаса.\\n\\n&eНезер&r. Там дорога в восемь раз короче: раздели x и z метки на 8. Возьми обсидиан и огниво на обратный портал."),
      ("The long road", "The marks in the Chronicle are about 30,000 blocks away. There are two roads.\\n\\n&eAn airship&r. You need the physics assembler, and you cannot learn it without levitite. Levitite is made from end stone. A small balloon, a 32-sail propeller and a couple of stacks of coal will do. The flight takes about half an hour.\\n\\n&eThe Nether&r. The road is eight times shorter there: divide the x and z of the mark by 8. Bring obsidian and a flint and steel for the portal back.")),
-    (9, "orion", "vivacore:code_note", [q(8), q(23), NOTE], -0.5, 18, 1.5, True,
+    (9, "orion", "vivacore:code_note", [q(8), q(23)], -0.5, 18, 1.5, True,
      ("Код в кармане", "Метка «Лаборатория» — в Летописи. Внутри охрана, идите вместе.\\n\\nТерминал за латунной дверью ждёт код. Он в записке, что лежит у тебя с первого дня. Потеряется — спроси старосту.\\n\\nКод остановит машины навсегда. Сначала собери с них чипы и сервоприводы для большой стройки."),
      ("The code in your pocket", "The Laboratory mark is in the Chronicle. There are guards inside, so go together.\\n\\nThe terminal behind the brass door wants a code. It is in the note you have carried since the first day. If you lose it, see the elder.\\n\\nThe code stops the machines for good. Collect their chips and servos for the great build first.")),
     (10, "nexus", "minecraft:crimson_fungus", [q(23)], -0.5, 20, 1.5, True,
@@ -123,13 +124,30 @@ RU = {
 }
 
 
+def deps_line(deps):
+    return "\t\t\tdependencies: [" + ", ".join(f'"{d}"' for d in deps) + "]\n" if deps else ""
+
+
+def relink(s, n, deps):
+    """Зависимости уже стоящего квеста — как в QUESTS; остальное в нём не трогаем."""
+    at = s.find(f'\t\t\tid: "{q(n)}"\n')
+    if at < 0:
+        return s
+    start = s.rindex("\n\t\t{\n", 0, at) + len("\n\t\t{\n")
+    head = s[start:at]
+    m = re.search(r"\t\t\tdependencies: \[([^\]]*)\]\n", head)
+    if re.findall(r"[0-9A-F]{16}", m[1] if m else "") == deps:
+        return s
+    return s[:start] + deps_line(deps) + (head.replace(m[0], "", 1) if m else head) + s[at:]
+
+
 def quest(n, goal, icon, deps, x, y, size, hide):
     task = ID % (n + 0x80)
     if goal.startswith("item:"):
         body = f'\t\t\t\tid: "{task}"\n\t\t\t\titem: {{ count: 1, id: "{goal[5:]}" }}\n\t\t\t\ttype: "item"\n'
     else:
         body = f'\t\t\t\tadvancement: "vivacore:story/{goal}"\n\t\t\t\tcriterion: ""\n\t\t\t\tid: "{task}"\n\t\t\t\ttype: "advancement"\n'
-    return ("\t\t{\n\t\t\tdependencies: [" + ", ".join(f'"{d}"' for d in deps) + "]\n"
+    return ("\t\t{\n" + deps_line(deps)
             + ("\t\t\thide_until_deps_complete: true\n" if hide else "")
             + f'\t\t\ticon: {{\n\t\t\t\tid: "{icon}"\n\t\t\t}}\n\t\t\tid: "{q(n)}"\n\t\t\tsize: {float(size)}d\n\t\t\ttasks: [{{\n{body}\t\t\t}}]\n'
             f"\t\t\tx: {float(x)}d\n\t\t\ty: {float(y)}d\n\t\t}}\n")
@@ -160,6 +178,8 @@ def apply(root):
     if new:
         assert s.rstrip().endswith("\t]\n}"), "конец главы не такой, как ожидалось"
         s = s.rstrip()[:-len("\t]\n}")] + new + "\t]\n}\n"
+    for x in QUESTS:
+        s = relink(s, x[0], x[3])
     changed = write(p, was, s.replace("\n", "\r\n") if "\r\n" in was else s)
     langs = {x: read(os.path.join(base, "lang", x + ".snbt")) for x in ("ru_ru", "en_us")}
     for n, (code, word) in enumerate((("ru_ru", "стадия"), ("en_us", "stage"))):

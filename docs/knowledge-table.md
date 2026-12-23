@@ -27,10 +27,10 @@
 | village_crafts | Ремёсла деревни | 3 |  | ingredients, ingredients, look | В деревнях у каждого своё дело. Чем они работают? |
 | bread | Выпечка | 3 |  | ingredients, pickup, look_player | Пшеницу можно есть не только коровам. |
 | composter | Компостер | 1 |  | ingredients, look | Сколько семян пропадает зря! Куда их деть? |
-| cow | Корова | 2 | cow, mooshroom | look, pickup | Кто это мычит на лугу? |
-| pig | Свинья | 2 | pig | look, pickup | Кто хрюкает в кустах? |
-| sheep | Овца | 2 | sheep | look, pickup | Кто там пасётся в белой шубе? |
-| chicken | Курица | 2 | chicken | look, pickup | Кто кудахчет у деревни? |
+| cow | Корова | 2 | cow, mooshroom, o_cow, o_mooshroom | look, pickup | Кто это мычит на лугу? |
+| pig | Свинья | 2 | pig, o_pig | look, pickup | Кто хрюкает в кустах? |
+| sheep | Овца | 2 | sheep, o_sheep | look, pickup | Кто там пасётся в белой шубе? |
+| chicken | Курица | 2 | chicken, o_chicken | look, pickup | Кто кудахчет у деревни? |
 | zombie | Зомби | 1 | zombie, zombie_villager, husk, drowned | look, pickup | Ночью кто-то стонет и шаркает за стеной. |
 | skeleton | Скелет | 2 | skeleton, stray, bogged | look, pickup | Ночью кто-то стучит костями и стреляет. |
 | spider | Паук | 3 | spider, cave_spider | look, pickup | Кто-то шуршит на стене, а глаза светятся. |
@@ -60,11 +60,11 @@
 | tiny_redstone | Малый редстоун | 27 |  | ingredients, look_player | Схема заняла полкомнаты. Нельзя ли её сжать? |
 | navigation | Компас и карта | 20 |  | ingredients, pickup, pickup, pickup, look_player | Как найти дорогу назад, если солнце скрылось? |
 | fireworks | Фейерверк | 2 |  | ingredients, look_player | Порох в бумажной трубке. Куда он полетит? |
-| horses | Лошади | 5 | horse, donkey, mule, camel, llama | look, pickup | Табун на равнине. Можно ли на них ездить? |
+| horses | Лошади | 5 | horse, donkey, mule, camel, llama, o_horse, o_donkey, o_mule, o_camel, o_llama | look, pickup | Табун на равнине. Можно ли на них ездить? |
 | music | Музыка | 21 |  | ingredients, pickup | Круглая пластинка в сундуке. Как её услышать? |
 | enchanting | Чары | 1 |  | ingredients, look | В книгах сила. А если вложить её в меч? |
 | brewing | Зельеварение | 2 |  | ingredients, look | Колбы и огонь. Что сварится, если смешать странное? |
-| beekeeping | Пчеловодство | 22 | bee | pickup, pickup, look, look | Пчёлы гудят над цветами. Можно ли взять их мёд и не пострадать? |
+| beekeeping | Пчеловодство | 22 | bee, o_bee | pickup, pickup, look, look, look | Пчёлы гудят над цветами. Можно ли взять их мёд и не пострадать? |
 | chipped_workbenches | Мастерские | 7 |  | ingredients, look | Камень всюду одинаковый. Как его украсить? |
 | builder_tools | Инструменты строителя | 7 |  | ingredients, look_player | Ставить блоки по одному долго. Можно ли сразу ряд? |
 | sleeping_bags | Спальник и гамак | 33 |  | ingredients, look_player | До дома далеко, а ночь близко. |

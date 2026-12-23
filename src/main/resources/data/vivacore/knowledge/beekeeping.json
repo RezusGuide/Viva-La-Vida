@@ -26,7 +26,8 @@
     "minecraft:yellow_candle"
   ],
   "entities": [
-    "minecraft:bee"
+    "minecraft:bee",
+    "dragnlivestock:o_bee"
   ],
   "learn": [
     {
@@ -44,6 +45,10 @@
     {
       "type": "look",
       "block": "minecraft:beehive"
+    },
+    {
+      "type": "look",
+      "entity": "dragnlivestock:o_bee"
     }
   ],
   "hint": "vivacore.knowledge.beekeeping.hint",

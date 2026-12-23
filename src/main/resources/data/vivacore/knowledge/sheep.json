@@ -6,7 +6,8 @@
     "minecraft:cooked_mutton"
   ],
   "entities": [
-    "minecraft:sheep"
+    "minecraft:sheep",
+    "dragnlivestock:o_sheep"
   ],
   "learn": [
     {

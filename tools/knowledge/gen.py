@@ -104,6 +104,10 @@ def warn(msg):
 class Book:
     """Все знания по порядку: k(...) из файлов стадий."""
 
+    # Livestock Overhaul не пускает этих ванильных животных в мир и ставит своих (кодер, 23.12): где назван ванильный, годится и его.
+    LIVESTOCK = {f"minecraft:{a}": f"dragnlivestock:o_{a}" for a in (
+        "cow", "mooshroom", "pig", "sheep", "chicken", "horse", "donkey", "mule", "llama", "camel", "goat", "rabbit", "bee", "frog", "cod", "salmon")}
+
     def __init__(self, reg):
         self.reg = reg
         self.all = {}
@@ -128,6 +132,8 @@ class Book:
             if not rid.startswith("#"):
                 self.owner[rid] = id_
         ents = [e if ":" in e else "minecraft:" + e for e in (entities or [])]
+        ents += [self.LIVESTOCK[e] for e in ents if e in self.LIVESTOCK]
+        learn = learn + [{**r, "entity": self.LIVESTOCK[r["entity"]]} for r in learn if r.get("entity") in self.LIVESTOCK]
         blks = [b if ":" in b else "minecraft:" + b for b in (blocks or [])]
         if not got and not ents and not blks:
             raise SystemExit(f"знание {id_}: пусто")
