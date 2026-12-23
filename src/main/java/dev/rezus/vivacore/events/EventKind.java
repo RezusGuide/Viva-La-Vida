@@ -16,7 +16,8 @@ public enum EventKind {
     METEOR("meteor", new MeteorEvent()),
     FULLMOON("fullmoon", new FullMoonEvent()),
     WEATHER("weather", new WeatherEvent()),
-    MARAUDERS("marauders", new MarauderEvent());
+    MARAUDERS("marauders", new MarauderEvent()),
+    NEWYEAR("newyear", new NewYearEvent());
 
     public final String id;
     public final EventLogic logic;

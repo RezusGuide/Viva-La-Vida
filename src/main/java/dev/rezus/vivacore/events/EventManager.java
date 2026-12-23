@@ -46,13 +46,18 @@ public final class EventManager {
         return null;
     }
 
+    /** Ивент внутри другого («Новый снег» включает снегопад): без своих слов в чат и без реакций кота и Живы. */
+    static boolean quiet;
+
     static Started start(MinecraftServer server, EventKind kind, int ticks, CompoundTag data) {
         Component error = conflict(server, kind, data);
         if (error != null) return Started.fail(error);
         ActiveEvent e = EventData.get(server).add(kind, ticks, data);
-        broadcast(server, kind.logic.startMessage(e).copy().withStyle(ChatFormatting.GOLD));
-        dev.rezus.vivacore.companion.CatReactions.eventStarted(server, kind);
-        dev.rezus.vivacore.zhiva.ZhivaCloseness.eventStarted(server, kind.id);
+        if (!quiet) {
+            broadcast(server, kind.logic.startMessage(e).copy().withStyle(ChatFormatting.GOLD));
+            dev.rezus.vivacore.companion.CatReactions.eventStarted(server, kind);
+            dev.rezus.vivacore.zhiva.ZhivaCloseness.eventStarted(server, kind.id);
+        }
         syncHud(server);
         VivaCore.LOGGER.info("Viva Core: ивент {} №{} начат, тиков: {}", kind.id, e.id(), ticks);
         return new Started(e, null);
@@ -64,6 +69,10 @@ public final class EventManager {
         syncHud(server);
         EventRewards.ended(server, e, reason);
         e.kind().logic.onEnd(server, e, reason);
+        if (quiet) {
+            VivaCore.LOGGER.info("Viva Core: ивент {} №{} закончен вместе с другим", e.kind().id, e.id());
+            return;
+        }
         broadcast(server, e.kind().logic.endMessage(e, reason).copy()
                 .withStyle(reason == EventLogic.End.WON ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
         dev.rezus.vivacore.companion.CatReactions.eventEnded(server, reason);
@@ -127,6 +136,7 @@ public final class EventManager {
         EventData data = EventData.get(server);
         runPending(server, data);
         WeatherEvent.tickThaw(server);
+        if (server.getTickCount() % 1200 == 0) NewYearEvent.auto(server);
         StoryEvents.tick(server);
         if (data.isEmpty()) return;
         for (ActiveEvent e : data.events()) e.kind().logic.tick(server, e);

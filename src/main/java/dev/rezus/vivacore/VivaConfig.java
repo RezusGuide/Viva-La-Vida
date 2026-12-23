@@ -1337,7 +1337,9 @@ public final class VivaConfig {
     private static ModConfigSpec.IntValue nukeDays, nukeFallout, outbreakDays, outbreakInterval, outbreakCount, outbreakMin, outbreakMax,
             noticedMinutes, noticedAlarm, meteorDays, meteorInterval, meteorMin, meteorMax, meteorAliens, moonNights, weatherDays,
             weatherThaw, storyWarn, storyGap, storyPlayers;
-    private static ModConfigSpec.ConfigValue<String> nukeEffect, weatherSnowMode;
+    private static ModConfigSpec.ConfigValue<String> nukeEffect, weatherSnowMode, newYearFrom, newYearTo, newYearZone;
+    private static ModConfigSpec.BooleanValue newYearAuto;
+    private static ModConfigSpec.IntValue newYearSoon;
     private static ModConfigSpec.ConfigValue<java.util.List<? extends String>> nukeProtection, outbreakSpore, outbreakMachines,
             meteorAlienTypes, meteorOres, bossStages, storySmall;
     /** Открыто для тестов. */
@@ -1427,6 +1429,14 @@ public final class VivaConfig {
         moonDamage = BUILDER.defineInRange("damage", 1.25, 0.1, 10.0);
         moonSpeed = BUILDER.defineInRange("speed", 1.1, 0.1, 3.0);
         moonExtra = BUILDER.comment("Шанс, что с ночным мобом появится ещё один такой же").defineInRange("extraSpawnChance", 0.3, 0.0, 1.0);
+        BUILDER.pop();
+
+        BUILDER.comment("«Новый снег» (newyear): снег, ёлка на площади деревни, подарок старосты, салют в полночь. Сам начинается по датам реального времени").push("newyear");
+        newYearAuto = BUILDER.comment("Начинать самому в эти даты").define("auto", true);
+        newYearFrom = BUILDER.comment("С какого дня (ММ-ДД), включительно").define("from", "12-30");
+        newYearTo = BUILDER.comment("По какой день (ММ-ДД), включительно; раньше from — уже в следующем году").define("to", "01-02");
+        newYearZone = BUILDER.comment("Часовой пояс дат и полуночи").define("zone", "+06:00");
+        newYearSoon = BUILDER.comment("За сколько минут до полуночи позвать к ёлке").defineInRange("soonMinutes", 10, 0, 120);
         BUILDER.pop();
 
         BUILDER.comment("Вечный дождь или снег. Снег копит мод Snow Real Magic (до accumulation.maxLayers слоёв)").push("weather");
@@ -2799,6 +2809,11 @@ public final class VivaConfig {
     public static double fullMoonSpeed() { return d(moonSpeed); }
     public static double fullMoonExtraChance() { return d(moonExtra); }
     public static int weatherDays() { return i(weatherDays); }
+    public static boolean newYearAuto() { return c(newYearAuto); }
+    public static String newYearFrom() { return SPEC.isLoaded() ? newYearFrom.get() : newYearFrom.getDefault(); }
+    public static String newYearTo() { return SPEC.isLoaded() ? newYearTo.get() : newYearTo.getDefault(); }
+    public static String newYearZone() { return SPEC.isLoaded() ? newYearZone.get() : newYearZone.getDefault(); }
+    public static int newYearSoon() { return i(newYearSoon); }
     public static String weatherSnowMode() { return SPEC.isLoaded() ? weatherSnowMode.get() : weatherSnowMode.getDefault(); }
     public static int weatherThawDays() { return i(weatherThaw); }
     public static boolean storyEnabled() { return b(storyOn); }

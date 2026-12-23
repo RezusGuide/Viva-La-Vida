@@ -52,6 +52,7 @@ public final class CatReactions {
             Map.entry("event.bloodmoon", 2), Map.entry("event.spring", 2),
             Map.entry("event.nuke", 2), Map.entry("event.outbreak", 2), Map.entry("event.noticed", 2), Map.entry("event.meteor", 2),
             Map.entry("event.fullmoon", 2), Map.entry("event.weather", 2), Map.entry("event.marauders", 2),
+            Map.entry("event.newyear", 2), Map.entry("newyear.midnight", 2), // «Новый снег» — агент деревни
             Map.entry("village.lead", 3), Map.entry("village.arrive", 3), Map.entry("village.elder", 3),
             Map.entry("orion_cancelled", 2), Map.entry("nexus_destroyed", 2), Map.entry("finale", 2),
             Map.entry("project.phase", 4), Map.entry("project.start", 2),
@@ -155,6 +156,11 @@ public final class CatReactions {
     /** «Пусковой комплекс»: фаза закончена или пуск (задача 23, п. 6). */
     public static void project(ServerPlayer p, String key) {
         if (enabled()) react(p, key.equals("start") ? "project.start" : "project.phase", true);
+    }
+
+    /** «Новый снег»: полночь, салют (агент деревни). */
+    public static void newYearMidnight(ServerPlayer p) {
+        if (enabled()) react(p, "newyear.midnight", true);
     }
 
     /** Деревня (задача 24): lead — повёл, arrive — дошли, elder — первый разговор со старостой. */
