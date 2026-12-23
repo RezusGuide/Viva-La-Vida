@@ -146,6 +146,17 @@ final class TabletDevScene {
                 s.devFold(1);
                 s.devFold(2);
             });
+            // метки «Деревня», «Лаборатория», «Третий трюм» (стадия 4): обычный и самый тесный экран
+            case 730 -> server(mc, server, p -> {
+                command(p, "viva admin village set");
+                command(p, "viva admin stage set 4");
+                dev.rezus.vivacore.stage.Milestones.check(p);
+            });
+            case 735 -> TabletClient.request("");
+            case 770 -> {
+                view(mc, 960, 720, 3);
+                TabletClient.request("");
+            }
             default -> { }
         }
         if (t >= 90 && t % 30 == 5) log(mc);

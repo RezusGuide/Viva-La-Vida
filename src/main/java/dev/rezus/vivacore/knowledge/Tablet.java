@@ -69,7 +69,9 @@ public final class Tablet {
                 java.util.Optional.ofNullable(dev.rezus.vivacore.village.Village.point(p.server)),
                 dev.rezus.vivacore.project.RodTrial.progress(p.server), dev.rezus.vivacore.project.RodTrial.need(),
                 p.getData(VivaRegistries.KNOWLEDGE_QUEUE).ids(),
-                homes == null ? -1 : homes.have(), homes == null ? 0 : homes.need());
+                homes == null ? -1 : homes.have(), homes == null ? 0 : homes.need(),
+                java.util.Optional.ofNullable(dev.rezus.vivacore.stage.Milestones.site(p.server, dev.rezus.vivacore.structures.SiteType.LAB)),
+                java.util.Optional.ofNullable(dev.rezus.vivacore.stage.Milestones.site(p.server, dev.rezus.vivacore.structures.SiteType.NEXUS)));
     }
 
     /** Личная заметка — только к изученному. Вернёт, что сохранено, или null, если нельзя. */

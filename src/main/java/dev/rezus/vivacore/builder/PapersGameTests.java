@@ -261,7 +261,8 @@ public final class PapersGameTests {
                 new BlockPos(-30000, 70, 5), net.minecraft.world.level.Level.NETHER.location(), 90)), List.of("A", "B")));
         same(h, BuilderNetwork.Go.CODEC, new BuilderNetwork.Go(12));
         same(h, dev.rezus.vivacore.knowledge.net.TabletNetwork.State.CODEC, new dev.rezus.vivacore.knowledge.net.TabletNetwork.State("main", false, false, 2, java.util.Map.of(),
-                List.of(), List.of("x"), 3, List.of(), java.util.Optional.empty(), -1, 0, List.of("y"), 1, 2));
+                List.of(), List.of("x"), 3, List.of(), java.util.Optional.empty(), -1, 0, List.of("y"), 1, 2,
+                java.util.Optional.of(new BlockPos(-17731, 0, 24160)), java.util.Optional.empty()));
         h.succeed();
     }
 

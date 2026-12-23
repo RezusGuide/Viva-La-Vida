@@ -482,9 +482,7 @@ public final class TabletScreen extends Screen {
     private void renderPage(GuiGraphics g, TabletTheme t) {
         t.draw(g, "panel", bodyX, areaY, bodyW, areaH);
         if (opened == null) {
-            int y = areaY + Math.max(8, (areaH - 64 - 40) / 2);
-            t.draw(g, "scene", bodyX + (bodyW - 72) / 2, y, 72, 64);
-            y += 70;
+            int y = scene(g, t);
             boolean any = data.journal().stream().anyMatch(p -> !p.id().isEmpty());
             for (FormattedCharSequence l : font.split(Component.translatable(any ? "vivacore.journal.pick" : "vivacore.journal.empty"), bodyW - 16)) {
                 g.drawString(font, l, bodyX + (bodyW - font.width(l)) / 2, y, t.dim);
@@ -600,9 +598,7 @@ public final class TabletScreen extends Screen {
     private void renderDetails(GuiGraphics g, TabletTheme t) {
         t.draw(g, "panel", bodyX, areaY, bodyW, areaH);
         if (selected == null) {
-            int y = areaY + Math.max(8, (areaH - 64 - 40) / 2);
-            t.draw(g, "scene", bodyX + (bodyW - 72) / 2, y, 72, 64);
-            y += 70;
+            int y = scene(g, t);
             Component hint = Component.translatable(t == TabletTheme.TECH ? "vivacore.tablet.empty.tech" : "vivacore.tablet.empty");
             for (FormattedCharSequence l : font.split(hint, bodyW - 16)) {
                 g.drawString(font, l, bodyX + (bodyW - font.width(l)) / 2, y, t.dim);
@@ -755,29 +751,43 @@ public final class TabletScreen extends Screen {
         return y;
     }
 
-    /** Метка «Деревня» (задача 24): где она и в какой стороне от игрока. */
+    /** Картинка пустой страницы. С метками мест на низком экране ей нет места: важнее метки. @return где начинать текст */
+    private int scene(GuiGraphics g, TabletTheme t) {
+        int marks = data.lab().isPresent() || data.hold().isPresent() ? 5 * LINE : 0;
+        if (marks > 0 && areaH < 64 + 40 + 5 * LINE + marks) return areaY + 6;
+        int y = areaY + Math.max(8, (areaH - 64 - 40 - marks) / 2);
+        t.draw(g, "scene", bodyX + (bodyW - 72) / 2, y, 72, 64);
+        return y + 70;
+    }
+
+    /** Метки «Деревня» (задача 24), «Лаборатория» и «Третий трюм» (23.12): где они и в какой стороне от игрока. */
     private void village(GuiGraphics g, TabletTheme t, int y) {
-        if (data.village().isEmpty()) return;
-        var to = data.village().get();
-        Component text;
+        if (data.village().isPresent()) {
+            y = mark(g, "vivacore.tablet.village", data.village().get(), y, t.accent);
+            Component rep = ReputationHud.line(); // уровень репутации в деревне (21.12)
+            if (rep != null) y = centered(g, rep, y, t.text);
+        }
+        if (data.lab().isPresent()) y = mark(g, "vivacore.tablet.lab", data.lab().get(), y + 2, t.accent);
+        if (data.hold().isPresent()) mark(g, "vivacore.tablet.hold", data.hold().get(), y + 2, t.accent);
+    }
+
+    private int mark(GuiGraphics g, String key, net.minecraft.core.BlockPos to, int y, int color) {
         var p = minecraft.player;
         if (p.level().dimension() != net.minecraft.world.level.Level.OVERWORLD) {
-            text = Component.translatable("vivacore.tablet.village.other", to.getX(), to.getZ());
-        } else {
-            double dx = to.getX() + 0.5 - p.getX(), dz = to.getZ() + 0.5 - p.getZ();
-            int side = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(dx, -dz)) / 45), 8);
-            text = dx * dx + dz * dz < 24 * 24 ? Component.translatable("vivacore.tablet.village.here")
-                    : Component.translatable("vivacore.tablet.village", (int) Math.hypot(dx, dz), Component.translatable("vivacore.tablet.side." + side), to.getX(), to.getZ());
+            return centered(g, Component.translatable(key + ".other", to.getX(), to.getZ()), y, color);
         }
+        double dx = to.getX() + 0.5 - p.getX(), dz = to.getZ() + 0.5 - p.getZ();
+        int side = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(dx, -dz)) / 45), 8);
+        return centered(g, dx * dx + dz * dz < 24 * 24 ? Component.translatable(key + ".here")
+                : Component.translatable(key, (int) Math.hypot(dx, dz), Component.translatable("vivacore.tablet.side." + side), to.getX(), to.getZ()), y, color);
+    }
+
+    private int centered(GuiGraphics g, Component text, int y, int color) {
         for (FormattedCharSequence l : font.split(text, bodyW - 16)) {
-            g.drawString(font, l, bodyX + (bodyW - font.width(l)) / 2, y, t.accent);
+            g.drawString(font, l, bodyX + (bodyW - font.width(l)) / 2, y, color);
             y += LINE;
         }
-        Component rep = ReputationHud.line(); // уровень репутации в деревне (21.12)
-        if (rep != null) for (FormattedCharSequence l : font.split(rep, bodyW - 16)) {
-            g.drawString(font, l, bodyX + (bodyW - font.width(l)) / 2, y, t.text);
-            y += LINE;
-        }
+        return y;
     }
 
     /** Одна строка, длинная — с многоточием. */

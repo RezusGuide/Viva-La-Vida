@@ -142,6 +142,11 @@ public final class Village {
         return Vec3.atBottomCenterOf(p);
     }
 
+    /** Игрок уже говорил со старостой. */
+    public static boolean met(ServerPlayer p) {
+        return VillageData.get(p.server).met.contains(p.getUUID());
+    }
+
     // ---------------------------------------------------------------- дорога
 
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
