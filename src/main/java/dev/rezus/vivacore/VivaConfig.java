@@ -1257,7 +1257,7 @@ public final class VivaConfig {
     /** Объявлены до блока настроек — он их читает. Пороги — доля умений, часть Б (tools/knowledge/story.py, docs/knowledge/part-b.md, раздел 2); OLD — задачи 23, для переноса. */
     /** Джауза приходит и после первого раза: иначе после отмены ОРИОНа ядро для «Апогея» почти негде взять (23.12). */
     private static final String TITAN_AGAIN = "4|55|boss:mech_titan|boss:mech_titan";
-    private static final List<String> STORY_TABLE_DEFAULT = List.of("1|50|fullmoon|fullmoon", "2|50|zombie|zombie,bloodmoon", "2|63|boss:yeti|boss*2",
+    private static final List<String> STORY_TABLE_DEFAULT = List.of("1|50|fullmoon|fullmoon", "2|50|zombie|zombie,bloodmoon,spring", "2|63|boss:yeti|boss*2",
             "3|20|boss:sandworm|", "3|35|boss:underworld_knight|", "3|50|boss:infernal_dragon|", "3|58|meteor|meteor,weather:rain", "3|64|marauders|marauders",
             "4|28|noticed|noticed", "4|44|outbreak|outbreak,weather:snow", "4|50|army|", TITAN_AGAIN, "5|0|nuke|nuke*0.2");
     /** Пороги части Б до проверки геймдизайнера (22.12): стадия 4 без поправки на цепочки. */
@@ -1361,7 +1361,7 @@ public final class VivaConfig {
 
         BUILDER.comment("Стадия сервера для случайного выбора босса: «тип=стадия» (команда оператора ставит любого)").push("boss_stages");
         bossStages = BUILDER.defineListAllowEmpty("stages", List.of("ravager=2", "yeti=2", "sandworm=3", "underworld_knight=3",
-                "infernal_dragon=3", "core_guardian=4", "gunship=4", "mech_titan=4"), () -> "ravager=2", o -> o instanceof String);
+                "infernal_dragon=3", "core_guardian=99", "gunship=4", "mech_titan=4"), () -> "ravager=2", o -> o instanceof String);
         BUILDER.pop();
 
         BUILDER.comment("Ядерный удар ОРИОНа по координатам игрока: отсчёт, взрыв, радиация").push("nuke");
