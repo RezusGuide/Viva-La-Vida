@@ -996,7 +996,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> KNOWLEDGE_TRIAL_PERCENT;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> KNOWLEDGE_AUTO_ADVANCE;
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_RECIPE_STAGES;
-    private static final ModConfigSpec.BooleanValue DESIGN_A_ONCE, DESIGN_B_ONCE, GIFTS_ONCE, BALANCE_C_ONCE, PART_B_ONCE, STORY_C_ONCE;
+    private static final ModConfigSpec.BooleanValue DESIGN_A_ONCE, DESIGN_B_ONCE, GIFTS_ONCE, BALANCE_C_ONCE, PART_B_ONCE, STORY_C_ONCE, LAUNCH_ONCE;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> KNOWLEDGE_NATURAL_ITEMS;
     public static final ModConfigSpec.IntValue KNOWLEDGE_RECIPE_STAGE_ITERATIONS;
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_INGREDIENT_CHECK;
@@ -1223,6 +1223,9 @@ public final class VivaConfig {
         STORY_C_ONCE = BUILDER
                 .comment("Служебное: пороги событий стадии 4 уже снижены под цепочки знаний (22.12). Не менять")
                 .define("storyChainsOnce", false);
+        LAUNCH_ONCE = BUILDER
+                .comment("Служебное: заказы стадий 2–5 и детали машин в лавке (23.12) уже дописаны. Не менять")
+                .define("launchOnce", false);
         PART_B_ONCE = BUILDER
                 .comment("Служебное: конфиг уже перенесён под виды знаний (часть Б, 22.12): доли испытания и пороги событий — от умений. Не менять")
                 .define("partBOnce", false);
@@ -1339,7 +1342,9 @@ public final class VivaConfig {
     private static ModConfigSpec.IntValue nukeDays, nukeFallout, outbreakDays, outbreakInterval, outbreakCount, outbreakMin, outbreakMax,
             noticedMinutes, noticedAlarm, meteorDays, meteorInterval, meteorMin, meteorMax, meteorAliens, moonNights, weatherDays,
             weatherThaw, storyWarn, storyGap, storyPlayers;
-    private static ModConfigSpec.ConfigValue<String> nukeEffect, weatherSnowMode;
+    private static ModConfigSpec.ConfigValue<String> nukeEffect, weatherSnowMode, newYearFrom, newYearTo, newYearZone;
+    private static ModConfigSpec.BooleanValue newYearAuto;
+    private static ModConfigSpec.IntValue newYearSoon;
     private static ModConfigSpec.ConfigValue<java.util.List<? extends String>> nukeProtection, outbreakSpore, outbreakMachines,
             meteorAlienTypes, meteorOres, bossStages, storySmall;
     /** Открыто для тестов. */
@@ -1429,6 +1434,14 @@ public final class VivaConfig {
         moonDamage = BUILDER.defineInRange("damage", 1.25, 0.1, 10.0);
         moonSpeed = BUILDER.defineInRange("speed", 1.1, 0.1, 3.0);
         moonExtra = BUILDER.comment("Шанс, что с ночным мобом появится ещё один такой же").defineInRange("extraSpawnChance", 0.3, 0.0, 1.0);
+        BUILDER.pop();
+
+        BUILDER.comment("«Новый снег» (newyear): снег, ёлка на площади деревни, подарок старосты, салют в полночь. Сам начинается по датам реального времени").push("newyear");
+        newYearAuto = BUILDER.comment("Начинать самому в эти даты").define("auto", true);
+        newYearFrom = BUILDER.comment("С какого дня (ММ-ДД), включительно").define("from", "12-30");
+        newYearTo = BUILDER.comment("По какой день (ММ-ДД), включительно; раньше from — уже в следующем году").define("to", "01-02");
+        newYearZone = BUILDER.comment("Часовой пояс дат и полуночи").define("zone", "+06:00");
+        newYearSoon = BUILDER.comment("За сколько минут до полуночи позвать к ёлке").defineInRange("soonMinutes", 10, 0, 120);
         BUILDER.pop();
 
         BUILDER.comment("Вечный дождь или снег. Снег копит мод Snow Real Magic (до accumulation.maxLayers слоёв)").push("weather");
@@ -1651,7 +1664,7 @@ public final class VivaConfig {
 
     // --- заказы деревни (задача 23, п. 4) ---
     private static final ModConfigSpec.BooleanValue ordersEnabled, ordersShared;
-    private static final ModConfigSpec.IntValue ordersPerDay, ordersDeliverRadius, ordersPerResident, ordersMin, ordersMax;
+    private static final ModConfigSpec.IntValue ordersPerDay, ordersDeliverRadius, ordersPerResident, ordersMin, ordersMax, ordersLongDays, ordersLongFrom;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> ORDERS_DAILY_COINS;
     /** Открыта для тестов. */
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> ORDERS_POOL;
@@ -1668,6 +1681,9 @@ public final class VivaConfig {
         ORDERS_DAILY_COINS = BUILDER.comment("Шпор за заказы на игрока в день, по стадиям 1–5. Лимит кончился — заказ всё равно засчитан")
                 .defineListAllowEmpty("dailyCoins", List.of(28, 60, 76, 120, 160), () -> 24, o -> o instanceof Integer i && i >= 0);
         ordersDeliverRadius = BUILDER.comment("Посылка сдаётся ближе стольких блоков к месту").defineInRange("deliverRadius", 24, 4, 512);
+        ordersLongDays = BUILDER.comment("Дальняя посылка: сколько игровых дней её ждут, считая с дня, когда её взял первый. 1 — только сегодня, как остальные заказы")
+                .defineInRange("longDays", 5, 1, 100);
+        ordersLongFrom = BUILDER.comment("Посылка дальняя, если до места от спавна мира не меньше стольких блоков").defineInRange("longFrom", 3000, 0, 60000000);
         ORDERS_POOL = BUILDER.comment("id|тип|стадия|цель|сколько|шпор. bring — предмет или #тег, place — блок (поставить в деревне; подарок — сверх perDay, раз за игру на игрока), kill — моб или мод:*, deliver — site:crash, site:lab,",
                         "point:<имя> (/viva admin board point set <имя>). Текст — lang vivacore.orders.<id> и .text; нет текста — видна только цель")
                 .defineListAllowEmpty("pool", List.of(
@@ -1709,6 +1725,14 @@ public final class VivaConfig {
                         "endermen|kill|3|minecraft:enderman|5|22",
                         "pillagers|kill|3|minecraft:pillager|6|22",
                         "blanket|deliver|3|site:crash|1|16",
+                        "teeth|bring|3|create:cogwheel|32|20",
+                        "port_boxes|bring|3|create:cardboard|24|20",
+                        "pink|bring|3|create:rose_quartz|4|20",
+                        "diver|bring|3|create:copper_diving_helmet|1|20",
+                        "sails|bring|3|create:white_sail|16|20",
+                        "scythe|bring|3|create:mechanical_harvester|2|20",
+                        "rods|bring|3|minecraft:blaze_rod|6|22",
+                        "ghasts|kill|3|minecraft:ghast|2|24",
                         "gift_clock|place|3|create:cuckoo_clock|1|20",
                         "gift_bell|place|3|create:desk_bell|1|18",
                         "brass|bring|4|create:brass_ingot|32|30",
@@ -1717,12 +1741,33 @@ public final class VivaConfig {
                         "sick|kill|4|spore:*|12|40",
                         "wither_bones|kill|4|minecraft:wither_skeleton|6|32",
                         "fish_far|deliver|4|site:lab|1|60",
+                        "chocolate|bring|4|farmersdelight:chocolate_pie|3|30",
+                        "radio|bring|4|simpleradio:walkie_talkie|2|32",
+                        "balloon|bring|4|aeronautics:white_envelope|48|30",
+                        "goggles|bring|4|aeronautics:aviators_goggles|1|28",
+                        "servos|bring|4|vivacore:servo|4|30",
+                        "eyes|kill|4|vivacore:scout_drone|3|32",
+                        "hot_ditch|bring|4|minecraft:lava_bucket|3|32",
+                        "dragon|bring|4|block_factorys_bosses:dragon_bone|2|34",
+                        "scarf|deliver|4|site:crash|1|30",
+                        "sentries|kill|4|vivacore:infantry_light|6|40",
                         "gift_lamp|place|4|create:rose_quartz_lamp|2|30",
                         "gift_big_bell|place|4|create:peculiar_bell|1|36",
                         "steel|bring|5|createnuclear:steel_ingot|16|50",
                         "apples|bring|5|minecraft:golden_apple|2|48",
                         "phantoms|kill|5|minecraft:phantom|6|48",
                         "machines_many|kill|5|vivacore:*|10|64",
+                        "sick_bowl|deliver|5|site:nexus|1|76",
+                        "three_knocks|deliver|5|site:lab|1|60",
+                        "cloth|bring|5|createnuclear:white_cloth|32|46",
+                        "lens|bring|5|createnuclear:reinforced_glass|4|48",
+                        "starpaint|bring|5|aeronautics:pearlescent_levitite|4|50",
+                        "fire_cake|bring|5|create:blaze_cake|4|46",
+                        "tanks|kill|5|vivacore:tank|2|62",
+                        "giant_roof|bring|5|vivacore:armor_plate|8|52",
+                        "spare_plate|bring|5|farmersdelight:roast_chicken_block|1|44",
+                        "atlas|bring|5|northstar:space_atlas|1|50",
+                        "fog_lights|bring|5|minecraft:end_rod|16|46",
                         "gift_telescope|place|5|northstar:telescope|1|60",
                         "gift_moon|place|5|northstar:moon_stone|1|64",
                         "sick_many|kill|5|spore:*|25|60"), () -> "fish|bring|1|#minecraft:fishes|12|6", o -> o instanceof String);
@@ -1734,10 +1779,14 @@ public final class VivaConfig {
     public static boolean ordersShared() { return c(ordersShared); }
     /** Для тестов: переключить общую доску. */
     public static final java.util.function.Consumer<Boolean> ORDERS_SHARED_TEST = v -> ordersShared.set(v);
+    /** Для тестов: с какого расстояния посылка дальняя. */
+    public static final java.util.function.Consumer<Integer> ORDERS_LONG_FROM_TEST = v -> ordersLongFrom.set(v);
     public static int ordersPerResident() { return i(ordersPerResident); }
     public static int ordersMin() { return i(ordersMin); }
     public static int ordersMax() { return i(ordersMax); }
     public static int ordersDeliverRadius() { return i(ordersDeliverRadius); }
+    public static int ordersLongDays() { return i(ordersLongDays); }
+    public static int ordersLongFrom() { return i(ordersLongFrom); }
     public static java.util.List<? extends Integer> ordersDailyCoins() { return c(ORDERS_DAILY_COINS); }
     public static java.util.List<? extends String> ordersPool() { return c(ORDERS_POOL); }
 
@@ -1912,6 +1961,16 @@ public final class VivaConfig {
                         "sell|minecraft:bread|16|10|4",
                         "sell|vivacore:combat_chip|1|40|2",
                         "sell|vivacore:servo|4|32|2",
+                        "sell|vivacore:optical_sensor|1|24|2",
+                        "sell|vivacore:nanite_suspension|1|24|2",
+                        "sell|vivacore:power_actuator|1|40|1",
+                        "sell|vivacore:turbine_module|1|48|1",
+                        "sell|vivacore:armor_plate|2|48|1",
+                        "sell|minecraft:name_tag|1|24|1",
+                        "sell|minecraft:experience_bottle|16|40|2",
+                        "sell|minecraft:sponge|4|48|1",
+                        "sell|minecraft:totem_of_undying|1|160|1",
+                        "sell|minecraft:enchanted_golden_apple|1|320|1",
                         "sell|create:brass_ingot|16|24|2",
                         "sell|minecraft:ender_pearl|4|16|2",
                         "sell|rubberworks:rubber|16|8|4",
@@ -2381,6 +2440,22 @@ public final class VivaConfig {
             STORY_C_ONCE.set(true);
             if (STORY_TABLE_C.equals(List.copyOf(STORY_TABLE.get()))) STORY_TABLE.set(STORY_TABLE_DEFAULT);
         }
+        if (!LAUNCH_ONCE.get()) {
+            // один раз (23.12): 35 заказов стадий 2–5, детали машин и желанные покупки в лавке. Строки с тем же id или предметом не трогаем
+            changed = true;
+            LAUNCH_ONCE.set(true);
+            List<String> pool = new java.util.ArrayList<>(ORDERS_POOL.get());
+            for (String line : ORDERS_POOL.getDefault()) {
+                String id = line.substring(0, line.indexOf('|') + 1);
+                if (!line.contains("|place|") && pool.stream().noneMatch(x -> x.startsWith(id))) pool.add(line);
+            }
+            ORDERS_POOL.set(pool);
+            for (String line : SHOP_ENTRIES.getDefault()) {
+                int cut = line.indexOf('|', 5) + 1;
+                if (!line.startsWith("sell|vivacore:") && !LAUNCH_GOODS.contains(line.substring(0, cut))) continue;
+                insert(SHOP_ENTRIES, "sell|vivacore:", line.substring(0, cut), line.substring(cut));
+            }
+        }
         List<? extends String> bosses = BOSS_TYPES.get();
         if (bosses.stream().noneMatch(s -> s.startsWith("yeti="))) {
             // один раз (метка — yeti): Bosses'Rise и пропущенные старыми конфигами Джауза и вертолёт
@@ -2427,6 +2502,15 @@ public final class VivaConfig {
     /** То же для видов знаний (часть Б). */
     public static void storyChainsMigrationForTests(boolean done) {
         STORY_C_ONCE.set(done);
+    }
+
+    /** То же для заказов стадий 2–5 и деталей в лавке. */
+    /** Дорогие желанные покупки (23.12): на стадиях 3 и 5 шпоры копились, а тратить их было не на что. */
+    private static final java.util.Set<String> LAUNCH_GOODS = java.util.Set.of("sell|minecraft:name_tag|", "sell|minecraft:experience_bottle|",
+            "sell|minecraft:sponge|", "sell|minecraft:totem_of_undying|", "sell|minecraft:enchanted_golden_apple|");
+
+    public static void launchMigrationForTests(boolean done) {
+        LAUNCH_ONCE.set(done);
     }
 
     public static void partBMigrationForTests(boolean done) {
@@ -2772,6 +2856,11 @@ public final class VivaConfig {
     public static double fullMoonSpeed() { return d(moonSpeed); }
     public static double fullMoonExtraChance() { return d(moonExtra); }
     public static int weatherDays() { return i(weatherDays); }
+    public static boolean newYearAuto() { return c(newYearAuto); }
+    public static String newYearFrom() { return SPEC.isLoaded() ? newYearFrom.get() : newYearFrom.getDefault(); }
+    public static String newYearTo() { return SPEC.isLoaded() ? newYearTo.get() : newYearTo.getDefault(); }
+    public static String newYearZone() { return SPEC.isLoaded() ? newYearZone.get() : newYearZone.getDefault(); }
+    public static int newYearSoon() { return i(newYearSoon); }
     public static String weatherSnowMode() { return SPEC.isLoaded() ? weatherSnowMode.get() : weatherSnowMode.getDefault(); }
     public static int weatherThawDays() { return i(weatherThaw); }
     public static boolean storyEnabled() { return b(storyOn); }

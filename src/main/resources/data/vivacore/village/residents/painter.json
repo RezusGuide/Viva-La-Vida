@@ -13,6 +13,6 @@
     {"do": "nap", "weight": 1, "from": 12, "to": 17},
     {"do": "repair", "weight": 1}
   ],
-  "orders": ["clay", "ink", "creepers", "tubes", "gift_lamp", "gift_flowers", "urgent_library_2", "urgent_shop_2"],
+  "orders": ["clay", "ink", "creepers", "pink", "tubes", "starpaint", "gift_lamp", "gift_flowers", "urgent_library_2", "urgent_shop_2"],
   "gifts": ["minecraft:lapis_lazuli", "minecraft:glow_ink_sac"]
 }

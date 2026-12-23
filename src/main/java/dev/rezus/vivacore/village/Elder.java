@@ -201,11 +201,13 @@ public final class Elder {
         if (Orion.isProgramCancelled(p.server) && ZhivaStory.first(p, "elder.orion")) return Component.translatable("vivacore.elder.hello.orion", p.getDisplayName());
         if (Structures.nexusDestroyed(p.server) && ZhivaStory.first(p, "elder.nexus")) return Component.translatable("vivacore.elder.hello.nexus", p.getDisplayName());
         if (Magic.answer(p) == Magic.Answer.READY) return Component.translatable("vivacore.elder.magic.hint");
+        if (NewYear.active(p.server)) return Component.translatable("vivacore.resident.elder.newyear." + (1 + p.getRandom().nextInt(2)));
         return Component.translatable("vivacore.elder.hello." + ServerStage.get(p.server) + "." + (1 + p.getRandom().nextInt(HELLOS)), p.getDisplayName());
     }
 
     static List<String> options(ServerPlayer p) {
         List<String> out = new ArrayList<>(List.of("orders", "tale"));
+        if (NewYear.offered(p)) out.add("newyear");
         if (Magic.answer(p) != null) out.add("magic");
         if (dev.rezus.vivacore.builder.Requests.offered(p)) out.add("builder");
         if (dev.rezus.vivacore.village.npc.Moves.neighbourOffered(p)) out.add("neighbour");
@@ -243,6 +245,7 @@ public final class Elder {
             return Component.translatable(later ? "vivacore.elder.tale.later" : "vivacore.elder.tale.done");
         }
         if (option.equals("build")) return Builds.ask(p);
+        if (option.equals("newyear")) return NewYear.gift(p);
         if (option.equals("newcomers")) return dev.rezus.vivacore.village.npc.Newcomers.news(p);
         if (option.equals("cottage")) return Builds.cottage(p);
         if (option.equals("uses")) return Perks.any(p.server) ? Perks.list(p.server) : null;

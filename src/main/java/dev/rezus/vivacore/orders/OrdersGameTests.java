@@ -42,6 +42,10 @@ public final class OrdersGameTests {
         ServerStage.set(server, stage);
         if (pool != null) VivaConfig.ORDERS_POOL.set(pool);
         Orders.testDay = OrdersData.get(server).day + 1000;
+        int longFrom = VivaConfig.ordersLongFrom();
+        VivaConfig.ORDERS_LONG_FROM_TEST.accept(60000000); // площадки тестов далеко от спавна: посылки здесь обычные, на день
+        var far = new java.util.LinkedHashMap<>(OrdersData.get(server).far);
+        OrdersData.get(server).far.clear();
         try {
             body.run();
         } finally {
@@ -49,6 +53,9 @@ public final class OrdersGameTests {
             VivaConfig.ORDERS_POOL.set(before);
             ServerStage.set(server, was);
             OrdersData.get(server).day = -1;
+            OrdersData.get(server).far.clear();
+            OrdersData.get(server).far.putAll(far);
+            VivaConfig.ORDERS_LONG_FROM_TEST.accept(longFrom);
         }
         h.succeed();
     }
@@ -394,6 +401,181 @@ public final class OrdersGameTests {
             h.assertTrue(old.isEmpty() && Orders.total(p) == 1, "вчерашняя — пропала");
             OrdersData.get(server).points.remove("test");
         });
+    }
+
+    private static OrdersNetwork.Row row(ServerPlayer p, String id) {
+        return Orders.state(p, false).rows().stream().filter(r -> r.id().equals(id)).findFirst().orElse(null);
+    }
+
+    private static ItemStack parcel(ServerPlayer p) {
+        return p.getInventory().items.stream().filter(s -> s.is(OrdersRegistry.PARCEL.get())).findFirst().orElse(ItemStack.EMPTY);
+    }
+
+    private static int parcels(ServerPlayer p) {
+        return p.getInventory().countItem(OrdersRegistry.PARCEL.get());
+    }
+
+    /**
+     * Дальняя посылка (Мыслитель, 23.12): взяли — ждут пять дней поверх новых наборов; потерял — дают ещё; двое взяли — засчитана первому,
+     * второй раз не сдать; перезапуск помнит; срок вышел — пропала. Ближняя — как раньше, на день.
+     */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void farParcel(GameTestHelper h) {
+        with(h, 1, List.of("far|deliver|1|point:far|1|6", "near|deliver|1|point:near|1|5", "a|bring|1|minecraft:bread|1|5"), () -> {
+            MinecraftServer server = h.getLevel().getServer();
+            ServerPlayer p = TestPlayers.player(h), q = TestPlayers.player(h);
+            BlockPos spawn = server.overworld().getSharedSpawnPos(), lab = spawn.offset(20000, 0, 0);
+            OrdersData.get(server).points.put("far", lab);
+            OrdersData.get(server).points.put("near", spawn.offset(100, 0, 0));
+            VivaConfig.ORDERS_LONG_FROM_TEST.accept(3000);
+            int days = VivaConfig.ordersLongDays();
+            try {
+                h.assertTrue(days == 5 && row(p, "far").days() == 5 && row(p, "near").days() == 0 && row(p, "a").days() == 0, "пять дней — только у дальней: " + row(p, "far"));
+                // никто не взял — уходит с доски вместе с набором, срок не идёт
+                Orders.testDay++;
+                h.assertTrue(row(p, "far").days() == 5 && OrdersData.get(server).far.isEmpty(), "не взята — срок не идёт");
+                Orders.press(p, "far");
+                Orders.press(p, "near");
+                h.assertTrue(parcels(p) == 2 && row(p, "far").have() == 1, "взяты обе");
+                // смена дня: ближняя пропала, дальняя на доске, одна и с меньшим сроком
+                Orders.testDay++;
+                h.assertTrue(row(p, "far").days() == 4 && row(p, "far").have() == 1 && !row(p, "far").done(), "на второй день: " + row(p, "far"));
+                h.assertTrue(Orders.today(server).stream().filter(o -> o.id().equals("far")).count() == 1, "на доске одна");
+                h.assertTrue(row(q, "far").have() == 0 && row(q, "far").days() == 4, "второй её видит, но ещё не брал: " + row(q, "far"));
+                ItemStack near = p.getInventory().items.stream().filter(s -> ParcelItem.tag(s).getString("order").equals("near")).findFirst().orElseThrow();
+                Orders.deliver(p, near);
+                h.assertTrue(near.isEmpty() && Orders.total(p) == 0 && parcels(p) == 1, "ближняя опоздала, дальняя цела");
+                Orders.deliver(p, parcel(p));
+                h.assertTrue(parcels(p) == 1 && Orders.total(p) == 0, "издалека не сдать");
+                // при себе — вторую не дают; потерял — дают
+                Orders.press(p, "far");
+                h.assertTrue(parcels(p) == 1, "вторую не дают");
+                ItemStack lost = parcel(p).copy();
+                p.getInventory().clearContent();
+                Orders.press(p, "far");
+                h.assertTrue(parcels(p) == 1, "потерял — дали ещё");
+                // второй берёт ту же; срок общий
+                Orders.testDay++;
+                Orders.press(q, "far");
+                h.assertTrue(parcels(q) == 1 && row(q, "far").days() == 3 && row(p, "far").days() == 3, "срок общий: " + row(q, "far"));
+                // перезапуск
+                var reg = server.registryAccess();
+                server.overworld().getDataStorage().set(OrdersData.ID, OrdersData.load(OrdersData.get(server).save(new CompoundTag(), reg), reg));
+                h.assertTrue(row(p, "far").have() == 1 && row(q, "far").have() == 1 && row(p, "far").days() == 3, "перезапуск помнит: " + row(p, "far"));
+                // первый донёс через новый набор
+                Orders.testDay++;
+                p.setPos(lab.getX(), 100, lab.getZ());
+                q.setPos(lab.getX(), 100, lab.getZ());
+                Orders.deliver(p, parcel(p));
+                h.assertTrue(Orders.total(p) == 1 && parcels(p) == 0, "донёс — засчитано");
+                h.assertTrue(row(p, "far").done() && row(p, "far").by().isEmpty() && row(p, "far").days() == 0, "у него — «сдано»: " + row(p, "far"));
+                h.assertTrue(row(q, "far").done() && row(q, "far").by().equals(p.getGameProfile().getName()), "у второго — кто сдал: " + row(q, "far"));
+                Orders.deliver(p, lost);
+                h.assertTrue(lost.isEmpty() && Orders.total(p) == 1, "нашёл потерянную — второй раз не платят");
+                Orders.press(p, "far");
+                Orders.press(q, "far");
+                h.assertTrue(parcels(p) == 0 && parcels(q) == 1, "после сдачи новую не дают");
+                server.overworld().getDataStorage().set(OrdersData.ID, OrdersData.load(OrdersData.get(server).save(new CompoundTag(), reg), reg));
+                Orders.testDay++;
+                h.assertTrue(row(p, "far") == null && row(q, "far") == null, "назавтра сданной на доске нет, и заново она не выпала");
+                Orders.deliver(q, parcel(q));
+                h.assertTrue(parcels(q) == 0 && Orders.total(q) == 0, "второй опоздал: посылка пропала, не засчитано");
+                // срок вышел: просьба выпадает заново, старая посылка не подходит
+                Orders.testDay++;
+                h.assertTrue(row(p, "far") != null && row(p, "far").days() == 5 && !row(p, "far").done() && row(p, "far").have() == 0, "заново: " + row(p, "far"));
+                Orders.press(p, "far");
+                Orders.testDay += 4;
+                h.assertTrue(row(p, "far").days() == 1, "последний день: " + row(p, "far"));
+                Orders.testDay++;
+                Orders.deliver(p, parcel(p));
+                h.assertTrue(parcels(p) == 0 && Orders.total(p) == 1, "срок вышел — пропала");
+                // время мира отмотали назад — срок не вырос
+                Orders.press(p, "far");
+                Orders.testDay -= 500;
+                h.assertTrue(row(p, "far").days() == 5, "время назад: " + row(p, "far"));
+                // доска не общая — каждый сдаёт свою, по разу
+                VivaConfig.ORDERS_SHARED_TEST.accept(false);
+                Orders.press(q, "far");
+                Orders.testDay++;
+                Orders.deliver(p, parcel(p));
+                h.assertTrue(Orders.total(p) == 2 && !row(q, "far").done(), "не общая: второй ещё несёт");
+                Orders.testDay++;
+                h.assertTrue(row(p, "far") == null && row(q, "far").days() == 3, "не общая: сдавшему больше не нужна, второму — да");
+                Orders.deliver(q, parcel(q));
+                h.assertTrue(Orders.total(q) == 1, "не общая: и второй сдал");
+            } finally {
+                VivaConfig.ORDERS_SHARED_TEST.accept(true);
+                OrdersData.get(server).points.remove("far");
+                OrdersData.get(server).points.remove("near");
+            }
+        });
+    }
+
+    /** Готовый конфиг (23.12): заказы стадий 2–5 и детали машин в лавке дописываются один раз, свои строки остаются. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void launchMigration(GameTestHelper h) {
+        List<? extends String> pool = VivaConfig.ORDERS_POOL.get(), shop = VivaConfig.SHOP_ENTRIES.get();
+        try {
+            VivaConfig.launchMigrationForTests(false);
+            VivaConfig.ORDERS_POOL.set(List.of("fish|bring|1|#minecraft:fishes|3|1", "own|bring|1|minecraft:dirt|1|1"));
+            VivaConfig.SHOP_ENTRIES.set(List.of("sell|minecraft:andesite|64|4|8", "sell|vivacore:servo|4|99|2", "buy|minecraft:bone|32|2|1"));
+            h.assertTrue(VivaConfig.migrateForTests(), "перенос идёт");
+            List<? extends String> now = VivaConfig.ORDERS_POOL.get(), goods = VivaConfig.SHOP_ENTRIES.get();
+            h.assertTrue(now.contains("fish|bring|1|#minecraft:fishes|3|1") && now.contains("own|bring|1|minecraft:dirt|1|1"), "свои строки остались");
+            h.assertTrue(now.stream().filter(x -> x.startsWith("fish|")).count() == 1 && now.stream().anyMatch(x -> x.startsWith("three_knocks|")), "дописаны недостающие: " + now.size());
+            h.assertTrue(goods.contains("sell|vivacore:servo|4|99|2") && goods.stream().anyMatch(x -> x.startsWith("sell|vivacore:armor_plate|")) && goods.stream().anyMatch(x -> x.startsWith("sell|minecraft:totem_of_undying|"))
+                    && goods.get(goods.size() - 1).startsWith("buy|"), "лавка: " + goods);
+            VivaConfig.ORDERS_POOL.set(List.of("own|bring|1|minecraft:dirt|1|1"));
+            VivaConfig.migrateForTests();
+            h.assertTrue(VivaConfig.ORDERS_POOL.get().size() == 1, "второй раз не дописывает");
+        } finally {
+            VivaConfig.launchMigrationForTests(true);
+            VivaConfig.ORDERS_POOL.set(pool);
+            VivaConfig.SHOP_ENTRIES.set(shop);
+        }
+        h.succeed();
+    }
+
+    /** Ящик снабжения: внутри что-то есть, а сам ящик — только шёлковым касанием, иначе он был бы бесконечным. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void supplyCrateHasLoot(GameTestHelper h) {
+        var level = h.getLevel();
+        var crate = dev.rezus.vivacore.orion.block.OrionBlocks.SUPPLY_CRATE.get();
+        boolean diary = false; // дневники экипажа больше взять негде: сундуков с ними в постройках нет
+        for (int n = 0; n < 60; n++) {
+            var drops = net.minecraft.world.level.block.Block.getDrops(crate.defaultBlockState(), level, h.absolutePos(net.minecraft.core.BlockPos.ZERO), null);
+            h.assertTrue(!drops.isEmpty() && drops.stream().noneMatch(s -> s.is(crate.asItem())), "ящик: " + drops);
+            diary |= drops.stream().anyMatch(s -> s.is(dev.rezus.vivacore.journal.JournalItems.CREW_DIARY.get()));
+        }
+        h.assertTrue(diary, "в ящиках нет дневников экипажа");
+        var axe = new ItemStack(net.minecraft.world.item.Items.IRON_AXE);
+        axe.enchant(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH), 1);
+        var silk = net.minecraft.world.level.block.Block.getDrops(crate.defaultBlockState(), level, h.absolutePos(net.minecraft.core.BlockPos.ZERO), null, null, axe);
+        h.assertTrue(silk.size() == 1 && silk.get(0).is(crate.asItem()), "шёлк: " + silk);
+        h.succeed();
+    }
+
+    /** У каждой детали машин есть рецепт (с Chromeware — сильные импланты; без него — ключ, щит и очистка заражённых). */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void machinePartsAreUsed(GameTestHelper h) {
+        boolean chrome = ModList.get().isLoaded("chromeware");
+        java.util.Set<net.minecraft.world.item.Item> used = new java.util.HashSet<>();
+        for (var r : h.getLevel().getRecipeManager().getRecipes()) {
+            List<net.minecraft.world.item.crafting.Ingredient> all = new java.util.ArrayList<>(r.value().getIngredients());
+            if (r.value() instanceof com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe s) {
+                all.add(s.getIngredient());
+                s.getSequence().forEach(x -> all.addAll(x.getRecipe().getIngredients()));
+            }
+            for (var i : all) for (ItemStack s : i.getItems()) used.add(s.getItem());
+        }
+        for (var i : dev.rezus.vivacore.orion.OrionItems.all()) {
+            String id = BuiltInRegistries.ITEM.getKey(i.get()).getPath();
+            if (id.equals("brass_key") || id.equals("code_note")) continue;
+            boolean always = List.of("combat_chip", "armor_plate", "servo_infected", "armor_plate_infected").contains(id);
+            h.assertTrue(used.contains(i.get()) || !chrome && !always, "деталь ни в одном рецепте: " + id);
+        }
+        h.succeed();
     }
 
     /** Монеты и автомат магазина открыты с первой стадии, свой автомат игрока — нет (номер «09 Тесты» — магазин, задача 19). */

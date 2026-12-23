@@ -118,6 +118,13 @@ public final class Population {
         dev.rezus.vivacore.village.Builds.register(mod.getEventBus(), bus);
     }
 
+    /** Кровати жителей (для «Нового снега»: двери рядом с ними держим от сугробов). */
+    public static List<BlockPos> beds(net.minecraft.server.MinecraftServer server) {
+        List<BlockPos> out = new java.util.ArrayList<>();
+        for (ResidentData.Entry e : ResidentData.get(server).all.values()) if (e.bed != null) out.add(e.bed);
+        return out;
+    }
+
     /** Р1: участок стройки задевает кровать жителя ("bed") или дом игрока ("home"); null — ничего. Только читает. */
     @Nullable
     public static String occupied(ServerLevel level, net.minecraft.world.level.levelgen.structure.BoundingBox box) {

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "vivacore:armor_plate_infected"
+  },
+  "result": {
+    "id": "vivacore:armor_plate",
+    "count": 1
+  },
+  "experience": 0.5,
+  "cookingtime": 200
+}

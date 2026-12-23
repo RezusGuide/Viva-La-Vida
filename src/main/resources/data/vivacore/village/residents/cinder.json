@@ -48,6 +48,7 @@
       "to": 17
     }
   ],
+  "orders": ["rods", "scarf", "fire_cake"],
   "gifts": [
     "#minecraft:wool",
     "minecraft:snowball",

@@ -13,6 +13,6 @@
     {"do": "reading", "weight": 1},
     {"do": "stargazing", "weight": 1, "from": 15, "to": 20}
   ],
-  "orders": ["logs", "iron", "lanterns", "shafts", "steel", "gift_chest", "urgent_tavern_1", "urgent_barn_3", "urgent_bank_2"],
+  "orders": ["logs", "iron", "lanterns", "shafts", "servos", "steel", "giant_roof", "gift_chest", "urgent_tavern_1", "urgent_barn_3", "urgent_bank_2"],
   "gifts": ["#c:music_discs", "minecraft:honey_bottle"]
 }

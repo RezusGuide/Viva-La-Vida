@@ -1,0 +1,68 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "chromeware"
+    }
+  ],
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "vivacore:orion_core"
+  },
+  "loops": 3,
+  "results": [
+    {
+      "id": "chromeware:sandevistan_apogee"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "chromeware:incomplete_augment"
+        },
+        {
+          "item": "create:polished_rose_quartz"
+        }
+      ],
+      "results": [
+        {
+          "id": "chromeware:incomplete_augment"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "chromeware:incomplete_augment"
+        },
+        {
+          "item": "create:precision_mechanism"
+        }
+      ],
+      "results": [
+        {
+          "id": "chromeware:incomplete_augment"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "chromeware:incomplete_augment"
+        }
+      ],
+      "results": [
+        {
+          "id": "chromeware:incomplete_augment"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "chromeware:incomplete_augment"
+  }
+}

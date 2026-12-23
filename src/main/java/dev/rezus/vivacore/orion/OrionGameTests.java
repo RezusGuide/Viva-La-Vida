@@ -65,7 +65,8 @@ public final class OrionGameTests {
             ItemStack tool = new ItemStack(wood ? Items.IRON_AXE : Items.IRON_PICKAXE);
             boolean twoHigh = state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.DOUBLE_BLOCK_HALF);
             List<ItemStack> drops = Block.getDrops(state, h.getLevel(), abs, null, null, tool);
-            h.assertTrue(drops.size() == 1 && drops.get(0).is(block.asItem()), id + ": выпадает сам: " + drops);
+            // ящик снабжения отдаёт содержимое, а не себя (23.12) — OrdersGameTests.supplyCrateHasLoot
+            if (!wood) h.assertTrue(drops.size() == 1 && drops.get(0).is(block.asItem()), id + ": выпадает сам: " + drops);
             if (twoHigh) {
                 BlockState upper = state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER);
                 h.assertTrue(Block.getDrops(upper, h.getLevel(), abs, null, null, tool).isEmpty(), id + ": верхняя половина не выпадает");

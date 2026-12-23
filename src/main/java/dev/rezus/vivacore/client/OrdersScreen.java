@@ -144,7 +144,7 @@ public final class OrdersScreen extends Screen {
         return switch (Order.Type.values()[r.type()]) {
             case BRING -> Component.translatable("vivacore.orders.goal.bring", name(r), have, r.count());
             case KILL -> Component.translatable("vivacore.orders.goal.kill", name(r), have, r.count());
-            case DELIVER -> Component.translatable("vivacore.orders.goal.deliver", r.to().getX(), r.to().getZ());
+            case DELIVER -> r.days() > 0 ? Component.translatable("vivacore.orders.goal.deliver.days", r.days(), r.to().getX(), r.to().getZ()) : Component.translatable("vivacore.orders.goal.deliver", r.to().getX(), r.to().getZ());
             case PLACE -> Component.translatable("vivacore.orders.goal.place", name(r), have, r.count());
         };
     }
@@ -180,9 +180,10 @@ public final class OrdersScreen extends Screen {
         if (data.rows().isEmpty()) g.drawCenteredString(font, Component.translatable("vivacore.orders.none"), width / 2, top + h / 2 - 4, T.dim);
         int i = (int) Math.floor((my - viewY() + scroll) / (ROW + 2));
         if (mx < left + 10 || mx > left + w - 20 - BUTTON_W || my < viewY() || my > viewY() + viewH() || i < 0 || i >= data.rows().size()) return;
-        var r = data.rows().get(i); // подсказка — только если текст не поместился в две строки
+        var r = data.rows().get(i); // подсказка — только если текст не поместился в две строки или цель обрезана
         Component text = Component.translatable("vivacore.orders." + r.id() + ".text");
-        if (!Language.getInstance().has("vivacore.orders." + r.id() + ".text") || font.split(text, w - 62).size() <= 2) return;
+        if (!Language.getInstance().has("vivacore.orders." + r.id() + ".text")
+                || font.split(text, w - 62).size() <= 2 && font.width(goal(r)) <= w - 66 - BUTTON_W) return;
         List<FormattedCharSequence> tip = new ArrayList<>(font.split(text, 200));
         tip.addAll(font.split(goal(r).copy().withStyle(ChatFormatting.GRAY), 200));
         g.renderTooltip(font, tip, mx, my);

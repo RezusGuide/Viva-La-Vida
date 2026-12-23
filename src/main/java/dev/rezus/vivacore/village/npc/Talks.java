@@ -107,6 +107,7 @@ public final class Talks {
         if (trouble != null) return trouble;
         if (b.hearts() >= 3 && has(who, "hello.friend")) return say(p, who, "hello.friend");
         if (Reputation.level(p) == Reputation.Level.COLD && has(who, "hello.cold")) return say(p, who, "hello.cold");
+        if (dev.rezus.vivacore.village.NewYear.active(p.server) && has(who, "newyear")) return say(p, who, "newyear");
         return say(p, who, "hello");
     }
 
@@ -301,7 +302,7 @@ public final class Talks {
     }
 
     /** Есть ли ключ в языке мода (en_us лежит в jar и на сервере). */
-    static boolean known(String key) {
+    public static boolean known(String key) {
         if (keys == null) {
             Set<String> k = new HashSet<>();
             try (InputStream in = Talks.class.getResourceAsStream("/assets/" + VivaCore.MOD_ID + "/lang/en_us.json")) {
