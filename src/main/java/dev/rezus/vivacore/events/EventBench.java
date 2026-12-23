@@ -151,8 +151,9 @@ public final class EventBench {
             VivaCore.LOGGER.info("СОБЫТИЕ всё");
             return;
         }
-        win = what.trim().endsWith("+win");
-        name = what.trim().replace("+win", "");
+        win = what.contains("+win");
+        near = what.contains("+here"); // босса — к самой деревне: цела ли она
+        name = what.trim().replace("+win", "").replace("+here", "");
         for (Entity e : level.getEntities(bot, bot.getBoundingBox().inflate(128), x -> x instanceof Enemy || x instanceof OrionMachine)) e.discard(); // чужие остатки
         bot.setPos(home.getBottomCenter());
         StoryEvents.Spec spec = StoryEvents.Spec.parse(name);
@@ -301,8 +302,13 @@ public final class EventBench {
     }
 
     /** Подвести бота к месту события, а далёкие сроки — к началу. */
+    private static boolean near;
+
     private static void place() {
-        if (event.kind() == EventKind.BOSS) {
+        if (event.kind() == EventKind.BOSS && near) {
+            BossHuntEvent.moveHere(event, home.offset(40, 0, 0));
+            log("босс поставлен у дома бота");
+        } else if (event.kind() == EventKind.BOSS) {
             BlockPos at = BossHuntEvent.announced(event);
             log("место босса " + at.toShortString() + ", до спавна " + (int) Math.sqrt(at.distSqr(level.getSharedSpawnPos().atY(at.getY()))));
             BlockPos near = ground(at.offset(48, 0, 0)); // не в воду

@@ -106,7 +106,10 @@ public final class VillageNewcomerGameTests {
         Residents.test(NEW, new ResidentFile(ResidentLook.DEFAULT, 0, List.of(), List.of(), List.of(), true, "fox", "", "", false));
         Residents.test(NEW2, new ResidentFile(ResidentLook.DEFAULT, 0, List.of(), List.of(), List.of(), true, "rabbit", "", "", false));
         VillageLifeGameTests.Town t = new VillageLifeGameTests.Town(h, 1, 1000);
-        t.start(1).thenExecute(() -> {
+        // чанк с краю тестовой земли просыпается не сразу: новичка до этого не ставят, в игре он появится через секунду
+        t.start(1).thenWaitUntil(() -> {
+            for (int x = -1; x <= 13; x += 7) for (int z = -1; z <= 13; z += 7) h.assertTrue(t.level.isPositionEntityTicking(h.absolutePos(new BlockPos(x, 1, z))), "земля ещё не проснулась");
+        }).thenExecute(() -> {
             var server = t.level.getServer();
             ServerPlayer p = t.guest(new BlockPos(4, 1, 8));
             List<String> opts = new ArrayList<>();
@@ -136,7 +139,7 @@ public final class VillageNewcomerGameTests {
             String first = ResidentData.get(server).came.iterator().next();
             Resident r = Population.find(t.level, first);
             ResidentData.Entry e = ResidentData.get(server).entry(first);
-            h.assertTrue(r != null && e.bed != null && e.lodge == 0, "не пришёл, без кровати или не в деревне: дом " + e.lodge);
+            h.assertTrue(r != null && e.bed != null && e.lodge == 0, "не пришёл, без кровати или не в деревне: " + first + ", житель " + r + ", id " + e.uuid + ", кровать " + e.bed + ", дом " + e.lodge);
             h.assertTrue(r.said().startsWith("vivacore.race."), "первые слова: " + r.said());
             // назавтра на восходе у деревни никого: первый, кто подойдёт днём, застанет второго уже дома
             t.level.setDayTime((t.level.getDayTime() / 24000 + 1) * 24000 + 9000);

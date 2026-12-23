@@ -10,10 +10,24 @@ from pathlib import Path
 
 INST = 'PrismLauncher/instances'
 # Целиком: данные игроков, команды, квесты, скины, добыча Lootr, очередь событий, заказы.
-REMOVE = ['playerdata', 'advancements', 'stats', 'quickskin', 'ftbquests', 'ftbteams', 'ftbchunks', 'astages/player', 'astages/username_to_uuid.json',
+REMOVE = ['playerdata', 'advancements', 'stats', 'quickskin', 'ftbquests', 'astages/player', 'astages/username_to_uuid.json',
           'astages/uuid_to_username.json', 'data/lootr', 'data/borya_local_companions.dat', 'data/vivacore_story_events.dat', 'data/vivacore_events.dat',
           'data/vivacore_event_rewards.dat', 'data/vivacore_orders.dat', 'data/vivacore_homes.dat', 'data/vivacore_feats.dat', 'data/vivacore_papers.dat',
           'data/create_mobile_packages_player_name_cache.dat', 'level.dat_old', 'session.lock']
+# Данные Viva Core, которые остаются (часть — после правки ниже). Все прочие data/vivacore_*.dat убираются: стадия, события, бумаги и
+# назначение строителя, программа ОРИОНа, Нексус и фронт, проект, стержни, гарнизон, дружба — в новом мире всё начинается с нуля.
+VIVA_KEEP = {'vivacore_structures': 'места крушения, лаборатории, трюма и Нексуса', 'vivacore_residents': 'жители и их кровати',
+             'vivacore_village': 'точка, границы и дом старосты', 'vivacore_reputation': 'здания и дорожки деревни', 'vivacore_shop': 'прилавок'}
+# Чужие файлы, где данных игроков нет (смотрел 23.12). Чего нет ни здесь, ни в REMOVE — скрипт назовёт, а не удалит молча.
+KNOWN = ['ftbteams/', 'ftbchunks/', 'region/', 'entities/', 'poi/', 'dimensions/', 'DIM-1/', 'DIM1/', 'vss-lod/', 'sublevels/', 'datapacks/', 'serverconfig/', 'aeroclaims/', 'level.dat',
+         'mfix_stronghold_cache_v2.nbt', 'kubejs_persistent_data.nbt', 'astages/server/', 'data/mezz_config/', 'data/collective/', 'data/lss-timestamps.bin']
+KNOWN += ['data/' + n for n in '''Difficulty aeronautics_unloaded_balloons alexscaves_citadel_world_data alexsmobs_world_data beltborne_lanterns_belts
+    blueprint_storage borya_local_placed_resources borya_local_placement_owners chromeware_mimics chunks create_aeronautics_automated_logistics_runtime
+    create_aeronautics_automated_logistics_ship_body_directory create_mobile_packages_robo_manager create_sa_mapvars diagnostic_tablet drivebysable_network
+    gadgets_graphs gadgetsngizmos_guided_tutorial_world irons_lib_data luminous_nether_mapvars neoforge_data_attachments perks raids random_sequences
+    ritchiesprojectilelib_chunk_manager sable_sub_level_force_load_tickets scoreboard ship-control-maps tablet_friends'''.split()]
+# Остаток замера у спавна (vanilla forceload, чанки x −4…9, z −8…5), docs/load-test.md. Приваты и загрузка FTB Chunks — не здесь.
+FORCED_X, FORCED_Z = range(-4, 10), range(-8, 6)
 
 
 class Nbt:
@@ -156,12 +170,47 @@ def main():
         else:
             continue
         print('  убрано:', r)
+    server = {f.stem for f in (dst / 'ftbteams/server').glob('*')}  # команда «сервера»: её приваты и загрузка чанков остаются
+    for d in ('ftbteams', 'ftbchunks'):
+        for f in [x for x in (dst / d).rglob('*') if x.is_file() and x.stem not in server and x.name != 'ftbteams.snbt']:
+            f.unlink()
+            print('  убрано:', f.relative_to(dst).as_posix())
+    print('  приваты команды «сервера»:', ', '.join(server) or 'таких команд в мире нет')
+    for f in sorted((dst / 'data').glob('vivacore_*.dat')):
+        if f.stem not in VIVA_KEEP:
+            f.unlink()
+            print('  убрано: data/' + f.name)
+    stage = dst / 'astages/server/permanent/server.json'
+    if stage.exists() and stage.read_text(encoding='utf8').split() != ['[', '"rozhdenie"', ']']:
+        print('  стадия сервера была', ' '.join(stage.read_text(encoding='utf8').split()), '— теперь первая')
+        stage.write_text('[\n  "rozhdenie"\n]', encoding='utf8')
     empty = [9, [0, []]]
 
     def village(root):
         d = root['data'][1]
-        for k in ('arrived', 'met', 'introduced', 'again'):
-            d[k] = empty
+        for k in ('arrived', 'met', 'introduced', 'again', 'bedGiven', 'plots', 'lands', 'newcomers', 'nextPlot', 'level', 'levelDay'):
+            d.pop(k, None)  # нет ключа — мод берёт пустое: рост деревни, участки и новые жители начинаются заново
+
+    def residents(root):
+        d = root['data'][1]
+        for k in ('morning', 'moves', 'moved', 'came', 'nether'):
+            d.pop(k, None)
+        for r in d.values():
+            if r[0] == 10 and 'home' in r[1]:
+                r[1]['home'] = [4, struct.pack('>q', 0)]
+                r[1].pop('lodge', None)
+
+    def shop(root):
+        d = root['data'][1]
+        d['day'], d['used'] = [4, struct.pack('>q', 0)], [10, {}]
+
+    def forced(root):
+        d = root['data'][1]
+        at = [x for (x,) in struct.iter_unpack('>q', d['Forced'][1][4:])] if 'Forced' in d else []
+        xz = {v: ((v & 0xffffffff ^ 0x80000000) - 0x80000000, v >> 32) for v in at}
+        left = [v for v in at if xz[v][0] not in FORCED_X or xz[v][1] not in FORCED_Z]
+        print(f'  принудительные чанки (forceload): было {len(at)}, снято у спавна {len(at) - len(left)}, осталось {[xz[v] for v in left]}')
+        d['Forced'] = [12, struct.pack('>i', len(left)) + b''.join(struct.pack('>q', v) for v in left)]
 
     def reputation(root):
         d = root['data'][1]
@@ -183,7 +232,19 @@ def main():
     edit(dst / 'data/scoreboard.dat', scores)
     edit(dst / 'data/vivacore_village.dat', village)
     edit(dst / 'data/vivacore_reputation.dat', reputation)
+    edit(dst / 'data/vivacore_residents.dat', residents)
+    for name, change in (('vivacore_shop', shop), ('chunks', forced)):
+        if (dst / f'data/{name}.dat').exists():
+            edit(dst / f'data/{name}.dat', change)
     edit(dst / 'level.dat', level)
+    print('Оставлено из Viva Core:')
+    for k, why in VIVA_KEEP.items():
+        print('  ', k, '—', why if (dst / f'data/{k}.dat').exists() else 'ФАЙЛА НЕТ')
+    unknown = [f.relative_to(dst).as_posix() for f in dst.rglob('*') if f.is_file()]
+    unknown = [f for f in unknown if not any(f.startswith(k) for k in KNOWN) and Path(f).stem not in VIVA_KEEP]
+    print('Не узнал, оставил как есть — посмотри сам:' if unknown else 'Незнакомых файлов нет.')
+    for f in unknown[:60]:
+        print('  ?', f)
     print('Проверка: игроков было', len(ids), names)
     scan(dst, ids, names)
 

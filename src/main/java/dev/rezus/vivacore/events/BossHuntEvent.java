@@ -116,6 +116,12 @@ public final class BossHuntEvent extends EventLogic {
         return new BlockPos(e.data().getInt(X), 64, e.data().getInt(Z));
     }
 
+    /** Для стенда: перенести ещё не поставленного босса. */
+    static void moveHere(ActiveEvent e, BlockPos at) {
+        e.data().putInt(X, at.getX());
+        e.data().putInt(Z, at.getZ());
+    }
+
     private static void spawn(ServerLevel level, ActiveEvent e, BlockPos at) {
         BossType type = BossType.byId(e.data().getString(TYPE));
         Mob boss = type != null && type.entity().create(level) instanceof Mob m ? m : null;
