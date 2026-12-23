@@ -133,7 +133,7 @@ public final class KnowledgePages {
 
     // ---------------------------------------------------------------- боссы
 
-    private static void onDeath(LivingDeathEvent e) {
+    public static void onDeath(LivingDeathEvent e) {
         if (!(e.getEntity().level() instanceof ServerLevel level) || e.getEntity() instanceof net.minecraft.world.entity.player.Player) return;
         drop(level, e.getEntity(), killer(e.getEntity(), e.getSource()));
     }

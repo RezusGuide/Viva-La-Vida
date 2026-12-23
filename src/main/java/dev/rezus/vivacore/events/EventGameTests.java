@@ -248,6 +248,24 @@ public final class EventGameTests {
         });
     }
 
+    /** Босс, который роняет добычу и не умирает по-настоящему (Йети из Bosses'Rise): охота всё равно кончается победой, и один раз. */
+    @GameTest(template = "empty", batch = "events_boss_silent", timeoutTicks = 200)
+    public static void bossSilentDeathWins(GameTestHelper h) {
+        MinecraftServer server = clean(h);
+        h.setBlock(new BlockPos(0, 0, 0), Blocks.STONE);
+        ActiveEvent e = BossHuntEvent.start(server, boss("ravager"), EventText.DAY, h.absolutePos(new BlockPos(0, 1, 0))).event();
+        h.succeedWhen(() -> {
+            h.assertTrue(BossHuntEvent.boss(server, e) instanceof net.minecraft.world.entity.Mob, "босс ещё не поставлен");
+            var boss = (net.minecraft.world.entity.Mob) BossHuntEvent.boss(server, e);
+            var hit = h.getLevel().damageSources().playerAttack(TestPlayers.player(h, new BlockPos(1, 1, 1)));
+            SilentDeath.died(boss, hit);
+            boolean ended = EventData.get(server).isEmpty(), alive = boss.isAlive();
+            SilentDeath.died(boss, hit); // второй раз — ничего
+            boss.discard();
+            h.assertTrue(ended && alive, "охота кончилась: " + ended + ", сам босс жив: " + alive);
+        });
+    }
+
     @GameTest(template = "empty", batch = "events_boss_place")
     public static void bossPlaceAndTypes(GameTestHelper h) {
         ServerLevel level = h.getLevel().getServer().overworld();
@@ -398,6 +416,10 @@ public final class EventGameTests {
         h.assertTrue(Math.abs(night.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) - 3.0 * VivaConfig.bloodMoonDamage()) < 1e-6, "ночью бьют сильнее");
         h.assertTrue(night.getMaxHealth() >= 20 * VivaConfig.bloodMoonHealth() - 1e-3 && night.getHealth() == night.getMaxHealth(), "и крепче: " + night.getMaxHealth());
         ServerPlayer p = TestPlayers.player(h);
+        p.moveTo(night.getX() + 20, night.getY(), night.getZ());
+        night.setTarget(null);
+        BloodMoonEvent.hunt(p);
+        h.assertTrue(night.getTarget() == p, "моб луны чует игрока за 20 блоков и без прямой видимости: " + night.getTarget());
         CanPlayerSleepEvent sleep = NeoForge.EVENT_BUS.post(new CanPlayerSleepEvent(p, p.blockPosition(), null));
         h.assertTrue(sleep.getProblem() == Player.BedSleepingProblem.OTHER_PROBLEM, "не уснуть");
         BloodMoonEvent.update(server, e, 23100);

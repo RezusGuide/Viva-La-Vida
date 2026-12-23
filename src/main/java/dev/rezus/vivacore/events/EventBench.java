@@ -291,6 +291,7 @@ public final class EventBench {
         if (ended > 0 && ticks > ended + AFTER || ended == 0 && ticks > limit + 2400) {
             if (ended == 0) log("НЕ КОНЧИЛОСЬ за 2 минуты после срока, осталось тиков " + event.remaining());
             log("через " + AFTER / 20 + " с осталось врагов " + enemies().size() + ships() + "; деревня: " + compare());
+            unstock();
             next();
         }
     }
@@ -307,11 +308,35 @@ public final class EventBench {
             BlockPos near = ground(at.offset(48, 0, 0)); // не в воду
             for (int i = 1; i < 8 && !level.getFluidState(near.below()).isEmpty(); i++) near = ground(at.offset((int) (48 * Math.cos(i * 0.785)), 0, (int) (48 * Math.sin(i * 0.785))));
             bot.setPos(near.getBottomCenter());
+        } else if (event.kind() == EventKind.MARAUDERS) {
+            stock();
         } else if (event.kind() == EventKind.NUKE) {
             event.setRemaining(200);
         } else if (event.kind() == EventKind.OUTBREAK || event.kind() == EventKind.METEOR) {
             log("первые — по расписанию, " + (event.kind() == EventKind.OUTBREAK ? VivaConfig.outbreakInterval() / 2 : VivaConfig.meteorInterval()) + " с");
         }
+    }
+
+    /** Сундуки с добром в 40 блоках от дома: грабят ли. У самого дома разбойники заняты ботом. */
+    private static void stock() {
+        for (var d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            BlockPos p = ground(home.relative(d, 40));
+            if (!level.getBlockState(p).canBeReplaced()) continue;
+            level.setBlockAndUpdate(p, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+            if (level.getBlockEntity(p) instanceof net.minecraft.world.Container c) for (int i = 0; i < 9; i++) c.setItem(i, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 64));
+            STOCK.add(p);
+        }
+        log("сундуков поставлено " + STOCK.size());
+    }
+
+    private static final List<BlockPos> STOCK = new ArrayList<>();
+
+    private static void unstock() {
+        for (BlockPos p : STOCK) {
+            if (level.getBlockEntity(p) instanceof net.minecraft.world.Container c) c.clearContent();
+            level.setBlockAndUpdate(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        }
+        STOCK.clear();
     }
 
     private static void watch() {

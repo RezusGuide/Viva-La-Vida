@@ -1250,7 +1250,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.DoubleValue BOSS_NOTICE;
     public static final ModConfigSpec.BooleanValue BOSS_GLOWING;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> BOSS_TYPES;
-    public static final ModConfigSpec.DoubleValue BLOODMOON_HEALTH, BLOODMOON_DAMAGE, BLOODMOON_SPEED;
+    public static final ModConfigSpec.DoubleValue BLOODMOON_HEALTH, BLOODMOON_DAMAGE, BLOODMOON_SPEED, BLOODMOON_NOTICE;
     public static final ModConfigSpec.IntValue SPRING_DAYS, SPRING_RADIUS, SPRING_GROWTH_TRIES;
 
     private static final ModConfigSpec.IntValue eventVillageMargin;
@@ -1319,6 +1319,7 @@ public final class VivaConfig {
         BLOODMOON_HEALTH = BUILDER.comment("Здоровье").defineInRange("health", 1.5, 0.1, 10.0);
         BLOODMOON_DAMAGE = BUILDER.comment("Урон в ближнем бою").defineInRange("damage", 1.5, 0.1, 10.0);
         BLOODMOON_SPEED = BUILDER.comment("Скорость").defineInRange("speed", 1.15, 0.1, 3.0);
+        BLOODMOON_NOTICE = BUILDER.comment("С какого расстояния враждебные мобы этой ночью чуют игрока и без прямой видимости, блоков; 0 — как обычно").defineInRange("noticeDistance", 48.0, 0.0, 96.0);
         BUILDER.pop();
 
         BUILDER.comment("Весна Живы: без обычных враждебных мобов в верхнем мире, посевы растут быстрее").push("spring");
@@ -2891,6 +2892,7 @@ public final class VivaConfig {
     public static double bloodMoonHealth() { return d(BLOODMOON_HEALTH); }
     public static double bloodMoonDamage() { return d(BLOODMOON_DAMAGE); }
     public static double bloodMoonSpeed() { return d(BLOODMOON_SPEED); }
+    public static double bloodMoonNotice() { return d(BLOODMOON_NOTICE); }
     public static int springDays() { return i(SPRING_DAYS); }
     public static int springRadius() { return i(SPRING_RADIUS); }
     public static int springGrowthTries() { return i(SPRING_GROWTH_TRIES); }

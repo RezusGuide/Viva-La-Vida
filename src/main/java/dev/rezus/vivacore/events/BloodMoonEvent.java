@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -75,6 +76,21 @@ public final class BloodMoonEvent extends EventLogic {
     @Override
     void tick(MinecraftServer server, ActiveEvent e) {
         update(server, e, timeOfDay(server.overworld()));
+        if (server.getTickCount() % 40 == 0 && risen(server)) server.overworld().players().forEach(BloodMoonEvent::hunt);
+    }
+
+    /** Мобы этой ночи идут к игроку и через лес: без этого они появлялись вокруг и стояли (docs/event-bench.md). Нейтральных не злим. */
+    static int hunt(ServerPlayer p) {
+        double r = VivaConfig.bloodMoonNotice();
+        if (r <= 0 || !p.isAlive() || dev.rezus.vivacore.builder.Builder.untouchable(p)) return 0;
+        int n = 0;
+        for (Mob m : p.serverLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(r), x -> x.isAlive() && !x.isNoAi() && x.getTarget() == null
+                && x.getType().getCategory() == net.minecraft.world.entity.MobCategory.MONSTER && !(x instanceof net.minecraft.world.entity.NeutralMob)
+                && !(x instanceof dev.rezus.vivacore.army.OrionMachine) && x.distanceToSqr(p) <= r * r && x.canAttack(p))) {
+            m.setTarget(p);
+            n++;
+        }
+        return n;
     }
 
     /** Шаг по времени суток timeOfDay (0–23999). Отдельно от tick — для тестов: менять время всего мира в тесте нельзя. */

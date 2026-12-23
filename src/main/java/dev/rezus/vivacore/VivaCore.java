@@ -91,6 +91,7 @@ public final class VivaCore {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingDeathEvent e) -> dev.rezus.vivacore.events.BossPace.forget(e.getEntity()));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> dev.rezus.vivacore.events.BossPace.reset());
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.MarauderLootGoal::onDrops);
+        NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.SilentDeath::onDrops);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.BloodMoonEvent::onCanSleep);
         // личные коты: реплики о котах других игроков (мод borya_local, необязательный)
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent e) ->

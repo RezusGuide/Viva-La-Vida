@@ -174,8 +174,33 @@ public class RaidEvent extends EventLogic {
         net.minecraft.world.entity.player.Player p = r.level().getNearestPlayer(r.getX(), r.getY(), r.getZ(), NOTICE,
                 x -> x instanceof ServerPlayer s && s.isAlive() && !dev.rezus.vivacore.builder.Builder.untouchable(s));
         if (p != null) r.setTarget(p);
-        else if (r.blockPosition().distSqr(center) > ARRIVED * ARRIVED) r.getNavigation().moveTo(center.getX() + 0.5, center.getY(), center.getZ() + 0.5, 1.05);
+        else if (r.blockPosition().distSqr(center) > ARRIVED * ARRIVED && r.getNavigation().isDone()) step(r, center);
     }
+
+    /**
+     * Переход длиной STEP в сторону дома, по поверхности. Целиком дорогу ваниль ищет только в пределах чутья моба (32 блока): дальше она
+     * отдаёт обрубок, и разбойники вставали в 50–100 блоках от базы. Прямо не пройти — забираем вбок.
+     */
+    private static void step(Raider r, BlockPos center) {
+        double dx = center.getX() + 0.5 - r.getX(), dz = center.getZ() + 0.5 - r.getZ(), d = Math.sqrt(dx * dx + dz * dz), a = Math.atan2(dz, dx);
+        if (d < 1) return;
+        double len = Math.min(d, STEP);
+        for (int turn : TURNS) {
+            double b = a + Math.toRadians(turn);
+            BlockPos to = BlockPos.containing(r.getX() + Math.cos(b) * len, 0, r.getZ() + Math.sin(b) * len);
+            if (!r.level().hasChunkAt(to)) continue;
+            to = len == d ? center : r.level().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, to);
+            net.minecraft.world.level.pathfinder.Path path = r.getNavigation().createPath(to, 1);
+            if (path == null || path.getEndNode() == null) continue;
+            BlockPos end = path.getEndNode().asBlockPos();
+            if (!path.canReach() && end.distSqr(r.blockPosition()) < 36) continue; // обрубок под ногами
+            r.getNavigation().moveTo(path, 1.05);
+            return;
+        }
+    }
+
+    private static final double STEP = 20;
+    private static final int[] TURNS = {0, 40, -40, 80, -80, 130, -130};
 
     @Override
     void onEnd(MinecraftServer server, ActiveEvent e, End reason) {

@@ -162,7 +162,7 @@ public final class Feats {
         data.put(HURT_BY, by);
     }
 
-    private static void onDeath(LivingDeathEvent e) {
+    public static void onDeath(LivingDeathEvent e) {
         LivingEntity dead = e.getEntity();
         MinecraftServer server = dead.getServer();
         if (dead instanceof Player || server == null || !VivaConfig.knowledgeEnabled() || !wanted(server, dead)) return;

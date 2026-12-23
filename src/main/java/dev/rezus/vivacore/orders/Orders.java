@@ -411,7 +411,7 @@ public final class Orders {
 
     // ---------------------------------------------------------------- охота
 
-    private static void onDeath(LivingDeathEvent e) {
+    public static void onDeath(LivingDeathEvent e) {
         var dead = e.getEntity();
         if (dead.level().isClientSide() || dead instanceof Player || !VivaConfig.ordersEnabled()) return;
         if (pool().values().stream().noneMatch(o -> o.hunts(dead.getType()))) return;
