@@ -12,6 +12,12 @@ HERE = Path(__file__).resolve().parent
 INST = Path(os.environ['APPDATA']) / 'PrismLauncher/instances/Viva La Vida'
 CLIENT, SERVER = INST / 'minecraft', INST / 'сервер'
 ADDRESS = 'd2pt.ru:25565'
+OPERATORS = {'Rezus_MC'}
+# с чем «сервер» уходит на хостинг; поменяли настройку намеренно — поменять и здесь
+PROPERTIES = {'server-ip': '0.0.0.0', 'server-port': '25565', 'view-distance': '8', 'simulation-distance': '10', 'online-mode': 'false',
+              'white-list': 'false', 'difficulty': 'normal', 'pvp': 'true', 'allow-flight': 'true', 'spawn-protection': '0',
+              'max-tick-time': '-1', 'max-players': '10'}
+VOICE = {'port': '24454', 'bind_address': ''}
 PTT = 'key.keyboard.caps.lock'
 CLIENT_ZIP, SERVER_ZIP = 'Viva La Vida - клиент.zip', 'Viva La Vida - сервер.zip'
 README = HERE.parent.parent / 'docs/friends.md'
@@ -264,18 +270,56 @@ def personal(z):
     return len(names), len(ids)
 
 
+def settings(z):
+    """Настройки внутри готового архива «сервера»: чтобы на хостинг не ушло тестовое."""
+    names = set(z.namelist())
+
+    def text(n):
+        if n not in names:
+            bad('в архиве нет ' + n)
+            return ''
+        return z.read(n).decode('utf8', 'replace')
+
+    def pairs(n):
+        return dict(re.findall(r'(?m)^[ \t]*([\w-]+)[ \t]*=[ \t]*(.*?)[ \t\r]*$', text(n)))
+
+    before = len(problems)
+    for n, want in (('server.properties', PROPERTIES), ('config/voicechat/voicechat-server.properties', VOICE)):
+        have = pairs(n)
+        for k, v in want.items():
+            if have.get(k) != v:
+                bad(f'{n}: {k}={have.get(k)}, а нужно {v or "пусто"}')
+    if pairs('config/vivacore-server.toml').get('keepInventory') != 'true':
+        bad('config/vivacore-server.toml: keepInventory не true')
+    if 'world/level.dat' in names:
+        import gzip
+        if b'\x08\x00\x0dkeepInventory\x00\x04true' not in gzip.decompress(z.read('world/level.dat')):
+            bad('world/level.dat: keepInventory не true')
+    import json
+    ops = {x['name'] for x in json.loads(text('ops.json') or '[]')}
+    if ops != OPERATORS:
+        bad(f'ops.json: операторы {sorted(ops)}, а нужно {sorted(OPERATORS)}')
+    if 'usercache.json' in names:
+        bad('usercache.json попал в архив: в нём ники')
+    if len(problems) == before:
+        print('  настройки «сервера»: адрес, порт, дальность, вход, вещи после смерти, голос, операторы — как нужно')
+
+
 def check(out, client, server):
     print('Проверка')
     cs = ss = None
     if client:
         with zipfile.ZipFile(out / CLIENT_ZIP) as z:
             cs = compare(z, 'minecraft/', CLIENT, walk(CLIENT, CLIENT_TAKE + (lod(WORLD) or []), True)[0], True)
+            if ADDRESS.encode() not in z.read('minecraft/servers.dat'):
+                bad('в списке серверов клиента нет ' + ADDRESS)
             print('  личное: искал ников %d, идентификаторов %d' % personal(z))
         print(f'  клиент: модов {len(mods(cs))}, в инстансе {len(list((CLIENT / "mods").glob("*.jar")))}')
     if server:
         with zipfile.ZipFile(out / SERVER_ZIP) as z:
             has_world = any(n.startswith('world/') for n in z.namelist())
             ss = compare(z, '', SERVER, server_walk(has_world)[0], False)
+            settings(z)
         print(f'  сервер: модов {len(mods(ss))}, в инстансе {len(list((SERVER / "mods").glob("*.jar")))}, мир {"есть" if has_world else "НЕТ"}')
     if cs and ss:
         c, s = mods(cs), mods(ss)
