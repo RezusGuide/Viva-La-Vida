@@ -23,6 +23,8 @@ public final class EventData extends SavedData {
 
     /** До какого игрового тика тает снег «Вечного снега» и в тёплых биомах; −1 — не тает. Переживает перезапуск. */
     private long thawUntil = -1;
+    /** «Новый снег»: год сезона, в который он уже начинался сам (30.12.2026–02.01.2027 — 2026); -1 — ни разу. */
+    int newYearSeason = -1;
 
     long thawUntil() {
         return thawUntil;
@@ -102,6 +104,7 @@ public final class EventData extends SavedData {
         }
         tag.put("pending", later);
         if (thawUntil >= 0) tag.putLong("thawUntil", thawUntil);
+        tag.putInt("newYearSeason", newYearSeason);
         return tag;
     }
 
@@ -118,6 +121,7 @@ public final class EventData extends SavedData {
             d.pending.add(new Pending(c.getLong("at"), c.getString("kind"), c.getString("command")));
         }
         if (tag.contains("thawUntil")) d.thawUntil = tag.getLong("thawUntil");
+        d.newYearSeason = tag.contains("newYearSeason") ? tag.getInt("newYearSeason") : -1;
         return d;
     }
 }

@@ -57,6 +57,7 @@ public final class RandomEvents {
                 Victim v = victim(server, random, k);
                 yield v == null ? null : NukeEvent.start(server, v.name(), v.at().pos(), VivaConfig.nukeCountdownDays());
             }
+            case NEWYEAR -> null; // только по датам и командой, не случайно
         };
     }
 

@@ -217,5 +217,6 @@
   `GarrisonGameTests.garrisonRemembersLosses` один раз упал у меня («игрок рядом — все на постах»), повтор зелёный — похоже, плавает
 - [ ] 2026-12-23 от Геймдизайнера: к переносу в «сервер» — ещё 35 строк `orders.pool`, стадии 2–5 (`docs/knowledge/launch-numbers.md`, «Пул заказов»). Готовый конфиг сам их не получит; проще взять весь список
   `pool` из умолчаний
+- [ ] 2026-12-23 от Агента деревни: «Новый снег» тронул `events/` (EventKind.NEWYEAR, NewYearEvent, EventManager.quiet и автозапуск раз в 1200 тиков, EventData.newYearSeason, EventCommands, RandomEvents), `VivaConfig` (раздел `newyear`: auto, from, to, zone, soonMinutes) и `CatReactions` (две строки и `newYearMidnight`). Подробно — log.md 07:45. В «сервер» руками ничего: раздел впишется сам; выключить — `newyear.auto = false`. Если за 30.12 «Новый снег» уже начался в другом мире — сезон хранится в сохранении событий мира.
 - [ ] 2026-12-23 от Геймдизайнера, к кандидату 2: новые ключи `orders.longDays` 5 и `orders.longFrom` 3000 впишутся в «сервер» сами, руками ничего. Пакет заказов изменился (`OrdersNetwork.Row` + `days`):
   клиент и «сервер» — одним jar
