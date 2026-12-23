@@ -13,6 +13,6 @@
     {"do": "fishing", "weight": 1},
     {"do": "nap", "weight": 1, "from": 12, "to": 17}
   ],
-  "orders": ["leather", "sample", "skeletons", "pillagers", "fish_far", "gift_bell", "urgent_barn_1", "urgent_bank_1"],
+  "orders": ["leather", "sample", "skeletons", "pillagers", "port_boxes", "fish_far", "dragon", "gift_bell", "urgent_barn_1", "urgent_bank_1"],
   "gifts": ["minecraft:written_book"]
 }

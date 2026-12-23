@@ -50,6 +50,7 @@
       "to": 17
     }
   ],
+  "orders": ["ghasts", "sentries", "tanks"],
   "gifts": [
     "minecraft:lantern",
     "minecraft:cooked_beef",
