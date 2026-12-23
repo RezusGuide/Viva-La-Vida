@@ -67,6 +67,11 @@ public final class ProjectCommands {
         }
         p.level().setBlockAndUpdate(at, ProjectTerminalBlock.BLOCK.get().defaultBlockState()
                 .setValue(ProjectTerminalBlock.FACING, p.getDirection().getOpposite()));
+        if (p.level() == p.server.overworld()) {
+            ProjectData d = ProjectData.get(p.server);
+            d.terminal = at.immutable();
+            d.setDirty();
+        }
         ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.project.command.placed", at.getX(), at.getY(), at.getZ()), true);
         return 1;
     }
