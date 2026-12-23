@@ -11,6 +11,7 @@ HERE = Path(__file__).resolve().parent
 INST = Path(os.environ['APPDATA']) / 'PrismLauncher/instances/Viva La Vida'
 CLIENT, SERVER = INST / 'minecraft', INST / 'сервер'
 ADDRESS = 'd2pt.ru:25565'
+PTT = 'key.keyboard.caps.lock'
 CLIENT_ZIP, SERVER_ZIP = 'Viva La Vida - клиент.zip', 'Viva La Vida - сервер.zip'
 README = HERE.parent.parent / 'docs/friends.md'
 
@@ -125,6 +126,8 @@ def pack_client(out):
         if n != 1:
             bad(f'правка {rel}: совпадений {n}, а нужно одно')
         texts['minecraft/' + rel] = text
+    if 'key_key.push_to_talk:' + PTT not in texts['minecraft/options.txt'].splitlines():
+        bad('клавиша голосового чата не ' + PTT + ': друзья будут молчать')
     build(out, CLIENT_ZIP, keep, texts)
     report(gone, CLIENT, CLIENT_TAKE)
 
