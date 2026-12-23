@@ -158,6 +158,23 @@ public class RaidEvent extends EventLogic {
         Raid raid = raid(server, e);
         if (raid == null || raid.isStopped() || raid.isLoss()) EventManager.end(server, e, End.FAILED);
         else if (raid.isVictory()) EventManager.end(server, e, End.WON);
+        else if (server.getTickCount() % 40 == 0) for (Raider r : raid.getAllRaiders()) march(r, center(e));
+    }
+
+    /** Игрока в стольких блоках разбойник замечает и сквозь деревья; ближе стольких к дому — уже пришёл. */
+    private static final double NOTICE = 24, ARRIVED = 12;
+
+    /**
+     * Ведёт к дому: ваниль ходит к центру рейда случайными шажками и ищет деревенские точки, а у базы игрока их нет —
+     * за четыре минуты разбойники не проходили и полпути (docs/event-bench.md).
+     */
+    static void march(Raider r, BlockPos center) {
+        if (!r.isAlive() || r.isPassenger() || r.getTarget() != null && r.getTarget().isAlive()) return;
+        if (r.goalSelector.getAvailableGoals().stream().anyMatch(g -> g.isRunning() && g.getGoal() instanceof MarauderLootGoal)) return; // роется в сундуке
+        net.minecraft.world.entity.player.Player p = r.level().getNearestPlayer(r.getX(), r.getY(), r.getZ(), NOTICE,
+                x -> x instanceof ServerPlayer s && s.isAlive() && !dev.rezus.vivacore.builder.Builder.untouchable(s));
+        if (p != null) r.setTarget(p);
+        else if (r.blockPosition().distSqr(center) > ARRIVED * ARRIVED) r.getNavigation().moveTo(center.getX() + 0.5, center.getY(), center.getZ() + 0.5, 1.05);
     }
 
     @Override

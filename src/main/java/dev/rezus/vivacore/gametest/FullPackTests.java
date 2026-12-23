@@ -27,12 +27,14 @@ public final class FullPackTests {
     @SuppressWarnings("deprecation")
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         if (!Boolean.getBoolean("vivacore.fullPackTests")) return;
-        TestCommand.register(dispatcher);
+        boolean pack = net.neoforged.fml.loading.FMLEnvironment.production; // в dev тесты уже зарегистрированы, нужны только стенды
+        if (pack) TestCommand.register(dispatcher);
         EnemyBench.register(dispatcher);
         GarrisonBench.register(dispatcher);
         FrontBench.register(dispatcher);
         BossBench.register(dispatcher);
-        if (registered) return; // команды собираются заново при /reload
+        dev.rezus.vivacore.events.EventBench.register(dispatcher);
+        if (registered || !pack) return; // команды собираются заново при /reload
         registered = true;
         // тикер тестов сервер тоже крутит только в среде разработки
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> GameTestTicker.SINGLETON.tick());

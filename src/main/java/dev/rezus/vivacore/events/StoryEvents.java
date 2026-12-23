@@ -187,7 +187,7 @@ public final class StoryEvents {
         };
     }
 
-    private static void schedule(MinecraftServer server, Spec s, String key) {
+    static void schedule(MinecraftServer server, Spec s, String key) {
         StoryData d = StoryData.get(server);
         int minutes = VivaConfig.storyWarnMinutes();
         d.pending = s.id();

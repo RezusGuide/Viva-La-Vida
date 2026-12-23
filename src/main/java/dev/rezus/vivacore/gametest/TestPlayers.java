@@ -65,6 +65,20 @@ public final class TestPlayers {
         return p;
     }
 
+    /** Бот стенда в списке игроков сервера: события, фронт и финал смотрят на тех, кто в сети. */
+    @SuppressWarnings("unchecked")
+    public static void listed(ServerPlayer bot, boolean in) {
+        try {
+            var f = net.minecraft.server.players.PlayerList.class.getDeclaredField("players");
+            f.setAccessible(true);
+            var list = (java.util.List<ServerPlayer>) f.get(bot.server.getPlayerList());
+            if (in) list.add(bot);
+            else list.remove(bot);
+        } catch (ReflectiveOperationException e) {
+            dev.rezus.vivacore.VivaCore.LOGGER.warn("бот не в списке игроков", e);
+        }
+    }
+
     public static ServerPlayer player(GameTestHelper h) {
         return player(h, new BlockPos(0, 1, 0));
     }

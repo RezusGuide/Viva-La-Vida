@@ -1247,6 +1247,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.IntValue BOSS_DAYS;
     public static final ModConfigSpec.DoubleValue BOSS_MIN_DISTANCE, BOSS_MAX_DISTANCE, BOSS_HOME_DISTANCE;
     public static final ModConfigSpec.EnumValue<dev.rezus.vivacore.events.BossHuntEvent.Announce> BOSS_ANNOUNCE;
+    public static final ModConfigSpec.DoubleValue BOSS_NOTICE;
     public static final ModConfigSpec.BooleanValue BOSS_GLOWING;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> BOSS_TYPES;
     public static final ModConfigSpec.DoubleValue BLOODMOON_HEALTH, BLOODMOON_DAMAGE, BLOODMOON_SPEED;
@@ -1304,6 +1305,7 @@ public final class VivaConfig {
         BOSS_MIN_DISTANCE = BUILDER.comment("Не ближе к спавну, блоки").defineInRange("minDistance", 1500.0, 0.0, 1.0e6);
         BOSS_MAX_DISTANCE = BUILDER.comment("Не дальше от спавна, блоки").defineInRange("maxDistance", 3000.0, 0.0, 1.0e6);
         BOSS_HOME_DISTANCE = BUILDER.comment("Не ближе к одобренным домам (/viva admin home), блоки").defineInRange("homeDistance", 200.0, 0.0, 1.0e5);
+        BOSS_NOTICE = BUILDER.comment("Босс события замечает игрока на стольких блоках и без прямой видимости; 0 — только как сам моб").defineInRange("noticeDistance", 64.0, 0.0, 256.0);
         BOSS_ANNOUNCE = BUILDER.comment("Что сообщить всем: COORDS — координаты, DIRECTION — сторона света и примерное расстояние от спавна").defineEnum("announce", dev.rezus.vivacore.events.BossHuntEvent.Announce.COORDS);
         BOSS_GLOWING = BUILDER.comment("Босс светится контуром").define("glowing", true);
         BOSS_TYPES = BUILDER.comment("Типы боссов, по строке на тип: «имя=сущность|множитель здоровья» и, если нужна своя награда, «|таблица лута».",
@@ -2882,6 +2884,7 @@ public final class VivaConfig {
     public static double bossMinDistance() { return d(BOSS_MIN_DISTANCE); }
     public static double bossMaxDistance() { return d(BOSS_MAX_DISTANCE); }
     public static double bossHomeDistance() { return d(BOSS_HOME_DISTANCE); }
+    public static double bossNotice() { return d(BOSS_NOTICE); }
     public static dev.rezus.vivacore.events.BossHuntEvent.Announce bossAnnounce() { return c(BOSS_ANNOUNCE); }
     public static boolean bossGlowing() { return b(BOSS_GLOWING); }
     public static java.util.List<? extends String> bossTypes() { return c(BOSS_TYPES); }

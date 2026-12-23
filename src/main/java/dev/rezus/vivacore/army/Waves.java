@@ -213,6 +213,7 @@ public final class Waves {
             m.setYHeadRot(face);
             m.setYBodyRot(face);
             m.finalizeSpawn(level, level.getCurrentDifficultyAt(m.blockPosition()), MobSpawnType.EVENT, null);
+            dev.rezus.vivacore.events.NoticedEvent.mark(level.getServer(), m);
             level.addFreshEntity(m);
             return m;
         }

@@ -269,7 +269,28 @@ public class CoreGuardian extends OrionMachine {
     /** Охрана: идёт к цели (на удар), но не дальше поводка от места появления; без цели — возвращается. */
     static final class GuardGoal extends Goal {
         private final CoreGuardian g;
-        private int repath;
+        private int repath, check, aside;
+        private Vec3 last = Vec3.ZERO;
+
+        /** Идти прямо: ступени по блоку, лес насквозь (при vivaArmyGriefing), упёрся — в обход. */
+        private void stride(LivingEntity t) {
+            g.setBase(Attributes.STEP_HEIGHT, 1.6);
+            Vec3 dir = new Vec3(t.getX() - g.getX(), 0, t.getZ() - g.getZ()).normalize();
+            if (aside > 0) {
+                aside--;
+                dir = dir.yRot(1.05f * (aside / 60 % 2 == 0 ? 1 : -1));
+            }
+            Vec3 to = g.position().add(dir.scale(4));
+            g.getMoveControl().setWantedPosition(to.x, g.getY(), to.z, 1.0);
+            if (g.tickCount % 4 == 0) MechTitan.crushAhead(g, dir, false);
+            if (++check < 20) return;
+            check = 0;
+            if (g.position().distanceToSqr(last) < 0.25) {
+                MechTitan.crushAhead(g, dir, true);
+                if (aside == 0) aside = 120;
+            }
+            last = g.position();
+        }
 
         GuardGoal(CoreGuardian g) {
             this.g = g;
@@ -294,7 +315,8 @@ public class CoreGuardian extends OrionMachine {
             }
             BlockPos home = g.home() != null ? g.home() : g.blockPosition();
             Vec3 homeAt = Vec3.atBottomCenterOf(home);
-            double leash = VivaConfig.guardianLeash();
+            // босс события сторожить нечего — идёт на игрока
+            double leash = g.getPersistentData().contains(dev.rezus.vivacore.events.BossHuntEvent.TAG) ? 1000 : VivaConfig.guardianLeash();
             LivingEntity t = g.getTarget();
             if (t != null && t.isAlive()) {
                 g.getLookControl().setLookAt(t, 30f, 30f);
@@ -305,6 +327,8 @@ public class CoreGuardian extends OrionMachine {
                         repath = 10;
                         g.getNavigation().moveTo(t, 1.0);
                     }
+                    // тело широкое: на холмах и в лесу путь часто не строится — тогда идёт прямо, как титан
+                    if (g.getNavigation().isDone() && g.distanceTo(t) > 12) stride(t);
                     return;
                 }
                 if (!inLeash && g.position().distanceTo(homeAt) > 3) {
