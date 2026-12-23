@@ -47,6 +47,7 @@
       "weight": 1
     }
   ],
+  "orders": ["knock"],
   "gifts": [
     "minecraft:carrot",
     "minecraft:beetroot",

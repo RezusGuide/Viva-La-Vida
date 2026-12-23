@@ -202,9 +202,9 @@ public final class VillageTalkGameTests {
             for (String v : List.of("knock", "enter", "leave"))
                 h.assertTrue(Life.visitLine(who, v, net.minecraft.util.RandomSource.create(1)).startsWith("vivacore.resident." + who + ".visit."), who + ": в гостях общие слова «" + v + "»");
         }
-        // новые жители (Р5): без просьб — нет order.ask, .done, .thanks; остальное то же
+        // новые жители (Р5): то же, просьбы — с 23.12
         for (String who : Residents.ids().stream().filter(w -> Residents.file(w).invited()).toList()) {
-            List<String> need = new java.util.ArrayList<>(List.of("hello.1", "hello.friend.1", "hello.cold.1", "order.none.1", "gift.love.1", "gift.fine.1",
+            List<String> need = new java.util.ArrayList<>(List.of("hello.1", "hello.friend.1", "hello.cold.1", "order.ask.1", "order.none.1", "order.done.1", "order.thanks.1", "gift.love.1", "gift.fine.1",
                     "gift.enough.1", "feel.meal.1", "visit.chat.1", "story.3", "story.5", "keepsake", "keepsake.lore", "keepsake.3", "keepsake.3.lore", "name"));
             for (ResidentFile.Chore c : Residents.file(who).personal()) need.add("doing." + c.deed().id() + ".1");
             for (String n : need) h.assertTrue(Talks.known("vivacore.resident." + who + "." + n), "нет слов: " + who + "." + n);

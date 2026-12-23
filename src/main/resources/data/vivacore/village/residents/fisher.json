@@ -13,6 +13,6 @@
     {"do": "counting", "weight": 1},
     {"do": "flowers", "weight": 1}
   ],
-  "orders": ["fish", "spiders", "andesite", "witches", "gift_big_bell", "urgent_library_1", "urgent_bank_3"],
+  "orders": ["fish", "spiders", "drowned", "andesite", "witches", "gift_big_bell", "urgent_library_1", "urgent_bank_3"],
   "gifts": ["minecraft:nautilus_shell", "minecraft:tropical_fish"]
 }
