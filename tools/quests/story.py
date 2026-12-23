@@ -44,8 +44,8 @@ QUESTS = [
      ("Новый сосед", "Домик готов. Сосед придёт на рассвете, если деревне хватает места.\\n\\nПоздоровайся с ним первым."),
      ("A new neighbour", "The cottage is ready. The neighbour will come at dawn, if the village has room.\\n\\nBe the first to say hello.")),
     (5, "stage_2", "minecraft:stone_pickaxe", [], -5, 7, 1.5, False,
-     ("Первые шаги", "Стадию открывают вместе: считаются умения всех.\\n\\nСколько осталось, видно в Летописи (&eO&r), на вкладке «Испытание»."),
-     ("First steps", "You open a stage together: everyone's skills count.\\n\\nThe Chronicle (&eO&r) shows how many are left, on the Trial tab.")),
+     ("Всем вместе", "Стадию открывают вместе: считаются умения всех.\\n\\nСколько осталось, видно в Летописи (&eO&r), на вкладке «Испытание»."),
+     ("All together", "You open a stage together: everyone's skills count.\\n\\nThe Chronicle (&eO&r) shows how many are left, on the Trial tab.")),
     # стадия 2
     (16, "iron", "minecraft:iron_pickaxe", [q(5)], -2.5, 12, 1, True,
      ("Железо в руках", "Каменной кирки больше мало. Изучи железные инструменты: с них начинается почти всё на этой стадии."),
@@ -60,8 +60,8 @@ QUESTS = [
      ("Беспокойная ночь", "Бывают ночи, когда врагов приходит много. Не прячься: когда врагов побеждено достаточно, об этом скажет строка над хотбаром.\\n\\nУтром зайди к старосте, он ждёт."),
      ("A restless night", "Some nights bring many enemies. Do not hide: a line above the hotbar will say when you have beaten enough of them.\\n\\nSee the elder in the morning, he will be waiting.")),
     (6, "stage_3", "create:cogwheel", [q(5)], -5, 12, 1.5, True,
-     ("Самосознание", "Дальше нужны две вещи: умения этой стадии и дом с печатью у каждого.\\n\\nСчёт — в Летописи, вкладка «Испытание»."),
-     ("Self-awareness", "Two things are needed now: the skills of this stage and a stamped home for everyone.\\n\\nThe count is in the Chronicle, on the Trial tab.")),
+     ("Крыша для каждого", "Дальше нужны две вещи: умения этой стадии и дом с печатью у каждого.\\n\\nСчёт — в Летописи, вкладка «Испытание»."),
+     ("A roof for everyone", "Two things are needed now: the skills of this stage and a stamped home for everyone.\\n\\nThe count is in the Chronicle, on the Trial tab.")),
     # стадия 3
     (20, "cogs", "create:shaft", [q(6)], -2.5, 15, 1, True,
      ("Первые шестерни", "Изучи валы и шестерни. Начни с андезитового сплава.\\n\\nДальше машины будут работать за тебя."),
@@ -95,8 +95,8 @@ QUESTS = [
      ("Пусковой комплекс", "Терминал у места крушения теперь показывает большую стройку, одну на всех. Четыре фазы, потом кнопка. Чипы и сервоприводы для неё носят машины.\\n\\nНажимать лучше вместе."),
      ("The launch complex", "The terminal at the crash site now shows a great build, one for everybody. Four phases, then a button. The machines carry the chips and servos it needs.\\n\\nBetter to press it together.")),
     (13, "stage_5", "minecraft:end_crystal", [q(12)], -5, 20, 1.5, True,
-     ("Озарение", "Комплекс запущен. Осталось вместе добрать умения этой стадии, и небо больше не потолок."),
-     ("Insight", "The complex is running. Learn the last skills of this stage together, and the sky is no longer a ceiling.")),
+     ("Последнее усилие", "Комплекс запущен. Осталось вместе добрать умения этой стадии, и небо больше не потолок."),
+     ("One last push", "The complex is running. Learn the last skills of this stage together, and the sky is no longer a ceiling.")),
 ]
 
 STAGES = {"handy_stuff": 2, "sophisticated_systems": 2, "farmers_delight": 2, "create_58fd0ddd46ef0a83": 3, "connected": 3, "confectionary": 3,
@@ -126,19 +126,26 @@ RU = {
 
 # Замены в уже стоящих квестах: язык -> [(строка, было, стало)]. Меняется, только если там ровно прежний текст.
 # «Ты очнулся»: имя голоса убрано, Жива представится сама (vivacore.zhiva.first.name). «Тепло для отсека»: свет в отсеке не загорается.
+# Названия стадий до их открытия не выдаём (Батыр, 23.12): квесты стадий названы по делу.
 REPLACE = {
     "ru_ru": [(f"quest.{WAKE}.quest_desc",
                "Отсек разбитого корабля, открытая капсула, ни одного воспоминания. И тихий голос в голове.\\n\\nЕё зовут Жива. Она не скажет всего, но плохого не посоветует.\\n\\nСнаружи ждёт кот. Иди за ним.",
                "Отсек разбитого корабля, открытая капсула, ни одного воспоминания. И тихий голос в голове.\\n\\nОн не скажет всего, но плохого не посоветует.\\n\\nСнаружи ждёт кот. Иди за ним."),
               (f"quest.{q(7)}.quest_desc",
                "Терминалу у места крушения нужно 20 огненных стержней на всех.\\n\\nИ ещё умения этой стадии. Тогда в отсеке загорится свет.",
-               "Терминалу у места крушения нужно 20 огненных стержней на всех.\\n\\nИ ещё умения этой стадии. Тогда отсек проснётся и вспомнит, куда упали остальные части.")],
+               "Терминалу у места крушения нужно 20 огненных стержней на всех.\\n\\nИ ещё умения этой стадии. Тогда отсек проснётся и вспомнит, куда упали остальные части."),
+              (f"quest.{q(5)}.title", "Первые шаги", "Всем вместе"),
+              (f"quest.{q(6)}.title", "Самосознание", "Крыша для каждого"),
+              (f"quest.{q(13)}.title", "Озарение", "Последнее усилие")],
     "en_us": [(f"quest.{WAKE}.quest_desc",
                "The bay of a wrecked ship, an open capsule, not a single memory. And a quiet voice in your head.\\n\\nHer name is Zhiva. She will not tell you everything, but she will not lead you wrong.\\n\\nA cat is waiting outside. Follow it.",
                "The bay of a wrecked ship, an open capsule, not a single memory. And a quiet voice in your head.\\n\\nIt will not tell you everything, but it will not lead you wrong.\\n\\nA cat is waiting outside. Follow him."),
               (f"quest.{q(7)}.quest_desc",
                "The terminal at the crash site needs 20 blaze rods from all of you.\\n\\nThe skills of this stage are needed too. Then the bay will light up.",
-               "The terminal at the crash site needs 20 blaze rods from all of you.\\n\\nThe skills of this stage are needed too. Then the bay will wake and remember where the other parts fell.")],
+               "The terminal at the crash site needs 20 blaze rods from all of you.\\n\\nThe skills of this stage are needed too. Then the bay will wake and remember where the other parts fell."),
+              (f"quest.{q(5)}.title", "First steps", "All together"),
+              (f"quest.{q(6)}.title", "Self-awareness", "A roof for everyone"),
+              (f"quest.{q(13)}.title", "Insight", "One last push")],
 }
 
 
@@ -203,7 +210,8 @@ def apply(root):
     for n, (code, word) in enumerate((("ru_ru", "стадия"), ("en_us", "stage"))):
         s = langs[code]
         for key, old, new in REPLACE[code]:
-            s = s.replace(f'\t{key}: ["{old}"]', f'\t{key}: ["{new}"]')
+            form = '\t%s: "%s"' if key.endswith(".title") else '\t%s: ["%s"]'
+            s = s.replace(form % (key, old), form % (key, new))
         nl = "\r\n" if "\r\n" in s else "\n"
         add = []
         for x in QUESTS:

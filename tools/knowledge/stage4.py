@@ -646,9 +646,9 @@ def build(b, S):
        "This infected one looks more like a beast than a person."),
       entities=[f"spore:{e}" for e in SPORE_EVOLVED])
     k("hiveminds", S, ["spore:living_core", "spore:corrupted_record", "spore:forgotten_record", "spore:forsaken_record"], MOB,
-      ("Разум роя", "Заражённых ведут огромные твари: Прото-разум, Гинденбург, Гаубица, Осадный. Убей голову, и тело распадётся.",
+      ("Разум роя", "Заражённых ведут огромные твари, и каждая убивает по-своему. Убей голову, и тело распадётся.",
        "Заражённые идут вместе, будто ими кто-то командует."),
-      ("The Hivemind", "Huge creatures lead the infected: Proto-Hivemind, Hindenburg, Howitzer, Sieger. Kill the head and the body falls apart.",
+      ("The Hivemind", "Huge creatures lead the infected, and each kills in its own way. Kill the head and the body falls apart.",
        "The infected move together, as if someone commands them."),
       entities=[f"spore:{e}" for e in SPORE_GIANTS])
     k("spore_lab", S, ["spore:syringe", "spore:*_syringe", "spore:syringe_gun", "spore:*_reagent", "spore:*_agent", "spore:*_vial", "spore:incubator",
@@ -685,9 +685,9 @@ def build(b, S):
     k("orion_machines", S, ["vivacore:armor_plate", "vivacore:armor_plate_infected", "vivacore:combat_chip", "vivacore:servo",
                             "vivacore:servo_infected", "vivacore:power_actuator", "vivacore:turbine_module", "vivacore:optical_sensor",
                             "vivacore:nanite_suspension"], MOB,
-      ("Машины ОРИОНа", "Дроны, пехота, снайперы, танки, вертолёты. Программа ещё работает и считает тебя чужим. Детали сбитых машин береги: из них собирают импланты, а чипы и сервоприводы нужны для большой стройки.",
+      ("Машины ОРИОНа", "Одни ходят, другие летают, и все ищут тебя. Программа ещё работает и считает тебя чужим. Детали сбитых машин береги: из них собирают импланты, а чипы и сервоприводы нужны для большой стройки.",
        "Над лесом жужжит дрон. На нём тот же знак, что на обломках."),
-      ("ORION Machines", "Drones, infantry, snipers, tanks, helicopters. The program is still running, and it counts you as an outsider. Save the parts of fallen machines: implants are made from them, and the great build needs chips and servos.",
+      ("ORION Machines", "Some walk, some fly, and all of them are looking for you. The program is still running, and it counts you as an outsider. Save the parts of fallen machines: implants are made from them, and the great build needs chips and servos.",
        "A drone hums over the forest. It bears the same sign as the wreckage."),
       entities=["vivacore:scout_drone", "vivacore:infantry_light", "vivacore:infantry_heavy", "vivacore:sniper", "vivacore:tank",
                 "vivacore:helicopter", "vivacore:mech_walker", "vivacore:swarm_unit", "vivacore:core_guardian"],

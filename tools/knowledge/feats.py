@@ -76,8 +76,8 @@ feat("feat_minecart", 2, "minecart", stat("minecart_one_cm", 1000),
      ("Стук колёс", "Ветер в ушах, искры на поворотах. Рельсы короче, когда поёшь.", "Проедь в вагонетке 1000 блоков."),
      ("Rattling On", "Wind in your ears, sparks on the turns. The rails feel shorter when you sing.", "Travel 1000 blocks by minecart."))
 feat("feat_yeti", 2, "block_factorys_bosses:ice_gauntlet", kill("block_factorys_bosses:yeti"),
-     ("Тише, Скор", "Хозяин снегов больше не ревёт. В горах слышно, как падает снег.", "Победи йети Скора."),
-     ("Hush, Skor", "The master of the snows roars no more. In the mountains you can hear the snow fall.", "Defeat Skor the yeti."))
+     ("Тише, хозяин", "Хозяин снегов больше не ревёт. В горах слышно, как падает снег.", "Победи йети."),
+     ("Hush, Master", "The master of the snows roars no more. In the mountains you can hear the snow fall.", "Defeat the yeti."))
 feat("feat_orders_10", 2, "salmon", orders(10),
      ("Свои люди", "Фелины уже не прячут рыбу, когда ты входишь. Ну, почти не прячут.", "Выполни 10 заказов деревни."),
      ("One of Ours", "The Felynes no longer hide the fish when you walk in. Well, hardly ever.", "Complete 10 village orders."))
@@ -156,11 +156,11 @@ feat("feat_machines", 4, "vivacore:orion_core",
      ("One Hundred", "A hundred machines between you all. ORION will build more, but now it remembers you.",
       "Destroy 100 ORION machines together."))
 feat("feat_titan", 4, "vivacore:power_actuator", kill("vivacore:mech_titan"),
-     ("Джауза упал", "Тридцать блоков брони лежат в поле. Земля ещё долго звенела.", "Победи мех-титана «Джауза»."),
-     ("Jauza Is Down", "Thirty blocks of armour lie in the field. The ground rang for a long time.", "Defeat the mech titan \"Jauza\"."))
+     ("Гора железа", "Тридцать блоков брони лежат в поле. Земля ещё долго звенела.", "Победи самую большую из машин."),
+     ("Mountain of Iron", "Thirty blocks of armour lie in the field. The ground rang for a long time.", "Defeat the biggest of the machines."))
 feat("feat_proto", 4, "spore:cerebrum", kill("spore:proto"),
-     ("Разум погас", "Грибница больше ни о чём не думает. На минуту стало слышно один ветер.", "Победи Прото-разум заражения."),
-     ("Lights Out", "The mycelium has no thoughts left. For a minute there was only the wind.", "Defeat the Proto-Hivemind of the infection."))
+     ("Свет погас", "Грибница больше ни о чём не думает. На минуту стало слышно один ветер.", "Победи то, что управляет заражением."),
+     ("Lights Out", "The mycelium has no thoughts left. For a minute there was only the wind.", "Defeat whatever controls the infection."))
 feat("feat_outbreak", 4, "spore:biomass", {"type": "kill", "namespaces": ["spore"], "during": "outbreak", "goal": 20, "mode": "sum", "credit": "damagers"},
      ("Ни шагу ближе", "Заражение подошло к самому порогу. Порог остался за тобой.", "Уничтожь 20 заражённых, пока идёт вспышка заражения."),
      ("No Closer", "The infection came right to the doorstep. The doorstep is still yours.", "Destroy 20 infected while an outbreak is under way."))
