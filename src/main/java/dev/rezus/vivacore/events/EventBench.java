@@ -62,6 +62,8 @@ public final class EventBench {
     private static ServerLevel level;
     private static BlockPos home;
     @Nullable
+    private static BlockPos fell;
+    @Nullable
     private static ActiveEvent event;
     private static String name = "";
     private static boolean win, hold;
@@ -255,6 +257,15 @@ public final class EventBench {
         sum += took;
         boolean active = EventData.get(server).byId(event.id()) != null;
         if (ticks % 20 == 0) watch();
+        if (event.kind() == EventKind.METEOR && active && ticks == 200) { // шанс раз в три минуты стенду ждать долго
+            BlockPos at = MeteorEvent.launch(event, level, bot);
+            log("метеорит у " + (at == null ? "—" : at.toShortString() + ", до бота " + (int) Math.sqrt(at.distSqr(bot.blockPosition()))));
+            fell = at;
+        }
+        if (fell != null && ticks == 400) {
+            log("на месте падения: " + level.getBlockState(fell.below(2)).getBlock().getName().getString() + ", сверху " + level.getBlockState(fell).getBlock().getName().getString());
+            fell = null;
+        }
         int limit = hold ? event.kind() == EventKind.BOSS ? 1600 : 600 : event.kind() == EventKind.BOSS ? BOSS : event.kind() == EventKind.NUKE && win ? 500 : night() || List.of(EventKind.RAID, EventKind.MARAUDERS, EventKind.METEOR, EventKind.OUTBREAK).contains(event.kind()) ? NIGHT : MEASURE; // ракету сбивают в полёте
         if (ended == 0 && active && ticks == limit) {
             report();

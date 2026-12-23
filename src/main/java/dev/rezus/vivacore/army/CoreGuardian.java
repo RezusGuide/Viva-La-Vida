@@ -269,8 +269,19 @@ public class CoreGuardian extends OrionMachine {
     /** Охрана: идёт к цели (на удар), но не дальше поводка от места появления; без цели — возвращается. */
     static final class GuardGoal extends Goal {
         private final CoreGuardian g;
-        private int repath, check, aside;
+        private int repath, check, aside, straight, watch;
+        private Vec3 seen = Vec3.ZERO;
         private Vec3 last = Vec3.ZERO;
+
+        /** Путь есть, а за две секунды почти не сдвинулся: топчется — десять секунд идёт прямо. */
+        private boolean stalled() {
+            if (++watch < 40) return false;
+            watch = 0;
+            boolean still = g.position().distanceToSqr(seen) < 1;
+            seen = g.position();
+            if (still) straight = 200;
+            return still;
+        }
 
         /** Идти прямо: ступени по блоку, лес насквозь (при vivaArmyGriefing), упёрся — в обход. */
         private void stride(LivingEntity t) {
@@ -328,7 +339,12 @@ public class CoreGuardian extends OrionMachine {
                         g.getNavigation().moveTo(t, 1.0);
                     }
                     // тело широкое: на холмах и в лесу путь часто не строится — тогда идёт прямо, как титан
-                    if (g.getNavigation().isDone() && g.distanceTo(t) > 12) stride(t);
+                    if (leash < 1000 || g.distanceTo(t) <= 12) straight = 0; // в лаборатории всё как было
+                    else if (g.getNavigation().isDone() || straight > 0 || stalled()) {
+                        if (straight > 0) straight--;
+                        g.getNavigation().stop();
+                        stride(t);
+                    }
                     return;
                 }
                 if (!inLeash && g.position().distanceTo(homeAt) > 3) {

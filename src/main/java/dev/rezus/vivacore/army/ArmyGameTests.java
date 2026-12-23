@@ -69,6 +69,9 @@ public final class ArmyGameTests {
 
     private static void machineLives(GameTestHelper h, MachineType t) {
         BlockPos rel = new BlockPos(6, t.movement == MachineType.Movement.FLYING ? 4 : 1, 7);
+        // пачка у машины своя, но от прошлых пачек остаются мобы: вертолёт-босс видит далеко и брал их целью, а упавший тест
+        // оставлял его жить — и wavesAndLimits насчитывал лишнюю машину
+        for (var left : h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new AABB(h.absolutePos(rel)).inflate(160))) left.discard();
         OrionMachine m = ArmyEntities.type(t).spawn(h.getLevel(), h.absolutePos(rel), MobSpawnType.SPAWN_EGG);
         h.assertTrue(m != null, t.id + ": появился");
         h.assertTrue(m.getMaxHealth() == VivaConfig.machineHealth(t), t.id + ": здоровье из конфига " + m.getMaxHealth());
@@ -77,7 +80,7 @@ public final class ArmyGameTests {
         h.startSequence()
                 .thenExecuteFor(LIVE_TICKS, () -> {
                     h.assertTrue(m.isAlive() && !m.isRemoved(), t.id + ": жив");
-                    h.assertTrue(m.getTarget() == null, t.id + ": не атакует (нет цели)");
+                    h.assertTrue(m.getTarget() == null, t.id + ": не атакует (нет цели), а выбрал " + m.getTarget());
                     if (t.movement == MachineType.Movement.FLYING) {
                         h.assertTrue(m.getY() > startY - VivaConfig.armyPatrolHeight() - 3, t.id + ": не падает, y=" + m.getY());
                     }
@@ -188,6 +191,7 @@ public final class ArmyGameTests {
         Alarm.set(h.getLevel(), at, VivaConfig.armyWaveThreshold());
         ServerPlayer p2 = TestPlayers.player(h, new BlockPos(6, 1, 7)); // та же точка: место теста случайно, (7, 1, 8) бывало уже в соседнем участке
         h.assertTrue(Alarm.sector(h.getLevel(), p2.blockPosition()).equals(Alarm.sector(h.getLevel(), at)), "оба игрока в одном участке");
+        for (OrionMachine left : h.getLevel().getEntitiesOfClass(OrionMachine.class, p.getBoundingBox().inflate(64))) left.discard(); // остатки прошлых пачек
         int warnedAt = -1, spawnedAt = -1, waves = 0;
         for (int s = 1; s <= VivaConfig.armyWaveDelay(); s++) {
             Waves.Event e = Waves.tickSector(List.of(p, p2), 20);
