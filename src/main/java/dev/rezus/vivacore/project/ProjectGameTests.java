@@ -74,6 +74,8 @@ public final class ProjectGameTests {
             BoundingBox box = Structures.placeAt(level, SiteType.CRASH, new BlockPos(33000 + level.random.nextInt(500), 0, 30000), Rotation.CLOCKWISE_90);
             BlockPos spawn = Structures.position(server, SiteType.CRASH);
             h.assertTrue(box != null && spawn != null, "отсек поставлен");
+            // в игре отсек стоит в чанках спавна, здесь соседние чанки грузим сами
+            for (int x = box.minX() - 16; x <= box.maxX() + 31; x += 16) for (int z = box.minZ() - 16; z <= box.maxZ() + 31; z += 16) level.getChunk(x >> 4, z >> 4);
             int consoles = count(level, box, OrionBlocks.DEAD_CONSOLE.get()), capsules = count(level, box, OrionBlocks.CRYO_CAPSULE.get());
             int crates = count(level, box, OrionBlocks.SUPPLY_CRATE.get());
             h.assertTrue(ProjectTerminalBlock.ensureAtCrash(server) && count(level, box, ProjectTerminalBlock.BLOCK.get()) == 1, "в отсеке нет терминала");
