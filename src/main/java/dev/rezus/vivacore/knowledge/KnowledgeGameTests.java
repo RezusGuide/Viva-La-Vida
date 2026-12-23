@@ -260,6 +260,27 @@ public final class KnowledgeGameTests {
         });
     }
 
+    /** Закрытый предмет в руке не мешает говорить с жителем: новичок появляется с такой книгой в первой ячейке. */
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void lockedItemStillTalks(GameTestHelper h) {
+        with(h, 1, List.of(k("all", "\"minecraft:iron_sword\"")), () -> {
+            ServerPlayer p = player(h);
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+            var resident = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.parse("vivacore:resident")).create(h.getLevel());
+            PolarBear bear = h.spawn(EntityType.POLAR_BEAR, new BlockPos(1, 2, 1));
+            var toResident = new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific(p, InteractionHand.MAIN_HAND, resident, Vec3.ZERO);
+            var toBear = new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific(p, InteractionHand.MAIN_HAND, bear, Vec3.ZERO);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(toResident);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(toBear);
+            var talk = new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract(p, InteractionHand.MAIN_HAND, resident);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(talk);
+            resident.discard();
+            bear.discard();
+            h.assertTrue(!toResident.isCanceled() && !talk.isCanceled(), "житель не ответил: в руке закрытый предмет");
+            h.assertTrue(toBear.isCanceled(), "на звере закрытый предмет по-прежнему не работает");
+        });
+    }
+
     private static void checkUse(GameTestHelper h, ServerPlayer p, boolean ok) {
         BlockPos floor = h.absolutePos(new BlockPos(1, 0, 1));
         set(h, floor, Blocks.DIRT);

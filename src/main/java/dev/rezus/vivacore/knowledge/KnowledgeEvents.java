@@ -106,15 +106,24 @@ public final class KnowledgeEvents {
         }
     }
 
+    /**
+     * С жителем и со своим котом говорят, что бы ни было в руке: новичок появляется с закрытой книгой в первой ячейке,
+     * и староста ему не отвечал (чистый мир на полной сборке, 23.12).
+     */
+    private static boolean talks(net.minecraft.world.entity.Entity target) {
+        return target instanceof dev.rezus.vivacore.village.npc.Resident || dev.rezus.vivacore.village.Elder.isElder(target)
+                || net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).getNamespace().equals("borya_local");
+    }
+
     private static void onInteractEntity(PlayerInteractEvent.EntityInteract e) {
-        if (KnowledgeAccess.allowed(e.getEntity(), e.getItemStack())) return;
+        if (talks(e.getTarget()) || KnowledgeAccess.allowed(e.getEntity(), e.getItemStack())) return;
         e.setCanceled(true);
         e.setCancellationResult(InteractionResult.FAIL);
         deny(e.getEntity());
     }
 
     private static void onInteractEntityAt(PlayerInteractEvent.EntityInteractSpecific e) {
-        if (KnowledgeAccess.allowed(e.getEntity(), e.getItemStack())) return;
+        if (talks(e.getTarget()) || KnowledgeAccess.allowed(e.getEntity(), e.getItemStack())) return;
         e.setCanceled(true);
         e.setCancellationResult(InteractionResult.FAIL);
         deny(e.getEntity());

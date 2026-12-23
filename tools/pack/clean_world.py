@@ -26,7 +26,7 @@ KNOWN += ['data/' + n for n in '''Difficulty aeronautics_unloaded_balloons alexs
     create_aeronautics_automated_logistics_ship_body_directory create_mobile_packages_robo_manager create_sa_mapvars diagnostic_tablet drivebysable_network
     gadgets_graphs gadgetsngizmos_guided_tutorial_world irons_lib_data luminous_nether_mapvars neoforge_data_attachments perks raids random_sequences
     ritchiesprojectilelib_chunk_manager sable_sub_level_force_load_tickets scoreboard ship-control-maps tablet_friends'''.split()]
-# Остаток замера у спавна (vanilla forceload, чанки x −4…9, z −8…5), docs/load-test.md. Приваты и загрузка FTB Chunks — не здесь.
+# Квадрат у спавна (vanilla forceload, чанки x −4…9, z −8…5): его ставит Spore Inquisition и при старте поставит снова, docs/load-test.md.
 FORCED_X, FORCED_Z = range(-4, 10), range(-8, 6)
 
 
