@@ -54,7 +54,7 @@ public final class EventBench {
     private EventBench() {}
 
     /** Мерить столько тиков: боссам дольше — им надо дойти. */
-    private static final int MEASURE = 1800, BOSS = 3600, AFTER = 300;
+    private static final int MEASURE = 1800, NIGHT = 5000, BOSS = 3600, AFTER = 300;
 
     private static final Deque<String> QUEUE = new ArrayDeque<>();
     @Nullable
@@ -65,7 +65,7 @@ public final class EventBench {
     private static ActiveEvent event;
     private static String name = "";
     private static boolean win, hold;
-    private static int ticks, seenAt, hurtAt, hurts, ended, most;
+    private static int ticks, seenAt, hurtAt, hurts, ended, most, open;
     private static double closest, damage;
     private static long began, worst, sum;
     private static final Map<String, Integer> BY = new TreeMap<>();
@@ -89,6 +89,7 @@ public final class EventBench {
                     event = all.isEmpty() ? null : all.getFirst();
                     win = hold = false;
                     clear();
+                    if (event != null && event.kind() == EventKind.BOSS) place();
                     return all.size();
                 }))
                 .then(Commands.literal("hold").then(Commands.argument("what", StringArgumentType.greedyString()).executes(ctx -> run(ctx.getSource(), StringArgumentType.getString(ctx, "what"), true))))
@@ -128,7 +129,7 @@ public final class EventBench {
     }
 
     private static void clear() {
-        ticks = seenAt = hurtAt = hurts = ended = most = 0;
+        ticks = seenAt = hurtAt = hurts = ended = most = open = 0;
         damage = 0;
         closest = 999;
         worst = sum = 0;
@@ -150,6 +151,7 @@ public final class EventBench {
         }
         win = what.trim().endsWith("+win");
         name = what.trim().replace("+win", "");
+        for (Entity e : level.getEntities(bot, bot.getBoundingBox().inflate(128), x -> x instanceof Enemy || x instanceof OrionMachine)) e.discard(); // чужие остатки
         bot.setPos(home.getBottomCenter());
         StoryEvents.Spec spec = StoryEvents.Spec.parse(name);
         if (spec == null) {
@@ -253,7 +255,7 @@ public final class EventBench {
         sum += took;
         boolean active = EventData.get(server).byId(event.id()) != null;
         if (ticks % 20 == 0) watch();
-        int limit = event.kind() == EventKind.BOSS ? BOSS : event.kind() == EventKind.NUKE && win ? 500 : MEASURE; // ракету сбивают в полёте
+        int limit = hold ? event.kind() == EventKind.BOSS ? 1600 : 600 : event.kind() == EventKind.BOSS ? BOSS : event.kind() == EventKind.NUKE && win ? 500 : night() || List.of(EventKind.RAID, EventKind.MARAUDERS, EventKind.METEOR, EventKind.OUTBREAK).contains(event.kind()) ? NIGHT : MEASURE; // ракету сбивают в полёте
         if (ended == 0 && active && ticks == limit) {
             report();
             if (hold) {
@@ -264,7 +266,8 @@ public final class EventBench {
             }
             if (win) log("победа: " + beat());
             else {
-                event.setRemaining(20);
+                if (event.kind() == EventKind.BLOODMOON) level.setDayTime(level.getDayTime() / 24000 * 24000 + 23400); // кончается рассветом
+                else event.setRemaining(20);
                 log("время события подтянуто к концу");
             }
         }
@@ -281,12 +284,18 @@ public final class EventBench {
         }
     }
 
+    private static boolean night() {
+        return event != null && (event.kind() == EventKind.ZOMBIE || event.kind() == EventKind.FULLMOON || event.kind() == EventKind.BLOODMOON);
+    }
+
     /** Подвести бота к месту события, а далёкие сроки — к началу. */
     private static void place() {
         if (event.kind() == EventKind.BOSS) {
             BlockPos at = BossHuntEvent.announced(event);
             log("место босса " + at.toShortString() + ", до спавна " + (int) Math.sqrt(at.distSqr(level.getSharedSpawnPos().atY(at.getY()))));
-            bot.setPos(ground(at.offset(48, 0, 0)).getBottomCenter());
+            BlockPos near = ground(at.offset(48, 0, 0)); // не в воду
+            for (int i = 1; i < 8 && !level.getFluidState(near.below()).isEmpty(); i++) near = ground(at.offset((int) (48 * Math.cos(i * 0.785)), 0, (int) (48 * Math.sin(i * 0.785))));
+            bot.setPos(near.getBottomCenter());
         } else if (event.kind() == EventKind.NUKE) {
             event.setRemaining(200);
         } else if (event.kind() == EventKind.OUTBREAK || event.kind() == EventKind.METEOR) {
@@ -297,6 +306,7 @@ public final class EventBench {
     private static void watch() {
         List<Entity> all = enemies();
         most = Math.max(most, all.size());
+        open = Math.max(open, (int) all.stream().filter(e -> level.canSeeSky(e.blockPosition().above())).count());
         for (Entity e : all) {
             if (seenAt == 0) {
                 seenAt = ticks;
@@ -305,13 +315,19 @@ public final class EventBench {
             }
             closest = Math.min(closest, e.distanceTo(bot));
         }
+        if (event.kind().logic instanceof RaidEvent && ticks % 400 == 0 && !all.isEmpty()) {
+            StringBuilder b = new StringBuilder();
+            for (Entity e : all) b.append(' ').append(e.getType().toShortString()).append(' ').append((int) e.distanceTo(bot)).append(((Mob) e).getTarget() == bot ? "!" : "")
+                    .append(((Mob) e).getNavigation().isDone() ? " стоит" : "").append(((Mob) e).hasLineOfSight(bot) ? " видит" : "").append(',');
+            log(ticks / 20 + " с:" + b);
+        }
         if (event.kind() == EventKind.BOSS && ticks % 400 == 0) for (Entity e : all) {
-            log(ticks / 20 + " с: босс " + e.blockPosition().toShortString() + ", до бота " + (int) e.distanceTo(bot) + ", здоровье " + (int) ((LivingEntity) e).getHealth());
+            log(ticks / 20 + " с: босс " + e.blockPosition().toShortString() + ", до бота " + (int) e.distanceTo(bot) + ", здоровье " + (int) ((LivingEntity) e).getHealth() + ", цель " + (((Mob) e).getTarget() == bot ? "бот" : ((Mob) e).getTarget()) + ", путь " + (((Mob) e).getNavigation().isDone() ? "нет" : "есть"));
         }
     }
 
     private static void report() {
-        log("за " + ticks / 20 + " с: врагов до " + most + ", ближе всего " + (closest > 998 ? "—" : String.format("%.1f", closest)) + ", первая рана " + (hurtAt == 0 ? "НЕТ" : hurtAt / 20 + " с")
+        log("за " + ticks / 20 + " с: врагов до " + most + " (под небом до " + open + ")" + ", ближе всего " + (closest > 998 ? "—" : String.format("%.1f", closest)) + ", первая рана " + (hurtAt == 0 ? "НЕТ" : hurtAt / 20 + " с")
                 + ", ран " + hurts + " на " + (int) damage + " " + BY + ships() + " | тик " + String.format("%.1f", sum / 1e6 / Math.max(1, ticks)) + " мс, худший " + worst / 1_000_000
                 + (event.kind() == EventKind.WEATHER ? " | дождь " + level.isRaining() + ", гроза " + level.isThundering() : ""));
     }

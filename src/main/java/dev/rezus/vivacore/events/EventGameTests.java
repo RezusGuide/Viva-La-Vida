@@ -342,15 +342,19 @@ public final class EventGameTests {
         // для скорости — одна волна без добавочной
         ((RaidAccessor) raid).vivacore$setNumGroups(1);
         raid.setRaidOmenLevel(1);
-        boolean[] wave = {false};
+        boolean[] wave = {false, false};
         h.onEachTick(() -> {
             if (raid.getGroupsSpawned() > 0 && raid.getTotalRaidersAlive() > 0) {
                 wave[0] = true;
+                for (Raider r : raid.getAllRaiders()) for (var g : r.goalSelector.getAvailableGoals()) {
+                    if (g.getGoal() instanceof net.minecraft.world.entity.ai.goal.PathfindToRaidGoal<?> && g.canUse()) wave[1] = true;
+                }
                 for (Raider r : List.copyOf(raid.getAllRaiders())) r.kill();
             }
         });
         h.succeedWhen(() -> {
             h.assertTrue(wave[0], "волна пришла; статус: стоп=" + raid.isStopped() + " волн=" + raid.getGroupsSpawned());
+            h.assertTrue(!wave[1], "«идти к рейду» у базы не держит разбойника — он может бить");
             h.assertTrue(raid.isVictory() && EventData.get(server).isEmpty(), "победа — ивент закончен");
             force(h, false);
         });

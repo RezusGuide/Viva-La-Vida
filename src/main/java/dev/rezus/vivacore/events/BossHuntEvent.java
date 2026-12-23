@@ -91,10 +91,24 @@ public final class BossHuntEvent extends EventLogic {
 
     @Override
     void tick(MinecraftServer server, ActiveEvent e) {
-        if (e.data().hasUUID(BOSS) || server.getTickCount() % 20 != 0) return;
+        if (server.getTickCount() % 20 != 0) return;
+        if (e.data().hasUUID(BOSS)) {
+            if (boss(server, e) instanceof Mob m) notice(m);
+            return;
+        }
         ServerLevel level = server.overworld();
         BlockPos at = new BlockPos(e.data().getInt(X), 64, e.data().getInt(Z));
         if (level.isPositionEntityTicking(at)) spawn(level, e, at);
+    }
+
+    /** Босс чует игрока и без прямой видимости: в лесу и за холмом он иначе стоял, пока его не ранят (docs/event-bench.md). */
+    static boolean notice(Mob boss) {
+        if (!boss.isAlive() || boss.getTarget() != null && boss.getTarget().isAlive()) return false;
+        Player p = boss.level().getNearestPlayer(boss.getX(), boss.getY(), boss.getZ(), VivaConfig.bossNotice(),
+                x -> x instanceof net.minecraft.server.level.ServerPlayer s && s.isAlive() && !dev.rezus.vivacore.builder.Builder.untouchable(s));
+        if (p == null) return false;
+        boss.setTarget(p);
+        return true;
     }
 
     /** Объявленное место (высота неизвестна, пока чанк не загружен). */

@@ -202,17 +202,21 @@ public class MechTitan extends OrionMachine {
      * @return сколько сломано
      */
     int crushAhead(Vec3 dir, boolean hard) {
-        if (!(level() instanceof ServerLevel server) || !ArmyRules.griefing(server)) return 0;
-        AABB box = getBoundingBox().move(dir.x * 1.2, 0, dir.z * 1.2).deflate(0.05, 0, 0.05);
-        double floor = getY() + (hard ? 0 : maxUpStep() + 0.5); // ниже — ступенька, её титан перешагнёт сам
+        return crushAhead(this, dir, hard);
+    }
+
+    static int crushAhead(OrionMachine m, Vec3 dir, boolean hard) {
+        if (!(m.level() instanceof ServerLevel server) || !ArmyRules.griefing(server)) return 0;
+        AABB box = m.getBoundingBox().move(dir.x * 1.2, 0, dir.z * 1.2).deflate(0.05, 0, 0.05);
+        double floor = m.getY() + (hard ? 0 : m.maxUpStep() + 0.5); // ниже — ступенька, её титан перешагнёт сам
         int limit = VivaConfig.titanCrushPerTick(), n = 0;
         for (BlockPos p : BlockPos.betweenClosed(Mth.floor(box.minX), Mth.floor(Math.max(box.minY, floor)), Mth.floor(box.minZ),
                 Mth.floor(box.maxX), Mth.floor(box.maxY), Mth.floor(box.maxZ))) {
             if (n >= limit) break;
             BlockState state = server.getBlockState(p);
             if (!crushable(state, server, p, hard)) continue;
-            if (!net.neoforged.neoforge.event.EventHooks.onEntityDestroyBlock(this, p, state)) continue;
-            server.destroyBlock(p, false, this);
+            if (!net.neoforged.neoforge.event.EventHooks.onEntityDestroyBlock(m, p, state)) continue;
+            server.destroyBlock(p, false, m);
             n++;
         }
         return n;

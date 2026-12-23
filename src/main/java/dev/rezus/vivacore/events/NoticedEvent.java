@@ -25,6 +25,26 @@ public final class NoticedEvent extends EventLogic {
         return false;
     }
 
+    /** Номер события на машине его волн: кончилось — фабрика потеряла след, машины уходят. */
+    static final String TAG = "vivacore:event_noticed";
+
+    public static void mark(MinecraftServer server, net.minecraft.world.entity.Entity machine) {
+        ActiveEvent e = EventData.get(server).first(EventKind.NOTICED);
+        if (e != null) machine.getPersistentData().putInt(TAG, e.id());
+    }
+
+    /** Машина из выгруженного чанка, чьё событие уже кончилось. */
+    static boolean staleOnLoad(MinecraftServer server, net.minecraft.world.entity.Entity e) {
+        return e.getPersistentData().contains(TAG) && EventData.get(server).byId(e.getPersistentData().getInt(TAG)) == null;
+    }
+
+    @Override
+    void onEnd(MinecraftServer server, ActiveEvent e, End reason) {
+        for (var level : server.getAllLevels()) for (var m : com.google.common.collect.Lists.newArrayList(level.getAllEntities())) {
+            if (m != null && m.isAlive() && m.getPersistentData().getInt(TAG) == e.id()) ZombieEvent.vanish(level, m);
+        }
+    }
+
     @Nullable
     static Component refuse(MinecraftServer server) {
         return Army.isActive(server) ? null : Component.translatable("vivacore.event.noticed.error.army");

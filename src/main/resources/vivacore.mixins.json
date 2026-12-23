@@ -26,6 +26,7 @@
     "KnowledgeMenuMixin",
     "KnowledgeSlotMixin",
     "RaidAccessor",
+    "PathfindToRaidGoalMixin",
     "RaidMixin",
     "RaidsAccessor",
     "SporeProtoMixin",

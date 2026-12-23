@@ -56,6 +56,7 @@ public final class EventSpawns {
     /** Из выгруженного чанка вернулся босс или зомби ивента, которого уже нет. */
     public static void onJoin(EntityJoinLevelEvent event) {
         if (!event.loadedFromDisk() || !(event.getEntity() instanceof Mob mob) || !(event.getLevel() instanceof ServerLevel level)) return;
-        if (BossHuntEvent.staleOnLoad(level.getServer(), mob) || ZombieEvent.staleOnLoad(level.getServer(), mob)) event.setCanceled(true);
+        if (BossHuntEvent.staleOnLoad(level.getServer(), mob) || ZombieEvent.staleOnLoad(level.getServer(), mob)
+                || NoticedEvent.staleOnLoad(level.getServer(), mob)) event.setCanceled(true);
     }
 }
