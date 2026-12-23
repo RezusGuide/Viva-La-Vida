@@ -419,7 +419,7 @@ public final class Reputation {
     }
 
     /** Угощение старосте (рыба из reputation.elderGifts). true — в руке угощение, разговор не открывать. */
-    static boolean elderGift(ServerPlayer p, ItemStack stack) {
+    public static boolean elderGift(ServerPlayer p, ItemStack stack) {
         if (!enabled() || stack.isEmpty() || !VivaConfig.REPUTATION_ELDER_GIFTS.get().contains(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString())) {
             return false;
         }

@@ -52,6 +52,8 @@ public final class BuildGameTests {
         ServerStage.set(server, 2);
         List<? extends String> buildings = ResidentConfig.get(ResidentConfig.BUILDINGS);
         ResidentConfig.BUILDINGS.set(ResidentConfig.BUILDINGS.getDefault()); // в файле прошлых прогонов может лежать строка старого вида
+        List<? extends String> levels = ResidentConfig.LEVELS.get();
+        ResidentConfig.LEVELS.set(ResidentConfig.LEVELS.getDefault()); // и уровни: значения по умолчанию в файл сами не попадают
         v.box = BoundingBox.fromCorners(h.absolutePos(new BlockPos(-2, 0, -2)), h.absolutePos(new BlockPos(14, 8, 14)));
         v.point = h.absolutePos(new BlockPos(9, 1, 9));
         v.plots.clear();
@@ -75,6 +77,7 @@ public final class BuildGameTests {
             Builds.testDay = null;
             ServerStage.set(server, stage);
             ResidentConfig.BUILDINGS.set(buildings);
+            ResidentConfig.LEVELS.set(levels);
             VillageData ov = VillageData.load(village, reg);
             v.box = ov.box;
             v.point = ov.point;

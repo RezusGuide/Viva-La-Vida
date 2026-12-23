@@ -152,11 +152,32 @@ public final class Builds {
         return b == null ? Component.literal(p.building) : b.title();
     }
 
-    /** Стройка, которая идёт или ждёт печати; null — никакой. */
+    /** Стройка, которая идёт, а нет её — последняя, что ждёт печати; null — никакой. Для команд оператора и подсказок. */
     @Nullable
     public static Plot active(MinecraftServer server) {
-        for (Plot p : VillageData.get(server).plots) if (p.active()) return p;
+        Plot open = null;
+        for (Plot p : VillageData.get(server).plots) {
+            if (p.state == Plot.State.BUILDING) return p;
+            if (p.active()) open = p;
+        }
+        return open;
+    }
+
+    /**
+     * Стройка, которая ещё строится; null — нет. Одна за раз — только она: здание, открытое и ждущее печати строителя, очередь не держит
+     * (Мыслитель 23.12: Батыр бывает в игре не всегда). Участки, ждущие печати, накрывать по-прежнему нельзя.
+     */
+    @Nullable
+    public static Plot underway(MinecraftServer server) {
+        for (Plot p : VillageData.get(server).plots) if (p.state == Plot.State.BUILDING) return p;
         return null;
+    }
+
+    /** Ждут печати, а строителя к ним сейчас не звали (он вернул «почти» или заявки не было): по ним «Готово! Зови строителя» сработает. */
+    static List<Plot> uncalled(MinecraftServer server) {
+        List<Plot> out = new ArrayList<>();
+        for (Plot p : VillageData.get(server).plots) if (p.state == Plot.State.OPEN && !Requests.workWaiting(server, p.key())) out.add(p);
+        return out;
     }
 
     @Nullable
@@ -167,20 +188,20 @@ public final class Builds {
 
     /** Блок на участке идущей стройки: тут ломают и строят без штрафа, сундуки — не кража. */
     public static boolean site(MinecraftServer server, BlockPos at) {
-        Plot p = active(server);
-        return p != null && p.box.isInside(at);
+        for (Plot p : VillageData.get(server).plots) if (p.active() && p.box.isInside(at)) return true;
+        return false;
     }
 
     /** Здание этого типа сейчас строят: в старое не ходят. */
     public static boolean closed(MinecraftServer server, @Nullable Marks.Kind kind) {
-        Plot p = active(server);
+        Plot p = underway(server);
         Building b = p == null || p.state != Plot.State.BUILDING ? null : building(p.building);
         return b != null && b != HUT && kind != null && b.kind() == kind; // пока строят домик, дома жителей открыты
     }
 
     /** День беды: 0 — запасы ещё есть, 1..N — какой срочный заказ на доске; −1 — беды нет. */
     public static int trouble(MinecraftServer server) {
-        Plot p = active(server);
+        Plot p = underway(server);
         Building b = p == null || p.state != Plot.State.BUILDING ? null : building(p.building);
         if (b == null || b == HUT) return -1;
         long d = day(server) - p.start - ResidentConfig.get(ResidentConfig.BUILD_STORES);
@@ -190,14 +211,14 @@ public final class Builds {
     /** Запасы кончились совсем: в здание этого типа не сходить и есть нечего. */
     public static boolean empty(MinecraftServer server, @Nullable Marks.Kind kind) {
         if (!closed(server, kind)) return false;
-        Building b = building(active(server).building);
+        Building b = building(underway(server).building);
         return b != null && !b.orders().isEmpty() && trouble(server) >= b.orders().size();
     }
 
     /** Фраза жителя о беде, а нет её — о новом уровне деревни (Р6); null — сказать нечего. */
     @Nullable
     public static Component voice(MinecraftServer server, String who) {
-        Plot p = active(server);
+        Plot p = underway(server);
         Building b = p == null || p.state != Plot.State.BUILDING ? null : building(p.building);
         return b != null && b.voices().contains(who) ? Component.translatable("vivacore.resident." + who + ".build." + b.id()) : Growth.voice(server, who);
     }
@@ -205,14 +226,15 @@ public final class Builds {
     /** Что староста просит построить: первое по списку, до чего дошла стадия, ещё не принятое. null — стройка идёт или просить нечего. */
     @Nullable
     public static Building offer(MinecraftServer server) {
-        if (active(server) != null) return null;
+        if (underway(server) != null) return null;
         int stage = ServerStage.get(server);
         for (Building b : buildings()) if (b.stage() <= stage && !built(server, b.id())) return b;
         return null;
     }
 
+    /** Построено или уже ждёт печати: второй раз не просить. */
     static boolean built(MinecraftServer server, String id) {
-        for (Plot p : VillageData.get(server).plots) if (p.building.equals(id) && p.state == Plot.State.ACCEPTED) return true;
+        for (Plot p : VillageData.get(server).plots) if (p.building.equals(id) && (p.state == Plot.State.ACCEPTED || p.state == Plot.State.OPEN)) return true;
         return false;
     }
 
@@ -257,16 +279,16 @@ public final class Builds {
 
     /** Вопросы старосте о стройке. */
     static void options(ServerPlayer p, List<String> out) {
-        Plot plot = active(p.server);
-        if (plot != null || offer(p.server) != null) out.add("build");
-        if (plot != null && plot.state == Plot.State.BUILDING) out.add("build_ready");
+        Plot plot = underway(p.server);
+        if (plot != null || offer(p.server) != null) out.add("build"); // только когда сработает: идёт стройка или есть что просить
+        if (plot != null || !uncalled(p.server).isEmpty()) out.add("build_ready");
         if (plot == null && friend(p)) out.add("cottage");
     }
 
     /** «Чем помочь деревне?»: просьба и колышки, или как идёт стройка. */
     static Component ask(ServerPlayer p) {
-        Plot plot = active(p.server);
-        if (plot != null) return Perks.help(p, plot, Component.translatable(plot.state == Plot.State.OPEN ? "vivacore.build.waiting" : "vivacore.build.going", title(plot)), true);
+        Plot plot = underway(p.server);
+        if (plot != null) return Perks.help(p, plot, Component.translatable("vivacore.build.going", title(plot)), true);
         Building b = offer(p.server);
         if (b == null) return Component.translatable("vivacore.build.none");
         HUTS.remove(p.getUUID()); // колышки снова для стройки из списка
@@ -296,11 +318,15 @@ public final class Builds {
 
     /** «Построим домик?»: стройка идёт — подождать; не друг — рано; иначе колышки, и следующие два колышка этого игрока — домик. */
     static Component cottage(ServerPlayer p) {
-        if (active(p.server) != null) return Component.translatable("vivacore.build.stake.busy");
+        if (underway(p.server) != null) return Component.translatable("vivacore.build.stake.busy");
         if (!friend(p)) return Component.translatable("vivacore.build.cottage.friend");
         HUTS.add(p.getUUID());
         stakes(p);
-        return Component.translatable("vivacore.build.cottage.ask").append("\n\n").append(Component.translatable("vivacore.build.stakes", HUT.title()));
+        Component ask = Component.translatable("vivacore.build.cottage.ask").append("\n\n").append(Component.translatable("vivacore.build.stakes", HUT.title()));
+        // мест в деревне нет (и пустых домиков хватает на все): сказать до стройки, а не после; домик всё равно идёт в рост деревни
+        int room = Growth.free(p.server) - dev.rezus.vivacore.village.npc.Moves.emptyBeds(p.serverLevel());
+        if (room > 0) return ask;
+        return Component.translatable("vivacore.build.cottage.level", Growth.limit(p.server)).append("\n\n").append(ask);
     }
 
     private static void stakes(ServerPlayer p) {
@@ -312,7 +338,8 @@ public final class Builds {
 
     /** «Готово, зови строителя»: здание временно открыто, беда кончилась, заявка у строителя. */
     static Component ready(ServerPlayer p) {
-        Plot plot = active(p.server);
+        Plot plot = underway(p.server);
+        if (plot == null) plot = uncalled(p.server).stream().findFirst().orElse(null); // ждёт печати, строитель вернул «почти» — позвать снова
         if (plot == null) return Component.translatable("vivacore.build.none");
         if (plot.state == Plot.State.BUILDING) {
             List<Component> missing = missing(p.serverLevel(), plot);
@@ -338,10 +365,10 @@ public final class Builds {
     }
 
     /** Колышек в землю: первый — угол, второй — участок и начало стройки. */
-    static void stake(ServerPlayer p, BlockPos at, ItemStack stack) {
-        Building b = HUTS.contains(p.getUUID()) && active(p.server) == null ? HUT : offer(p.server);
+    public static void stake(ServerPlayer p, BlockPos at, ItemStack stack) {
+        Building b = HUTS.contains(p.getUUID()) && underway(p.server) == null ? HUT : offer(p.server);
         if (b == null) {
-            p.displayClientMessage(Component.translatable(active(p.server) != null ? "vivacore.build.stake.busy" : "vivacore.build.none"), true);
+            p.displayClientMessage(Component.translatable(underway(p.server) != null ? "vivacore.build.stake.busy" : "vivacore.build.none"), true);
             return;
         }
         BlockPos first = CORNER.remove(p.getUUID());
@@ -359,7 +386,7 @@ public final class Builds {
         }
         HUTS.remove(p.getUUID());
         stack.shrink(Math.min(2, stack.getCount()));
-        Component more = Perks.stall(p, active(p.server), false);
+        Component more = Perks.stall(p, underway(p.server), false);
         if (more != null) p.sendSystemMessage(more);
     }
 
@@ -379,7 +406,7 @@ public final class Builds {
     @Nullable
     static Refusal start(ServerLevel level, @Nullable ServerPlayer by, Building b, BlockPos a, BlockPos c) {
         MinecraftServer server = level.getServer();
-        if (active(server) != null) return no("busy");
+        if (underway(server) != null) return no("busy");
         int size = ResidentConfig.get(ResidentConfig.BUILD_SIZE), near = ResidentConfig.get(ResidentConfig.BUILD_NEAR);
         int dx = Math.abs(a.getX() - c.getX()) + 1, dz = Math.abs(a.getZ() - c.getZ()) + 1;
         if (dx > size || dz > size) return no("big", size);
@@ -473,7 +500,11 @@ public final class Builds {
         bd.air.remove(plot.id);
         bd.setDirty();
         VillageData.get(server).setDirty();
-        Component line = Component.translatable("vivacore.elder.name").append(": ").append(Component.translatable("vivacore.build." + plot.building + ".open"));
+        // Р5: домик принят, а места в деревне нет (уровень) — не обещать новичка на рассвете, а сказать, чего ждать
+        boolean full = COTTAGE.equals(plot.building) && Growth.free(server) <= 0;
+        Component open = full ? Component.translatable("vivacore.build.cottage.open.wait", Growth.limit(server))
+                : Component.translatable("vivacore.build." + plot.building + ".open");
+        Component line = Component.translatable("vivacore.elder.name").append(": ").append(open);
         tell(server, line);
         if (!names.isEmpty()) tell(server, Component.translatable("vivacore.paper.building.sign", String.join(", ", names)));
         Perks.accepted(server, plot);
@@ -572,7 +603,7 @@ public final class Builds {
     }
 
     /** Чего не хватает зданию, по словам старосты: новых блоков, крыши, нужного для дела. Пусто — можно открывать. */
-    static List<Component> missing(ServerLevel level, Plot plot) {
+    public static List<Component> missing(ServerLevel level, Plot plot) {
         List<Component> out = new ArrayList<>();
         BoundingBox box = plot.box;
         long[] air = BuildData.get(level.getServer()).air.get(plot.id);
@@ -642,7 +673,7 @@ public final class Builds {
             boolean fits = show.getXSpan() <= size && show.getZSpan() <= size;
             color = new net.minecraft.core.particles.DustParticleOptions(fits ? new org.joml.Vector3f(1f, 0.85f, 0.2f) : new org.joml.Vector3f(1f, 0.25f, 0.2f), 1.2f);
         } else {
-            Plot a = active(p.server);
+            Plot a = underway(p.server);
             if (a == null) return;
             show = a.box;
             y = a.box.minY() + 4;
