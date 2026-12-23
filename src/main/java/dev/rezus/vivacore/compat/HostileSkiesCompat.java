@@ -126,6 +126,23 @@ public final class HostileSkiesCompat {
         return false;
     }
 
+    /**
+     * Отпустить корабль: время облёта вышло, дальше мод уводит его сам. Пока на борту игрок, он этого не делает,
+     * поэтому никто не падает. @return false — такого корабля мод уже не ведёт (сбит, захвачен, улетел)
+     */
+    public static boolean depart(UUID ship) {
+        try {
+            for (Object raid : raids()) {
+                if (!ship.equals(id(raid))) continue;
+                field(raid, "patrolTicksRemaining").setInt(raid, 0);
+                return true;
+            }
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            VivaCore.LOGGER.warn("Viva Core: Hostile Skies — корабль не отпущен: {}", e.toString());
+        }
+        return false;
+    }
+
     /** Угол постройки корабля в участке Sable (для GameTest: поставить на корабль свои блоки). null — корабля нет. */
     @Nullable
     public static net.minecraft.core.BlockPos plot(UUID ship) {

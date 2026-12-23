@@ -118,8 +118,13 @@ public final class MarauderEvent extends RaidEvent {
     @Override
     void onEnd(MinecraftServer server, ActiveEvent e, End reason) {
         super.onEnd(server, e, reason);
-        // отбились — корабли остаются добычей; остановка или конец времени — улетают сразу
-        if (reason != End.WON) for (UUID ship : ships(e)) HostileSkiesCompat.remove(ship);
+        // отбились — корабли остаются добычей; оператор остановил — исчезают сразу; иначе их уводит сам мод,
+        // дождавшись, пока игроки сойдут с борта
+        if (reason == End.WON) return;
+        for (UUID ship : ships(e)) {
+            if (reason == End.STOPPED) HostileSkiesCompat.remove(ship);
+            else HostileSkiesCompat.depart(ship);
+        }
     }
 
     @Override

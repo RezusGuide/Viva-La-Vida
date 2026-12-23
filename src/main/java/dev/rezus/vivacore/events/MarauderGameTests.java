@@ -149,6 +149,29 @@ public final class MarauderGameTests {
         });
     }
 
+    /** Полная сборка: время вышло — корабль не исчезает под ногами, его уводит сам мод. Без мода проверять нечего. */
+    @GameTest(template = "empty", batch = "marauders_ships", timeoutTicks = 400)
+    public static void shipsLeaveWhenTimeIsUp(GameTestHelper h) {
+        if (!HostileSkiesCompat.loaded()) {
+            h.succeed();
+            return;
+        }
+        MinecraftServer server = clean(h);
+        ServerLevel level = h.getLevel();
+        ActiveEvent e = MarauderEvent.start(server, "Steve", GlobalPos.of(level.dimension(), h.absolutePos(BlockPos.ZERO)), 1, EventText.DAY).event();
+        UUID ship = MarauderEvent.sendShip(level, e, MarauderEvent.fleet(1).get(0), 0, 1);
+        h.assertTrue(ship != null, "корабль прилетел");
+        h.runAfterDelay(100, () -> {
+            EventManager.end(server, e, EventLogic.End.TIME);
+            h.runAfterDelay(40, () -> {
+                h.assertTrue(HostileSkiesCompat.flying(ship), "время вышло — корабль ещё в небе");
+                HostileSkiesCompat.remove(ship);
+                clean(h);
+                h.succeed();
+            });
+        });
+    }
+
     /**
      * Задача 22, продолжение, п. 3, только полная сборка: раздатчик на летящем корабле Sable выпускает подожжённый TNT и
      * бомбу Supplementaries в мир под кораблём, а не в участок корабля.
