@@ -110,7 +110,18 @@ public class AttackHelicopter extends FlyingMachine {
         setDeltaMovement(v.add(want.subtract(v).scale(0.12)));
         move(MoverType.SELF, getDeltaMovement());
         if (verticalCollision && !onGround() && tickCount % 5 == 0) breakSoftBlocks(getBoundingBox().move(0, 1, 0)); // крона над местом взлёта
+        // упёрся в ствол или навес и не поднимается: босс-канонёрка так простояла все три минуты (docs/event-bench.md)
+        stuck = low > 3 && getY() - lastY < 0.02 && getDeltaMovement().horizontalDistanceSqr() < 0.01 ? stuck + 1 : 0;
+        lastY = getY();
+        if (stuck > 60) {
+            stuck = 0;
+            double top = level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, getBlockX(), getBlockZ()) + 1;
+            if (top > getY() && top - getY() < 48 && level().noCollision(this, getBoundingBox().move(0, top - getY(), 0))) setPos(getX(), top, getZ());
+        }
     }
+
+    private int stuck;
+    private double lastY;
 
     /** Есть цель: круг носом к ней, раз в runInterval — заход над ней с обстрелом. */
     private static final class AttackRunGoal extends Goal {

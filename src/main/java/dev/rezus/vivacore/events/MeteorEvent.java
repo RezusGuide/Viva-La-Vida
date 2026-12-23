@@ -64,7 +64,11 @@ public final class MeteorEvent extends EventLogic {
     /** Новый метеорит у игрока. @return место падения или null */
     @Nullable
     static BlockPos launch(ActiveEvent e, ServerLevel level, ServerPlayer p) {
-        BlockPos at = EventWorld.surfaceNear(level, p.blockPosition(), VivaConfig.meteorMinDistance(), VivaConfig.meteorMaxDistance(), level.random);
+        BlockPos at = null;
+        for (int i = 0; i < 12 && at == null; i++) { // не в деревню: сердце метеорита ставит блоки мимо её защиты (docs/event-bench.md)
+            BlockPos to = EventWorld.surfaceNear(level, p.blockPosition(), VivaConfig.meteorMinDistance(), VivaConfig.meteorMaxDistance(), level.random);
+            if (to != null && !nearVillage(level, to)) at = to;
+        }
         if (at == null) return null;
         CompoundTag m = new CompoundTag();
         m.putLong("pos", at.asLong());
@@ -79,6 +83,13 @@ public final class MeteorEvent extends EventLogic {
             }
         }
         return at;
+    }
+
+    static boolean nearVillage(ServerLevel level, BlockPos at) {
+        for (int dx = -8; dx <= 8; dx += 8) for (int dz = -8; dz <= 8; dz += 8) for (int dy = -2; dy <= 2; dy += 2) {
+            if (dev.rezus.vivacore.village.Village.protects(level.getServer(), at.offset(dx, dy, dz))) return true;
+        }
+        return false;
     }
 
     /** Огненный след: точка падает с высоты HEIGHT наискось. left — доля пути, что ещё осталась (1 → 0). */

@@ -244,6 +244,24 @@ public final class ArmyBehaviorGameTests {
         });
     }
 
+    /** Заперт стволами и навесом — выбирается наверх, а не висит на месте (канонёрка на полной сборке, 23.12). */
+    @GameTest(template = AREA, batch = "army_heli_roof", timeoutTicks = 400, skyAccess = true)
+    public static void helicopterEscapesRoof(GameTestHelper h) {
+        for (int x = 1; x < 13; x++) for (int z = 1; z < 13; z++) {
+            boolean wall = x == 1 || x == 12 || z == 1 || z == 12;
+            for (int y = 1; y < 8; y++) if (wall || y == 7) h.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+        }
+        OrionMachine heli = machine(h, MachineType.HELICOPTER, new BlockPos(6, 1, 6));
+        forceChunks(h, true);
+        h.runAfterDelay(250, () -> {
+            double y = heli.getY() - h.absolutePos(BlockPos.ZERO).getY();
+            heli.discard();
+            forceChunks(h, false);
+            h.assertTrue(y > 8, "вертолёт остался под навесом: высота " + y);
+            h.succeed();
+        });
+    }
+
     /** Яйцо у стены: большой хитбокс не остаётся в блоках, техника не задыхается. */
     @GameTest(template = AREA, batch = "army_stuck", timeoutTicks = 200)
     public static void bigMachineLeavesBlocks(GameTestHelper h) {
