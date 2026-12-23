@@ -35,6 +35,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /**
  * Заказы деревни: N строк на игровой день из {@code orders.pool} по стадии сервера, одни на всех, но счёт — у каждого игрока.
  * Набор меняется не по таймеру: день сверяется, когда открывают доску, убивают моба из заказа или несут посылку.
+ * Дальняя посылка (лаборатория, Нексус) — исключение: её взяли — ждут {@code orders.longDays} дней поверх новых наборов ({@code OrdersData.Far}).
  * Номеров в «09 Тесты» нет — {@code OrdersGameTests}.
  */
 public final class Orders {
@@ -88,13 +89,20 @@ public final class Orders {
         OrdersData d = OrdersData.get(server);
         if (d.day != day(server)) reroll(server);
         List<Order> out = new ArrayList<>();
+        // дальние посылки прошлых дней — первыми: «холодно» прячет последний заказ, и это не должна быть взятая посылка
+        d.far.forEach((id, f) -> {
+            if (!d.today.contains(id) && pool().containsKey(id) && f.shown(null, VivaConfig.ordersShared(), d.day)) out.add(pool().get(id));
+        });
         for (String id : d.today) if (pool().containsKey(id) && !pool().get(id).gift()) out.add(pool().get(id));
         return out;
     }
 
     /** Заказы дня, которые видит игрок: по репутации в деревне на один меньше или ни одного; последним — его подарок деревне. */
     public static List<Order> today(ServerPlayer p) {
-        List<Order> all = today(p.server);
+        List<Order> all = new ArrayList<>(today(p.server));
+        OrdersData d = OrdersData.get(p.server);
+        // доска не общая: свою дальнюю посылку игрок отнёс раньше — ему она больше не нужна
+        all.removeIf(o -> d.far.containsKey(o.id()) && !d.far.get(o.id()).shown(p.getUUID(), VivaConfig.ordersShared(), d.day));
         int n = dev.rezus.vivacore.village.Reputation.orders(p, all.size());
         List<Order> out = n >= all.size() ? all : new ArrayList<>(all.subList(0, n));
         // «Холодно» отнимает один обычный заказ, но не подарок: это способ помириться. Кому заказов нет вовсе — нет и подарка
@@ -145,10 +153,13 @@ public final class Orders {
     /** Новый набор: половина (с округлением вверх) — своей стадии, остальное — любые открытые. Вчерашние — только когда новых не осталось. */
     static void reroll(MinecraftServer server) {
         OrdersData d = OrdersData.get(server);
+        long now = day(server);
+        d.far.values().forEach(f -> f.until = Math.min(f.until, now + VivaConfig.ordersLongDays())); // время мира отмотали назад — не ждать сто дней
+        d.far.values().removeIf(f -> f.until <= now);
         int stage = ServerStage.get(server), want = perDay(server);
         List<Order> own = new ArrayList<>(), rest = new ArrayList<>();
         for (Order o : pool().values()) {
-            if (!o.gift() && o.stage() <= stage && o.possible(server) && authorHere.test(server, o.id())) (o.stage() == stage ? own : rest).add(o);
+            if (!o.gift() && !d.far.containsKey(o.id()) && o.stage() <= stage && o.possible(server) && authorHere.test(server, o.id())) (o.stage() == stage ? own : rest).add(o);
         }
         RandomSource random = server.overworld().random;
         shuffle(own, d.today, random);
@@ -163,7 +174,7 @@ public final class Orders {
         for (Order o : rest) if (picked.size() < want) picked.add(o);
         // общая доска: прежних стадий не хватило — своей стадии ещё, но до половины её пула; лишние — завтра. Не хватает — доска короче
         if (shared) for (Order o : own.subList(picked.stream().filter(own::contains).toList().size(), ownMax)) if (picked.size() < want) picked.add(o);
-        d.day = day(server);
+        d.day = now;
         d.roll++;
         d.today = picked.stream().map(Order::id).toList();
         d.doneBy.clear();
@@ -189,9 +200,27 @@ public final class Orders {
     public static String takenBy(ServerPlayer p, String id) {
         if (!VivaConfig.ordersShared()) return null;
         OrdersData d = OrdersData.get(p.server);
+        OrdersData.Far far = d.far.get(id);
+        if (far != null) {
+            OrdersData.Done x = far.closed(p.getUUID(), true);
+            return x == null || far.done.containsKey(p.getUUID()) ? null : x.name();
+        }
         if (d.day != day(p.server) || !d.today.contains(id)) return null;
         java.util.UUID by = d.doneBy.get(id);
         return by == null || by.equals(p.getUUID()) ? null : d.doneName.getOrDefault(id, "?");
+    }
+
+    /** Посылка дальняя: за день туда не дойти, её ждут {@code orders.longDays} дней. */
+    static boolean isLong(MinecraftServer server, Order o) {
+        if (o.type() != Order.Type.DELIVER || VivaConfig.ordersLongDays() <= 1) return false;
+        BlockPos to = o.destination(server), from = server.overworld().getSharedSpawnPos();
+        return to != null && Math.hypot(to.getX() - from.getX(), to.getZ() - from.getZ()) >= VivaConfig.ordersLongFrom();
+    }
+
+    /** Сколько дней ещё ждут дальнюю посылку, считая сегодня (не взята — сколько будут ждать); 0 — обычный заказ. */
+    static int daysLeft(MinecraftServer server, Order o) {
+        OrdersData.Far far = OrdersData.get(server).far.get(o.id());
+        return far != null ? (int) Math.max(1, far.until - day(server)) : isLong(server, o) ? VivaConfig.ordersLongDays() : 0;
     }
 
     /** Вчерашние — в конец: два дня подряд одно и то же, только когда больше нечего. */
@@ -227,14 +256,18 @@ public final class Orders {
         for (Order o : today) {
             BlockPos to = o.type() == Order.Type.DELIVER ? o.destination(p.server) : null;
             String by = takenBy(p, o.id());
-            rows.add(new OrdersNetwork.Row(o.id(), o.type().ordinal(), o.target(), o.count(), o.spurs(), have(p, o, pr), pr.done().contains(o.id()) || by != null,
-                    to == null ? BlockPos.ZERO : to, by == null ? "" : by));
+            OrdersData.Far far = OrdersData.get(p.server).far.get(o.id());
+            boolean done = pr.done().contains(o.id()) || by != null || far != null && far.done.containsKey(p.getUUID());
+            rows.add(new OrdersNetwork.Row(o.id(), o.type().ordinal(), o.target(), o.count(), o.spurs(), have(p, o, pr), done,
+                    to == null ? BlockPos.ZERO : to, by == null ? "" : by, done ? 0 : daysLeft(p.server, o)));
         }
         return new OrdersNetwork.State(elder, rows, pr.coins(), cap(p.server), pr.total());
     }
 
     private static int have(ServerPlayer p, Order o, OrderProgress pr) {
         if (o.gift()) return pr.done().contains(o.id()) ? o.count() : pr.placed().getOrDefault(o.id(), 0);
+        OrdersData.Far far = OrdersData.get(p.server).far.get(o.id());
+        if (far != null) return far.taken.contains(p.getUUID()) ? 1 : 0; // взял вчера — сегодня «взять ещё раз»
         if (o.type() != Order.Type.BRING) return pr.count().getOrDefault(o.id(), 0);
         int n = 0;
         Inventory inv = p.getInventory();
@@ -287,10 +320,18 @@ public final class Orders {
         if (pr.done().contains(id) || takenBy(p, id) != null) return true; // общая доска: сдал другой (и в тот же тик — он раньше)
         if (o.type() == Order.Type.DELIVER) {
             BlockPos to = o.destination(p.server);
-            int roll = OrdersData.get(p.server).roll;
+            OrdersData d = OrdersData.get(p.server);
+            OrdersData.Far far = d.far.get(id);
+            if (far != null && far.done.containsKey(p.getUUID())) return true;
+            int roll = far != null ? far.roll : d.roll;
             if (to == null || p.getInventory().contains(s -> ParcelItem.isFor(s, id, roll))) return false;
             ItemStack parcel = ParcelItem.of(o, roll, to);
             if (!p.getInventory().add(parcel)) p.drop(parcel, false);
+            if (far == null && isLong(p.server, o)) d.far.put(id, far = new OrdersData.Far(d.day + VivaConfig.ordersLongDays(), roll));
+            if (far != null) {
+                far.taken.add(p.getUUID());
+                d.setDirty();
+            }
             p.setData(OrdersRegistry.PROGRESS, pr.withCount(id, 1));
             return true;
         }
@@ -314,8 +355,11 @@ public final class Orders {
     static void deliver(ServerPlayer p, ItemStack stack) {
         List<Order> today = today(p.server);
         OrderProgress pr = progress(p);
-        int roll = OrdersData.get(p.server).roll;
-        Order o = today.stream().filter(x -> ParcelItem.isFor(stack, x.id(), roll) && !pr.done().contains(x.id())).findFirst().orElse(null);
+        OrdersData d = OrdersData.get(p.server);
+        // дальняя — из любого набора, пока не вышел срок; свою второй раз не сдать
+        String far = d.far.keySet().stream().filter(id -> ParcelItem.isFor(stack, id, d.far.get(id).roll)).findFirst().orElse(null);
+        Order o = far != null ? d.far.get(far).done.containsKey(p.getUUID()) ? null : pool().get(far)
+                : today.stream().filter(x -> ParcelItem.isFor(stack, x.id(), d.roll) && !pr.done().contains(x.id())).findFirst().orElse(null);
         String by = o == null ? null : takenBy(p, o.id());
         if (by != null) { // общая доска: другой донёс раньше — посылка больше не нужна
             stack.shrink(1);
@@ -347,6 +391,11 @@ public final class Orders {
         if (VivaConfig.ordersShared() && d.today.contains(o.id())) { // общая доска: первый сдавший — до шпор, чтобы второй в тот же тик не прошёл
             d.doneBy.put(o.id(), p.getUUID());
             d.doneName.put(o.id(), p.getGameProfile().getName());
+            d.setDirty();
+        }
+        OrdersData.Far far = d.far.get(o.id());
+        if (far != null) {
+            far.done.put(p.getUUID(), new OrdersData.Done(p.getGameProfile().getName(), d.day));
             d.setDirty();
         }
         int pay = Math.clamp(cap(p.server) - pr.coins(), 0, o.spurs());

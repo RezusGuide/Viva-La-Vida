@@ -16,7 +16,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 
-/** Посылка: ПКМ на месте — доставлена, по дороге — подскажет, сколько идти. Живёт, пока живёт заказ. */
+/** Посылка: ПКМ на месте — доставлена, по дороге — подскажет, сколько идти. Живёт, пока живёт заказ: обычная — день, дальняя — orders.longDays. */
 public class ParcelItem extends Item {
     public ParcelItem(Properties p) {
         super(p);

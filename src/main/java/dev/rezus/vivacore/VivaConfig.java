@@ -1649,7 +1649,7 @@ public final class VivaConfig {
 
     // --- заказы деревни (задача 23, п. 4) ---
     private static final ModConfigSpec.BooleanValue ordersEnabled, ordersShared;
-    private static final ModConfigSpec.IntValue ordersPerDay, ordersDeliverRadius, ordersPerResident, ordersMin, ordersMax;
+    private static final ModConfigSpec.IntValue ordersPerDay, ordersDeliverRadius, ordersPerResident, ordersMin, ordersMax, ordersLongDays, ordersLongFrom;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> ORDERS_DAILY_COINS;
     /** Открыта для тестов. */
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> ORDERS_POOL;
@@ -1666,6 +1666,9 @@ public final class VivaConfig {
         ORDERS_DAILY_COINS = BUILDER.comment("Шпор за заказы на игрока в день, по стадиям 1–5. Лимит кончился — заказ всё равно засчитан")
                 .defineListAllowEmpty("dailyCoins", List.of(28, 60, 76, 120, 160), () -> 24, o -> o instanceof Integer i && i >= 0);
         ordersDeliverRadius = BUILDER.comment("Посылка сдаётся ближе стольких блоков к месту").defineInRange("deliverRadius", 24, 4, 512);
+        ordersLongDays = BUILDER.comment("Дальняя посылка: сколько игровых дней её ждут, считая с дня, когда её взял первый. 1 — только сегодня, как остальные заказы")
+                .defineInRange("longDays", 5, 1, 100);
+        ordersLongFrom = BUILDER.comment("Посылка дальняя, если до места от спавна мира не меньше стольких блоков").defineInRange("longFrom", 3000, 0, 60000000);
         ORDERS_POOL = BUILDER.comment("id|тип|стадия|цель|сколько|шпор. bring — предмет или #тег, place — блок (поставить в деревне; подарок — сверх perDay, раз за игру на игрока), kill — моб или мод:*, deliver — site:crash, site:lab,",
                         "point:<имя> (/viva admin board point set <имя>). Текст — lang vivacore.orders.<id> и .text; нет текста — видна только цель")
                 .defineListAllowEmpty("pool", List.of(
@@ -1761,10 +1764,14 @@ public final class VivaConfig {
     public static boolean ordersShared() { return c(ordersShared); }
     /** Для тестов: переключить общую доску. */
     public static final java.util.function.Consumer<Boolean> ORDERS_SHARED_TEST = v -> ordersShared.set(v);
+    /** Для тестов: с какого расстояния посылка дальняя. */
+    public static final java.util.function.Consumer<Integer> ORDERS_LONG_FROM_TEST = v -> ordersLongFrom.set(v);
     public static int ordersPerResident() { return i(ordersPerResident); }
     public static int ordersMin() { return i(ordersMin); }
     public static int ordersMax() { return i(ordersMax); }
     public static int ordersDeliverRadius() { return i(ordersDeliverRadius); }
+    public static int ordersLongDays() { return i(ordersLongDays); }
+    public static int ordersLongFrom() { return i(ordersLongFrom); }
     public static java.util.List<? extends Integer> ordersDailyCoins() { return c(ORDERS_DAILY_COINS); }
     public static java.util.List<? extends String> ordersPool() { return c(ORDERS_POOL); }
 

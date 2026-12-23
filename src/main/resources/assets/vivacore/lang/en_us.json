@@ -892,6 +892,7 @@
   "vivacore.orders.goal.bring": "%s: %s of %s",
   "vivacore.orders.goal.kill": "Defeat %s: %s of %s",
   "vivacore.orders.goal.deliver": "Deliver the parcel: x %s, z %s",
+  "vivacore.orders.goal.deliver.days": "Days left: %s · x %s, z %s",
   "vivacore.orders.group.minecraft.fishes": "Any fish",
   "vivacore.orders.group.minecraft.logs": "Any logs",
   "vivacore.orders.group.minecraft.wool": "Any wool",

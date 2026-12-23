@@ -892,6 +892,7 @@
   "vivacore.orders.goal.bring": "%s: %s из %s",
   "vivacore.orders.goal.kill": "Одолеть — %s: %s из %s",
   "vivacore.orders.goal.deliver": "Отнести посылку: x %s, z %s",
+  "vivacore.orders.goal.deliver.days": "Дней осталось: %s · x %s, z %s",
   "vivacore.orders.group.minecraft.fishes": "Любая рыба",
   "vivacore.orders.group.minecraft.logs": "Любые брёвна",
   "vivacore.orders.group.minecraft.wool": "Любая шерсть",
