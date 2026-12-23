@@ -6,6 +6,7 @@
 python -I -X utf8 tools/pack/pack.py            # оба архива
 python -I -X utf8 tools/pack/pack.py client     # только клиент
 python -I -X utf8 tools/pack/pack.py --no-world # «сервер» без мира
+python -I -X utf8 tools/pack/pack.py --world C:/dev/viva-archives/world-test/clean2 # мир из чистой копии, не из «сервера»; тот же ключ и для --check
 python -I -X utf8 tools/pack/pack.py --check    # перепроверить готовые
 ```
 

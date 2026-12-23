@@ -89,6 +89,24 @@ public final class KnowledgePagesGameTests {
                 .getRandomItems(b.create(LootContextParamSets.CHEST)).stream().filter(s -> s.is(VivaRegistries.KNOWLEDGE_PAGE.get()) && s.has(VivaRegistries.KNOWLEDGE_ID)).count();
     }
 
+    /** Верный код отключил стража ядра рядом с игроком: победы не было — страницы и слов «бой окончен» нет. */
+    @GameTest(template = "empty", batch = "knowledge_pages_shutdown", timeoutTicks = 100)
+    public static void shutDownMachineGivesNoPage(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.player(h);
+        var guardian = dev.rezus.vivacore.army.ArmyEntities.type(dev.rezus.vivacore.army.MachineType.CORE_GUARDIAN).create(h.getLevel());
+        guardian.setPos(p.getX() + 4, p.getY() + 1, p.getZ());
+        h.getLevel().addFreshEntity(guardian);
+        var by = h.getLevel().damageSources().playerAttack(p);
+        guardian.hurt(by, 1);
+        h.assertTrue(KnowledgePages.killer(guardian, by) == p, "пока машина работает, победитель — игрок");
+        guardian.shutDown();
+        h.assertTrue(guardian.isDeadOrDying(), "машина отключилась");
+        h.assertTrue(KnowledgePages.killer(guardian, by) == null, "у отключённой машины победителя нет");
+        h.assertTrue(pages(h.getLevel(), p.blockPosition()).isEmpty(), "страниц нет");
+        guardian.discard();
+        h.succeed();
+    }
+
     /**
      * Каждый моб таблицы, который есть в сборке: убит игроком (настоящим уроном, а не функцией) — страницы у ног игрока.
      * В dev из таблицы есть ванильные и машины ОРИОНа, в полной сборке — драконы, Bosses'Rise и Aether.

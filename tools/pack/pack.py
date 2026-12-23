@@ -1,8 +1,9 @@
 """Архивы к запуску: клиент для друзей (импорт в Prism) и «сервер» для хостинга. Инстанс только читает.
 
-  python -I -X utf8 tools/pack/pack.py [client] [server] [--out ПАПКА] [--no-world] [--check]
+  python -I -X utf8 tools/pack/pack.py [client] [server] [--out ПАПКА] [--world ПАПКА | --no-world] [--check]
 
-Без client/server — оба. --check — только проверить готовые архивы в --out. Подробно: docs/launch-archives.md.
+Без client/server — оба. --world — взять мир не из «сервера», а из этой папки (чистая копия); в архиве он всё равно world/.
+--check — только проверить готовые архивы в --out, с тем же --world. Подробно: docs/launch-archives.md.
 """
 import argparse, fnmatch, hashlib, os, re, shutil, socket, struct, sys, time, zipfile
 from pathlib import Path
@@ -29,6 +30,7 @@ PERSONAL = ['config/quickskin_preferences.json', 'config/quickskin-client.json',
 # Настройки мира Viva Core у клиента старые и нужны только в одиночной игре: без файла мод впишет новые числа сам.
 CLIENT_DROP = ['config/vivacore-server.toml', 'config/vivacore-village-server.toml']
 STORED = {'.jar', '.zip', '.png', '.apng', '.ogg', '.mca', '.sst', '.db', '.gz', '.disabled'}
+WORLD = SERVER / 'world'  # --world подменяет
 problems = []
 
 
@@ -76,6 +78,17 @@ def walk(root, takes, client):
             rel = f.relative_to(root).as_posix()
             why = dropped(rel, client)
             (out if why else keep).append((rel, why) if why else (f, rel))
+    return keep, out
+
+
+def server_walk(world):
+    """Файлы «сервера»; мир — из WORLD, внутри архива он всегда world/."""
+    keep, out = walk(SERVER, SERVER_TAKE, False)
+    if world:
+        n = len(WORLD.name)
+        k, o = walk(WORLD.parent, [WORLD.name], False)
+        keep += [(f, 'world' + r[n:]) for f, r in k]
+        out += [('world' + r[n:], why) for r, why in o]
     return keep, out
 
 
@@ -135,7 +148,7 @@ def build(out, name, files, texts):
 
 def pack_client(out):
     print('Клиент')
-    takes = CLIENT_TAKE + (lod(SERVER / 'world') or [])
+    takes = CLIENT_TAKE + (lod(WORLD) or [])
     keep, gone = walk(CLIENT, takes, True)
     keep = [(f, 'minecraft/' + r) for f, r in keep if r not in EDITS]
     texts = {'instance.cfg': (HERE / 'instance.cfg').read_text(encoding='utf8'), 'mmc-pack.json': (INST / 'mmc-pack.json').read_text(encoding='utf8'),
@@ -152,11 +165,12 @@ def pack_client(out):
 
 
 def world_busy():
-    lock = SERVER / 'world/session.lock'
-    with socket.socket() as s:
-        s.settimeout(1)
-        if s.connect_ex(('127.0.0.1', 25565)) == 0:
-            return True
+    lock = WORLD / 'session.lock'
+    if WORLD.parent == SERVER.resolve():
+        with socket.socket() as s:
+            s.settimeout(1)
+            if s.connect_ex(('127.0.0.1', 25565)) == 0:
+                return True
     try:
         with open(lock, 'rb') as f:  # запущенный сервер держит блокировку: чтение падает
             f.read(1)
@@ -171,7 +185,7 @@ def pack_server(out, world):
     print('Сервер')
     if world and world_busy():
         sys.exit('Сервер запущен: мир сейчас меняется. Останови сервер (stop) и повтори, или --no-world.')
-    keep, gone = walk(SERVER, SERVER_TAKE + (['world'] if world else []), False)
+    keep, gone = server_walk(world)
     build(out, SERVER_ZIP, [(f, r) for f, r in keep if r not in SERVER_EDITS], {r: edited(SERVER, r, SERVER_EDITS) for r in SERVER_EDITS})
     report(gone, SERVER, SERVER_TAKE + ['world'])
 
@@ -195,17 +209,17 @@ def digest(stream):
     return h.hexdigest()
 
 
-def compare(z, prefix, root, takes, client):
+def compare(z, prefix, root, kept, client):
     """Каждый файл архива — из инстанса и с тем же хешем (заодно читает архив целиком, с CRC), и наоборот: ничего не пропало."""
     names = {n[len(prefix):] for n in z.namelist() if n.startswith(prefix) and not n.endswith('/')}
-    want = {r for _, r in walk(root, takes, client)[0]}
-    if lost := want - names:
+    want = {r: f for f, r in kept}
+    if lost := want.keys() - names:
         bad(f'нет в архиве: {len(lost)}, например {sorted(lost)[:3]}')
-    extra = names - want - {'instance.cfg', 'mmc-pack.json', 'ПРОЧТИ МЕНЯ.txt'}
+    extra = names - want.keys() - {'instance.cfg', 'mmc-pack.json', 'ПРОЧТИ МЕНЯ.txt'}
     if extra:
         bad(f'лишнее в архиве: {len(extra)}, например {sorted(extra)[:3]}')
     sums = {}
-    for r in sorted(names & want):
+    for r in sorted(names & want.keys()):
         with z.open(prefix + r) as a:
             sums[r] = digest(a)
         if client and r in EDITS:
@@ -214,7 +228,7 @@ def compare(z, prefix, root, takes, client):
             if z.read(prefix + r).decode('utf8') != edited(root, r, SERVER_EDITS):
                 bad('правка для архива не та: ' + r)
             continue
-        with open(root / r, 'rb') as b:
+        with open(want[r], 'rb') as b:
             if digest(b) != sums[r]:
                 bad('другой хеш: ' + r)
     return sums
@@ -255,13 +269,13 @@ def check(out, client, server):
     cs = ss = None
     if client:
         with zipfile.ZipFile(out / CLIENT_ZIP) as z:
-            cs = compare(z, 'minecraft/', CLIENT, CLIENT_TAKE + (lod(SERVER / 'world') or []), True)
+            cs = compare(z, 'minecraft/', CLIENT, walk(CLIENT, CLIENT_TAKE + (lod(WORLD) or []), True)[0], True)
             print('  личное: искал ников %d, идентификаторов %d' % personal(z))
         print(f'  клиент: модов {len(mods(cs))}, в инстансе {len(list((CLIENT / "mods").glob("*.jar")))}')
     if server:
         with zipfile.ZipFile(out / SERVER_ZIP) as z:
             has_world = any(n.startswith('world/') for n in z.namelist())
-            ss = compare(z, '', SERVER, SERVER_TAKE + (['world'] if has_world else []), False)
+            ss = compare(z, '', SERVER, server_walk(has_world)[0], False)
         print(f'  сервер: модов {len(mods(ss))}, в инстансе {len(list((SERVER / "mods").glob("*.jar")))}, мир {"есть" if has_world else "НЕТ"}')
     if cs and ss:
         c, s = mods(cs), mods(ss)
@@ -294,8 +308,15 @@ def main():
     a.add_argument('what', nargs='*', choices=['client', 'server', []])
     a.add_argument('--out', type=Path, default=Path('C:/dev/viva-archives') / time.strftime('%Y-%m-%d'))
     a.add_argument('--no-world', action='store_true')
+    a.add_argument('--world', type=Path, default=SERVER / 'world')
     a.add_argument('--check', action='store_true')
     o = a.parse_args()
+    global WORLD
+    WORLD = o.world.resolve()
+    if not o.no_world and not (WORLD / 'level.dat').is_file():
+        sys.exit(f'Это не мир, нет level.dat: {WORLD}')
+    if WORLD.parent != SERVER.resolve() and (seen := [f.name for d in ('playerdata', 'stats', 'advancements') for f in (WORLD / d).glob('*.*')]):
+        sys.exit(f'Мир не чистый: в нём следы {len(seen)} игроков, например {seen[0]}. Сначала tools/pack/clean_world.py')
     client, server = 'client' in o.what or not o.what, 'server' in o.what or not o.what
     if o.out.resolve().is_relative_to(INST.resolve()):
         sys.exit('Папка архивов не должна лежать в инстансе')

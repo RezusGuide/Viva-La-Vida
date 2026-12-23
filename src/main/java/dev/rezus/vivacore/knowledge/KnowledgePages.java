@@ -138,9 +138,13 @@ public final class KnowledgePages {
         drop(level, e.getEntity(), killer(e.getEntity(), e.getSource()));
     }
 
-    /** Кто победил: игрок, хозяин его питомца, последний ударивший, иначе ближайший в 48 блоках. */
+    /**
+     * Кто победил: игрок, хозяин его питомца, последний ударивший, иначе ближайший в 48 блоках. Машину, отключённую отменой
+     * программы, никто не побеждал: ни страницы, ни заказа на охоту за неё нет.
+     */
     @Nullable
     public static ServerPlayer killer(LivingEntity dead, net.minecraft.world.damagesource.DamageSource source) {
+        if (dead instanceof dev.rezus.vivacore.army.OrionMachine m && m.isShutDown()) return null;
         var by = source.getEntity();
         if (by instanceof OwnableEntity pet && pet.getOwner() != null) by = pet.getOwner();
         if (!(by instanceof ServerPlayer)) by = dead.getKillCredit();
