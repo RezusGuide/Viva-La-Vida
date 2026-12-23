@@ -93,6 +93,11 @@ public final class Builds {
         });
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> CORNER.remove(e.getEntity().getUUID()));
         Orders.urgent = Builds::urgent;
+        dev.rezus.vivacore.orders.Order.sporeNear = Growth::sporeNear;
+        Orders.authorHere = (s, id) -> {
+            String who = dev.rezus.vivacore.village.npc.Talks.author(id);
+            return who == null || dev.rezus.vivacore.village.npc.Newcomers.here(s, who);
+        };
         Orders.finished = (p, o) -> { // срочные заказы стройки и автор просьбы (Р3)
             finished(p, o);
             dev.rezus.vivacore.village.npc.Talks.orderDone(p, o);

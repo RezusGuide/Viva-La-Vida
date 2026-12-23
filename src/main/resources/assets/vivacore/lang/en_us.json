@@ -3767,5 +3767,7 @@
   "vivacore.build.almost.again": "Fix it, tell me “Done!”, and I will call the builder again.",
   "vivacore.builder.requests.row": "· %1$s — %2$s: %3$s",
   "vivacore.builder.requests.uncalled": "· %1$s — ready, nobody called the builder: %2$s",
-  "vivacore.builder.requests.more": "…and %s more. Full list: Shift + right click with a blank sheet."
+  "vivacore.builder.requests.more": "…and %s more. Full list: Shift + right click with a blank sheet.",
+  "vivacore.orders.goal.taken": "Done by %s",
+  "vivacore.orders.parcel.taken": "%s already delivered it: this parcel is no longer needed"
 }

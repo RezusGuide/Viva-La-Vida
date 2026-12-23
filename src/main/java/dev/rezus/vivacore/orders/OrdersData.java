@@ -23,6 +23,9 @@ public final class OrdersData extends SavedData {
     int roll;
     List<String> today = List.of();
     final Map<String, BlockPos> points = new HashMap<>();
+    /** Общая доска: кто сдал заказ сегодняшнего набора (id → игрок, имя для «сдал <ник>»). Новый набор — пусто. */
+    final Map<String, java.util.UUID> doneBy = new HashMap<>();
+    final Map<String, String> doneName = new HashMap<>();
 
     public static OrdersData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, ID);
@@ -38,6 +41,15 @@ public final class OrdersData extends SavedData {
         CompoundTag p = new CompoundTag();
         points.forEach((name, pos) -> p.putLong(name, pos.asLong()));
         tag.put("points", p);
+        ListTag done = new ListTag();
+        doneBy.forEach((id, who) -> {
+            CompoundTag t = new CompoundTag();
+            t.putString("id", id);
+            t.putUUID("by", who);
+            t.putString("name", doneName.getOrDefault(id, ""));
+            done.add(t);
+        });
+        tag.put("doneBy", done);
         return tag;
     }
 
@@ -50,6 +62,12 @@ public final class OrdersData extends SavedData {
         d.today = List.copyOf(list);
         CompoundTag p = tag.getCompound("points");
         for (String k : p.getAllKeys()) d.points.put(k, BlockPos.of(p.getLong(k)));
+        for (Tag t : tag.getList("doneBy", Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) t;
+            if (!c.hasUUID("by")) continue;
+            d.doneBy.put(c.getString("id"), c.getUUID("by"));
+            d.doneName.put(c.getString("id"), c.getString("name"));
+        }
         return d;
     }
 }

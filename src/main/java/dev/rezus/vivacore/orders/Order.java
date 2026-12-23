@@ -47,11 +47,24 @@ public record Order(String id, Type type, int stage, String target, int count, i
         return switch (type) {
             case BRING -> BuiltInRegistries.ITEM.stream().anyMatch(i -> wants(new ItemStack(i)));
             // машины есть, только пока армия ОРИОНа живая: после отмены программы заказ не выполнить вовсе
-            case KILL -> !(target.startsWith("vivacore:") && !dev.rezus.vivacore.army.Army.isActive(server)) && BuiltInRegistries.ENTITY_TYPE.keySet().stream().anyMatch(this::matches);
+            case KILL -> !(target.startsWith("vivacore:") && !dev.rezus.vivacore.army.Army.isActive(server)) && !(target.startsWith("spore:") && !sporeAround(server))
+                    && BuiltInRegistries.ENTITY_TYPE.keySet().stream().anyMatch(this::matches);
             case DELIVER -> destination(server) != null;
             case PLACE -> BuiltInRegistries.BLOCK.containsKey(ResourceLocation.tryParse(target));
         };
     }
+
+    /**
+     * Заражённые Spore есть рядом (геймдизайнер, 23.12): идёт «Заражение рядом» или они уже у деревни. До фронта они только у Нексуса;
+     * после победы над Нексусом — никогда, как машины после отмены ОРИОНа. Смотрится раз в день, при новом наборе.
+     */
+    static boolean sporeAround(MinecraftServer server) {
+        if (dev.rezus.vivacore.structures.Structures.nexusDestroyed(server)) return false;
+        return dev.rezus.vivacore.events.EventManager.isActive(server, dev.rezus.vivacore.events.EventKind.OUTBREAK) || sporeNear.test(server);
+    }
+
+    /** Мобы Spore в границе деревни (ставит деревня). */
+    public static java.util.function.Predicate<MinecraftServer> sporeNear = s -> false;
 
     public boolean wants(ItemStack stack) {
         if (type != Type.BRING || stack.isEmpty() || stack.isDamaged()) return false;
