@@ -83,6 +83,13 @@ public final class VivaRegistries {
                     .copyOnDeath()
                     .build());
 
+    /** Игровой день, когда староста последний раз вернул потерянную записку; −1 — ещё не возвращал. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> ORION_NOTE_DAY =
+            ATTACHMENTS.register("orion_note_day", () -> AttachmentType.builder(() -> -1L)
+                    .serialize(com.mojang.serialization.Codec.LONG)
+                    .copyOnDeath()
+                    .build());
+
     // --- знания (заметка «07 Книга знаний», тесты 11–13) ---
 
     /** Какие предметы игрок хоть раз держал в инвентаре: «найдено 2 из 3». */
