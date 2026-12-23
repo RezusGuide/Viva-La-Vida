@@ -101,7 +101,11 @@ public final class NewcomerPathGameTests {
         List<String> options = List.of();
 
         Bot(ServerLevel level, Vec3 at) {
-            GameProfile profile = new GameProfile(UUID.randomUUID(), "viva_newcomer");
+            this(level, at, "viva_newcomer");
+        }
+
+        Bot(ServerLevel level, Vec3 at, String name) {
+            GameProfile profile = new GameProfile(UUID.randomUUID(), name);
             CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);
             p = new ServerPlayer(level.getServer(), level, profile, cookie.clientInformation());
             Connection connection = new Connection(PacketFlow.SERVERBOUND);
@@ -163,7 +167,7 @@ public final class NewcomerPathGameTests {
         List<String> out = new ArrayList<>();
         if (c.getContents() instanceof TranslatableContents t) {
             out.add(t.getKey());
-            for (Object a : t.getArgs()) if (a instanceof Component x && x.getContents() instanceof TranslatableContents) out.add(keys(x));
+            for (Object a : t.getArgs()) if (a instanceof Component x && (x.getContents() instanceof TranslatableContents || !x.getSiblings().isEmpty())) out.add(keys(x));
         }
         for (Component x : c.getSiblings()) if (!(x.getContents() instanceof net.minecraft.network.chat.contents.PlainTextContents) || !x.getSiblings().isEmpty()) out.add(keys(x));
         out.removeIf(String::isEmpty);
@@ -365,6 +369,25 @@ public final class NewcomerPathGameTests {
             // строителя нет в игре — домик ждёт печати, но очередь не держит (Мыслитель 23.12): «build» — только когда сработает
             h.assertTrue(!waiting.contains("build_ready") && waiting.contains("cottage"), "домик ждёт печати и держит очередь: " + waiting);
             h.assertTrue(dev.rezus.vivacore.builder.Requests.workWaiting(server, plot.key()), "строителя к домику не позвали");
+            // строитель входит в игру: список с координатами
+            Bot cat = new Bot(level, b.p.position(), "viva_bench_builder");
+            dev.rezus.vivacore.builder.Papers.waiting(cat.p);
+            h.assertTrue(cat.got("vivacore.builder.requests.waiting") && cat.got("vivacore.builder.requests.row"), "строителю при входе: " + said(cat.heard));
+            String catSees = said(cat.take());
+            cat.p.discard();
+            // «почти»: без света и с запиской — звавший узнаёт сразу, староста пересказывает
+            online(server, b.p, true);
+            Works.handler.returned(server, plot.key(), new Paper(9999, Paper.Kind.BUILDING, Component.literal("test"), List.of(b.p.getGameProfile().getName()), 0b11101, "Свет у двери", false));
+            online(server, b.p, false);
+            boolean toldAlmost = b.got("vivacore.build.almost");
+            b.take();
+            Elder.talk(b.p, elder);
+            boolean asks = b.options.contains("almost");
+            b.take();
+            Elder.ask(b.p, "almost");
+            String retold = said(b.take());
+            h.assertTrue(toldAlmost && asks && retold.contains("vivacore.build.almost") && retold.contains("light.todo"), "записку «почти» не пересказали: " + retold);
+            step(report, "6а. Строитель при входе — %s; «почти» без света — звавшему сразу, у старосты пункт «Что сказал строитель?»: %s", catSees, retold);
             online(server, b.p, true); // слова старосты о печати — всем в игре
             stamp(level, plot);
             online(server, b.p, false);

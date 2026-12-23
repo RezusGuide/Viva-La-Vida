@@ -242,6 +242,10 @@ public final class Elder {
             return Growth.tell(p.server).append("\n").append(Component.translatable("vivacore.village.level.border"));
         }
         if (option.equals("build_ready")) return Builds.ready(p);
+        if (option.equals("almost")) {
+            Plot back = Builds.almost(p.server);
+            return back == null ? null : Builds.almost(back);
+        }
         if (option.equals("builder")) return dev.rezus.vivacore.builder.Requests.offered(p) ? dev.rezus.vivacore.builder.Requests.home(p) : null;
         if (option.equals("neighbour")) return dev.rezus.vivacore.village.npc.Moves.neighbour(p);
         if (option.equals("paper")) return dev.rezus.vivacore.builder.Papers.again(p);

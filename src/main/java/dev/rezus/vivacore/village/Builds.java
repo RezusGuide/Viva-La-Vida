@@ -28,6 +28,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -114,7 +115,15 @@ public final class Builds {
 
             @Override
             public void returned(MinecraftServer server, String id, Paper paper) {
-                // «Доработать»: здание остаётся временно открытым, беды нет; доделают — снова скажут старосте
+                // «Доработать»: здание остаётся временно открытым, беды нет; доделают — снова скажут старосте.
+                // Записка уходит строителю и members, а звавший мог её не увидеть: староста запомнит и перескажет (23.12)
+                Plot p = byKey(server, id);
+                if (p == null) return;
+                p.almostMarks = paper.marks();
+                p.almostNote = paper.note();
+                VillageData.get(server).setDirty();
+                ServerPlayer by = p.by == null ? null : server.getPlayerList().getPlayer(p.by);
+                if (by != null) by.sendSystemMessage(Component.translatable("vivacore.elder.name").append(": ").append(almost(p)));
             }
         };
     }
@@ -277,12 +286,35 @@ public final class Builds {
 
     // ---------------------------------------------------------------- староста
 
+    /** Открытая стройка, которую строитель вернул «почти»; null — таких нет. */
+    @Nullable
+    static Plot almost(MinecraftServer server) {
+        for (Plot p : VillageData.get(server).plots) if (p.state == Plot.State.OPEN && p.almostMarks >= 0) return p;
+        return null;
+    }
+
+    /** Пересказ записки строителя: что поправить (галочки без отметки) и его слова. */
+    public static Component almost(Plot p) {
+        Paper.Kind kind = Paper.Kind.BUILDING;
+        MutableComponent todo = Component.empty();
+        for (int i = 0; i < kind.checks.size(); i++) {
+            if ((p.almostMarks >> i & 1) == 1) continue;
+            if (!todo.getSiblings().isEmpty()) todo.append("; ");
+            todo.append(Component.translatable(kind.key("check." + kind.checks.get(i) + ".todo")));
+        }
+        MutableComponent out = todo.getSiblings().isEmpty() ? Component.translatable("vivacore.build.almost.marks", title(p))
+                : Component.translatable("vivacore.build.almost", title(p), todo);
+        if (!p.almostNote.isBlank()) out.append(" ").append(Component.translatable("vivacore.build.almost.note", dev.rezus.vivacore.builder.Notes.text(p.almostNote)));
+        return out.append(" ").append(Component.translatable("vivacore.build.almost.again"));
+    }
+
     /** Вопросы старосте о стройке. */
     static void options(ServerPlayer p, List<String> out) {
         Plot plot = underway(p.server);
         if (plot != null || offer(p.server) != null) out.add("build"); // только когда сработает: идёт стройка или есть что просить
         if (plot != null || !uncalled(p.server).isEmpty()) out.add("build_ready");
         if (plot == null && friend(p)) out.add("cottage");
+        if (almost(p.server) != null) out.add("almost");
     }
 
     /** «Чем помочь деревне?»: просьба и колышки, или как идёт стройка. */
@@ -489,6 +521,8 @@ public final class Builds {
     /** Печать (или команда оператора): принято. Беды нет, отметка остаётся на новом здании, старые блоки больше не нужны. */
     static void accept(MinecraftServer server, Plot plot, List<String> names) {
         if (!plot.active()) return;
+        plot.almostMarks = -1;
+        plot.almostNote = "";
         open(server, plot);
         plot.state = Plot.State.ACCEPTED;
         plot.accepted = day(server);

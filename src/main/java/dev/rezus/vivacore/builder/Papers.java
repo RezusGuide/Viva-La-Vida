@@ -65,8 +65,31 @@ public final class Papers {
         for (var item : List.of(BuilderItems.BLANK, BuilderItems.STAMP)) {
             if (p.getInventory().countItem(item.get()) == 0) ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(item.get()));
         }
-        int n = PapersData.get(p.server).requests.size();
-        if (n > 0) p.sendSystemMessage(Component.translatable("vivacore.builder.requests.waiting", n));
+        waiting(p);
+    }
+
+    /**
+     * При входе строителю — не только число, а список с координатами (23.12, агент деревни): заявки и стройки, что ждут печати,
+     * а строителя к ним не звали. До {@link #SHOWN} строк, остальное — в окне по Shift + ПКМ.
+     */
+    public static void waiting(ServerPlayer p) {
+        PapersData d = PapersData.get(p.server);
+        List<Component> rows = new java.util.ArrayList<>();
+        for (PapersData.Request r : d.requests) rows.add(Component.translatable("vivacore.builder.requests.row", r.title(), r.name(), at(r.pos())));
+        for (Works.Work w : Works.handler.pending(p.server)) {
+            if (w.pos() != null && !Requests.workWaiting(p.server, w.id())) rows.add(Component.translatable("vivacore.builder.requests.uncalled", w.title(), at(w.pos())));
+        }
+        if (rows.isEmpty()) return;
+        p.sendSystemMessage(Component.translatable("vivacore.builder.requests.waiting", rows.size()));
+        rows.stream().limit(SHOWN).forEach(p::sendSystemMessage);
+        if (rows.size() > SHOWN) p.sendSystemMessage(Component.translatable("vivacore.builder.requests.more", rows.size() - SHOWN));
+    }
+
+    private static final int SHOWN = 8;
+
+    private static Component at(net.minecraft.core.GlobalPos pos) {
+        var b = pos.pos();
+        return Component.literal(b.getX() + " " + b.getY() + " " + b.getZ());
     }
 
     private static boolean has(ServerPlayer p, net.minecraft.world.item.Item item) {
