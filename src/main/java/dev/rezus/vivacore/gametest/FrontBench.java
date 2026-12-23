@@ -67,26 +67,12 @@ public final class FrontBench {
             core = Structures.position(server, SiteType.NEXUS);
             bot = TestPlayers.detached(level, ground(core.offset(45, 0, 0)).getBottomCenter(), "bench_front");
             level.addNewPlayer(bot);
-            listed(server, true);
+            TestPlayers.listed(bot, true);
             ticks = 0;
             nest = core;
             log("Нексус " + core.toShortString() + ", биом " + level.getBiome(core).getRegisteredName() + ", стадия 3");
             return 1;
         }));
-    }
-
-    /** Бот в списке игроков сервера: фронт и финал смотрят на тех, кто в сети. */
-    @SuppressWarnings("unchecked")
-    private static void listed(MinecraftServer server, boolean in) {
-        try {
-            var f = net.minecraft.server.players.PlayerList.class.getDeclaredField("players");
-            f.setAccessible(true);
-            var list = (java.util.List<ServerPlayer>) f.get(server.getPlayerList());
-            if (in) list.add(bot);
-            else list.remove(bot);
-        } catch (ReflectiveOperationException e) {
-            VivaCore.LOGGER.warn("ФРОНТ бот не в списке игроков", e);
-        }
     }
 
     private static BlockPos ground(BlockPos p) {
@@ -151,7 +137,7 @@ public final class FrontBench {
             case 8300 -> log("финал Земли: Нексус уничтожен " + Structures.nexusDestroyed(server) + ", запись " + Journal.opened(bot).contains("finale_1"));
             case 9100 -> {
                 log("ещё 40 с");
-                listed(server, false);
+                TestPlayers.listed(bot, false);
                 level.removePlayerImmediately(bot, Entity.RemovalReason.DISCARDED);
                 bot = null;
                 Orion.reset(server);

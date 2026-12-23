@@ -97,6 +97,11 @@ public final class BossHuntEvent extends EventLogic {
         if (level.isPositionEntityTicking(at)) spawn(level, e, at);
     }
 
+    /** Объявленное место (высота неизвестна, пока чанк не загружен). */
+    static BlockPos announced(ActiveEvent e) {
+        return new BlockPos(e.data().getInt(X), 64, e.data().getInt(Z));
+    }
+
     private static void spawn(ServerLevel level, ActiveEvent e, BlockPos at) {
         BossType type = BossType.byId(e.data().getString(TYPE));
         Mob boss = type != null && type.entity().create(level) instanceof Mob m ? m : null;

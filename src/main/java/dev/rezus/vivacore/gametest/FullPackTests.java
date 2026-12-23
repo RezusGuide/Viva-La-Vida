@@ -32,6 +32,7 @@ public final class FullPackTests {
         GarrisonBench.register(dispatcher);
         FrontBench.register(dispatcher);
         BossBench.register(dispatcher);
+        dev.rezus.vivacore.events.EventBench.register(dispatcher);
         if (registered) return; // команды собираются заново при /reload
         registered = true;
         // тикер тестов сервер тоже крутит только в среде разработки
