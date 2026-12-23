@@ -61,6 +61,8 @@ public final class LoadBench {
                 serverThread = Thread.currentThread();
             });
             NeoForge.EVENT_BUS.addListener(LoadBench::tick);
+            NeoForge.EVENT_BUS.addListener(LoadBench::onArrow);
+            dev.rezus.vivacore.compat.LoadFixes.arrowTrace = a -> arrow("при сохранении", a, "");
         }
         registered = true;
         dispatcher.register(Commands.literal("vivaload").requires(s -> s.hasPermission(4))
@@ -96,10 +98,150 @@ public final class LoadBench {
                     sample(StringArgumentType.getString(ctx, "on").equals("on"));
                     return 1;
                 })))
+                .then(Commands.literal("ship").then(Commands.literal("clear").executes(ctx -> {
+                    for (java.util.UUID s : SHIPS) dev.rezus.vivacore.compat.HostileSkiesCompat.remove(s);
+                    log("корабли убраны: " + SHIPS.size());
+                    SHIPS.clear();
+                    return 1;
+                })).then(Commands.argument("id", StringArgumentType.greedyString()).executes(ctx -> {
+                    ship(ctx.getSource().getLevel(), ctx.getSource().getPosition(), StringArgumentType.getString(ctx, "id"));
+                    return 1;
+                })))
+                .then(Commands.literal("shiptest").then(Commands.argument("n", IntegerArgumentType.integer(1, 40))
+                        .then(Commands.argument("id", StringArgumentType.greedyString()).executes(ctx -> {
+                            flight = new Flight(ctx.getSource().getLevel(), ctx.getSource().getPosition(), StringArgumentType.getString(ctx, "id"), IntegerArgumentType.getInteger(ctx, "n"));
+                            return 1;
+                        }))))
+                .then(Commands.literal("fix").executes(ctx -> {
+                    log("правки: " + dev.rezus.vivacore.compat.LoadFixes.state());
+                    return 1;
+                }).then(Commands.argument("name", StringArgumentType.word()).then(Commands.argument("on", StringArgumentType.word()).executes(ctx -> {
+                    boolean known = dev.rezus.vivacore.compat.LoadFixes.set(StringArgumentType.getString(ctx, "name"), StringArgumentType.getString(ctx, "on").equals("on"));
+                    log(known ? "правки: " + dev.rezus.vivacore.compat.LoadFixes.state() : "нет такой правки: air, preload, arrows");
+                    return 1;
+                }))))
                 .then(Commands.literal("report").executes(ctx -> {
                     report(ctx.getSource().getServer());
                     return 1;
                 })));
+    }
+
+    private static final List<java.util.UUID> SHIPS = new ArrayList<>();
+    /** Этот тик не считать: в нём стенд сам сверяет корпус. */
+    private static boolean skipTick;
+
+    /** Поставить корабль Hostile Skies, как это делают «Мародёры»: время самого вызова и отпечаток корпуса — «до» и «после» должны совпасть. */
+    private static void ship(ServerLevel level, Vec3 at, String id) {
+        long t = System.nanoTime();
+        java.util.UUID ship = dev.rezus.vivacore.compat.HostileSkiesCompat.spawn(level, at, new Vec3(1, 0, 0), id);
+        long ns = System.nanoTime() - t;
+        if (ship == null) {
+            log("корабль " + id + " не поставлен");
+            return;
+        }
+        SHIPS.add(ship);
+        net.minecraft.core.BlockPos plot = dev.rezus.vivacore.compat.HostileSkiesCompat.plot(ship);
+        int blocks = 0, entities = 0;
+        long hash = 0;
+        if (plot != null) for (net.minecraft.core.BlockPos p : net.minecraft.core.BlockPos.betweenClosed(0, 0, 0, 111, 95, 63)) {
+            net.minecraft.core.BlockPos w = plot.offset(p);
+            var state = level.getBlockState(w);
+            if (state.isAir()) continue;
+            blocks++;
+            boolean be = level.getBlockEntity(w) != null;
+            if (be) entities++;
+            hash += (p.asLong() * 31 + state.toString().hashCode()) * 0x9E3779B97F4A7C15L ^ (be ? 1 : 0);
+        }
+        skipTick = true;
+        log("корабль " + id + ": вызов " + f(ns) + " мс | блоков " + blocks + ", с данными " + entities + ", отпечаток " + Long.toHexString(hash) + " | "
+                + dev.rezus.vivacore.compat.LoadFixes.state());
+    }
+
+    private static Flight flight;
+
+    /**
+     * Летит ли корабль одинаково без правки «воздух» и с ней: по очереди, в пустом небе (все тела Sable убираются перед каждой попыткой), 25 секунд.
+     * Попытки идут парами с одним и тем же случайным числом: корабль заходит с той же стороны.
+     */
+    private static final class Flight {
+        final ServerLevel level;
+        final Vec3 at;
+        final String id;
+        final int n;
+        int trial, t;
+        double maxTilt, minY;
+
+        Flight(ServerLevel level, Vec3 at, String id, int n) {
+            this.level = level;
+            this.at = at;
+            this.id = id;
+            this.n = n;
+        }
+
+        /** @return true — закончили */
+        boolean tick() throws Throwable {
+            // не getMethod: он загружает типы всех методов класса, а среди них клиентские
+            var find = java.lang.invoke.MethodHandles.publicLookup();
+            Class<?> base = Class.forName("dev.ryanhcode.sable.api.sublevel.SubLevelContainer"), server = Class.forName("dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer");
+            Class<?> sub = Class.forName("dev.ryanhcode.sable.sublevel.SubLevel"), pose3 = Class.forName("dev.ryanhcode.sable.companion.math.Pose3d");
+            Object container = find.findStatic(base, "getContainer", java.lang.invoke.MethodType.methodType(server, ServerLevel.class)).invoke(level);
+            List<?> all = new ArrayList<>((List<?>) find.findVirtual(server, "getAllSubLevels", java.lang.invoke.MethodType.methodType(List.class)).invoke(container));
+            if (t == 0) {
+                for (java.util.UUID s : SHIPS) dev.rezus.vivacore.compat.HostileSkiesCompat.remove(s);
+                SHIPS.clear();
+            }
+            if (t == 20) {
+                Class<?> reason = Class.forName("dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason");
+                var remove = find.findVirtual(base, "removeSubLevel", java.lang.invoke.MethodType.methodType(void.class, sub, reason));
+                for (Object o : all) remove.invoke(container, o, reason.getEnumConstants()[1]);
+            }
+            if (t == 60) {
+                boolean air = (trial + trial / 2) % 2 == 1; // без, с, с, без
+                dev.rezus.vivacore.compat.LoadFixes.Fix.AIR.force(air);
+                level.random.setSeed(1000 + trial / 2);
+                log("полёт " + id + " №" + trial + ", пара " + trial / 2 + ", воздух " + (air ? "пропущен" : "ставится") + ", чужих тел " + all.size());
+                ship(level, at, id);
+                maxTilt = 0;
+                minY = 1e9;
+            }
+            if (t > 60 && t % 5 == 0 && !SHIPS.isEmpty()) {
+                Object s = find.findVirtual(base, "getSubLevel", java.lang.invoke.MethodType.methodType(sub, java.util.UUID.class)).invoke(container, SHIPS.get(SHIPS.size() - 1));
+                if (s != null) {
+                    Object pose = find.findVirtual(sub, "logicalPose", java.lang.invoke.MethodType.methodType(pose3)).invoke(s);
+                    org.joml.Quaterniondc q = (org.joml.Quaterniondc) pose.getClass().getMethod("orientation").invoke(pose);
+                    org.joml.Vector3dc p = (org.joml.Vector3dc) pose.getClass().getMethod("position").invoke(pose);
+                    double tilt = Math.toDegrees(Math.acos(Math.max(-1, Math.min(1, 1 - 2 * (q.x() * q.x() + q.z() * q.z())))));
+                    maxTilt = Math.max(maxTilt, tilt);
+                    minY = Math.min(minY, p.y());
+                    if (t == 560) log("полёт " + id + " №" + trial + " итог: воздух " + (dev.rezus.vivacore.compat.LoadFixes.Fix.AIR.on() ? "пропущен" : "ставится") + " | крен сейчас "
+                            + f(tilt * 1e6) + ", наибольший " + f(maxTilt * 1e6) + " | высота " + (int) p.y() + ", наименьшая " + (int) minY + " | "
+                            + (int) p.x() + " " + (int) p.z() + " | тел " + all.size());
+                } else if (t == 560) log("полёт " + id + " №" + trial + " итог: корабля нет");
+            }
+            if (++t > 560) {
+                t = 0;
+                trial++;
+            }
+            return trial >= n && t == 1;
+        }
+    }
+
+    private static int arrowLines;
+
+    /** Стрела без предмета появилась: кто её создал (первые кадры не из ванили). */
+    private static void onArrow(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e) {
+        if (e.getLevel().isClientSide || !(e.getEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow a) || !a.getPickupItemStackOrigin().isEmpty()) return;
+        String from = Arrays.stream(new Throwable().getStackTrace()).filter(f -> !f.getClassName().startsWith("net.") && !f.getClassName().startsWith("java.")
+                && !f.getClassName().startsWith("dev.rezus.vivacore.gametest")).limit(6).map(f -> f.getClassName() + "." + f.getMethodName())
+                .collect(java.util.stream.Collectors.joining(" ← "));
+        arrow("появилась", a, " | " + from);
+    }
+
+    private static void arrow(String when, net.minecraft.world.entity.projectile.AbstractArrow a, String more) {
+        if (arrowLines++ > 60) return;
+        Entity owner = a.getOwner();
+        log("стрела без предмета " + when + ": " + BuiltInRegistries.ENTITY_TYPE.getKey(a.getType()) + " (" + a.getClass().getName() + "), владелец "
+                + (owner == null ? "нет" : BuiltInRegistries.ENTITY_TYPE.getKey(owner.getType())) + ", " + a.blockPosition().toShortString() + ", возраст " + a.tickCount + more);
     }
 
     private static void reset(String name) {
@@ -115,7 +257,8 @@ public final class LoadBench {
 
     private static void tick(ServerTickEvent.Post e) {
         long ns = System.nanoTime() - began;
-        if (count < MAX) TICKS[count++] = ns;
+        if (skipTick) skipTick = false;
+        else if (count < MAX) TICKS[count++] = ns;
         if (sampler != null) {
             synchronized (CURRENT) {
                 boolean slow = ns > 50_000_000L;
@@ -132,6 +275,16 @@ public final class LoadBench {
                 CURRENT.clear();
                 CHAINS.clear();
             }
+        }
+        if (flight != null) try {
+            if (flight.tick()) {
+                flight = null;
+                dev.rezus.vivacore.compat.LoadFixes.Fix.AIR.force(null);
+                log("полёт: всё");
+            }
+        } catch (Throwable ex) {
+            flight = null;
+            VivaCore.LOGGER.warn("НАГРУЗКА полёт сорвался", ex);
         }
         if (BOTS.isEmpty()) return;
         botTicks++;

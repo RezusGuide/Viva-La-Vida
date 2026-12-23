@@ -54,6 +54,54 @@ public final class HostileSkiesCompat {
         }
     }
 
+    /**
+     * Прочитать шаблоны кораблей заранее в фоновом потоке: иначе первый корабль каждого вида разбирает файл (до 14,5 МБ) в тике появления.
+     * Хранилище шаблонов рассчитано на несколько потоков — из него же читает генерация мира. Уже прочитанные не перечитываются.
+     */
+    public static void preload(net.minecraft.server.MinecraftServer server, java.util.Collection<String> shipIds) {
+        if (!LoadFixes.Fix.PRELOAD.on() || !loaded() || shipIds.isEmpty()) return;
+        java.util.List<ResourceLocation> files = new java.util.ArrayList<>();
+        try {
+            java.lang.reflect.Method get = Class.forName(BASE + "ship.ShipRegistry").getMethod("get", ResourceLocation.class);
+            java.lang.reflect.Method file = Class.forName(BASE + "ship.ShipTemplate").getMethod("getStructureId");
+            for (String s : new java.util.LinkedHashSet<>(shipIds)) {
+                ResourceLocation id = ResourceLocation.tryParse(s);
+                Object ship = id == null ? null : get.invoke(null, id);
+                if (ship != null) files.add((ResourceLocation) file.invoke(ship));
+            }
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            VivaCore.LOGGER.warn("Viva Core: Hostile Skies — шаблоны заранее не прочитаны: {}", e.toString());
+            return;
+        }
+        net.minecraft.Util.backgroundExecutor().execute(() -> {
+            long t = System.nanoTime();
+            for (ResourceLocation f : files) server.getStructureManager().get(f);
+            VivaCore.LOGGER.info("Viva Core: шаблоны кораблей прочитаны заранее: {}, {} мс", files.size(), (System.nanoTime() - t) / 1_000_000);
+        });
+    }
+
+    /** Все корабли мода — при запуске сервера: случайные рейды мода приходят без предупреждения. */
+    public static void preloadAll(net.minecraft.server.MinecraftServer server) {
+        if (!loaded()) return;
+        try {
+            java.util.List<String> ids = new java.util.ArrayList<>();
+            for (Object id : (java.util.Collection<?>) Class.forName(BASE + "ship.ShipRegistry").getMethod("getAllIds").invoke(null)) ids.add(id.toString());
+            preload(server, ids);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            VivaCore.LOGGER.warn("Viva Core: Hostile Skies — список кораблей не прочитан: {}", e.toString());
+        }
+    }
+
+    @net.neoforged.fml.common.EventBusSubscriber(modid = VivaCore.MOD_ID)
+    static final class Start {
+        private Start() {}
+
+        @net.neoforged.bus.api.SubscribeEvent
+        static void onStarted(net.neoforged.neoforge.event.server.ServerStartedEvent e) {
+            preloadAll(e.getServer());
+        }
+    }
+
     /** Корабль ещё ведёт Hostile Skies (летит, кружит, уходит). */
     public static boolean flying(UUID ship) {
         try {

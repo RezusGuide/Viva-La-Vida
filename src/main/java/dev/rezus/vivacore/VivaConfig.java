@@ -1346,6 +1346,7 @@ public final class VivaConfig {
             noticedMinutes, noticedAlarm, meteorDays, meteorInterval, meteorMin, meteorMax, meteorAliens, moonNights, weatherDays,
             weatherThaw, storyWarn, storyGap, storyPlayers;
     private static ModConfigSpec.ConfigValue<String> nukeEffect, weatherSnowMode, newYearFrom, newYearTo, newYearZone;
+    private static ModConfigSpec.BooleanValue fixShipAir, fixShipPreload, fixArrows;
     private static ModConfigSpec.BooleanValue newYearAuto;
     private static ModConfigSpec.IntValue newYearSoon;
     private static ModConfigSpec.ConfigValue<java.util.List<? extends String>> nukeProtection, outbreakSpore, outbreakMachines,
@@ -1437,6 +1438,13 @@ public final class VivaConfig {
         moonDamage = BUILDER.defineInRange("damage", 1.25, 0.1, 10.0);
         moonSpeed = BUILDER.defineInRange("speed", 1.1, 0.1, 3.0);
         moonExtra = BUILDER.comment("Шанс, что с ночным мобом появится ещё один такой же").defineInRange("extraSpawnChance", 0.3, 0.0, 1.0);
+        BUILDER.pop();
+
+        BUILDER.comment("Правки рывков в чужих модах (docs/load-test.md). Каждую можно выключить на живом сервере: файл перечитывается сам").push("modFixes");
+        fixShipAir = BUILDER.comment("Hostile Skies: ставить корабль без записей воздуха — меньше рывок при появлении").define("shipSkipAir", true);
+        fixShipPreload = BUILDER.comment("Hostile Skies: читать шаблоны кораблей заранее в фоне — при запуске сервера и в начале «Мародёров»").define("shipPreload", true);
+        fixArrows = BUILDER.comment("Не сохранять стрелы без предмета (Improved Mobs, заражённый игрок Spore): в файл они и так не попадают,",
+                "но ошибка на каждую стоит около 40 мс в тике сохранения").define("skipBrokenArrows", true);
         BUILDER.pop();
 
         BUILDER.comment("«Новый снег» (newyear): снег, ёлка на площади деревни, подарок старосты, салют в полночь. Сам начинается по датам реального времени").push("newyear");
@@ -2860,6 +2868,9 @@ public final class VivaConfig {
     public static double fullMoonSpeed() { return d(moonSpeed); }
     public static double fullMoonExtraChance() { return d(moonExtra); }
     public static int weatherDays() { return i(weatherDays); }
+    public static boolean fixShipAir() { return b(fixShipAir); }
+    public static boolean fixShipPreload() { return b(fixShipPreload); }
+    public static boolean fixArrows() { return b(fixArrows); }
     public static boolean newYearAuto() { return c(newYearAuto); }
     public static String newYearFrom() { return SPEC.isLoaded() ? newYearFrom.get() : newYearFrom.getDefault(); }
     public static String newYearTo() { return SPEC.isLoaded() ? newYearTo.get() : newYearTo.getDefault(); }
