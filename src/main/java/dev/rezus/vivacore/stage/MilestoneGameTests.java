@@ -98,6 +98,17 @@ public final class MilestoneGameTests {
             h.assertTrue(made.isPresent(), "портал не создан");
             BlockPos at = made.get().minCorner;
             h.assertTrue(!box.isInside(new BlockPos(at.getX(), 70, at.getZ())), "портал внутри постройки: " + at + ", " + box);
+            h.assertTrue(level.getBlockState(at.below()).is(net.minecraft.world.level.block.Blocks.OBSIDIAN)
+                    && level.getFluidState(at.below(2)).isEmpty() && !level.isEmptyBlock(at.below(2)), "портал не на суше: " + at + ", под ним " + level.getBlockState(at.below(2)));
+            // второй вход: ведёт к тому же порталу, а не строит новый
+            var border = level.getWorldBorder();
+            var forcer = level.getPortalForcer();
+            h.assertTrue(forcer.findClosestPortalPosition(lab, false, border).filter(p -> p.closerThan(at, 6)).isPresent(), "внешний портал не найден");
+            // план сдвинули на готовый портал: он внутри — выходом больше не считается; вдали от построек всё по-ванильному
+            Structures.setPlanned(server, SiteType.LAB, at);
+            h.assertTrue(forcer.findClosestPortalPosition(at, false, border).isEmpty(), "портал внутри постройки остался выходом");
+            Structures.setPlanned(server, SiteType.LAB, lab.offset(0, 0, 50_000));
+            h.assertTrue(forcer.findClosestPortalPosition(at, false, border).filter(p -> p.closerThan(at, 6)).isPresent(), "вдали портал должен находиться");
         } finally {
             Structures.resetForTests(server);
         }
