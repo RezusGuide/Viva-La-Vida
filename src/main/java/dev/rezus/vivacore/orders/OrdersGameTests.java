@@ -514,12 +514,14 @@ public final class OrdersGameTests {
     /** Готовый конфиг (23.12): заказы стадий 2–5 и детали машин в лавке дописываются один раз, свои строки остаются. */
     @GameTest(template = "empty", batch = BATCH)
     public static void launchMigration(GameTestHelper h) {
-        List<? extends String> pool = VivaConfig.ORDERS_POOL.get(), shop = VivaConfig.SHOP_ENTRIES.get();
+        List<? extends String> pool = VivaConfig.ORDERS_POOL.get(), shop = VivaConfig.SHOP_ENTRIES.get(), story = VivaConfig.STORY_TABLE.get();
         try {
             VivaConfig.launchMigrationForTests(false);
+            VivaConfig.STORY_TABLE.set(List.of("4|50|army|", "4|55|boss:mech_titan|"));
             VivaConfig.ORDERS_POOL.set(List.of("fish|bring|1|#minecraft:fishes|3|1", "own|bring|1|minecraft:dirt|1|1"));
             VivaConfig.SHOP_ENTRIES.set(List.of("sell|minecraft:andesite|64|4|8", "sell|vivacore:servo|4|99|2", "buy|minecraft:bone|32|2|1"));
             h.assertTrue(VivaConfig.migrateForTests(), "перенос идёт");
+            h.assertTrue(VivaConfig.STORY_TABLE.get().equals(List.of("4|50|army|", "4|55|boss:mech_titan|boss:mech_titan")), "Джауза приходит снова: " + VivaConfig.STORY_TABLE.get());
             List<? extends String> now = VivaConfig.ORDERS_POOL.get(), goods = VivaConfig.SHOP_ENTRIES.get();
             h.assertTrue(now.contains("fish|bring|1|#minecraft:fishes|3|1") && now.contains("own|bring|1|minecraft:dirt|1|1"), "свои строки остались");
             h.assertTrue(now.stream().filter(x -> x.startsWith("fish|")).count() == 1 && now.stream().anyMatch(x -> x.startsWith("three_knocks|")), "дописаны недостающие: " + now.size());
@@ -530,6 +532,7 @@ public final class OrdersGameTests {
             h.assertTrue(VivaConfig.ORDERS_POOL.get().size() == 1, "второй раз не дописывает");
         } finally {
             VivaConfig.launchMigrationForTests(true);
+            VivaConfig.STORY_TABLE.set(story);
             VivaConfig.ORDERS_POOL.set(pool);
             VivaConfig.SHOP_ENTRIES.set(shop);
         }
@@ -574,6 +577,25 @@ public final class OrdersGameTests {
             if (id.equals("brass_key") || id.equals("code_note")) continue;
             boolean always = List.of("combat_chip", "armor_plate", "servo_infected", "armor_plate_infected").contains(id);
             h.assertTrue(used.contains(i.get()) || !chrome && !always, "деталь ни в одном рецепте: " + id);
+            h.assertTrue(net.minecraft.locale.Language.getInstance().has("item.vivacore." + id + ".use"), "нет подсказки, для чего деталь: " + id);
+        }
+        // прежний рецепт Chromeware не остался рядом: каждый рецепт этих имплантов просит деталь
+        if (chrome) for (String name : List.of("sandevistan", "mantis_blades", "cyberdeck", "second_heart", "zetatech_berserk", "gorilla_arms",
+                "projectile_launch_system", "carapace", "optical_camo", "sandevistan_apogee")) {
+            var implant = BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("chromeware", name));
+            int found = 0;
+            for (var r : h.getLevel().getRecipeManager().getRecipes()) {
+                if (!r.value().getResultItem(h.getLevel().registryAccess()).is(implant)) continue;
+                List<net.minecraft.world.item.crafting.Ingredient> all = new java.util.ArrayList<>(r.value().getIngredients());
+                if (r.value() instanceof com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe s) {
+                    all.add(s.getIngredient());
+                    s.getSequence().forEach(x -> all.addAll(x.getRecipe().getIngredients()));
+                }
+                h.assertTrue(all.stream().anyMatch(i -> java.util.Arrays.stream(i.getItems())
+                        .anyMatch(x -> BuiltInRegistries.ITEM.getKey(x.getItem()).getNamespace().equals("vivacore"))), "рецепт без детали: " + r.id());
+                found++;
+            }
+            h.assertTrue(found > 0, "нет рецепта: " + name);
         }
         h.succeed();
     }

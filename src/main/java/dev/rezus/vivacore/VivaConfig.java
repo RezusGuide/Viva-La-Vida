@@ -1254,9 +1254,11 @@ public final class VivaConfig {
 
     private static final ModConfigSpec.IntValue eventVillageMargin;
     /** Объявлены до блока настроек — он их читает. Пороги — доля умений, часть Б (tools/knowledge/story.py, docs/knowledge/part-b.md, раздел 2); OLD — задачи 23, для переноса. */
+    /** Джауза приходит и после первого раза: иначе после отмены ОРИОНа ядро для «Апогея» почти негде взять (23.12). */
+    private static final String TITAN_AGAIN = "4|55|boss:mech_titan|boss:mech_titan";
     private static final List<String> STORY_TABLE_DEFAULT = List.of("1|50|fullmoon|fullmoon", "2|50|zombie|zombie,bloodmoon", "2|63|boss:yeti|boss*2",
             "3|20|boss:sandworm|", "3|35|boss:underworld_knight|", "3|50|boss:infernal_dragon|", "3|58|meteor|meteor,weather:rain", "3|64|marauders|marauders",
-            "4|28|noticed|noticed", "4|44|outbreak|outbreak,weather:snow", "4|50|army|", "4|55|boss:mech_titan|", "5|0|nuke|nuke*0.2");
+            "4|28|noticed|noticed", "4|44|outbreak|outbreak,weather:snow", "4|50|army|", TITAN_AGAIN, "5|0|nuke|nuke*0.2");
     /** Пороги части Б до проверки геймдизайнера (22.12): стадия 4 без поправки на цепочки. */
     private static final List<String> STORY_TABLE_C = List.of("1|50|fullmoon|fullmoon", "2|50|zombie|zombie,bloodmoon", "2|63|boss:yeti|boss",
             "3|58|meteor|meteor,weather:rain", "3|64|marauders|marauders", "4|41|noticed|noticed", "4|51|outbreak|outbreak,weather:snow",
@@ -2439,7 +2441,7 @@ public final class VivaConfig {
             if (STORY_TABLE_C.equals(List.copyOf(STORY_TABLE.get()))) STORY_TABLE.set(STORY_TABLE_DEFAULT);
         }
         if (!LAUNCH_ONCE.get()) {
-            // один раз (23.12): 35 заказов стадий 2–5, детали машин и желанные покупки в лавке. Строки с тем же id или предметом не трогаем
+            // один раз (23.12): 35 заказов стадий 2–5, повтор Джаузы, детали машин и желанные покупки в лавке. Строки с тем же id или предметом не трогаем
             changed = true;
             LAUNCH_ONCE.set(true);
             List<String> pool = new java.util.ArrayList<>(ORDERS_POOL.get());
@@ -2448,6 +2450,7 @@ public final class VivaConfig {
                 if (!line.contains("|place|") && pool.stream().noneMatch(x -> x.startsWith(id))) pool.add(line);
             }
             ORDERS_POOL.set(pool);
+            STORY_TABLE.set(STORY_TABLE.get().stream().map(x -> x.equals("4|55|boss:mech_titan|") ? TITAN_AGAIN : x).toList());
             for (String line : SHOP_ENTRIES.getDefault()) {
                 int cut = line.indexOf('|', 5) + 1;
                 if (!line.startsWith("sell|vivacore:") && !LAUNCH_GOODS.contains(line.substring(0, cut))) continue;

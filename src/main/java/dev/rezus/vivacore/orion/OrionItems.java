@@ -13,7 +13,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
- * Предметы ОРИОНа: ключ, записка с кодом, детали армии (рецептов и дропа пока нет).
+ * Предметы ОРИОНа: ключ, записка с кодом, детали армии (для чего они — docs/knowledge/sources-and-uses.md).
  * Иконки — от агента моделей; у кого есть маска, светится слой маски (модель neoforge:item_layers).
  */
 public final class OrionItems {
@@ -45,10 +45,25 @@ public final class OrionItems {
     }
 
     private static DeferredItem<Item> part(String name, Rarity rarity) {
-        return VivaRegistries.ITEMS.register(name, () -> new Item(new Item.Properties().rarity(rarity)));
+        return VivaRegistries.ITEMS.register(name, () -> new PartItem(name, new Item.Properties().rarity(rarity)));
     }
 
     public static void init() {
+    }
+
+    /** Деталь машины: подсказка говорит, для чего она. Имён имплантов в ней нет — до изучения игрок видит их как «???». */
+    private static final class PartItem extends Item {
+        private final String name;
+
+        PartItem(String name, Properties properties) {
+            super(properties);
+            this.name = name;
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+            tooltip.add(Component.translatable("item.vivacore." + name + ".use").withStyle(ChatFormatting.GRAY));
+        }
     }
 
     /** Записка: строка с кодом из конфига (серверный конфиг NeoForge синхронизируется клиентам). */

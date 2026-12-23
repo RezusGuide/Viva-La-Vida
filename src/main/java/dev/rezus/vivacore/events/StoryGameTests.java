@@ -164,7 +164,7 @@ public final class StoryGameTests {
             h.assertTrue(!Army.isActive(server), "сама второй раз не включается");
             // таблица по умолчанию разбирается целиком
             for (String line : VivaConfig.STORY_TABLE.getDefault()) h.assertTrue(StoryEvents.Row.parse(line) != null, "строка не разобрана: " + line);
-            h.assertTrue(VivaConfig.STORY_TABLE.getDefault().contains("4|55|boss:mech_titan|"), "у Джаузы свой первый раз");
+            h.assertTrue(VivaConfig.STORY_TABLE.getDefault().contains("4|55|boss:mech_titan|boss:mech_titan"), "у Джаузы свой первый раз");
         });
     }
 }
