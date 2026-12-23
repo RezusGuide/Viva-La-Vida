@@ -81,6 +81,40 @@ public final class NewYear {
         for (int i = 0; i < k.length; i++) k[i] = kinds.get(i);
         data.putByteArray(KINDS, k);
         data.putLong(AT, ground.asLong());
+        toys(level, ground, data);
+    }
+
+    /** Метка рамок с игрушками: по ней их и убираем. */
+    public static final String TOY_TAG = "vivacore_newyear_toy";
+
+    /**
+     * Игрушки, о которых говорят жители (тексты писателя): бубенчик — колокол под нижней веткой, деревянная рыба и верблюд повыше —
+     * в рамках на ветках. Рамки закреплены и неуязвимы: игрушку не снять и рамку не сломать. Всё внутри места, проверенного под ёлку.
+     */
+    static void toys(ServerLevel level, BlockPos ground, CompoundTag data) {
+        BlockPos bell = ground.offset(2, 1, 0); // под веткой (2, 2, 0)
+        if (level.getBlockState(bell).canBeReplaced() && level.getBlockState(bell.above()).is(Blocks.SPRUCE_LEAVES)) {
+            level.setBlock(bell, Blocks.BELL.defaultBlockState().setValue(net.minecraft.world.level.block.BellBlock.ATTACHMENT,
+                    net.minecraft.world.level.block.state.properties.BellAttachType.CEILING), Block.UPDATE_ALL);
+            data.putLong(BELL, bell.asLong());
+        }
+        frame(level, ground.offset(2, 4, 0), Direction.EAST, new ItemStack(Items.COD)); // на ветке (1, 4, 0)
+        frame(level, ground.offset(0, 5, -2), Direction.NORTH, new ItemStack(Items.CAMEL_SPAWN_EGG)); // на ветке (0, 5, -1)
+    }
+
+    static final String BELL = "treeBell";
+
+    private static void frame(ServerLevel level, BlockPos at, Direction facing, ItemStack toy) {
+        if (!level.getBlockState(at).isAir()) return;
+        net.minecraft.world.entity.decoration.ItemFrame f = new net.minecraft.world.entity.decoration.ItemFrame(level, at, facing);
+        f.setItem(toy, false);
+        f.setInvulnerable(true);
+        f.addTag(TOY_TAG);
+        CompoundTag t = new CompoundTag();
+        f.saveWithoutId(t);
+        t.putBoolean("Fixed", true);
+        f.load(t);
+        level.addFreshEntity(f);
     }
 
     /** Блоки ёлки от земли: x, y, z, вид (индекс {@link #KIND}). */
@@ -142,6 +176,17 @@ public final class NewYear {
     /** Конец праздника: убрать своё — только те блоки, что ещё наши; снег, налипший на ветки, тоже. */
     public static void finish(MinecraftServer server, CompoundTag data) {
         ServerLevel level = server.overworld();
+        if (data.contains(AT)) {
+            BlockPos g = BlockPos.of(data.getLong(AT));
+            if (!level.isLoaded(g)) level.getChunk(g);
+            for (Entity e : level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, new net.minecraft.world.phys.AABB(g).inflate(4, HIGH, 4)))
+                if (e.getTags().contains(TOY_TAG)) e.discard();
+        }
+        if (data.contains(BELL)) {
+            BlockPos b = BlockPos.of(data.getLong(BELL));
+            if (level.getBlockState(b).is(Blocks.BELL)) level.setBlock(b, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            data.remove(BELL);
+        }
         long[] at = data.getLongArray(TREE);
         byte[] kinds = data.getByteArray(KINDS);
         for (int i = at.length - 1; i >= 0 && i < kinds.length; i--) {
