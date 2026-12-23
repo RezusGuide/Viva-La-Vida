@@ -692,6 +692,9 @@ public final class TabletScreen extends Screen {
         }
         if (data.homes() >= 0) { // стадия 2: дома с печатью строителя (22.12)
             y = text(g, Component.translatable("vivacore.tablet.trial.homes", data.homes(), data.homesNeed()), x + 8, y, inner, t.accent) + 3;
+            if (!data.homesWait().isEmpty()) {
+                y = text(g, Component.translatable("vivacore.tablet.trial.homes_wait", String.join(", ", data.homesWait())), x + 8, y, inner, t.text) + 3;
+            }
             y = text(g, Component.translatable(data.homes() >= data.homesNeed() ? "vivacore.tablet.trial.homes_done" : "vivacore.tablet.trial.homes_hint",
                     Math.max(0, data.required() - found)), x + 8, y, inner, t.dim) + 5;
         }

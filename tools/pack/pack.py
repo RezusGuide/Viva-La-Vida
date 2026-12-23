@@ -41,6 +41,21 @@ def bad(text):
 EDITS = {'options.txt': (r'(?m)^lastServer:.*$', 'lastServer:' + ADDRESS),
          'config/crash_assistant/config.toml': (r'(?m)^(\s*modpack_creators = ).*$', r'\1["VivaLaVida"]')}
 
+# То же для «сервера»: run.sh и панель хостинга берут память из user_jvm_args.txt. В start.* этот файл идёт раньше -Xms/-Xmx:
+# побеждает последний ключ, иначе MEMORY=10G не запускался бы (начальная память больше предела).
+ORDER = r'(-Xms\S+ -Xmx\S+ .*?) @user_jvm_args\.txt'
+SERVER_EDITS = {'user_jvm_args.txt': (r'\s*\Z', '\n-Xmx8G\n'), 'start.sh': (ORDER, r'@user_jvm_args.txt \1'), 'start.bat': (ORDER, r'@user_jvm_args.txt \1')}
+
+
+def edited(root, rel, edits):
+    """Текст файла инстанса с правкой для архива; концы строк прежние."""
+    pattern, new = edits[rel]
+    with open(root / rel, encoding='utf8', newline='') as f:
+        text, n = re.subn(pattern, new, f.read(), count=1)
+    if n != 1:
+        bad(f'правка {rel}: место не найдено')
+    return text
+
 
 def dropped(rel, client):
     if rel.startswith('.voxy/'):  # база RocksDB: *.log там — данные, а LOG — журнал с путями этого компьютера
@@ -92,6 +107,7 @@ def write(zf, src, name, sums):
     info = zipfile.ZipInfo.from_file(src, name)
     info.compress_type = zipfile.ZIP_STORED if Path(name).suffix.lower() in STORED else zipfile.ZIP_DEFLATED
     if name.endswith('.sh'):
+        info.create_system = 3  # Unix: иначе распаковщик на хостинге не смотрит на право запуска
         info.external_attr = 0o100755 << 16
     h = hashlib.sha256()
     with open(src, 'rb') as i, zf.open(info, 'w', force_zip64=True) as o:
@@ -106,7 +122,10 @@ def build(out, name, files, texts):
     sums, t = {}, time.time()
     with zipfile.ZipFile(part, 'w', zipfile.ZIP_DEFLATED, compresslevel=3) as z:
         for rel, text in texts.items():
-            z.writestr(rel, text)
+            info = zipfile.ZipInfo(rel, time.localtime()[:6])
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.create_system, info.external_attr = 3, (0o100755 if rel.endswith('.sh') else 0o100644) << 16
+            z.writestr(info, text)
         for f, rel in files:
             write(z, f, rel, sums)
     os.replace(part, out / name)
@@ -153,7 +172,7 @@ def pack_server(out, world):
     if world and world_busy():
         sys.exit('Сервер запущен: мир сейчас меняется. Останови сервер (stop) и повтори, или --no-world.')
     keep, gone = walk(SERVER, SERVER_TAKE + (['world'] if world else []), False)
-    build(out, SERVER_ZIP, keep, {})
+    build(out, SERVER_ZIP, [(f, r) for f, r in keep if r not in SERVER_EDITS], {r: edited(SERVER, r, SERVER_EDITS) for r in SERVER_EDITS})
     report(gone, SERVER, SERVER_TAKE + ['world'])
 
 
@@ -190,6 +209,10 @@ def compare(z, prefix, root, takes, client):
         with z.open(prefix + r) as a:
             sums[r] = digest(a)
         if client and r in EDITS:
+            continue
+        if not client and r in SERVER_EDITS:
+            if z.read(prefix + r).decode('utf8') != edited(root, r, SERVER_EDITS):
+                bad('правка для архива не та: ' + r)
             continue
         with open(root / r, 'rb') as b:
             if digest(b) != sums[r]:

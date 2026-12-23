@@ -231,6 +231,7 @@ public final class Structures {
         MinecraftServer server = event.getServer();
         if (server.getTickCount() % 20 != 7 || !auto(server)) return;
         tickPlacement(server);
+        dev.rezus.vivacore.project.ProjectTerminalBlock.ensureAtCrash(server);
     }
 
     /**

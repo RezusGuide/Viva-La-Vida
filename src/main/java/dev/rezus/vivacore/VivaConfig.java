@@ -79,8 +79,8 @@ public final class VivaConfig {
                         "false — только командой /viva admin stage set")
                 .define("homeTrial", true);
         builderActiveDays = BUILDER
-                .comment("Активный игрок — был в игре за столько дней. Остальных «дома у всех» не ждёт")
-                .defineInRange("activeDays", 7, 1, 365);
+                .comment("Активный игрок — был в игре за столько дней. Остальных «дома у всех» не ждёт. 3, а не 7: гость, зашедший раз, не держит стадию неделю")
+                .defineInRange("activeDays", 3, 1, 365);
         builderNoteLength = BUILDER.comment("Сколько знаков в своей записке строителя").defineInRange("noteLength", 200, 20, 500);
         builderQualityMarks = BUILDER
                 .comment("Сколько галочек нужно для «Жить можно», «Уютно» и «Уходить не хочется»; меньше первого — «Тесно»")
