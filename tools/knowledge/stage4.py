@@ -646,7 +646,7 @@ def build(b, S):
        "This infected one looks more like a beast than a person."),
       entities=[f"spore:{e}" for e in SPORE_EVOLVED])
     k("hiveminds", S, ["spore:living_core", "spore:corrupted_record", "spore:forgotten_record", "spore:forsaken_record"], MOB,
-      ("Разум роя", "Заражённых ведут огромные твари: Прото-Разум, Гинденбург, Гаубица, Осадный. Убей голову, и тело распадётся.",
+      ("Разум роя", "Заражённых ведут огромные твари: Прото-разум, Гинденбург, Гаубица, Осадный. Убей голову, и тело распадётся.",
        "Заражённые идут вместе, будто ими кто-то командует."),
       ("The Hivemind", "Huge creatures lead the infected: Proto-Hivemind, Hindenburg, Howitzer, Sieger. Kill the head and the body falls apart.",
        "The infected move together, as if someone commands them."),
@@ -658,9 +658,9 @@ def build(b, S):
       + take("spore:documents", "spore:circuit_board")
       + [{"type": "look"}],
       ("Лаборатория заражения", "Шприцы, реагенты, инкубатор и сканер: изучить заразу, чтобы бить её её же оружием.",
-       "В заброшенной лаборатории остались записи и пробирки."),
-      ("Infection Lab", "Syringes, reagents, an incubator and a scanner: study the plague to fight it with its own weapons.",
-       "Notes and vials were left in an abandoned lab."))
+       "Кто-то уже изучал заразу: остались записи и пробирки."),
+      ("Infection Lab", "Syringes, reagents, an incubator and a scanner: study the infection to fight it with its own weapons.",
+       "Someone has studied the infection before: notes and vials are left."))
     k("spore_weapons", S, ["spore:cleaver", "spore:greatsword", "spore:saber", "spore:rapier", "spore:scythe", "spore:sickle",
                            "spore:halberd", "spore:maul", "spore:mace", "spore:knife", "spore:spike", "spore:boomerang", "spore:reaver",
                            "spore:terroriser", "spore:armads", "spore:mistmaker", "spore:bile_blaster", "spore:infected_*",
@@ -679,7 +679,7 @@ def build(b, S):
       + [{"type": "pickup"}],
       ("Инквизиция", "Так экипаж звал свой карантин: там допрашивали каждого, кто шёл из третьего трюма. Людей не осталось. Остались записки, оружие и холод.",
        "На снегу заражённому явно хуже. А если принести холод с собой?"),
-      ("The Inquisition", "That was the crew's name for their own quarantine: it questioned everyone who came from the third hold. The people are gone. Notes, weapons and cold remain.",
+      ("The Inquisition", "That was the crew's name for their own quarantine: it questioned everyone who came from hold three. The people are gone. Notes, weapons and cold remain.",
        "The infected fare badly on snow. What if you bring the cold along?"))
     # ===== ОРИОН и Жива =====
     k("orion_machines", S, ["vivacore:armor_plate", "vivacore:armor_plate_infected", "vivacore:combat_chip", "vivacore:servo",

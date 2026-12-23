@@ -148,7 +148,7 @@
 | create_redstone | Сигнал без проводов | 13 |  | ingredients, ingredients, ingredients, look | Провести красную пыль через всю базу? |
 | packaging | Посылки | 32 |  | ingredients, look | Вещи нужны на другом конце базы. Упаковать бы и отправить. |
 | item_vault | Хранилище | 3 |  | ingredients, ingredients, look | Сундуков уже не хватает на всё. |
-| schematics | Чертежи | 7 |  | ingredients, look | Построил один дом. А если нужен второй такой же? |
+| schematics | Чертежи | 7 |  | ingredients, look | Один дом уже стоит. А если нужен второй такой же? |
 | diving_gear | Водолазный костюм | 3 |  | ingredients, pickup, look_player | Под водой воздух кончается слишком быстро. |
 | toolbox | Ящик с инструментами | 16 |  | ingredients, look | Инструменты разбросаны по мастерской. |
 | liquid_xp | Жидкий опыт | 8 |  | ingredients, look | Старые чары пропадают зря. Нельзя ли их собрать? |
@@ -267,7 +267,7 @@
 | infection | Заражение | 7 | inf_human, inf_villager, inf_pillager, inf_vindicator, inf_evoker, inf_witch, inf_wanderer, inf_drowned, inf_husk, inf_player, inf_hazmat, inf_diseased_villager, inf_contruct | look, pickup | Человек вдалеке идёт неровно, будто его ведут. |
 | evolved | Развитые формы | 47 | knight, griefer, slasher, leaper, spitter, bloater, braiomil, busser, howler, stalker, lacerator, scamper, volatile, licker, brute, ogre, scavenger, thorn, plagued, bairn, biobloob, saugling, naiad, wendigo, hollen, jagd, mephitic, inebriater, specter, delusioner, chemist, conductor, reaper, umarmed, stahl, gargoyle, gorgon, hvindicator, protector, vanguard, verva | look, pickup | Этот заражённый больше похож на зверя, чем на человека. |
 | hiveminds | Разум роя | 4 | proto, hindenburg, howitzer, sieger, gazenbreacher, hohlfresser, leviathan, kraken, usurper, verfall, mound, reconstructor, hivetumor, vigil, nuclea, grober, gastgaber, braurei, brot, inquisitor, hevoker, claw | look, pickup | Заражённые идут вместе, будто ими кто-то командует. |
-| spore_lab | Лаборатория заражения | 39 |  | ingredients, ingredients, pickup, pickup, look | В заброшенной лаборатории остались записи и пробирки. |
+| spore_lab | Лаборатория заражения | 39 |  | ingredients, ingredients, pickup, pickup, look | Кто-то уже изучал заразу: остались записи и пробирки. |
 | spore_weapons | Оружие из плоти | 26 |  | ingredients, look_player | Кость заражённого острее стали. |
 | spore_armor | Живая броня | 32 |  | ingredients, ingredients, look_player | Панцирь развитого не пробила даже стрела. |
 | inquisition | Инквизиция | 24 |  | ingredients, pickup | На снегу заражённому явно хуже. А если принести холод с собой? |
@@ -295,9 +295,9 @@
 | enrichment | Обогащение | 4 |  | ingredients, look | Урана много, но горит он плохо. |
 | reactor | Реактор | 11 | nuclear_explosion | ingredients, ingredients, look | Обогащённый уран греет сам. Если собрать его много… |
 | irradiation | Облучённая земля | 1 | irradiated_cow, irradiated_chicken, irradiated_wolf, irradiated_cat | ingredients, pickup, look_player, look | У этой коровы светятся глаза. |
-| ion_thrusters | Ионный двигатель | 4 |  | ingredients, look_player | Топливо кончается. А путь, который ты задумал, длинный. |
+| ion_thrusters | Ионный двигатель | 4 |  | ingredients, look_player | Топливо кончается. А путь впереди длинный. |
 | nethersteel | Нетерсталь | 33 |  | ingredients, look_player | Стальной ствол треснул от заряда. |
-| apogee | За Чёрным заслоном | 20 |  | ingredients, look_player | Импланты врага открыты, как книга. Как далеко ты готов зайти? |
+| apogee | За Чёрным заслоном | 20 |  | ingredients, look_player | Импланты врага открыты, как книга. Как далеко зайдёшь ты? |
 | northstar_telescope | Телескоп | 4 |  | ingredients, look | Одни огни на небе мигают. Другие светят ровно. |
 | northstar_circuits | Машина, которая считает | 10 |  | ingredients, pickup, pickup, pickup, look | До Луны не долететь на глаз. Кто посчитает дорогу? |
 | northstar_rocketry | Ракета | 9 |  | ingredients, ingredients, look | Луна видна каждую ночь. Как до неё долететь? |
