@@ -53,7 +53,7 @@ public final class CatReactions {
             Map.entry("event.nuke", 2), Map.entry("event.outbreak", 2), Map.entry("event.noticed", 2), Map.entry("event.meteor", 2),
             Map.entry("event.fullmoon", 2), Map.entry("event.weather", 2), Map.entry("event.marauders", 2),
             Map.entry("village.lead", 3), Map.entry("village.arrive", 3), Map.entry("village.elder", 3),
-            Map.entry("orion_cancelled", 2), Map.entry("nexus_destroyed", 1),
+            Map.entry("orion_cancelled", 2), Map.entry("nexus_destroyed", 2), Map.entry("finale", 2),
             Map.entry("project.phase", 4), Map.entry("project.start", 2),
             Map.entry("event.won", 3), Map.entry("event.over", 2));
 
@@ -87,8 +87,10 @@ public final class CatReactions {
         lastNexus = nexus;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (stageUp) react(p, "stage." + stage, true);
-            if (silence) react(p, "orion_cancelled", true);
-            if (clean) react(p, "nexus_destroyed", true);
+            // сделано и то и другое — кот говорит сразу о доме, а не о последнем шаге
+            if ((silence || clean) && cancelled && nexus) react(p, "finale", true);
+            else if (silence) react(p, "orion_cancelled", true);
+            else if (clean) react(p, "nexus_destroyed", true);
             Snapshot now = snapshot(p);
             Snapshot was = LAST.put(p.getUUID(), now);
             if (was != null) compare(p, was, now);

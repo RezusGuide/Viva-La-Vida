@@ -32,7 +32,7 @@ public final class RandomEvents {
             case BLOODMOON -> BloodMoonEvent.start(server, 1);
             case FULLMOON -> EventManager.start(server, k, VivaConfig.fullMoonNights() * EventText.DAY, none);
             case METEOR -> EventManager.start(server, k, VivaConfig.meteorDays() * EventText.DAY, none);
-            case OUTBREAK -> EventManager.start(server, k, VivaConfig.outbreakDays() * EventText.DAY, none);
+            case OUTBREAK -> dev.rezus.vivacore.structures.Structures.nexusDestroyed(server) ? null : EventManager.start(server, k, VivaConfig.outbreakDays() * EventText.DAY, none);
             case WEATHER -> WeatherEvent.start(server, s.arg().isEmpty() ? random.nextBoolean() : s.arg().equals("snow"), VivaConfig.weatherDays());
             case NOTICED -> {
                 ServerPlayer p = someone(server, random);

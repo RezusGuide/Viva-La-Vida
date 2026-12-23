@@ -15,6 +15,7 @@
     "FireBlockMixin",
     "FlowingFluidMixin",
     "LevelSetBlockMixin",
+    "LivingEntityHurtMixin",
     "GeneratingKineticBlockEntityMixin",
     "GlyphCastMixin",
     "GlyphSchedulerMixin",

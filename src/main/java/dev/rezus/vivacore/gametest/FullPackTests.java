@@ -30,6 +30,8 @@ public final class FullPackTests {
         TestCommand.register(dispatcher);
         EnemyBench.register(dispatcher);
         GarrisonBench.register(dispatcher);
+        FrontBench.register(dispatcher);
+        BossBench.register(dispatcher);
         if (registered) return; // команды собираются заново при /reload
         registered = true;
         // тикер тестов сервер тоже крутит только в среде разработки

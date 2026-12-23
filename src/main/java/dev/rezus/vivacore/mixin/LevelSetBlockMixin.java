@@ -21,7 +21,7 @@ public abstract class LevelSetBlockMixin {
     @Inject(method = "setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;II)Z",
             at = @At("HEAD"), cancellable = true)
     private void vivacore$sporeGuard(BlockPos pos, BlockState state, int flags, int recursionLeft, CallbackInfoReturnable<Boolean> cir) {
-        if (SporeGuard.active() && SporeGuard.denies((Level) (Object) this, pos)) cir.setReturnValue(false);
+        if (SporeGuard.active() && SporeGuard.denies((Level) (Object) this, pos, state)) cir.setReturnValue(false);
         // магия ставит и замораживает блоки без события (задача 24)
         if (Magic.active() && Magic.denies((Level) (Object) this, pos)) cir.setReturnValue(false);
     }

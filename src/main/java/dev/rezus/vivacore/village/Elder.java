@@ -153,7 +153,10 @@ public final class Elder {
         boolean first = !VillageData.get(p.server).met.contains(p.getUUID());
         Component line = hello(p);
         Component bed = bed(p, first);
-        VillageNetwork.send(p, bed == null ? line : line.copy().append("\n\n").append(bed), options(p));
+        Component reward = dev.rezus.vivacore.events.EventRewards.claim(p);
+        if (bed != null) line = line.copy().append("\n\n").append(bed);
+        if (reward != null) line = line.copy().append("\n\n").append(reward);
+        VillageNetwork.send(p, line, options(p));
     }
 
     /**
@@ -187,6 +190,12 @@ public final class Elder {
             CatReactions.village(p, "elder");
             ZhivaStory.metElder(p);
             return Component.translatable("vivacore.elder.first", p.getDisplayName());
+        }
+        // сделано и то и другое: одно приветствие вместо двух прежних
+        if (dev.rezus.vivacore.zones.Nexus.saved(p.server) && ZhivaStory.first(p, "elder.finale")) {
+            ZhivaStory.first(p, "elder.orion");
+            ZhivaStory.first(p, "elder.nexus");
+            return Component.translatable("vivacore.elder.hello.finale", p.getDisplayName());
         }
         // первое приветствие после конца ОРИОНа и после Нексуса: староста не знает, что это было, но заметил тишину
         if (Orion.isProgramCancelled(p.server) && ZhivaStory.first(p, "elder.orion")) return Component.translatable("vivacore.elder.hello.orion", p.getDisplayName());

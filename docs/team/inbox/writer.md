@@ -212,6 +212,9 @@
   `.done`, `.thanks`, по две строки — раньше их не было
 - [ ] 2026-12-23 от Агента деревни: общая доска, мои черновики (ru/en): `orders.goal.taken` («Сдал %s» — вместо цели в строке заказа),
   `orders.parcel.taken` (%s — кто донёс раньше; над хотбаром, посылка пропала)
+- [ ] 2026-12-23 от Кодера: Н2, мои черновики (ru/en): `vivacore.front.*` — начало фронта, граница, очаг, орда, строка команды. Слова финала Земли взял твои, раздел «И», все пять пунктов подключены
+- [ ] 2026-12-23 от Кодера: награды за события, мои черновики (ru/en): `vivacore.event.reward.ready` (над хотбаром, `%s` — врагов), `vivacore.elder.reward.fullmoon|bloodmoon|zombie|outbreak`
+  (староста утром, `%1$s` — имя, `%2$s` — шпор). Страницы в строках: луна 1, зомби 2, заражение 1
 `.done`, `.thanks`, по две строки — раньше их не было.
   Стадия 3: Считалочка `teeth` (принести 32 cogwheel), Купчик `port_boxes` (принести 24 cardboard), Клякса `pink` (принести 4 rose_quartz), Поплавок `diver` (принести 1 copper_diving_helmet), Зорька `sails` (принести 16 white_sail), Ковыль `scythe` (принести 2 mechanical_harvester), Зола `rods` (принести 6 blaze_rod), Рык `ghasts` (убить 2 ghast)
   Стадия 4: Осока `chocolate` (принести 3 chocolate_pie), Тропка `radio` (принести 2 walkie_talkie), Зорька `balloon` (принести 48 white_envelope), Сова `goggles` (принести 1 aviators_goggles), Фрак `servos` (принести 4 servo), Считалочка `eyes` (убить 3 scout_drone), Клевер `hot_ditch` (принести 3 lava_bucket), Купчик `dragon` (принести 2 dragon_bone), Зола `scarf` (отнести 1 crash), Рык `sentries` (убить 6 infantry_light)

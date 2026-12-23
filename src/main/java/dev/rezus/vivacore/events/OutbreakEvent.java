@@ -18,7 +18,7 @@ import net.minecraft.world.entity.Mob;
  */
 public final class OutbreakEvent extends EventLogic {
     static boolean sporeOpen(MinecraftServer server) {
-        return ServerStage.get(server) >= VivaConfig.sporeOpenStage();
+        return ServerStage.get(server) >= VivaConfig.sporeOpenStage() && !dev.rezus.vivacore.structures.Structures.nexusDestroyed(server);
     }
 
     @Override

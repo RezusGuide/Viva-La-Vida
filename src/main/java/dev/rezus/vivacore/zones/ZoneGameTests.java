@@ -72,12 +72,18 @@ public final class ZoneGameTests {
             InfluenceZones.Share lab = InfluenceZones.shareAt(server, 115500.5, 0.5);
             h.assertTrue(lab.side() == InfluenceZones.Side.LAB && Math.abs(lab.faction() - (1 - 0.0322 * 15.5)) < 1e-6,
                     "15 500 от лаборатории — около 50%: " + lab);
+            Front.set(server, 40000); // фронт дошёл дальше точки (Н2)
             InfluenceZones.Share inf = InfluenceZones.shareAt(server, -100000.5, 29000.5);
             h.assertTrue(inf.side() == InfluenceZones.Side.INFECTION && Math.abs(inf.faction() - (1 - 0.0322 * 29)) < 1e-3,
                     "29 000 от Нексуса — около 7%: " + inf);
             h.assertTrue(InfluenceZones.shareAt(server, 130000.5, 0.5).side() == InfluenceZones.Side.NONE, "30 000 от ядра — за кругом");
             h.assertTrue(InfluenceZones.shareAt(server, 0.5, 0.5).side() == InfluenceZones.Side.NONE, "между ядрами (спавн) — нейтрально");
+            Front.set(server, 20000);
+            h.assertTrue(InfluenceZones.shareAt(server, -100000.5, 29000.5).side() == InfluenceZones.Side.NONE, "фронт не дошёл — заражения нет");
+            Front.set(server, 40000);
             ServerStage.set(server, 3);
+            h.assertTrue(InfluenceZones.shareAt(server, -100000.5, 900.5).side() == InfluenceZones.Side.INFECTION
+                    && InfluenceZones.shareAt(server, -100000.5, 1100.5).side() == InfluenceZones.Side.NONE, "стадия 3: заражение только ближе 1 000 от Нексуса");
             h.assertTrue(InfluenceZones.shareAt(server, 115500.5, 0.5).side() == InfluenceZones.Side.NONE, "стадия 3: большой круг выключен");
             InfluenceZones.Share guard = InfluenceZones.shareAt(server, 102500.5, 0.5);
             h.assertTrue(guard.side() == InfluenceZones.Side.LAB && Math.abs(guard.faction() - 0.3) < 1e-6 && guard.skip() == 1.0,
@@ -91,6 +97,7 @@ public final class ZoneGameTests {
             VivaConfig.ARMY_ENABLED.set(armyWas);
             Orion.reset(server);
             ServerStage.set(server, 1);
+            Front.set(server, 0);
             Structures.resetForTests(server);
         }
         h.succeed();
@@ -148,10 +155,13 @@ public final class ZoneGameTests {
         InfluenceZones.recount(server);
         RandomSource r = RandomSource.create(2);
         AABB area = new AABB(pos).inflate(8);
+        BlockPos spawn = h.getLevel().getSharedSpawnPos();
+        h.getLevel().setDefaultSpawnPos(pos.offset(50000, 0, 0), 0); // у спавна доля заражения другая (Н2)
         try {
             h.assertTrue(InfluenceZones.decide(h.getLevel(), pos, r) == InfluenceZones.Outcome.REPLACED, "у Нексуса — моб заражения");
-            var made = h.getLevel().getEntitiesOfClass(OrionMachine.class, area);
-            h.assertTrue(made.size() == 1 && made.get(0).machine().infected, "заглушка до Spore — заражённая машина");
+            var made = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, area,
+                    m -> dev.rezus.vivacore.army.Factions.isInfected(m) || dev.rezus.vivacore.army.Factions.isSporeMob(m));
+            h.assertTrue(made.size() == 1, "моб Spore, а без неё — заражённая машина: " + made);
             made.forEach(m -> m.discard());
             Structures.setNexusDestroyed(server, true);
             for (int i = 0; i < 50; i++) {
@@ -159,6 +169,7 @@ public final class ZoneGameTests {
             }
             h.assertTrue(h.getLevel().getEntitiesOfClass(OrionMachine.class, area).isEmpty(), "зона заражения пуста");
         } finally {
+            h.getLevel().setDefaultSpawnPos(spawn, 0);
             h.getLevel().getEntitiesOfClass(OrionMachine.class, area).forEach(m -> m.discard());
             ServerStage.set(server, 1);
             Structures.resetForTests(server);

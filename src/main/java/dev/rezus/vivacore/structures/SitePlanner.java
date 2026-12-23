@@ -47,9 +47,15 @@ public final class SitePlanner {
 
     /** labHalf / nexusHalf — половина большей стороны шаблона, блоки. */
     public static Plan plan(long seed, BlockPos spawn, Params p, int labHalf, int nexusHalf, LandTest land) {
+        return plan(seed, spawn, p, labHalf, nexusHalf, land, land);
+    }
+
+    /** nexusLand — суша, где Нексусу хорошо (тёплая); такой в пределах поиска нет — сойдёт любая. */
+    public static Plan plan(long seed, BlockPos spawn, Params p, int labHalf, int nexusHalf, LandTest land, LandTest nexusLand) {
         double angle = angleFromSeed(seed);
         Spot lab = search(spawn, angle, p, labHalf, land);
-        Spot nexus = search(spawn, angle + Math.PI, p, nexusHalf, land);
+        Spot nexus = search(spawn, angle + Math.PI, p, nexusHalf, nexusLand);
+        if (!nexus.land && nexusLand != land) nexus = search(spawn, angle + Math.PI, p, nexusHalf, land);
         return new Plan(angle, lab.pos, nexus.pos, lab.land, nexus.land);
     }
 
@@ -148,6 +154,18 @@ public final class SitePlanner {
             }
         }
         return false;
+    }
+
+    /** В таком биоме заражённые Spore мёрзнут и умирают за секунды (тот же порог, что в самой Spore: Infected.isFreazing). */
+    public static boolean cold(Holder<Biome> biome) {
+        return biome.value().getBaseTemperature() <= 0.2;
+    }
+
+    /** Тёплая суша — для Нексуса. */
+    public static LandTest warmLand(ServerLevel level) {
+        int y = level.getSeaLevel();
+        LandTest land = biomeLand(level);
+        return (x, z) -> land.isLand(x, z) && !cold(level.getUncachedNoiseBiome(x >> 2, y >> 2, z >> 2));
     }
 
     /** Суша по биомам генератора мира (на уровне моря): не океан, не река, не пляж. */

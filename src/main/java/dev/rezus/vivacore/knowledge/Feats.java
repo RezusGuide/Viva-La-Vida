@@ -135,7 +135,7 @@ public final class Feats {
 
     /** Игрок за ударом: сам, хозяин питомца. Машины (FakePlayer) — никто. */
     @Nullable
-    static ServerPlayer player(DamageSource source) {
+    public static ServerPlayer player(DamageSource source) {
         Entity by = source.getEntity();
         if (by instanceof OwnableEntity pet && pet.getOwner() != null) by = pet.getOwner();
         return by instanceof ServerPlayer p && !(p instanceof FakePlayer) ? p : null;

@@ -77,6 +77,7 @@ public final class Orion {
         Component message = Component.translatable("vivacore.orion.cancelled.broadcast", player.getGameProfile().getName());
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             p.sendSystemMessage(message);
+            if (dev.rezus.vivacore.zones.Nexus.saved(server)) p.sendSystemMessage(Component.translatable("vivacore.finale.earth.broadcast"));
         }
         return Status.ACCEPTED;
     }

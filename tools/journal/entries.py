@@ -5,7 +5,8 @@ E(id, раздел, источник, стадия, заголовок ru, те�
 Разделы: orion, crew, infected, zhiva, village.
 Источники: module — модуль памяти ОРИОНа; pod — мёртвая консоль жилого отсека; lab — терминал кода; diary — дневник
 экипажа; infected — дневник заражённого; bond — воспоминание Живы (уровень близости — bond=N); elder — рассказ старосты; early — дошёл до
-лаборатории или Нексуса раньше стадии 4 (orion/Early); hint — открывается сама, когда стадия наступила.
+лаборатории или Нексуса раньше стадии 4 (orion/Early); hint — открывается сама, когда стадия наступила;
+finale — финал Земли: код принят и Прото-разум Нексуса убит (zones/Nexus).
 truth=True — только после правды о Живе.
 """
 ENTRIES = []
@@ -148,6 +149,12 @@ E('zhiva_4', 'zhiva', 'bond', 4,
   'How I was taught',
   'Now you know what I am, and it is easier for me to speak. And the place I could not remember has been found: your device read me whole.\n\nI was taught on letters. Thousands of letters that mothers never got to finish. I had to guess the next word.\n\nMost often the next word was “safe”.\n\nI do not know if I love you the way people do. But I guess the word right.',
   bond=4, truth=True)
+
+E('finale_1', 'zhiva', 'finale', 4,
+  'Тихий день',
+  'Железо стоит там, где остановилось. На нём уже сидят птицы. В лесу снова пахнет лесом.\n\nОдни слушались приказа, который забыли отменить. Другие болели и не умели остановиться. Злых там не было. Тебе решать, легче от этого или тяжелее.\n\nКотята сегодня вернулись затемно, и никто за них не испугался. Запомни этот день целиком. Он получился у вас, не у меня. А небо подождёт до завтра.',
+  'A Quiet Day',
+  'The iron stands where it stopped. Birds are already sitting on it. The forest smells of forest again.\n\nSome were following an order no one remembered to cancel. Others were ill and did not know how to stop. There was no one wicked among them. Whether that makes it easier or harder is for you to say.\n\nThe kittens came home after dark today, and no one was afraid for them. Remember this day whole. You made it, all of you, not I. And the sky can wait till tomorrow.')
 
 # ------------------------------------------------------------------ стадия 5 — «Озарение»
 E('orion_5', 'orion', 'module', 5,

@@ -96,6 +96,7 @@ public final class Structures {
     public static void onServerStopped() {
         cache = null;
         Garrison.reset();
+        dev.rezus.vivacore.zones.Front.reset();
     }
 
     // ---------- API ----------
@@ -146,7 +147,7 @@ public final class Structures {
         if (d.planned()) return;
         long t0 = System.nanoTime();
         SitePlanner.Plan plan = SitePlanner.plan(level.getSeed(), spawn, params(), templateHalf(level, SiteType.LAB),
-                templateHalf(level, SiteType.NEXUS), SitePlanner.biomeLand(level));
+                templateHalf(level, SiteType.NEXUS), SitePlanner.biomeLand(level), SitePlanner.warmLand(level));
         VivaCore.LOGGER.info("Viva Core: поиск места построек — {} мс", (System.nanoTime() - t0) / 1_000_000);
         if (d.entry(SiteType.CRASH).planned() == null) d.setPlanned(SiteType.CRASH, crashCenter(level, spawn));
         d.setPlan(plan.angle(), plan.lab(), plan.nexus());
