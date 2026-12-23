@@ -43,6 +43,9 @@ public final class Plot {
     public String mark;
     /** Чьими руками: имена из бумаги строителя или команды. */
     public final List<String> names = new ArrayList<>();
+    /** Строитель вернул бумагу «почти»: её галочки и записка, чтобы староста пересказал. -1 — не возвращали (или уже приняли). */
+    public int almostMarks = -1;
+    public String almostNote = "";
 
     Plot(int id, String building, BoundingBox box) {
         this.id = id;
@@ -75,6 +78,10 @@ public final class Plot {
         ListTag n = new ListTag();
         names.forEach(s -> n.add(StringTag.valueOf(s)));
         t.put("names", n);
+        if (almostMarks >= 0) {
+            t.putInt("almostMarks", almostMarks);
+            t.putString("almostNote", almostNote);
+        }
         return t;
     }
 
@@ -92,6 +99,10 @@ public final class Plot {
         if (t.hasUUID("by")) p.by = t.getUUID("by");
         if (t.contains("mark")) p.mark = t.getString("mark");
         for (Tag n : t.getList("names", Tag.TAG_STRING)) p.names.add(n.getAsString());
+        if (t.contains("almostMarks")) {
+            p.almostMarks = t.getInt("almostMarks");
+            p.almostNote = t.getString("almostNote");
+        }
         return p;
     }
 }
