@@ -196,10 +196,11 @@ public final class PapersGameTests {
             h.assertTrue(HomeTrial.status(server).equals(new HomeTrial.Status(0, 0)) && !HomeTrial.status(server).done(), "никого — не пройдено");
             d.seen.put(cat.getUUID(), now);
             d.seen.put(a.getUUID(), now - day);
-            d.seen.put(b.getUUID(), now - 6 * day);
+            d.seen.put(b.getUUID(), now - (VivaConfig.builderActiveDays() - 1) * day);
             homes.approve(List.of(a.getUUID()), 4, null);
             h.assertTrue(HomeTrial.status(server).equals(new HomeTrial.Status(1, 2)), "один из двух: " + HomeTrial.status(server));
-            h.assertTrue(HomeTrial.status(server, now + 2 * day).equals(new HomeTrial.Status(1, 1)), "второй не заходил 8 дней");
+            h.assertTrue(HomeTrial.homeless(server).size() == 1, "Летопись называет, чьего дома ждут: " + HomeTrial.homeless(server));
+            h.assertTrue(HomeTrial.status(server, now + 2 * day).equals(new HomeTrial.Status(1, 1)), "второй не заходил дольше срока");
             homes.approve(List.of(b.getUUID()), 4, null);
             h.assertTrue(HomeTrial.status(server).done() && !HomeTrial.advanceIfReady(server) && ServerStage.get(server) == 2, "дома есть, умений нет");
             var skill = java.util.Set.of(bread.stageKey());
@@ -261,7 +262,7 @@ public final class PapersGameTests {
                 new BlockPos(-30000, 70, 5), net.minecraft.world.level.Level.NETHER.location(), 90)), List.of("A", "B")));
         same(h, BuilderNetwork.Go.CODEC, new BuilderNetwork.Go(12));
         same(h, dev.rezus.vivacore.knowledge.net.TabletNetwork.State.CODEC, new dev.rezus.vivacore.knowledge.net.TabletNetwork.State("main", false, false, 2, java.util.Map.of(),
-                List.of(), List.of("x"), 3, List.of(), java.util.Optional.empty(), -1, 0, List.of("y"), 1, 2,
+                List.of(), List.of("x"), 3, List.of(), java.util.Optional.empty(), -1, 0, List.of("y"), 1, 2, List.of("A", "Б"),
                 java.util.Optional.of(new BlockPos(-17731, 0, 24160)), java.util.Optional.empty()));
         h.succeed();
     }

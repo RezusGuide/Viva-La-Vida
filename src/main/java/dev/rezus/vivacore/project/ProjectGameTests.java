@@ -3,7 +3,11 @@ package dev.rezus.vivacore.project;
 import dev.rezus.vivacore.VivaConfig;
 import dev.rezus.vivacore.VivaCore;
 import dev.rezus.vivacore.gametest.TestPlayers;
+import dev.rezus.vivacore.orion.block.OrionBlocks;
+import dev.rezus.vivacore.protection.SiteProtection;
 import dev.rezus.vivacore.stage.ServerStage;
+import dev.rezus.vivacore.structures.SiteType;
+import dev.rezus.vivacore.structures.Structures;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,9 +18,13 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HopperBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -45,6 +53,89 @@ public final class ProjectGameTests {
             VivaConfig.PROJECT_MODE.set(before);
             ServerStage.set(server, was);
         };
+    }
+
+    /**
+     * Терминал в отсеке есть всегда и один, иначе стержни сдать некуда: новый мир, мир без него, перезапуск, пропажа, терминал оператора,
+     * сдача стержня. Отсек — настоящий, из шаблона. Номера в «09 Тесты» нет.
+     */
+    @GameTest(template = "empty", batch = "project_terminal_at_crash", timeoutTicks = 200)
+    public static void terminalAtCrash(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        var level = server.overworld();
+        Runnable undo = setup(h, 1, Project.Mode.STAGE);
+        BlockPos oldSpawn = level.getSharedSpawnPos();
+        int oldRadius = level.getGameRules().getInt(GameRules.RULE_SPAWN_RADIUS);
+        BlockPos was = ProjectData.get(server).terminal;
+        Structures.resetForTests(server);
+        ProjectData.get(server).terminal = null;
+        try {
+            h.assertFalse(ProjectTerminalBlock.ensureAtCrash(server), "отсека ещё нет");
+            BoundingBox box = Structures.placeAt(level, SiteType.CRASH, new BlockPos(33000 + level.random.nextInt(500), 0, 30000), Rotation.CLOCKWISE_90);
+            BlockPos spawn = Structures.position(server, SiteType.CRASH);
+            h.assertTrue(box != null && spawn != null, "отсек поставлен");
+            int consoles = count(level, box, OrionBlocks.DEAD_CONSOLE.get()), capsules = count(level, box, OrionBlocks.CRYO_CAPSULE.get());
+            int crates = count(level, box, OrionBlocks.SUPPLY_CRATE.get());
+            h.assertTrue(ProjectTerminalBlock.ensureAtCrash(server) && count(level, box, ProjectTerminalBlock.BLOCK.get()) == 1, "в отсеке нет терминала");
+            BlockPos at = ProjectData.get(server).terminal;
+            h.assertTrue(count(level, box, OrionBlocks.DEAD_CONSOLE.get()) == consoles - 1 && consoles > 1, "консоль для модулей памяти осталась: было " + consoles);
+            h.assertTrue(count(level, box, OrionBlocks.CRYO_CAPSULE.get()) == capsules && count(level, box, OrionBlocks.SUPPLY_CRATE.get()) == crates, "капсулы и ящики целы");
+            var st = level.getBlockState(at);
+            BlockPos front = at.relative(st.getValue(ProjectTerminalBlock.FACING));
+            h.assertTrue(level.isEmptyBlock(front.above()) && level.getBlockState(front).getCollisionShape(level, front).isEmpty(), "подход занят: " + front);
+            h.assertTrue(at.distSqr(spawn) >= 9 && at.closerThan(spawn, 16), "далеко или на точке пробуждения: " + at + " от " + spawn);
+            h.assertTrue(st.getDestroySpeed(level, at) < 0 && SiteProtection.isProtected(level, at), "терминал можно сломать");
+
+            // перезапуск: данные с диска, второго нет
+            ProjectData saved = ProjectData.load(ProjectData.get(server).save(new CompoundTag(), server.registryAccess()), server.registryAccess());
+            h.assertTrue(at.equals(saved.terminal), "место не записано");
+            ProjectData.get(server).terminal = null; // старая запись без места — находит стоящий
+            h.assertTrue(ProjectTerminalBlock.ensureAtCrash(server) && at.equals(ProjectData.get(server).terminal)
+                    && count(level, box, ProjectTerminalBlock.BLOCK.get()) == 1, "после перезапуска не один");
+            // пропал, место занято — возвращается туда же
+            level.setBlockAndUpdate(at, Blocks.STONE.defaultBlockState());
+            h.assertTrue(ProjectTerminalBlock.ensureAtCrash(server) && level.getBlockState(at).is(ProjectTerminalBlock.BLOCK.get()), "не вернулся");
+            h.assertTrue(count(level, box, OrionBlocks.DEAD_CONSOLE.get()) == consoles - 1, "съел вторую консоль");
+
+            // сдача: до 3-й стадии не берёт, на 3-й берёт
+            ServerPlayer p = TestPlayers.player(h);
+            p.getInventory().add(new ItemStack(Items.BLAZE_ROD, 3));
+            int rods = RodTrial.have(server);
+            BlockHitResult hit = new BlockHitResult(at.getCenter(), Direction.NORTH, at, false);
+            RodTrial.set(server, 0);
+            level.getBlockState(at).useWithoutItem(level, p, hit);
+            h.assertTrue(RodTrial.have(server) == 0 && p.getInventory().countItem(Items.BLAZE_ROD) == 3, "взял стержни без питания");
+            var intake = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, at, null);
+            h.assertTrue(intake != null && intake.insertItem(0, new ItemStack(Items.BLAZE_ROD, 5), false).getCount() == 5, "воронка проглотила ранние стержни");
+            ServerStage.set(server, 3);
+            level.getBlockState(at).useWithoutItem(level, p, hit);
+            boolean given = RodTrial.have(server) == 3 && p.getInventory().countItem(Items.BLAZE_ROD) == 0;
+            RodTrial.set(server, rods);
+            h.assertTrue(given, "стержни не сданы");
+
+            // терминал оператора рядом с отсеком считается
+            level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
+            BlockPos own = new BlockPos(box.maxX() + 5, box.maxY(), box.minZ());
+            level.setBlockAndUpdate(own, ProjectTerminalBlock.BLOCK.get().defaultBlockState());
+            ProjectData.get(server).terminal = null;
+            boolean counted = ProjectTerminalBlock.ensureAtCrash(server) && own.equals(ProjectData.get(server).terminal)
+                    && count(level, box, ProjectTerminalBlock.BLOCK.get()) == 0;
+            level.setBlockAndUpdate(own, Blocks.AIR.defaultBlockState());
+            h.assertTrue(counted, "поставил второй рядом с терминалом оператора");
+        } finally {
+            Structures.resetForTests(server);
+            level.setDefaultSpawnPos(oldSpawn, 0f);
+            level.getGameRules().getRule(GameRules.RULE_SPAWN_RADIUS).set(oldRadius, server);
+            ProjectData.get(server).terminal = was;
+            undo.run();
+        }
+        h.succeed();
+    }
+
+    private static int count(net.minecraft.server.level.ServerLevel level, BoundingBox box, net.minecraft.world.level.block.Block block) {
+        int n = 0;
+        for (BlockPos q : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) if (level.getBlockState(q).is(block)) n++;
+        return n;
     }
 
     /** Руками: лишнее остаётся, вклад — доля строки, следующая фаза ждёт предыдущую, «Пуск» открывает стадию 5. */

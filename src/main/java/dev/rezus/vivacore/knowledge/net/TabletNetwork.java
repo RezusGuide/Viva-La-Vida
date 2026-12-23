@@ -46,13 +46,14 @@ public final class TabletNetwork {
      * @param progress собранное для знаний по ингредиентам и счёт подвигов
      * @param missing  умения текущей стадии, которых нет ни у кого
      * @param homes    стадия 2: у скольких активных игроков дом с печатью; −1 — испытания с домами сейчас нет
+     * @param homesWait ники тех, чьих домов с печатью ждут
      * @param lab      метка «Лаборатория», hold — «Третий трюм» (Milestones.site); пусто — ещё рано
      * @param waiting  заработанные знания, что ждут своей цепочки (часть Б)
      */
     public record State(String page, boolean revealed, boolean unmask, int stage, Map<String, String> notes,
                         List<Progress> progress, List<String> missing, int required, List<Page> journal,
                         java.util.Optional<net.minecraft.core.BlockPos> village, int rods, int rodsNeed, List<String> waiting,
-                        int homes, int homesNeed, java.util.Optional<net.minecraft.core.BlockPos> lab,
+                        int homes, int homesNeed, List<String> homesWait, java.util.Optional<net.minecraft.core.BlockPos> lab,
                         java.util.Optional<net.minecraft.core.BlockPos> hold) implements CustomPacketPayload {
         public static final Type<State> TYPE = TabletNetwork.type("tablet_state");
         private static final StreamCodec<ByteBuf, Map<String, String>> NOTES = ByteBufCodecs.map(HashMap::new, ID, ID);
@@ -77,11 +78,12 @@ public final class TabletNetwork {
             IDS.encode(buf, s.waiting);
             buf.writeInt(s.homes);
             buf.writeInt(s.homesNeed);
+            IDS.encode(buf, s.homesWait);
             VILLAGE.encode(buf, s.lab);
             VILLAGE.encode(buf, s.hold);
         }, buf -> new State(ID.decode(buf), buf.readBoolean(), buf.readBoolean(), buf.readByte(),
                 NOTES.decode(buf), PROGRESS.decode(buf), IDS.decode(buf), buf.readShort(), PAGES.decode(buf), VILLAGE.decode(buf),
-                buf.readInt(), buf.readInt(), IDS.decode(buf), buf.readInt(), buf.readInt(), VILLAGE.decode(buf), VILLAGE.decode(buf)));
+                buf.readInt(), buf.readInt(), IDS.decode(buf), buf.readInt(), buf.readInt(), IDS.decode(buf), VILLAGE.decode(buf), VILLAGE.decode(buf)));
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -113,7 +115,7 @@ public final class TabletNetwork {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("3");
+        var registrar = event.registrar("4");
         registrar.playToClient(State.TYPE, State.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> TabletClient.show(payload)));
         registrar.playToServer(Open.TYPE, Open.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer p) Tablet.open(p, payload.page());
