@@ -16,7 +16,8 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * JEI (в сборке он, не EMI). knowledge.recipeViewer = QUESTION_MARKS — предмет виден, подпись «???» (через общую
- * подсказку); HIDDEN — неизвестных предметов в списке нет, пока не изучены.
+ * подсказку); HIDDEN — неизвестных предметов в списке нет, пока не изучены. При любом значении в выживании нет предметов, чьи имена выдают
+ * будущее (KnowledgeClient.secret).
  */
 @JeiPlugin
 public final class JeiKnowledgePlugin implements IModPlugin {
@@ -56,15 +57,18 @@ public final class JeiKnowledgePlugin implements IModPlugin {
     private static void refresh() {
         if (runtime == null) return;
         boolean hide = VivaConfig.knowledgeRecipeViewer() == VivaConfig.RecipeViewer.HIDDEN;
-        if (!hide && removed.isEmpty()) return;
         var manager = runtime.getIngredientManager();
         List<ItemStack> back = new ArrayList<>(), still = new ArrayList<>();
-        for (ItemStack s : removed) (hide && KnowledgeClient.hidden(s) ? still : back).add(s);
+        for (ItemStack s : removed) (gone(s, hide) ? still : back).add(s);
         if (!back.isEmpty()) manager.addIngredientsAtRuntime(VanillaTypes.ITEM_STACK, back);
         List<ItemStack> toHide = new ArrayList<>();
-        if (hide) for (ItemStack s : manager.getAllItemStacks()) if (KnowledgeClient.hidden(s)) toHide.add(s);
+        for (ItemStack s : manager.getAllItemStacks()) if (gone(s, hide)) toHide.add(s);
         if (!toHide.isEmpty()) manager.removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, toHide);
         still.addAll(toHide);
         removed = still;
+    }
+
+    private static boolean gone(ItemStack s, boolean hide) {
+        return KnowledgeClient.secret(s) || hide && KnowledgeClient.hidden(s);
     }
 }

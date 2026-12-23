@@ -539,8 +539,8 @@ public final class TabletScreen extends Screen {
         t.draw(g, hover ? "tab_hover" : "tab", x, y, width, 23);
         if (future) t.draw(g, "lock", x + 7, y + 6, 8, 10);
         else t.draw(g, "stage_" + stage, x + 3, y + 3, 16, 16);
-        // название будущей стадии не секрет, секрет — её знания
-        line(g, Stages.title(stage), x + 22, y + 3, width - 24, future ? t.dim : t.title);
+        // имя будущей стадии не выдаём заранее (Батыр, 23.12)
+        line(g, future ? Knowledge.HIDDEN : Stages.title(stage), x + 22, y + 3, width - 24, future ? t.dim : t.title);
         line(g, future ? Component.translatable("vivacore.tablet.future", all.size())
                 : Component.translatable("vivacore.tablet.stage_count", known(all), all.size()), x + 22, y + 12, width - 24, t.dim);
         int ty = y + 25;

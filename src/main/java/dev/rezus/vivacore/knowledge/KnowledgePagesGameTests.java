@@ -89,6 +89,20 @@ public final class KnowledgePagesGameTests {
                 .getRandomItems(b.create(LootContextParamSets.CHEST)).stream().filter(s -> s.is(VivaRegistries.KNOWLEDGE_PAGE.get()) && s.has(VivaRegistries.KNOWLEDGE_ID)).count();
     }
 
+    /** В JEI у игрока в выживании нет имён, выдающих будущее: яиц машин и стен лаборатории — никогда, деталей ОРИОНа — до своей стадии. */
+    @GameTest(template = "empty")
+    public static void viewerSecrets(GameTestHelper h) {
+        var egg = dev.rezus.vivacore.army.ArmyEntities.egg(dev.rezus.vivacore.army.MachineType.TANK).get();
+        var wall = dev.rezus.vivacore.orion.block.OrionBlocks.ORION_WALL_ITEM.get();
+        var chip = dev.rezus.vivacore.orion.OrionItems.COMBAT_CHIP.get();
+        h.assertTrue(ViewerSecrets.secret(egg, 5, 3) && ViewerSecrets.secret(wall, 5, 3), "яйца машин и стены лаборатории не видны и на стадии 5");
+        for (var item : List.of(chip, dev.rezus.vivacore.orion.OrionItems.BRASS_KEY.get(), VivaRegistries.IMPLANT_DEVICE_ITEM.get())) {
+            h.assertTrue(ViewerSecrets.secret(item, 2, 3) && !ViewerSecrets.secret(item, 3, 3), "до стадии 3 не видно, с неё видно: " + item);
+        }
+        h.assertFalse(ViewerSecrets.secret(net.minecraft.world.item.Items.IRON_INGOT, 1, 3) || ViewerSecrets.secret(VivaRegistries.TABLET.get(), 1, 3), "обычные предметы на месте");
+        h.succeed();
+    }
+
     /** Верный код отключил стража ядра рядом с игроком: победы не было — страницы и слов «бой окончен» нет. */
     @GameTest(template = "empty", batch = "knowledge_pages_shutdown", timeoutTicks = 100)
     public static void shutDownMachineGivesNoPage(GameTestHelper h) {

@@ -174,7 +174,7 @@ public class GrowthGameTests {
             int ups = 0;
             while (Growth.advance(server)) ups++;
             h.assertTrue(ups == 2 && Growth.level(server) == 4, "Небесная пристань ждёт комплекса: уровень " + Growth.level(server));
-            h.assertTrue(Growth.tell(server).getString().contains("Launch Complex"), "староста говорит, чего ждём: " + Growth.tell(server).getString());
+            h.assertTrue(Growth.tell(server).getString().contains("terminal at the crash site"), "староста говорит, чего ждём: " + Growth.tell(server).getString());
             CompoundTag done = new CompoundTag();
             done.putBoolean("launched", true);
             server.overworld().getDataStorage().set(ProjectData.ID, ProjectData.load(done, server.registryAccess()));

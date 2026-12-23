@@ -217,7 +217,7 @@ public final class KnowledgeEvents {
         int need = dimensionStage(e.getDimension().location());
         if (need <= ServerStage.get(p.server)) return;
         e.setCanceled(true);
-        p.displayClientMessage(Component.translatable("vivacore.knowledge.dimension_closed", dev.rezus.vivacore.stage.Stages.title(need)), true);
+        p.displayClientMessage(Component.translatable("vivacore.knowledge.dimension_closed"), true);
     }
 
     /** Стадия измерения из конфига; нет строки — 1. */

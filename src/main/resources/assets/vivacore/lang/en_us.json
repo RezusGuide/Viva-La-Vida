@@ -2349,7 +2349,7 @@
   "vivacore.resident.reader.level.5": "They can probably see us from up there. I'll wave, just in case.",
   "vivacore.village.level.now": "We are now “%1$s”. You can build up to %2$s blocks from the old village edge. There are %3$s of us, and room for %4$s.",
   "vivacore.village.level.left": "Points still needed for the name “%1$s”: %2$s. A big building gives %3$s, your own home %4$s, a small house for a neighbour %5$s, a new resident %6$s.",
-  "vivacore.village.level.project": "And to become “%1$s”, we also need the Launch Complex finished.",
+  "vivacore.village.level.project": "And to become “%1$s”, we need one more shared task, the biggest of all. When the time comes, the terminal at the crash site will show it.",
   "vivacore.village.level.top": "There is no more room to grow. From here, only up.",
   "vivacore.village.level.border": "I've marked the border with lights. They'll go out in a minute.",
   "vivacore.village.flag": "Flag: %s",

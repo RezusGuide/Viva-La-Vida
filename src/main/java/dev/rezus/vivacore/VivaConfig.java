@@ -984,6 +984,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.IntValue KNOWLEDGE_DEFAULT_STAGE;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> KNOWLEDGE_ITEM_STAGES;
     public static final ModConfigSpec.EnumValue<RecipeViewer> KNOWLEDGE_RECIPE_VIEWER;
+    public static final ModConfigSpec.IntValue KNOWLEDGE_ORION_VIEWER_STAGE;
     public static final ModConfigSpec.IntValue KNOWLEDGE_LOOK_TICKS;
     public static final ModConfigSpec.IntValue KNOWLEDGE_LOOK_INTERVAL;
     public static final ModConfigSpec.DoubleValue KNOWLEDGE_LOOK_BLOCK_RANGE;
@@ -1155,6 +1156,10 @@ public final class VivaConfig {
         KNOWLEDGE_RECIPE_VIEWER = BUILDER
                 .comment("Неизвестные предметы в JEI: QUESTION_MARKS — видны с подписью «???», HIDDEN — нет в списке, пока не изучены")
                 .defineEnum("recipeViewer", RecipeViewer.QUESTION_MARKS);
+        KNOWLEDGE_ORION_VIEWER_STAGE = BUILDER
+                .comment("С какой стадии сервера в JEI видны детали машин ОРИОНа, латунный ключ и устройство имплантирования. Раньше их имена —",
+                        "подсказка о будущем. Яйца машин и стены лаборатории в выживании не видны никогда, в творческом видно всё")
+                .defineInRange("orionViewerStage", 3, 1, 5);
         KNOWLEDGE_LOOK_TICKS = BUILDER
                 .comment("Сколько тиков без перерыва смотреть, чтобы изучить (30 = 1,5 секунды)")
                 .defineInRange("lookTicks", 30, 1, 1200);
@@ -2789,6 +2794,7 @@ public final class VivaConfig {
     public static int knowledgeDefaultStage() { return i(KNOWLEDGE_DEFAULT_STAGE); }
     public static java.util.List<? extends String> knowledgeItemStages() { return c(KNOWLEDGE_ITEM_STAGES); }
     public static RecipeViewer knowledgeRecipeViewer() { return c(KNOWLEDGE_RECIPE_VIEWER); }
+    public static int knowledgeOrionViewerStage() { return c(KNOWLEDGE_ORION_VIEWER_STAGE); }
     public static int knowledgeLookTicks() { return i(KNOWLEDGE_LOOK_TICKS); }
     public static int knowledgeLookInterval() { return i(KNOWLEDGE_LOOK_INTERVAL); }
     public static double knowledgeLookBlockRange() { return d(KNOWLEDGE_LOOK_BLOCK_RANGE); }

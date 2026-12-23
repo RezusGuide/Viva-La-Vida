@@ -39,6 +39,8 @@ public final class KnowledgeClient {
         // AStages присылает стадии в сетевом потоке — обновление переносим в поток клиента
         bus.addListener((ClientSynchronizeStagesEvent e) -> refreshLater());
         bus.addListener((ClientSynchronizeServerStagesEvent e) -> refreshLater());
+        // событие приходит до смены режима — обновить после неё
+        bus.addListener((net.neoforged.neoforge.client.event.ClientPlayerChangeGameTypeEvent e) -> Minecraft.getInstance().tell(() -> viewerRefresh.run()));
         bus.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
             ClientKnowledge.setIndex(KnowledgeIndex.EMPTY);
             if (!Minecraft.getInstance().hasSingleplayerServer()) RecipeStages.clear();
@@ -75,6 +77,13 @@ public final class KnowledgeClient {
     public static boolean hidden(ItemStack stack) {
         var p = Minecraft.getInstance().player;
         return p != null && !stack.isEmpty() && !KnowledgeAccess.allowed(p, stack);
+    }
+
+    /** Имя предмета выдаёт будущее — в JEI его нет ({@link dev.rezus.vivacore.knowledge.ViewerSecrets}). В творческом видно всё. */
+    public static boolean secret(ItemStack stack) {
+        var p = Minecraft.getInstance().player;
+        return p != null && !p.isCreative() && !stack.isEmpty() && dev.rezus.vivacore.knowledge.ViewerSecrets.secret(stack.getItem(),
+                ClientKnowledge.serverStage(), dev.rezus.vivacore.VivaConfig.knowledgeOrionViewerStage());
     }
 
     public static Component name(ItemStack stack, Component original) {
