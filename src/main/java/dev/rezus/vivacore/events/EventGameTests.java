@@ -244,6 +244,11 @@ public final class EventGameTests {
             h.assertTrue(boss != null && boss.getMaxHealth() == 600f, "разоритель ×6: " + (boss == null ? null : boss.getMaxHealth()));
             ServerPlayer p = TestPlayers.player(h);
             boss.hurt(h.getLevel().damageSources().playerAttack(p), 100000f);
+            h.assertTrue(boss.isAlive() && boss.getHealth() < 600f, "предел урона действует и на босса события: " + boss.getHealth());
+            BossPace.forget(boss); // добиваем
+            boss.setHealth(1);
+            boss.invulnerableTime = 0;
+            boss.hurt(h.getLevel().damageSources().playerAttack(p), 100000f);
             h.assertTrue(boss.isDeadOrDying() && EventData.get(server).isEmpty(), "убит — ивент закончен");
             List<ItemEntity> loot = h.getLevel().getEntitiesOfClass(ItemEntity.class, boss.getBoundingBox().inflate(4));
             h.assertTrue(loot.size() >= 4, "награда на месте: " + loot.size());
