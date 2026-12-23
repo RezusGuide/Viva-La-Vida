@@ -996,7 +996,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> KNOWLEDGE_TRIAL_PERCENT;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> KNOWLEDGE_AUTO_ADVANCE;
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_RECIPE_STAGES;
-    private static final ModConfigSpec.BooleanValue DESIGN_A_ONCE, DESIGN_B_ONCE, GIFTS_ONCE, BALANCE_C_ONCE, PART_B_ONCE, STORY_C_ONCE;
+    private static final ModConfigSpec.BooleanValue DESIGN_A_ONCE, DESIGN_B_ONCE, GIFTS_ONCE, BALANCE_C_ONCE, PART_B_ONCE, STORY_C_ONCE, LAUNCH_ONCE;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> KNOWLEDGE_NATURAL_ITEMS;
     public static final ModConfigSpec.IntValue KNOWLEDGE_RECIPE_STAGE_ITERATIONS;
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_INGREDIENT_CHECK;
@@ -1223,6 +1223,9 @@ public final class VivaConfig {
         STORY_C_ONCE = BUILDER
                 .comment("Служебное: пороги событий стадии 4 уже снижены под цепочки знаний (22.12). Не менять")
                 .define("storyChainsOnce", false);
+        LAUNCH_ONCE = BUILDER
+                .comment("Служебное: заказы стадий 2–5 и детали машин в лавке (23.12) уже дописаны. Не менять")
+                .define("launchOnce", false);
         PART_B_ONCE = BUILDER
                 .comment("Служебное: конфиг уже перенесён под виды знаний (часть Б, 22.12): доли испытания и пороги событий — от умений. Не менять")
                 .define("partBOnce", false);
@@ -1956,6 +1959,16 @@ public final class VivaConfig {
                         "sell|minecraft:bread|16|10|4",
                         "sell|vivacore:combat_chip|1|40|2",
                         "sell|vivacore:servo|4|32|2",
+                        "sell|vivacore:optical_sensor|1|24|2",
+                        "sell|vivacore:nanite_suspension|1|24|2",
+                        "sell|vivacore:power_actuator|1|40|1",
+                        "sell|vivacore:turbine_module|1|48|1",
+                        "sell|vivacore:armor_plate|2|48|1",
+                        "sell|minecraft:name_tag|1|24|1",
+                        "sell|minecraft:experience_bottle|16|40|2",
+                        "sell|minecraft:sponge|4|48|1",
+                        "sell|minecraft:totem_of_undying|1|160|1",
+                        "sell|minecraft:enchanted_golden_apple|1|320|1",
                         "sell|create:brass_ingot|16|24|2",
                         "sell|minecraft:ender_pearl|4|16|2",
                         "sell|rubberworks:rubber|16|8|4",
@@ -2425,6 +2438,22 @@ public final class VivaConfig {
             STORY_C_ONCE.set(true);
             if (STORY_TABLE_C.equals(List.copyOf(STORY_TABLE.get()))) STORY_TABLE.set(STORY_TABLE_DEFAULT);
         }
+        if (!LAUNCH_ONCE.get()) {
+            // один раз (23.12): 35 заказов стадий 2–5, детали машин и желанные покупки в лавке. Строки с тем же id или предметом не трогаем
+            changed = true;
+            LAUNCH_ONCE.set(true);
+            List<String> pool = new java.util.ArrayList<>(ORDERS_POOL.get());
+            for (String line : ORDERS_POOL.getDefault()) {
+                String id = line.substring(0, line.indexOf('|') + 1);
+                if (!line.contains("|place|") && pool.stream().noneMatch(x -> x.startsWith(id))) pool.add(line);
+            }
+            ORDERS_POOL.set(pool);
+            for (String line : SHOP_ENTRIES.getDefault()) {
+                int cut = line.indexOf('|', 5) + 1;
+                if (!line.startsWith("sell|vivacore:") && !LAUNCH_GOODS.contains(line.substring(0, cut))) continue;
+                insert(SHOP_ENTRIES, "sell|vivacore:", line.substring(0, cut), line.substring(cut));
+            }
+        }
         List<? extends String> bosses = BOSS_TYPES.get();
         if (bosses.stream().noneMatch(s -> s.startsWith("yeti="))) {
             // один раз (метка — yeti): Bosses'Rise и пропущенные старыми конфигами Джауза и вертолёт
@@ -2471,6 +2500,15 @@ public final class VivaConfig {
     /** То же для видов знаний (часть Б). */
     public static void storyChainsMigrationForTests(boolean done) {
         STORY_C_ONCE.set(done);
+    }
+
+    /** То же для заказов стадий 2–5 и деталей в лавке. */
+    /** Дорогие желанные покупки (23.12): на стадиях 3 и 5 шпоры копились, а тратить их было не на что. */
+    private static final java.util.Set<String> LAUNCH_GOODS = java.util.Set.of("sell|minecraft:name_tag|", "sell|minecraft:experience_bottle|",
+            "sell|minecraft:sponge|", "sell|minecraft:totem_of_undying|", "sell|minecraft:enchanted_golden_apple|");
+
+    public static void launchMigrationForTests(boolean done) {
+        LAUNCH_ONCE.set(done);
     }
 
     public static void partBMigrationForTests(boolean done) {

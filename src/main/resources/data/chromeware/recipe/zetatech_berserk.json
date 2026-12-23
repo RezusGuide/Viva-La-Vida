@@ -1,0 +1,52 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "chromeware"
+    }
+  ],
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "chromeware:empty_syringe"
+    },
+    "B": {
+      "item": "create:zinc_nugget"
+    },
+    "C": {
+      "item": "create:brass_sheet"
+    },
+    "D": {
+      "item": "create:precision_mechanism"
+    },
+    "E": {
+      "item": "create:electron_tube"
+    },
+    "F": {
+      "item": "vivacore:nanite_suspension"
+    },
+    "G": {
+      "item": "create:copper_sheet"
+    },
+    "H": {
+      "item": "create:sturdy_sheet"
+    },
+    "I": {
+      "item": "minecraft:netherite_ingot"
+    }
+  },
+  "pattern": [
+    "   AB",
+    "  CDA",
+    " CEC ",
+    "FDG  ",
+    "HI   "
+  ],
+  "result": {
+    "count": 1,
+    "id": "chromeware:zetatech_berserk"
+  },
+  "show_notification": false
+}

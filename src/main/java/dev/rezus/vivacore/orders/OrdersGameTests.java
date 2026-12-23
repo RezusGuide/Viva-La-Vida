@@ -511,6 +511,73 @@ public final class OrdersGameTests {
         });
     }
 
+    /** Готовый конфиг (23.12): заказы стадий 2–5 и детали машин в лавке дописываются один раз, свои строки остаются. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void launchMigration(GameTestHelper h) {
+        List<? extends String> pool = VivaConfig.ORDERS_POOL.get(), shop = VivaConfig.SHOP_ENTRIES.get();
+        try {
+            VivaConfig.launchMigrationForTests(false);
+            VivaConfig.ORDERS_POOL.set(List.of("fish|bring|1|#minecraft:fishes|3|1", "own|bring|1|minecraft:dirt|1|1"));
+            VivaConfig.SHOP_ENTRIES.set(List.of("sell|minecraft:andesite|64|4|8", "sell|vivacore:servo|4|99|2", "buy|minecraft:bone|32|2|1"));
+            h.assertTrue(VivaConfig.migrateForTests(), "перенос идёт");
+            List<? extends String> now = VivaConfig.ORDERS_POOL.get(), goods = VivaConfig.SHOP_ENTRIES.get();
+            h.assertTrue(now.contains("fish|bring|1|#minecraft:fishes|3|1") && now.contains("own|bring|1|minecraft:dirt|1|1"), "свои строки остались");
+            h.assertTrue(now.stream().filter(x -> x.startsWith("fish|")).count() == 1 && now.stream().anyMatch(x -> x.startsWith("three_knocks|")), "дописаны недостающие: " + now.size());
+            h.assertTrue(goods.contains("sell|vivacore:servo|4|99|2") && goods.stream().anyMatch(x -> x.startsWith("sell|vivacore:armor_plate|")) && goods.stream().anyMatch(x -> x.startsWith("sell|minecraft:totem_of_undying|"))
+                    && goods.get(goods.size() - 1).startsWith("buy|"), "лавка: " + goods);
+            VivaConfig.ORDERS_POOL.set(List.of("own|bring|1|minecraft:dirt|1|1"));
+            VivaConfig.migrateForTests();
+            h.assertTrue(VivaConfig.ORDERS_POOL.get().size() == 1, "второй раз не дописывает");
+        } finally {
+            VivaConfig.launchMigrationForTests(true);
+            VivaConfig.ORDERS_POOL.set(pool);
+            VivaConfig.SHOP_ENTRIES.set(shop);
+        }
+        h.succeed();
+    }
+
+    /** Ящик снабжения: внутри что-то есть, а сам ящик — только шёлковым касанием, иначе он был бы бесконечным. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void supplyCrateHasLoot(GameTestHelper h) {
+        var level = h.getLevel();
+        var crate = dev.rezus.vivacore.orion.block.OrionBlocks.SUPPLY_CRATE.get();
+        boolean diary = false; // дневники экипажа больше взять негде: сундуков с ними в постройках нет
+        for (int n = 0; n < 60; n++) {
+            var drops = net.minecraft.world.level.block.Block.getDrops(crate.defaultBlockState(), level, h.absolutePos(net.minecraft.core.BlockPos.ZERO), null);
+            h.assertTrue(!drops.isEmpty() && drops.stream().noneMatch(s -> s.is(crate.asItem())), "ящик: " + drops);
+            diary |= drops.stream().anyMatch(s -> s.is(dev.rezus.vivacore.journal.JournalItems.CREW_DIARY.get()));
+        }
+        h.assertTrue(diary, "в ящиках нет дневников экипажа");
+        var axe = new ItemStack(net.minecraft.world.item.Items.IRON_AXE);
+        axe.enchant(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH), 1);
+        var silk = net.minecraft.world.level.block.Block.getDrops(crate.defaultBlockState(), level, h.absolutePos(net.minecraft.core.BlockPos.ZERO), null, null, axe);
+        h.assertTrue(silk.size() == 1 && silk.get(0).is(crate.asItem()), "шёлк: " + silk);
+        h.succeed();
+    }
+
+    /** У каждой детали машин есть рецепт (с Chromeware — сильные импланты; без него — ключ, щит и очистка заражённых). */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void machinePartsAreUsed(GameTestHelper h) {
+        boolean chrome = ModList.get().isLoaded("chromeware");
+        java.util.Set<net.minecraft.world.item.Item> used = new java.util.HashSet<>();
+        for (var r : h.getLevel().getRecipeManager().getRecipes()) {
+            List<net.minecraft.world.item.crafting.Ingredient> all = new java.util.ArrayList<>(r.value().getIngredients());
+            if (r.value() instanceof com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe s) {
+                all.add(s.getIngredient());
+                s.getSequence().forEach(x -> all.addAll(x.getRecipe().getIngredients()));
+            }
+            for (var i : all) for (ItemStack s : i.getItems()) used.add(s.getItem());
+        }
+        for (var i : dev.rezus.vivacore.orion.OrionItems.all()) {
+            String id = BuiltInRegistries.ITEM.getKey(i.get()).getPath();
+            if (id.equals("brass_key") || id.equals("code_note")) continue;
+            boolean always = List.of("combat_chip", "armor_plate", "servo_infected", "armor_plate_infected").contains(id);
+            h.assertTrue(used.contains(i.get()) || !chrome && !always, "деталь ни в одном рецепте: " + id);
+        }
+        h.succeed();
+    }
+
     /** Монеты и автомат магазина открыты с первой стадии, свой автомат игрока — нет (номер «09 Тесты» — магазин, задача 19). */
     @GameTest(template = "empty", batch = BATCH)
     public static void coinsFromStageOne(GameTestHelper h) {

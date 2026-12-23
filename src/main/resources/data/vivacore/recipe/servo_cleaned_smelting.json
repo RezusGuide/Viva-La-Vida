@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "vivacore:servo_infected"
+  },
+  "result": {
+    "id": "vivacore:servo",
+    "count": 1
+  },
+  "experience": 0.5,
+  "cookingtime": 200
+}

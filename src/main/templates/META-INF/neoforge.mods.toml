@@ -66,9 +66,10 @@ config="${mod_id}.mixins.json"
     ordering="AFTER"
     side="BOTH"
 
+# Наши data/chromeware (сильные импланты — из деталей машин) должны перекрыть рецепты мода
 [[dependencies.${mod_id}]]
     modId="chromeware"
     type="optional"
     versionRange="[1.3.0,)"
-    ordering="NONE"
+    ordering="AFTER"
     side="BOTH"
