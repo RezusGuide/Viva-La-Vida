@@ -6,6 +6,7 @@ import dev.rezus.vivacore.army.Factions;
 import dev.rezus.vivacore.journal.Journal;
 import dev.rezus.vivacore.orion.Early;
 import dev.rezus.vivacore.orion.Orion;
+import dev.rezus.vivacore.structures.SitePlanner;
 import dev.rezus.vivacore.structures.SiteType;
 import dev.rezus.vivacore.structures.Structures;
 import java.util.ArrayList;
@@ -146,11 +147,52 @@ public final class Nexus {
         if (score.get() != 0) score.set(0);
     }
 
+    // ---------------------------------------------------------------- защитники
+
+    /** Бой идёт столько тиков после последней раны; защитники ближе GUARD_RANGE, новый не чаще GUARD_PAUSE. */
+    private static final int FIGHT = 600, GUARD_RANGE = 48, GUARD_PAUSE = 300;
+    private static long woundedAt = Long.MIN_VALUE / 2, guardAt = Long.MIN_VALUE / 2;
+
+    public static void wounded(ServerLevel level) {
+        woundedAt = level.getGameTime();
+    }
+
+    static void resetFight() {
+        woundedAt = guardAt = Long.MIN_VALUE / 2;
+    }
+
+    /** Пока Прото-разум бьют, он зовёт защитников без предела (Proto.SummonHelpers): держим 2 + число игроков, по одному. */
+    public static boolean crowded(ServerLevel level, Entity e) {
+        long now = level.getGameTime();
+        if (now - woundedAt > FIGHT || !(e instanceof Mob)) return false;
+        UUID id = Data.get(level.getServer()).proto;
+        Entity proto = id == null ? null : level.getEntity(id);
+        return proto != null && proto.distanceToSqr(e) < GUARD_RANGE * GUARD_RANGE && crowded(level, proto, now);
+    }
+
+    static boolean crowded(ServerLevel level, Entity proto, long now) {
+        if (now - guardAt < GUARD_PAUSE) return true;
+        double r = VivaConfig.bossPlayerRadius();
+        long players = level.players().stream().filter(p -> p.isAlive() && !p.isSpectator() && p.distanceToSqr(proto) < r * r).count();
+        int guards = level.getEntitiesOfClass(Mob.class, proto.getBoundingBox().inflate(GUARD_RANGE), m -> m != proto && m.isAlive() && Factions.isSporeMob(m)).size();
+        if (guards >= 2 + players) return true;
+        guardAt = now;
+        return false;
+    }
+
     // ---------------------------------------------------------------- победа
 
     /** Сам по себе Прото-разум не умирает: ни от холода, ни от тесноты. Огонь, взрыв и любой, кто бьёт, — работают. */
     public static void onDamage(LivingIncomingDamageEvent event) {
-        if (isOurs(event.getEntity()) && !wounds(event.getSource())) event.setCanceled(true);
+        LivingEntity e = event.getEntity();
+        if (isOurs(e) && !wounds(event.getSource()) || event.getSource().is(DamageTypeTags.IS_FREEZING) && sheltered(e)) event.setCanceled(true);
+    }
+
+    /** Нексусу досталось холодное место (тёплой суши рядом не нашлось): в его зоне заражённые от холода не умирают. */
+    private static boolean sheltered(LivingEntity e) {
+        return e.level() instanceof ServerLevel level && level.dimension() == net.minecraft.world.level.Level.OVERWORLD && Factions.isSporeMob(e)
+                && SitePlanner.cold(level.getBiome(e.blockPosition()))
+                && Front.distance(level.getServer(), e.getX(), e.getZ()) < VivaConfig.frontRest();
     }
 
     private static boolean wounds(DamageSource s) {

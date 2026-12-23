@@ -742,6 +742,10 @@ public final class VivaConfig {
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> ZONES_LAB_COMPOSITION;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> ZONES_INFECTION_STUB;
     public static final ModConfigSpec.DoubleValue NEXUS_HEALTH;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> BOSS_MIN_MINUTES;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> EVENT_REWARDS;
+    public static final ModConfigSpec.IntValue BOSS_BURST;
+    public static final ModConfigSpec.DoubleValue BOSS_RADIUS;
     public static final ModConfigSpec.DoubleValue FRONT_REST;
     public static final ModConfigSpec.DoubleValue FRONT_START;
     public static final ModConfigSpec.DoubleValue FRONT_PER_DAY;
@@ -836,6 +840,15 @@ public final class VivaConfig {
         BUILDER.pop();
         BUILDER.pop();
 
+        BUILDER.comment("Боссы падают не быстрее этого, чем бы их ни били (docs/knowledge/launch-numbers.md, «Сила боссов»)").push("bosses");
+        BOSS_MIN_MINUTES = BUILDER.comment("сущность|минут вдвоём|минут впятером. minecraft:* — только босс из события")
+                .defineListAllowEmpty("minMinutes", java.util.List.of("vivacore:mech_titan|5|4.2", "spore:proto|7|5.3",
+                        "block_factorys_bosses:infernal_dragon|2.2|1.6", "block_factorys_bosses:sandworm|2.2|1.6", "block_factorys_bosses:yeti|1.5|1.1",
+                        "vivacore:core_guardian|2.5|1.6", "vivacore:gunship|2|1.3", "minecraft:ravager|1.5|1.1"), () -> "",
+                        o -> o instanceof String s && s.matches("[^|]+\\|\\s*[0-9]*\\.?[0-9]+\\s*\\|\\s*[0-9]*\\.?[0-9]+\\s*"));
+        BOSS_BURST = BUILDER.comment("Запас урона, секунды: столько копится, пока босса не бьют").defineInRange("burstSeconds", 10, 1, 600);
+        BOSS_RADIUS = BUILDER.comment("Игроки ближе этого считаются в бою, блоки").defineInRange("playerRadius", 128.0, 1.0, 1024.0);
+        BUILDER.pop();
         BUILDER.comment("Зоны влияния вокруг ядер (тест 32): доля стороны = 100% − dropPer1000 × (расстояние ÷ 1000)").push("zones");
         ZONES_ENABLED = BUILDER.comment("Включены ли зоны").define("enabled", true);
         ZONES_CORE_RADIUS = BUILDER.comment("Ближе этого к ядру обычные мобы не появляются, блоки").defineInRange("coreRadius", 3000.0, 0.0, 1.0e5);
@@ -848,7 +861,7 @@ public final class VivaConfig {
                 java.util.List.of(LAB_COMPOSITION_DEFAULT.toArray(String[]::new)), () -> "", o -> o instanceof String);
         ZONES_INFECTION_STUB = BUILDER.comment("Сторона заражения, заглушка до Spore: какие заражённые машины ставить").defineListAllowEmpty("infectionStubTypes",
                 java.util.List.of("scout_drone_infected", "infantry_light_infected"), () -> "", o -> o instanceof String);
-        NEXUS_HEALTH = BUILDER.comment("Здоровье Прото-разума у Нексуса; 0 — как в самой Spore. Ставится, когда он встаёт").defineInRange("nexusHealth", 0.0, 0.0, 1024.0);
+        NEXUS_HEALTH = BUILDER.comment("Здоровье Прото-разума у Нексуса; 0 — как в самой Spore. Ставится, когда он встаёт").defineInRange("nexusHealth", 1000.0, 0.0, 1024.0);
         BUILDER.comment("Фронт заражения вокруг Нексуса (Н2)").push("front");
         FRONT_REST = BUILDER.comment("До открытия Spore её мобы живут только ближе этого к Нексусу, блоки").defineInRange("restRadius", 1000.0, 0.0, 100000.0);
         FRONT_START = BUILDER.comment("С какого радиуса фронт начинает расти; меньше него очаги его не отодвинут").defineInRange("startRadius", 1000.0, 0.0, 1000000.0);
@@ -1259,6 +1272,9 @@ public final class VivaConfig {
 
     static {
         BUILDER.comment("Ивенты по командам: /viva admin event start | stop | list").push("events");
+        EVENT_REWARDS = BUILDER.comment("Награда у старосты утром после события: событие|врагов|шпор|страниц|репутации. Считаются fullmoon, bloodmoon, zombie, outbreak")
+                .defineListAllowEmpty("rewards", java.util.List.of("fullmoon|8|10|0|2", "bloodmoon|12|30|1|3", "zombie|40|60|2|5", "outbreak|10|60|1|4"), () -> "",
+                        o -> o instanceof String s && s.matches("\\w+(\\|\\s*\\d{1,6}\\s*){4}"));
         EVENTS_COMMAND_PERMISSION = BUILDER.comment("Уровень прав для команд").defineInRange("commandPermission", 2, 0, 4);
         EVENTS_PAUSE_WHEN_EMPTY = BUILDER.comment("Таймеры стоят, пока на сервере нет ни одного игрока").define("pauseWhenEmpty", true);
         EVENTS_SLEEP_COUNTS = BUILDER.comment("Проспали ночь — таймеры идут вместе с солнцем. false — день всегда 20 минут игры").define("sleepCounts", true);
@@ -2542,6 +2558,10 @@ public final class VivaConfig {
     public static int zonesFullStage() { return i(ZONES_FULL_STAGE); }
     public static java.util.List<? extends String> zonesLabComposition() { return c(ZONES_LAB_COMPOSITION); }
     public static double nexusHealth() { return d(NEXUS_HEALTH); }
+    public static java.util.List<? extends String> bossMinMinutes() { return c(BOSS_MIN_MINUTES); }
+    public static java.util.List<? extends String> eventRewards() { return c(EVENT_REWARDS); }
+    public static int bossBurstSeconds() { return c(BOSS_BURST); }
+    public static double bossPlayerRadius() { return d(BOSS_RADIUS); }
     public static double frontRest() { return d(FRONT_REST); }
     public static double frontStart() { return d(FRONT_START); }
     public static double frontPerDay() { return d(FRONT_PER_DAY); }

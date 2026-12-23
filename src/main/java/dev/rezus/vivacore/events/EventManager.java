@@ -62,6 +62,7 @@ public final class EventManager {
     static void end(MinecraftServer server, ActiveEvent e, EventLogic.End reason) {
         if (!EventData.get(server).remove(e)) return;
         syncHud(server);
+        EventRewards.ended(server, e, reason);
         e.kind().logic.onEnd(server, e, reason);
         broadcast(server, e.kind().logic.endMessage(e, reason).copy()
                 .withStyle(reason == EventLogic.End.WON ? ChatFormatting.GREEN : ChatFormatting.YELLOW));

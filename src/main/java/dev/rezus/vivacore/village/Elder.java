@@ -153,7 +153,10 @@ public final class Elder {
         boolean first = !VillageData.get(p.server).met.contains(p.getUUID());
         Component line = hello(p);
         Component bed = bed(p, first);
-        VillageNetwork.send(p, bed == null ? line : line.copy().append("\n\n").append(bed), options(p));
+        Component reward = dev.rezus.vivacore.events.EventRewards.claim(p);
+        if (bed != null) line = line.copy().append("\n\n").append(bed);
+        if (reward != null) line = line.copy().append("\n\n").append(reward);
+        VillageNetwork.send(p, line, options(p));
     }
 
     /**

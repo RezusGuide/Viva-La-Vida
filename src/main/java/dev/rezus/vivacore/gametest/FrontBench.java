@@ -159,6 +159,7 @@ public final class FrontBench {
             }
             default -> {
                 if (ticks > 6900 && ticks < 8300 && ticks % 10 == 0 && proto != null) {
+                    proto.setHealth(1); // предел урона меряет vivaboss, тут — сама победа
                     proto.hurt(level.damageSources().playerAttack(bot), 50);
                     if (!proto.isAlive()) log("Прото-разум убит за " + (ticks - 6900) / 20 + " с");
                 }

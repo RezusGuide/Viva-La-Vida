@@ -117,6 +117,20 @@ public final class SiteGameTests {
         h.succeed();
     }
 
+    /** Нексус встаёт на тёплой суше; тёплой нет нигде — на любой, лаборатории холод не мешает. */
+    @GameTest(template = "empty", batch = "sites_plan")
+    public static void nexusAvoidsCold(GameTestHelper h) {
+        BlockPos spawn = BlockPos.ZERO;
+        BlockPos direct = SitePlanner.point(spawn, SitePlanner.angleFromSeed(31L) + Math.PI, 10000);
+        SitePlanner.LandTest land = (x, z) -> true, warm = (x, z) -> Math.hypot(x - direct.getX(), z - direct.getZ()) > 400;
+        SitePlanner.Plan plan = SitePlanner.plan(31L, spawn, P, 32, 20, land, warm);
+        h.assertTrue(plan.nexusOnLand() && warm.isLand(plan.nexus().getX(), plan.nexus().getZ()), "Нексус ушёл из холода: " + plan.nexus());
+        h.assertTrue(plan.lab().equals(SitePlanner.point(spawn, plan.angle(), 10000)), "лаборатория не сдвинута");
+        SitePlanner.Plan frozen = SitePlanner.plan(31L, spawn, P, 32, 20, land, (x, z) -> false);
+        h.assertTrue(frozen.nexusOnLand() && frozen.nexus().equals(direct), "тепла нет — прежнее место на суше");
+        h.succeed();
+    }
+
     /** Верх твёрдого блока в столбце (без растений), сверху вниз от maxY. */
     private static int top(ServerLevel level, int x, int z, int maxY) {
         for (int y = maxY; y > level.getMinBuildHeight(); y--) {
