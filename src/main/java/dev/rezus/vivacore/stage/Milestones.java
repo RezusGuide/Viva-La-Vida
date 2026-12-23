@@ -40,7 +40,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class Milestones {
     private Milestones() {}
 
-    private static final int EVERY = 100;
+    private static final int EVERY = 100, ARRIVED = 200;
     private static final String CRITERION = "done", MARKED = "sites.marked";
 
     static final Map<String, Predicate<ServerPlayer>> ALL = new LinkedHashMap<>();
@@ -63,6 +63,7 @@ public final class Milestones {
         ALL.put("cogs", p -> knows(p, "shafts_and_cogs"));
         ALL.put("press", p -> knows(p, "press_and_basin"));
         ALL.put("rod", p -> RodTrial.have(p.server) > 0);
+        ALL.put("road", p -> Orion.isProgramCancelled(p.server) || near(p, SiteType.LAB) || near(p, SiteType.NEXUS));
         ALL.put("orion", p -> Orion.isProgramCancelled(p.server));
         ALL.put("nexus", p -> Structures.nexusDestroyed(p.server));
         ALL.put("earth", p -> Nexus.saved(p.server));
@@ -72,6 +73,12 @@ public final class Milestones {
     private static boolean knows(ServerPlayer p, String knowledge) {
         Knowledge k = KnowledgeManager.index(p.server).get(knowledge);
         return k != null && KnowledgeManager.knows(p.getUUID(), k);
+    }
+
+    /** Добрался до лаборатории или Третьего трюма: их уже видно. Раньше стадии меток не считается. */
+    private static boolean near(ServerPlayer p, SiteType type) {
+        BlockPos at = site(p.server, type);
+        return at != null && p.level().dimension() == Level.OVERWORLD && Math.hypot(at.getX() - p.getX(), at.getZ() - p.getZ()) < ARRIVED;
     }
 
     public static ResourceLocation id(String name) {

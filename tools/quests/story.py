@@ -78,10 +78,13 @@ QUESTS = [
     (8, "item:vivacore:brass_key", "vivacore:brass_key", [q(7)], -2.5, 18, 1, True,
      ("Латунный ключ", "Дверь лаборатории ни рукой, ни рычагом не открыть.\\n\\nНужны слиток латуни, два латунных самородка и боевой чип. Чип носят железные солдаты. Сделай ключ дома: до двери далеко."),
      ("The brass key", "Neither hand nor lever opens the laboratory door.\\n\\nIt takes a brass ingot, two brass nuggets and a combat chip. Iron soldiers carry the chip. Make the key at home: the door is far away.")),
-    (9, "orion", "vivacore:code_note", [q(8), NOTE], -0.5, 18, 1.5, True,
-     ("Код в кармане", "Метка «Лаборатория» — в Летописи. Пешком не дойти: соберите транспорт. Внутри охрана, идите вместе.\\n\\nТерминал за латунной дверью ждёт код. Он в записке, с которой ты проснулся. Введёте — машины остановятся."),
-     ("The code in your pocket", "The Laboratory mark is in the Chronicle. It is too far to walk: build something to travel in. There are guards inside, so go together.\\n\\nThe terminal behind the brass door wants a code. It is in the note you woke up with. Enter it, and the machines will stop.")),
-    (10, "nexus", "minecraft:crimson_fungus", [q(7)], -0.5, 20, 1.5, True,
+    (23, "road", "minecraft:spyglass", [q(7)], -2.5, 20, 1, True,
+     ("Дальняя дорога", "До меток из Летописи около 30 000 блоков. Дорог две.\\n\\n&eКорабль&r. Сначала левитит, для него нужен камень Края: без него сборщик физики не изучить. Хватит небольшого аэростата, пропеллера на 32 паруса и пары стаков угля. Лететь около получаса.\\n\\n&eНезер&r. Там дорога в восемь раз короче: раздели x и z метки на 8. Возьми обсидиан и огниво на обратный портал."),
+     ("The long road", "The marks in the Chronicle are about 30,000 blocks away. There are two roads.\\n\\n&eA ship&r. Levitite comes first, and it takes end stone: without it you cannot learn the physics assembler. A small balloon, a 32-sail propeller and a couple of stacks of coal will do. The flight takes about half an hour.\\n\\n&eThe Nether&r. The road is eight times shorter there: divide the x and z of the mark by 8. Bring obsidian and a flint and steel for the portal back.")),
+    (9, "orion", "vivacore:code_note", [q(8), q(23), NOTE], -0.5, 18, 1.5, True,
+     ("Код в кармане", "Метка «Лаборатория» — в Летописи. Внутри охрана, идите вместе.\\n\\nТерминал за латунной дверью ждёт код. Он в записке, с которой ты проснулся. Введёте — машины остановятся."),
+     ("The code in your pocket", "The Laboratory mark is in the Chronicle. There are guards inside, so go together.\\n\\nThe terminal behind the brass door wants a code. It is in the note you woke up with. Enter it, and the machines will stop.")),
+    (10, "nexus", "minecraft:crimson_fungus", [q(23)], -0.5, 20, 1.5, True,
      ("Третий трюм", "Он упал в другой стороне. Метка — в Летописи, дорога такая же долгая.\\n\\nОттуда идёт заражение. То, что сидит в середине, одному не победить."),
      ("Hold Three", "It fell on the other side. The mark is in the Chronicle, and the road is just as long.\\n\\nThe infection comes from there. What sits in the middle is too much for one.")),
     (11, "earth", "minecraft:lantern", [q(9), q(10)], 1.75, 19, 2, True,
@@ -99,6 +102,25 @@ STAGES = {"handy_stuff": 2, "sophisticated_systems": 2, "farmers_delight": 2, "c
           "enchantment_industry": 3, "create_deep_seas": 3, "cc_tweaked": 4, "aeronautics": 4, "aeroworks": 4, "gadgets_and_gizmos": 4, "synaxis": 4,
           "flight_control": 4, "propulsion": 4, "create_stuff_and_additions": 4, "crafts_and_additions": 4, "mob_spawners": 4,
           "create_diesel_generators": 4, "create_big_cannons": 4}
+
+
+# Квесты модов, у которых не было русского названия (ID: (название, описание — своими словами, коротко)).
+RU = {
+    "1F8C7E4FF3FCF23B": ("Кто тут пряничный человечек?!", "Не догонишь!"),
+    "53BC23A56A1080A0": ("&cКоннекторы&r", "Соединяют машины проводом и передают энергию (FE). Медная катушка подходит к коннекторам слабого тока."),
+    "125C1B72258B20FE": ("&cЭлектромотор и генератор&r", "Мотор крутит валы за счёт энергии (FE), генератор делает энергию из вращения."),
+    "4C476592AA64996B": ("&cКатушка Теслы&r", "Заряжает электрические предметы, а ещё бьёт током игроков и мобов."),
+    "54F19B1B03509CEE": ("Пушка", None),
+    "4C6346743A45D50A": ("Автопушка", None),
+    "6EF2FEEA043BF642": ("Пушки посложнее", None),
+    "0C89A5F227C52FA5": ("Спаренная автопушка", None),
+    "3895AD704107325F": ("Тяжёлая автопушка", None),
+    "18160A3FFCD85FD5": ("Ракетный блок", None),
+    "468F6E0151E77E71": ("Пустой ловец душ", None),
+    "167C5A3841D3B89F": ("Ловля душ", "Ослабь моба зельем слабости и лови. Чем он меньше, тем быстрее. Боссов поймать нельзя."),
+    "35AE07F6A0F11A4D": ("Механический спавнер", "Создаёт мобов из ловца душ. Нужны вращение от 128 об/мин и жидкость по трубам. Чем живучее моб, тем больше нагрузка. Область меняют ключом или пустой рукой."),
+    "401990422501F5A3": ("Первый моб", "Вставь ловец душ, подай жидкость (какую — смотри в JEI) и вращение от 128 об/мин. Если рядом уже 6 таких мобов, спавнер ждёт."),
+}
 
 
 def quest(n, goal, icon, deps, x, y, size, hide):
@@ -148,6 +170,13 @@ def apply(root):
             if f"quest.{q(x[0])}.title:" not in s:
                 title, text = x[8 + n]
                 add += [f'\tquest.{q(x[0])}.title: "{title}"', f'\tquest.{q(x[0])}.quest_desc: ["{text}"]']
+        for id_, (title, text) in RU.items() if code == "ru_ru" else ():
+            if f"quest.{id_}.title:" not in s and f"quest.{id_}.title:" in langs["en_us"]:
+                add.append(f'\tquest.{id_}.title: "{title}"')
+                if text and f"quest.{id_}.quest_desc:" not in s:
+                    add.append(f'\tquest.{id_}.quest_desc: ["{text}"]')
+                if text and f"quest.{id_}.quest_subtitle:" in langs["en_us"] and f"quest.{id_}.quest_subtitle:" not in s:
+                    add.append(f'\tquest.{id_}.quest_subtitle: ""')
         for file, stage in STAGES.items():
             m = re.search(r'^\tid: "([0-9A-F]{16})"', read(os.path.join(base, "chapters", file + ".snbt")).replace("\r\n", "\n"), re.M)
             line = re.compile(rf'^(\tchapter\.{m[1]}\.title: ")(.*?)(")(?=\r?$)', re.M)

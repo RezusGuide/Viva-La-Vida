@@ -997,7 +997,7 @@
   "vivacore.sites.marked": "The bay has power again and gave up the crash points it had recorded. Both marks are now in the Chronicle (O).",
   "vivacore.sites.marked.lab": "Laboratory (x %s, z %s): the machines come from there. The terminal inside will stop them if you enter the code from your note.",
   "vivacore.sites.marked.hold": "Hold Three (x %s, z %s): the infection comes from there. It will not end while its source is alive.",
-  "vivacore.sites.marked.far": "The road is about %s blocks, too far to walk. Build something to travel in first.",
+  "vivacore.sites.marked.far": "The road is about %s blocks. Build a ship or go through the Nether: one block there is eight here.",
   "vivacore.tablet.side.0": "north",
   "vivacore.tablet.side.1": "north-east",
   "vivacore.tablet.side.2": "east",

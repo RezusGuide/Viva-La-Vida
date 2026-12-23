@@ -96,6 +96,28 @@ public final class SiteProtection {
         return false;
     }
 
+    /** Ваниль ищет место порталу в 16 блоках от точки, сам портал — до 4, край местности у постройки — ещё 6. */
+    private static final int PORTAL_MARGIN = 28;
+
+    /**
+     * Куда ставить новый портал в верхнем мире: из лаборатории и Третьего трюма точка сдвигается наружу, к ближайшей стене.
+     * Иначе из Незера выходят прямо внутрь, мимо латунной двери. Постройка ещё не поставлена — берём её план: она встанет,
+     * когда игрок подойдёт, и не накроет ни его, ни портал.
+     */
+    public static BlockPos portalExit(net.minecraft.server.level.ServerLevel level, BlockPos pos) {
+        if (!VivaConfig.protectionEnabled() || level.dimension() != Level.OVERWORLD) return pos;
+        for (var type : new dev.rezus.vivacore.structures.SiteType[] {dev.rezus.vivacore.structures.SiteType.LAB, dev.rezus.vivacore.structures.SiteType.NEXUS}) {
+            BoundingBox b = Structures.footprint(level, type);
+            if (b == null) continue;
+            int west = pos.getX() - (b.minX() - PORTAL_MARGIN), east = b.maxX() + PORTAL_MARGIN - pos.getX();
+            int north = pos.getZ() - (b.minZ() - PORTAL_MARGIN), south = b.maxZ() + PORTAL_MARGIN - pos.getZ();
+            int near = Math.min(Math.min(west, east), Math.min(north, south));
+            if (near <= 0) continue;
+            return near == west ? pos.west(west) : near == east ? pos.east(east) : near == north ? pos.north(north) : pos.south(south);
+        }
+        return pos;
+    }
+
     /** Раздатчик в pos, повёрнутый в facing: снаружи коробки внутрь — нельзя (DispenserBlockMixin). */
     public static boolean dispenseBlocked(Level level, BlockPos pos, Direction facing) {
         return isProtected(level, pos.relative(facing)) && !isProtected(level, pos);
