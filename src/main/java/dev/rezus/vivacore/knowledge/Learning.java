@@ -67,6 +67,18 @@ public final class Learning {
         return Result.LEARNED;
     }
 
+    /**
+     * Показали (23.12, Батыр: староста дарит кровать и показывает, как на ней спать): стадия — как обычно, цепочку {@code requires}
+     * не ждёт. Только для одного знания: всё остальное, верстак тоже, игрок открывает сам.
+     */
+    public static Result shown(ServerPlayer p, Knowledge k) {
+        if (KnowledgeManager.knows(p.getUUID(), k)) return Result.ALREADY;
+        if (k.stage() > ServerStage.get(p.server)) return Result.STAGE_CLOSED;
+        p.getData(VivaRegistries.KNOWLEDGE_QUEUE).remove(k.id());
+        give(p, k, p.server.getTickCount());
+        return Result.LEARNED;
+    }
+
     /** Всё, что должно быть изучено раньше, изучено. Знания, которых нет в сборке, не ждём. */
     public static boolean chainOpen(ServerPlayer p, Knowledge k) {
         KnowledgeIndex index = KnowledgeManager.index(p.server);

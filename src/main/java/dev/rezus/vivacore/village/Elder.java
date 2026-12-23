@@ -150,7 +150,33 @@ public final class Elder {
             VillageNetwork.send(p, Component.translatable("vivacore.elder.silent"), List.of());
             return;
         }
-        VillageNetwork.send(p, hello(p), options(p));
+        boolean first = !VillageData.get(p.server).met.contains(p.getUUID());
+        Component line = hello(p);
+        Component bed = bed(p, first);
+        VillageNetwork.send(p, bed == null ? line : line.copy().append("\n\n").append(bed), options(p));
+    }
+
+    /**
+     * Первая ночь (23.12, Батыр): староста один раз дарит кровать — красную, под свою шапку: светло-серая была бы кроватью жителя.
+     * Сначала знание «кровать» (иначе предмет — «???» и кровать не нажать), в обход верстака. Сумка полна — кровать у ног, взять может только он.
+     * Знакомым раньше — при следующем разговоре, своими словами. Строителю не дарит (до сюда он не доходит). null — уже дарил.
+     */
+    @javax.annotation.Nullable
+    static Component bed(ServerPlayer p, boolean first) {
+        VillageData d = VillageData.get(p.server);
+        if (!d.bedGiven.add(p.getUUID())) return null;
+        d.setDirty();
+        var k = dev.rezus.vivacore.knowledge.KnowledgeManager.index(p.server).get("bed");
+        if (k != null) dev.rezus.vivacore.knowledge.Learning.shown(p, k);
+        net.minecraft.world.item.ItemStack gift = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.RED_BED);
+        if (!p.getInventory().add(gift)) {
+            net.minecraft.world.entity.item.ItemEntity drop = new net.minecraft.world.entity.item.ItemEntity(p.level(), p.getX(), p.getY(), p.getZ(), gift, 0, 0, 0);
+            drop.setTarget(p.getUUID());
+            drop.setNoPickUpDelay();
+            p.level().addFreshEntity(drop);
+            p.sendSystemMessage(Component.translatable("vivacore.elder.bed.dropped"));
+        }
+        return Component.translatable(first ? "vivacore.elder.bed.gift" : "vivacore.elder.bed.known");
     }
 
     /** Первая фраза: знакомство, «можно учить знакам» или приветствие по стадии. */
@@ -222,6 +248,10 @@ public final class Elder {
             return Growth.tell(p.server).append("\n").append(Component.translatable("vivacore.village.level.border"));
         }
         if (option.equals("build_ready")) return Builds.ready(p);
+        if (option.equals("almost")) {
+            Plot back = Builds.almost(p.server);
+            return back == null ? null : Builds.almost(back);
+        }
         if (option.equals("builder")) return dev.rezus.vivacore.builder.Requests.offered(p) ? dev.rezus.vivacore.builder.Requests.home(p) : null;
         if (option.equals("neighbour")) return dev.rezus.vivacore.village.npc.Moves.neighbour(p);
         if (option.equals("paper")) return dev.rezus.vivacore.builder.Papers.again(p);

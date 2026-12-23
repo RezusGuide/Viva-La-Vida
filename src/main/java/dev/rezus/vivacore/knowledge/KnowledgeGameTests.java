@@ -669,7 +669,7 @@ public final class KnowledgeGameTests {
             h.assertTrue(VivaConfig.migrateForTests(), "перенос сработал");
             h.assertTrue(VivaConfig.KNOWLEDGE_TRIAL_PERCENT.get().equals(List.of(80, 65, 65, 60, 60)), "испытания 80 и 65 %");
             h.assertTrue(VivaConfig.CYBER_KNOWLEDGE_TENTHS.get() == 4 && VivaConfig.BOND_POINTS_PER_KNOWLEDGE.get() == 2, "вместимость и близость");
-            h.assertTrue(VivaConfig.STORY_TABLE.get().equals(VivaConfig.STORY_TABLE.getDefault()) && VivaConfig.STORY_TABLE.get().contains("2|63|boss:yeti|boss"), "пороги событий");
+            h.assertTrue(VivaConfig.STORY_TABLE.get().equals(VivaConfig.STORY_TABLE.getDefault()) && VivaConfig.STORY_TABLE.get().contains("4|55|boss:mech_titan|"), "пороги событий");
             h.assertTrue(VivaConfig.PROJECT_MODE.get() == dev.rezus.vivacore.project.Project.Mode.PART, "Пуск — вместе со знаниями");
             h.assertTrue(VivaConfig.KNOWLEDGE_ITEM_STAGES.get().contains("ntgl=ponimanie"), "оружейная библиотека — стадия 4");
             VivaConfig.CYBER_KNOWLEDGE_TENTHS.set(3);

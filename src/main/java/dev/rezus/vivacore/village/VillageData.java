@@ -33,6 +33,8 @@ public final class VillageData extends SavedData {
     /** Первое пробуждение заново при следующем входе (/viva admin intro reset). */
     final Set<UUID> again = new HashSet<>();
     final Set<UUID> arrived = new HashSet<>(), met = new HashSet<>(), introduced = new HashSet<>();
+    /** Кому староста уже подарил кровать (23.12): один раз на игрока, смерть и перезапуск второй не дают. */
+    final Set<UUID> bedGiven = new HashSet<>();
     /** Участки строек (Р1) — их и дома {@link #lands} складывает в границу; коробка {@link #box} остаётся ядром. */
     final java.util.List<Plot> plots = new java.util.ArrayList<>();
     int nextPlot = 1;
@@ -68,6 +70,7 @@ public final class VillageData extends SavedData {
         tag.put("arrived", list(arrived));
         tag.put("met", list(met));
         tag.put("introduced", list(introduced));
+        tag.put("bedGiven", list(bedGiven));
         tag.put("again", list(again));
         ListTag plotList = new ListTag();
         for (Plot p : plots) plotList.add(p.save());
@@ -102,6 +105,7 @@ public final class VillageData extends SavedData {
         if (tag.contains("elderHome")) d.elderHome = BlockPos.of(tag.getLong("elderHome"));
         for (Tag t : tag.getList("again", Tag.TAG_INT_ARRAY)) d.again.add(NbtUtils.loadUUID(t));
         for (Tag t : tag.getList("introduced", Tag.TAG_INT_ARRAY)) d.introduced.add(NbtUtils.loadUUID(t));
+        for (Tag t : tag.getList("bedGiven", Tag.TAG_INT_ARRAY)) d.bedGiven.add(NbtUtils.loadUUID(t));
         for (Tag t : tag.getList("arrived", Tag.TAG_INT_ARRAY)) d.arrived.add(NbtUtils.loadUUID(t));
         for (Tag t : tag.getList("met", Tag.TAG_INT_ARRAY)) d.met.add(NbtUtils.loadUUID(t));
         for (Tag t : tag.getList("plots", Tag.TAG_COMPOUND)) {

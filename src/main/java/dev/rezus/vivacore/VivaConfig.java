@@ -39,7 +39,7 @@ public final class VivaConfig {
                     .map(d -> "northstar:" + d + "=ozarenie")).toList();
 
     /** Задача 22: боссы Bosses'Rise (block_factorys_bosses) в ивент «Атака босса»; стадии — events.boss_stages. */
-    static final List<String> BOSSES_RISE = List.of("yeti=block_factorys_bosses:yeti|1", "sandworm=block_factorys_bosses:sandworm|1",
+    static final List<String> BOSSES_RISE = List.of("yeti=block_factorys_bosses:yeti|1", "sandworm=block_factorys_bosses:sandworm|2",
             "underworld_knight=block_factorys_bosses:underworld_knight|1", "infernal_dragon=block_factorys_bosses:infernal_dragon|1");
     /** Прежний состав (зоны под постройки в 10 000) — для миграции. */
     static final List<String> LAB_COMPOSITION_OLD = List.of("1000=infantry_heavy|mech_walker|sniper|tank",
@@ -1238,9 +1238,9 @@ public final class VivaConfig {
 
     private static final ModConfigSpec.IntValue eventVillageMargin;
     /** Объявлены до блока настроек — он их читает. Пороги — доля умений, часть Б (tools/knowledge/story.py, docs/knowledge/part-b.md, раздел 2); OLD — задачи 23, для переноса. */
-    private static final List<String> STORY_TABLE_DEFAULT = List.of("1|50|fullmoon|fullmoon", "2|50|zombie|zombie,bloodmoon", "2|63|boss:yeti|boss",
-            "3|58|meteor|meteor,weather:rain", "3|64|marauders|marauders", "4|28|noticed|noticed", "4|44|outbreak|outbreak,weather:snow",
-            "4|50|army|", "5|0|nuke|nuke*0.2");
+    private static final List<String> STORY_TABLE_DEFAULT = List.of("1|50|fullmoon|fullmoon", "2|50|zombie|zombie,bloodmoon", "2|63|boss:yeti|boss*2",
+            "3|20|boss:sandworm|", "3|35|boss:underworld_knight|", "3|50|boss:infernal_dragon|", "3|58|meteor|meteor,weather:rain", "3|64|marauders|marauders",
+            "4|28|noticed|noticed", "4|44|outbreak|outbreak,weather:snow", "4|50|army|", "4|55|boss:mech_titan|", "5|0|nuke|nuke*0.2");
     /** Пороги части Б до проверки геймдизайнера (22.12): стадия 4 без поправки на цепочки. */
     private static final List<String> STORY_TABLE_C = List.of("1|50|fullmoon|fullmoon", "2|50|zombie|zombie,bloodmoon", "2|63|boss:yeti|boss",
             "3|58|meteor|meteor,weather:rain", "3|64|marauders|marauders", "4|41|noticed|noticed", "4|51|outbreak|outbreak,weather:snow",
@@ -1279,7 +1279,7 @@ public final class VivaConfig {
         BUILDER.pop();
 
         BUILDER.comment("Охота на босса").push("boss");
-        BOSS_DAYS = BUILDER.comment("Сколько дней на охоту по умолчанию").defineInRange("days", 5, 1, 365);
+        BOSS_DAYS = BUILDER.comment("Сколько дней на охоту по умолчанию").defineInRange("days", 4, 1, 365);
         BOSS_MIN_DISTANCE = BUILDER.comment("Не ближе к спавну, блоки").defineInRange("minDistance", 1500.0, 0.0, 1.0e6);
         BOSS_MAX_DISTANCE = BUILDER.comment("Не дальше от спавна, блоки").defineInRange("maxDistance", 3000.0, 0.0, 1.0e6);
         BOSS_HOME_DISTANCE = BUILDER.comment("Не ближе к одобренным домам (/viva admin home), блоки").defineInRange("homeDistance", 200.0, 0.0, 1.0e5);
@@ -1335,7 +1335,7 @@ public final class VivaConfig {
         BUILDER.pop();
 
         BUILDER.comment("Стадия сервера для случайного выбора босса: «тип=стадия» (команда оператора ставит любого)").push("boss_stages");
-        bossStages = BUILDER.defineListAllowEmpty("stages", List.of("ravager=2", "yeti=2", "sandworm=2", "underworld_knight=3",
+        bossStages = BUILDER.defineListAllowEmpty("stages", List.of("ravager=2", "yeti=2", "sandworm=3", "underworld_knight=3",
                 "infernal_dragon=3", "core_guardian=4", "gunship=4", "mech_titan=4"), () -> "ravager=2", o -> o instanceof String);
         BUILDER.pop();
 
@@ -1394,15 +1394,15 @@ public final class VivaConfig {
         meteorMin = BUILDER.defineInRange("minDistance", 24, 8, 256);
         meteorMax = BUILDER.defineInRange("maxDistance", 64, 16, 512);
         meteorPower = BUILDER.comment("Сила взрыва при падении (4 — TNT)").defineInRange("power", 3.0, 0.0, 16.0);
-        meteorAliens = BUILDER.comment("Сколько пришельцев в кратере").defineInRange("aliens", 2, 0, 10);
+        meteorAliens = BUILDER.comment("Сколько пришельцев в кратере").defineInRange("aliens", 0, 0, 10);
         meteorAlienTypes = BUILDER.comment("Пришельцы: машины ОРИОНа (id типа) — по умолчанию заражённые (лор: заражение из космоса)")
                 .defineListAllowEmpty("alienTypes", List.of("infantry_light_infected", "scout_drone_infected"), () -> "infantry_light_infected",
                         o -> o instanceof String);
         meteorOres = BUILDER.comment("Сердце метеорита по стадии сервера: «стадия=блок|блок» (берётся строка самой высокой стадии ≤ текущей)")
                 .defineListAllowEmpty("ores", List.of("1=minecraft:magma_block|minecraft:iron_ore|minecraft:coal_ore",
                         "2=minecraft:magma_block|minecraft:iron_ore|minecraft:gold_ore|minecraft:diamond_ore",
-                        "3=minecraft:magma_block|minecraft:ancient_debris|minecraft:diamond_ore",
-                        "4=minecraft:magma_block|minecraft:ancient_debris|minecraft:raw_iron_block"), () -> "1=minecraft:magma_block", o -> o instanceof String);
+                        "3=minecraft:magma_block|minecraft:magma_block|minecraft:magma_block|minecraft:iron_ore|minecraft:iron_ore|minecraft:diamond_ore|minecraft:diamond_ore|minecraft:ancient_debris",
+                        "4=minecraft:magma_block|minecraft:magma_block|minecraft:magma_block|minecraft:diamond_ore|minecraft:raw_iron_block|minecraft:raw_iron_block|minecraft:ancient_debris|minecraft:ancient_debris"), () -> "1=minecraft:magma_block", o -> o instanceof String);
         BUILDER.pop();
 
         BUILDER.comment("Полнолуние: луна полная, ночью враждебных мобов больше и они сильнее").push("fullmoon");
@@ -1444,7 +1444,7 @@ public final class VivaConfig {
         storyWarn = BUILDER.comment("За сколько минут до начала Жива предупреждает близких ей игроков").defineInRange("warnMinutes", 10, 1, 600);
         storyChance = BUILDER.comment("Шанс случайного события на рассвете").defineInRange("chance", 0.25, 0.0, 1.0);
         storyGap = BUILDER.comment("Не меньше стольких игровых дней после прошлого события").defineInRange("gapDays", 3, 0, 1000);
-        storyPlayers = BUILDER.comment("Случайное — только если в сети столько игроков («первому разу» хватает одного)").defineInRange("minPlayers", 2, 1, 100);
+        storyPlayers = BUILDER.comment("Случайное — только если в сети столько игроков («первому разу» хватает одного)").defineInRange("minPlayers", 1, 1, 100);
         storySmall = BUILDER.comment("Малые события: идут — большому не мешают. Остальные — по одному").defineListAllowEmpty("small",
                 List.of("spring", "weather", "fullmoon"), () -> "spring", o -> o instanceof String);
         BUILDER.pop();
@@ -1654,6 +1654,14 @@ public final class VivaConfig {
                         "zombies|kill|1|minecraft:zombie|6|8",
                         "spiders|kill|1|minecraft:spider|4|8",
                         "bowl|deliver|1|site:crash|1|6",
+                        "reeds|bring|1|minecraft:sugar_cane|16|6",
+                        "craters|kill|1|minecraft:creeper|2|8",
+                        "leather|bring|1|minecraft:leather|6|8",
+                        "sample|deliver|1|site:crash|1|6",
+                        "clay|bring|1|minecraft:clay_ball|32|6",
+                        "ink|bring|1|minecraft:ink_sac|4|6",
+                        "feathers|bring|1|minecraft:feather|12|6",
+                        "bones|kill|1|minecraft:skeleton|4|8",
                         "gift_bed|place|1|minecraft:light_gray_bed|1|8",
                         "gift_flowers|place|1|minecraft:poppy|3|6",
                         "iron|bring|2|minecraft:iron_ingot|16|12",
@@ -1662,6 +1670,12 @@ public final class VivaConfig {
                         "skeletons|kill|2|minecraft:skeleton|10|12",
                         "creepers|kill|2|minecraft:creeper|4|14",
                         "witches|kill|2|minecraft:witch|2|16",
+                        "candles|bring|2|#minecraft:candles|6|14",
+                        "cake|bring|2|minecraft:cake|1|12",
+                        "drowned|kill|2|minecraft:drowned|4|14",
+                        "soup|bring|2|farmersdelight:vegetable_soup|2|14",
+                        "letter|deliver|2|site:crash|1|12",
+                        "knock|bring|2|minecraft:note_block|3|12",
                         "gift_shelf|place|2|minecraft:bookshelf|1|14",
                         "gift_chest|place|2|minecraft:chest|1|12",
                         "andesite|bring|3|create:andesite_alloy|32|20",
@@ -1865,6 +1879,8 @@ public final class VivaConfig {
                         "sell|minecraft:iron_ingot|16|14|4",
                         "sell|create:andesite_alloy|16|11|4",
                         "sell|minecraft:bread|16|10|4",
+                        "sell|vivacore:combat_chip|1|40|2",
+                        "sell|vivacore:servo|4|32|2",
                         "sell|create:brass_ingot|16|24|2",
                         "sell|minecraft:ender_pearl|4|16|2",
                         "sell|rubberworks:rubber|16|8|4",
