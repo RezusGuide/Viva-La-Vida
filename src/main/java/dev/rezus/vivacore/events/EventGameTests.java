@@ -418,8 +418,10 @@ public final class EventGameTests {
         ServerPlayer p = TestPlayers.player(h);
         p.moveTo(night.getX() + 20, night.getY(), night.getZ());
         night.setTarget(null);
+        h.getLevel().addFreshEntity(night);
         BloodMoonEvent.hunt(p);
         h.assertTrue(night.getTarget() == p, "моб луны чует игрока за 20 блоков и без прямой видимости: " + night.getTarget());
+        night.discard();
         CanPlayerSleepEvent sleep = NeoForge.EVENT_BUS.post(new CanPlayerSleepEvent(p, p.blockPosition(), null));
         h.assertTrue(sleep.getProblem() == Player.BedSleepingProblem.OTHER_PROBLEM, "не уснуть");
         BloodMoonEvent.update(server, e, 23100);
