@@ -34,7 +34,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.animal.PolarBear; // не свинья: в полной сборке ванильный скот в мир не попадает (Livestock Overhaul)
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.BlastFurnaceMenu;
 import net.minecraft.world.inventory.ChestMenu;
@@ -281,7 +281,7 @@ public final class KnowledgeGameTests {
         h.assertTrue(h.getLevel().getBlockState(floor.above()).is(Blocks.STONE) == ok, "установка блока" + tail);
         set(h, floor.above(), Blocks.AIR);
 
-        Pig pig = h.spawn(EntityType.PIG, new BlockPos(1, 2, 1));
+        PolarBear pig = h.spawn(EntityType.POLAR_BEAR, new BlockPos(1, 2, 1));
         hold(p, Items.IRON_SWORD);
         p.attack(pig);
         h.assertTrue((pig.getHealth() < pig.getMaxHealth()) == ok, "удар" + tail);
@@ -531,7 +531,7 @@ public final class KnowledgeGameTests {
 
     private static void learnLookReady(GameTestHelper h) {
         Knowledge gold = k("gold", 1, "\"minecraft:gold_block\"", ",\"learn\":[{\"type\":\"look\"}]");
-        Knowledge pigK = k("pig", 1, "", ",\"entities\":[\"minecraft:pig\"],\"learn\":[{\"type\":\"look\"}]");
+        Knowledge pigK = k("pig", 1, "", ",\"entities\":[\"minecraft:polar_bear\"],\"learn\":[{\"type\":\"look\"}]");
         with(h, 1, List.of(gold, pigK), () -> {
             BlockPos eye = h.absolutePos(new BlockPos(1, 40, 1)); // в пустом воздухе, выше соседних тестов
             ServerPlayer p = player(h);
@@ -560,7 +560,7 @@ public final class KnowledgeGameTests {
             set(h, near, Blocks.AIR);
             set(h, far, Blocks.AIR);
 
-            Pig pig = h.spawn(EntityType.PIG, new BlockPos(1, 2, 1));
+            PolarBear pig = h.spawn(EntityType.POLAR_BEAR, new BlockPos(1, 2, 1));
             pig.setNoAi(true);
             pig.setPos(eye.getX() + 0.5, eye.getY(), eye.getZ() + 14.5);
             look(p, need, step);

@@ -29,6 +29,7 @@ public final class FullPackTests {
         if (!Boolean.getBoolean("vivacore.fullPackTests")) return;
         boolean pack = net.neoforged.fml.loading.FMLEnvironment.production; // в dev тесты уже зарегистрированы, нужны только стенды
         if (pack) TestCommand.register(dispatcher);
+        AllTestsBench.register(dispatcher);
         EnemyBench.register(dispatcher);
         GarrisonBench.register(dispatcher);
         FrontBench.register(dispatcher);

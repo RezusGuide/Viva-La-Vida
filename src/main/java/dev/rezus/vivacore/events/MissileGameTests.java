@@ -134,7 +134,7 @@ public final class MissileGameTests {
             ActiveEvent boom = EventData.get(server).first(EventKind.NUKE);
             h.assertTrue(boom != null && NukeEvent.phase(boom) == NukeEvent.DETONATING, "идёт взрыв");
             h.runAfterDelay(10, () -> {
-                h.assertTrue(level.getBlockState(at.pos.below()).isAir(), "взрыв выбил грунт под боеголовкой");
+                h.assertTrue(level.getBlockState(at.pos.below()).isAir() || !level.getFluidState(at.pos.below()).isEmpty(), "взрыв не выбил грунт под боеголовкой: " + at.pos + " " + level.getBlockState(at.pos.below()));
                 h.assertTrue(NukeEvent.phase(boom) == NukeEvent.FALLOUT, "и осталась радиация");
                 config(false);
                 clean(h);

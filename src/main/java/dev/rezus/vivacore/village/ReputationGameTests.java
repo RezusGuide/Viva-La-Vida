@@ -226,7 +226,7 @@ public final class ReputationGameTests {
     public static void levelsMatter(GameTestHelper h) {
         with(h, () -> {
             ServerPlayer p = survivor(h);
-            Reputation.set(p.server, p.getUUID(), 70);
+            Reputation.set(p.server, p.getUUID(), VivaConfig.REPUTATION_LEVELS.get().get(0));
             h.assertTrue(Reputation.level(p) == Reputation.Level.FRIEND && Reputation.price(p) < 1 && Reputation.orders(p, 5) == 5, "друг");
             Reputation.set(p.server, p.getUUID(), 20);
             h.assertTrue(Reputation.level(p) == Reputation.Level.COLD && Reputation.price(p) > 1 && Reputation.orders(p, 5) == 4, "холодно");

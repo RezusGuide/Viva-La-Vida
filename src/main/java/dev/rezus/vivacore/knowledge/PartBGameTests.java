@@ -308,16 +308,16 @@ public final class PartBGameTests {
     /** Подвиги-победы: засчитано всем, кто ранил, а не последнему; набор из разных; ручной не в счёт; общий счёт — участникам. */
     @GameTest(template = EMPTY, batch = BATCH)
     public static void featsFromKills(GameTestHelper h) {
-        Knowledge one = feat("one", 1, "'type':'kill','entities':['minecraft:cow'],'goal':1,'mode':'once','credit':'damagers'");
-        Knowledge set = feat("set", 1, "'type':'kill','entities':['minecraft:cow','minecraft:pig'],'goal':2,'mode':'set','credit':'damagers'");
+        Knowledge one = feat("one", 1, "'type':'kill','entities':['minecraft:ocelot'],'goal':1,'mode':'once','credit':'damagers'");
+        Knowledge set = feat("set", 1, "'type':'kill','entities':['minecraft:ocelot','minecraft:polar_bear'],'goal':2,'mode':'set','credit':'damagers'");
         Knowledge wild = feat("wild", 1, "'type':'kill','entities':['minecraft:wolf'],'goal':1,'mode':'once','credit':'damagers','wild':true");
-        Knowledge all = feat("shared", 1, "'type':'kill','entities':['minecraft:chicken'],'goal':2,'credit':'damagers','shared':true");
+        Knowledge all = feat("shared", 1, "'type':'kill','entities':['minecraft:parrot'],'goal':2,'credit':'damagers','shared':true");
         Knowledge during = feat("during", 1, "'type':'kill','namespaces':['minecraft'],'during':'outbreak','goal':1,'credit':'damagers'");
         with(h, 1, List.of(one, set, wild, all, during), () -> {
             ServerPlayer a = player(h), b = player(h), idle = player(h);
             for (ServerPlayer x : List.of(a, b, idle)) Feats.OFF_LIST.put(x.getUUID(), x);
             var level = h.getLevel();
-            var cow = mob(h, EntityType.COW);
+            var cow = mob(h, EntityType.OCELOT);
             cow.hurt(level.damageSources().playerAttack(a), 1);
             cow.invulnerableTime = 0;
             cow.hurt(level.damageSources().playerAttack(b), 1000);
@@ -325,9 +325,9 @@ public final class PartBGameTests {
             h.assertTrue(knows(a, one) && knows(b, one) && !knows(idle, one), "победа — обоим, кто ранил, и больше никому: " + knows(a, one) + " " + knows(b, one)
                     + " " + knows(idle, one) + ", счёт " + Feats.value(a, one) + " " + Feats.value(b, one) + ", ранили " + cow.getPersistentData());
             h.assertTrue(!knows(a, set) && Feats.value(a, set) == 1, "один из двух");
-            mob(h, EntityType.COW).hurt(level.damageSources().playerAttack(a), 1000);
+            mob(h, EntityType.OCELOT).hurt(level.damageSources().playerAttack(a), 1000);
             h.assertTrue(Feats.value(a, set) == 1, "вторая корова — не новая");
-            mob(h, EntityType.PIG).hurt(level.damageSources().playerAttack(a), 1000);
+            mob(h, EntityType.POLAR_BEAR).hurt(level.damageSources().playerAttack(a), 1000);
             h.assertTrue(knows(a, set) && !knows(b, set), "оба вида — подвиг");
 
             var tame = (net.minecraft.world.entity.animal.Wolf) mob(h, EntityType.WOLF);
@@ -338,9 +338,9 @@ public final class PartBGameTests {
             h.assertTrue(knows(a, wild), "дикий — в счёт");
             h.assertTrue(!knows(a, during) && Feats.value(a, during) == 0, "вспышки нет — не считается");
 
-            mob(h, EntityType.CHICKEN).hurt(level.damageSources().playerAttack(a), 1000);
+            mob(h, EntityType.PARROT).hurt(level.damageSources().playerAttack(a), 1000);
             h.assertTrue(!knows(a, all) && Feats.value(idle, all) == 1, "общий счёт виден всем");
-            mob(h, EntityType.CHICKEN).hurt(level.damageSources().playerAttack(b), 1000);
+            mob(h, EntityType.PARROT).hurt(level.damageSources().playerAttack(b), 1000);
             Feats.check(a, false);
             Feats.check(idle, false);
             h.assertTrue(knows(a, all) && knows(b, all) && !knows(idle, all), "общий подвиг — тем, кто участвовал");

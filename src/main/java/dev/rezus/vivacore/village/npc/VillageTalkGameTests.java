@@ -125,7 +125,7 @@ public final class VillageTalkGameTests {
                     + ", сдано " + dev.rezus.vivacore.orders.Orders.done(p) + ", рыбы " + p.getInventory().countItem(Items.COD));
             h.assertTrue(p.getInventory().countItem(Items.COD) == 1, "взял четыре рыбы: осталось " + p.getInventory().countItem(Items.COD));
             Friends.Bond b = Friends.get(h.getLevel().getServer()).bond(p.getUUID(), "fisher");
-            h.assertTrue(b.points == 3 && !b.thanks, "дружба есть, второго спасибо не будет");
+            h.assertTrue(b.points == ResidentConfig.get(ResidentConfig.FRIEND_ORDER) && !b.thanks, "дружба есть, второго спасибо не будет");
             h.assertTrue(key(Talks.order(p, r)).startsWith("vivacore.resident.fisher.order.done."), "второй раз — уже сделано");
         } finally {
             dev.rezus.vivacore.orders.Orders.urgent = was;

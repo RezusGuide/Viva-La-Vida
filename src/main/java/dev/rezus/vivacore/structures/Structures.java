@@ -356,6 +356,8 @@ public final class Structures {
             String m = marker(info);
             BlockPos pos = info.pos();
             if (m == null || M_GROUND.equals(m)) continue;
+            // метка — пустое место, а шаблон её пропускает: в холме тут оставался камень местности, и Прото-разум вставал в него (полная сборка, 23.12)
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             switch (m) {
                 case M_CORE -> core = pos;
                 case M_PLAYER_SPAWN -> spawn = pos;
