@@ -180,6 +180,48 @@ public final class VillageGameTests {
         return level.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(r), i -> i.getItem().is(item)).stream().mapToInt(i -> i.getItem().getCount()).sum();
     }
 
+    /** Портал в Незер в деревне: рамка зажигается огнивом и огненным зарядом, обычный огонь гаснет; выход из Незера — этот же портал. */
+    @GameTest(template = "empty")
+    public static void netherPortalLights(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = TestPlayers.player(h, new BlockPos(1, 2, 1));
+        p.setGameMode(GameType.SURVIVAL);
+        BlockPos at = h.absolutePos(new BlockPos(1, 60, 1));
+        p.moveTo(at.getX() + 0.5, at.getY() + 1, at.getZ() + 1.5, 180, 0);
+        with(h, () -> TestKnowledge.with(p.server, 2, List.of(), () -> { // огниво и заряд заперты знаниями
+            VillageData.get(p.server).box = BoundingBox.fromCorners(at.offset(-10, -4, -10), at.offset(10, 10, 10));
+            for (net.minecraft.world.item.Item item : List.of(Items.FLINT_AND_STEEL, Items.FIRE_CHARGE)) {
+                frame(level, at, Blocks.OBSIDIAN);
+                light(p, item, at.offset(1, 0, 0));
+                for (int x = 1; x < 3; x++) for (int y = 1; y < 4; y++) h.assertTrue(level.getBlockState(at.offset(x, y, 0)).is(Blocks.NETHER_PORTAL), "портал встал: " + item);
+                h.assertTrue(level.getPortalForcer().findClosestPortalPosition(at, false, level.getWorldBorder()).filter(b -> b.closerThan(at, 5)).isPresent(), "из Незера выйдут сюда");
+                h.assertTrue(BlockPos.betweenClosedStream(at.offset(-3, -3, -3), at.offset(6, 6, 3)).noneMatch(b -> level.getBlockState(b).is(Blocks.FIRE)), "огня рядом нет");
+                level.setBlockAndUpdate(at.offset(0, 2, 0), Blocks.AIR.defaultBlockState()); // рамку сломали — портал погас
+                h.assertTrue(level.getBlockState(at.offset(1, 1, 0)).isAir(), "погас");
+                light(p, item, at.offset(1, 0, 0));
+                h.assertTrue(level.getBlockState(at.offset(1, 1, 0)).isAir(), "рамка не целая — ни портала, ни огня: " + item);
+            }
+            frame(level, at, Blocks.GLOWSTONE); // рамка рая
+            light(p, Items.FLINT_AND_STEEL, at.offset(1, 0, 0));
+            h.assertTrue(level.getBlockState(at.offset(1, 1, 0)).isAir(), "рамка рая огнём не зажигается, огонь гаснет");
+            frame(level, at, Blocks.AIR);
+        }));
+        h.succeed();
+    }
+
+    private static void frame(ServerLevel level, BlockPos at, net.minecraft.world.level.block.Block block) {
+        for (int x = 0; x < 4; x++) for (int y = 0; y < 5; y++)
+            level.setBlockAndUpdate(at.offset(x, y, 0), (x == 0 || x == 3 || y == 0 || y == 4 ? block : Blocks.AIR).defaultBlockState());
+    }
+
+    /** Щелчок зажигалкой по верху блока. */
+    private static void light(ServerPlayer p, net.minecraft.world.item.Item item, BlockPos on) {
+        ItemStack s = new ItemStack(item);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, s);
+        p.gameMode.useItemOn(p, p.serverLevel(), s, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(on).add(0, 0.5, 0), Direction.UP, on, false));
+    }
+
     /** С самим модом магии: туннель, стена и рост поперёк границы деревни. Предметов и блоков до и после поровну, деревня цела. */
     @GameTest(template = "empty")
     public static void drawnMagicKeepsVillage(GameTestHelper h) {

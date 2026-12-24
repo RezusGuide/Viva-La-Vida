@@ -126,6 +126,32 @@ public final class ProtectionHoleGameTests {
         });
     }
 
+    /** Рамка портала в постройке не зажигается, снаружи — как в ванили. */
+    @GameTest(template = "wheels", batch = "protect_portal", timeoutTicks = 100)
+    public static void portalInBoxDenied(GameTestHelper h) {
+        int margin = protect(h);
+        boolean inside, outside;
+        try {
+            inside = lit(h, new BlockPos(EDGE + 1, 1, 3));
+            outside = lit(h, new BlockPos(1, 1, 3));
+        } finally {
+            unprotect(h, margin);
+        }
+        h.assertFalse(inside, "рамка в постройке не зажглась");
+        h.assertTrue(outside, "контроль: снаружи зажглась");
+        h.succeed();
+    }
+
+    /** Рамка 4×5 вдоль z с нижним углом в corner, огонь внутри: встал ли портал. */
+    private static boolean lit(GameTestHelper h, BlockPos corner) {
+        for (int z = 0; z < 4; z++) for (int y = 0; y < 5; y++) h.setBlock(corner.offset(0, y, z), z == 0 || z == 3 || y == 0 || y == 4 ? Blocks.OBSIDIAN : Blocks.AIR);
+        h.setBlock(corner.offset(0, 1, 1), Blocks.FIRE);
+        boolean lit = h.getBlockState(corner.offset(0, 1, 1)).is(Blocks.NETHER_PORTAL);
+        for (int z = 1; z < 3; z++) for (int y = 1; y < 4; y++) h.setBlock(corner.offset(0, y, z), Blocks.AIR);
+        for (int z = 0; z < 4; z++) for (int y = 0; y < 5; y++) h.setBlock(corner.offset(0, y, z), Blocks.AIR);
+        return lit;
+    }
+
     /** Вода, вылитая у края снаружи, не затекает в коробку; наружу растекается как обычно. */
     @GameTest(template = "wheels", batch = "protect_flow", timeoutTicks = 100)
     public static void fluidFlowIntoBoxDenied(GameTestHelper h) {

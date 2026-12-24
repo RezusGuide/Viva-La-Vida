@@ -165,6 +165,12 @@ public final class SiteProtection {
         return !level.isClientSide() && !Structures.isBuilding() && isProtected(level, pos);
     }
 
+    /** Огонь в pos зажжёт портал в Незер: целая пустая рамка в деревне. В постройках — нет. */
+    public static boolean portalFrame(Level level, BlockPos pos) {
+        return level.dimension() == Level.OVERWORLD && !blocksPlayer(level, pos)
+                && net.minecraft.world.level.portal.PortalShape.findEmptyPortalShape(level, pos, Direction.Axis.X).isPresent();
+    }
+
     /**
      * Огниво и огненный заряд в руке игрока по блоку в коробке (или с краю внутрь) — отказ: поджога в постройке нет
      * (огонь и так не устоит — BaseFireBlockMixin, — но так не тратится прочность огнива и не поджигается свеча/костёр/TNT).
