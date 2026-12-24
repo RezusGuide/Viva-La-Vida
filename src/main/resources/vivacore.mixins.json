@@ -11,6 +11,7 @@
     "CreateBreakingBlockEntityMixin",
     "CreateBreakingMovementMixin",
     "CreateContraptionMixin",
+    "DeepAetherPlayerTickMixin",
     "DimensionTypeMoonMixin",
     "DispenserBlockMixin",
     "FireBlockMixin",
