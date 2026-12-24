@@ -94,13 +94,18 @@ public final class KnowledgeIndex {
         return Collections.unmodifiableCollection(byId.values());
     }
 
-    public List<Knowledge> ofStage(int stage) {
-        return byId.values().stream().filter(k -> k.stage() == stage).toList();
+    /** Что показывает Летопись: все, кроме знаний закрытого рая. */
+    public List<Knowledge> shown() {
+        return byId.values().stream().filter(k -> !dev.rezus.vivacore.compat.AetherGate.unreachable(k.id())).toList();
     }
 
-    /** Умения стадии — только они идут в испытание и в пороги событий. */
+    public List<Knowledge> ofStage(int stage) {
+        return shown().stream().filter(k -> k.stage() == stage).toList();
+    }
+
+    /** Умения стадии — только они идут в испытание, в пороги событий и на страницы. Умения закрытого рая не считаются. */
     public List<Knowledge> skillsOf(int stage) {
-        return byId.values().stream().filter(k -> k.skill() && k.stage() == stage).toList();
+        return ofStage(stage).stream().filter(Knowledge::skill).toList();
     }
 
     /** Что запирает предмет (умения). */

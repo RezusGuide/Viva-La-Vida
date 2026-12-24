@@ -1925,16 +1925,22 @@ public final class VivaConfig {
     public static int zhivaQuietDays() { return i(zhivaQuietDays); }
     public static int zhivaHomeRadius() { return i(zhivaHomeRadius); }
 
-    // --- перезарядка магии (25.12) ---
+    // --- рай закрыт до космоса, перезарядка магии (25.12) ---
+    public static final ModConfigSpec.BooleanValue AETHER_OPEN;
     public static final ModConfigSpec.DoubleValue MAGIC_COOLDOWN;
 
     static {
+        BUILDER.push("aether");
+        AETHER_OPEN = BUILDER.comment("Открыт ли вход в рай (мод Aether). false — портал не зажигается и не уводит, выход из рая работает,",
+                "умения рая не идут в долю изученного. Откроем вместе с космосом").define("open", false);
+        BUILDER.pop();
         BUILDER.push("magic");
         MAGIC_COOLDOWN = BUILDER.comment("Перезарядка магии (Drawn Magic), секунды: одна на все знаки. Меньше, чем castCooldownTicks самого мода, не станет")
                 .defineInRange("cooldownSeconds", 5.0, 0.0, 600.0);
         BUILDER.pop();
     }
 
+    public static boolean aetherOpen() { return b(AETHER_OPEN); }
     public static double magicCooldownSeconds() { return d(MAGIC_COOLDOWN); }
 
     // --- zhivaBond: близость с Живой (задача 19, п. 11) ---

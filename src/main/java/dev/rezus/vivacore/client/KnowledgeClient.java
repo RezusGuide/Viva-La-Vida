@@ -82,8 +82,9 @@ public final class KnowledgeClient {
     /** Имя предмета выдаёт будущее — в JEI его нет ({@link dev.rezus.vivacore.knowledge.ViewerSecrets}). В творческом видно всё. */
     public static boolean secret(ItemStack stack) {
         var p = Minecraft.getInstance().player;
-        return p != null && !p.isCreative() && !stack.isEmpty() && dev.rezus.vivacore.knowledge.ViewerSecrets.secret(stack.getItem(),
-                ClientKnowledge.serverStage(), dev.rezus.vivacore.VivaConfig.knowledgeOrionViewerStage());
+        return p != null && !p.isCreative() && !stack.isEmpty() && (dev.rezus.vivacore.compat.AetherGate.secret(stack.getItem())
+                || dev.rezus.vivacore.knowledge.ViewerSecrets.secret(stack.getItem(), ClientKnowledge.serverStage(),
+                dev.rezus.vivacore.VivaConfig.knowledgeOrionViewerStage()));
     }
 
     public static Component name(ItemStack stack, Component original) {

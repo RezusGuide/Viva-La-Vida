@@ -42,7 +42,7 @@ public final class Tablet {
         int stage = ServerStage.get(p.server);
         Map<String, String> notes = new HashMap<>();
         List<TabletNetwork.Progress> progress = new ArrayList<>();
-        for (Knowledge k : index.all()) {
+        for (Knowledge k : index.shown()) {
             if (KnowledgeManager.knows(p.getUUID(), k)) {
                 String note = data.notes().get(k.id());
                 if (note != null) notes.put(k.id(), note);

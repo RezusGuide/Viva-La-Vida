@@ -24,6 +24,8 @@
     "GlyphTeleportMixin",
     "GlyphTomeGiftMixin",
     "GlyphWallMixin",
+    "AetherPortalBlockMixin",
+    "AetherPortalShapeMixin",
     "HostileSkiesPlaceMixin",
     "HostileSkiesRaidSpawnMixin",
     "ImprovedMobsPathMixin",

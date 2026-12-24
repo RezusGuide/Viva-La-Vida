@@ -164,7 +164,7 @@ public final class TabletScreen extends Screen {
     }
 
     private static List<Knowledge> ofKind(Knowledge.Kind kind) {
-        return ClientKnowledge.index().all().stream().filter(k -> k.kind() == kind).toList();
+        return ClientKnowledge.index().shown().stream().filter(k -> k.kind() == kind).toList();
     }
 
     /** Название видно: изучено или это подвиг открытой стадии. */
@@ -354,7 +354,7 @@ public final class TabletScreen extends Screen {
 
     @Override
     public void tick() {
-        int now = known(ClientKnowledge.index().all());
+        int now = known(ClientKnowledge.index().shown());
         if (now != knownCount) { // узнал что-то с открытым планшетом
             boolean first = knownCount < 0;
             knownCount = now;
@@ -387,7 +387,7 @@ public final class TabletScreen extends Screen {
         t.draw(g, "frame", left, top, w, h);
         int phase = maskPhase();
         if (phase != 4 && phase != 5) title(g, t); // под осколками табличка торчала бы сверху
-        Collection<Knowledge> all = ClientKnowledge.index().all();
+        Collection<Knowledge> all = ClientKnowledge.index().shown();
         Component count = Component.translatable("vivacore.tablet.count", known(all), all.size());
         int right = left + w - PAD - 2;
         if (right - font.width(count) < tabsRight + 2) { // тесно — только числа

@@ -70,6 +70,7 @@ public final class VivaCore {
         dev.rezus.vivacore.project.Project.register(NeoForge.EVENT_BUS);
         modBus.addListener(dev.rezus.vivacore.project.ProjectNetwork::register);
         dev.rezus.vivacore.village.Village.register(NeoForge.EVENT_BUS);
+        dev.rezus.vivacore.compat.AetherGate.register(NeoForge.EVENT_BUS);
         dev.rezus.vivacore.village.npc.Population.register(container, NeoForge.EVENT_BUS); // жители деревни
         modBus.addListener(dev.rezus.vivacore.village.VillageNetwork::register);
         modBus.addListener(dev.rezus.vivacore.compat.Ragdolls::register);
