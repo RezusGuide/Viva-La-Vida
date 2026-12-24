@@ -23,6 +23,7 @@
     "GlyphSchedulerMixin",
     "GlyphTeleportMixin",
     "GlyphTomeGiftMixin",
+    "GlyphWallMixin",
     "HostileSkiesPlaceMixin",
     "HostileSkiesRaidSpawnMixin",
     "ImprovedMobsPathMixin",

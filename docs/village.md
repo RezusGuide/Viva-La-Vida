@@ -58,6 +58,11 @@
 
 Пока идёт заклинание, `LevelSetBlockMixin` не меняет блоки в защищённых местах. Все миксины необязательные (`@Pseudo`, `require = 0`): после
 обновления мода они могут молча перестать работать. Проверка: jar в `run/mods` → `runGameTestServer` (`drawnMagicIsLocked`).
+
+**Дюп туннелем (25.12).** `Level.destroyBlock(…, drop = true, …)` сначала роняет предметы, потом зовёт `setBlock`. Отказ стоял только на `setBlock`, поэтому
+в деревне блок оставался, а предмет выпадал. Теперь отказ раньше: в `destroyBlock` (`LevelSetBlockMixin`; то же для Spore и драконов) и в событиях
+ломания и удобрения (`Magic.onBreak`, `Magic.onGrow`), поэтому и репутация за нетронутый блок не снимается. Игроку — `vivacore.magic.village`.
+У стены предметов нет вовсе: в деревне она не встаёт, на границе встаёт только снаружи. Проверка: `magicDoesNotDupe` (без мода), `drawnMagicKeepsVillage` (jar в `run/mods`).
 Клавиши — `docs/keys.md`. Перевод — `assets/glyphcast/lang/ru_ru.json`.
 
 Проверка: `VillageGameTests` (номеров в «09 Тесты» нет). Сцена: `-PvivaDevAction=village -PvivaDevShots=90,160,230,290,330`.

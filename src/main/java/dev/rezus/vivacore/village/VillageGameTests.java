@@ -14,6 +14,7 @@ import dev.rezus.vivacore.orders.OrdersRegistry;
 import dev.rezus.vivacore.protection.SiteProtection;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -21,16 +22,20 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Cat;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -130,6 +135,167 @@ public final class VillageGameTests {
             h.assertTrue(h.getLevel().setBlockAndUpdate(in, Blocks.AIR.defaultBlockState()), "сам мир — может");
         });
         h.succeed();
+    }
+
+    /** Дюп 25.12: заклинание ломает блок деревни «с выпадением» — блок цел, предмета нет; снаружи — как раньше, блок стал предметом. */
+    @GameTest(template = "empty")
+    public static void magicDoesNotDupe(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.player(h, new BlockPos(1, 2, 1));
+        p.setGameMode(GameType.SURVIVAL);
+        BlockPos in = h.absolutePos(new BlockPos(1, 1, 1)), out = in.east();
+        ServerLevel level = h.getLevel();
+        with(h, () -> {
+            VillageData.get(p.server).box = BoundingBox.fromCorners(in.below(), in.above());
+            level.setBlockAndUpdate(in, Blocks.OAK_PLANKS.defaultBlockState());
+            level.setBlockAndUpdate(out, Blocks.OAK_PLANKS.defaultBlockState());
+            // факел внутри деревни висит на блоке снаружи: сломали опору — факел не должен ни размножиться, ни пропасть
+            BlockPos torch = in.above();
+            level.setBlockAndUpdate(torch.east(), Blocks.OAK_PLANKS.defaultBlockState());
+            level.setBlock(torch, Blocks.WALL_TORCH.defaultBlockState().setValue(net.minecraft.world.level.block.WallTorchBlock.FACING, Direction.WEST), 3);
+            int rep = Reputation.get(p);
+            Magic.casting(true);
+            try {
+                var e = new BlockEvent.BreakEvent(level, in, level.getBlockState(in), p);
+                NeoForge.EVENT_BUS.post(e);
+                h.assertTrue(e.isCanceled(), "заклинанию ломать в деревне нельзя");
+                h.assertFalse(level.destroyBlock(in, true, p), "блок деревни не разрушен");
+                h.assertTrue(level.destroyBlock(out, true, p), "снаружи — разрушен");
+                h.assertTrue(level.destroyBlock(torch.east(), true, p), "опора факела снаружи — разрушена");
+            } finally {
+                Magic.casting(false);
+            }
+            h.assertTrue(level.getBlockState(in).is(Blocks.OAK_PLANKS) && level.getBlockState(out).isAir(), "внутри цел, снаружи нет");
+            h.assertTrue(items(level, in, 4, Items.OAK_PLANKS) == 2, "доски: два блока сломано — два предмета, а не " + items(level, in, 4, Items.OAK_PLANKS));
+            int torches = items(level, in, 4, Items.TORCH) + (level.getBlockState(torch).is(Blocks.WALL_TORCH) ? 1 : 0);
+            h.assertTrue(torches == 1, "факел был один и остался один: " + torches);
+            h.assertTrue(Reputation.get(p) == rep, "репутация на месте");
+            level.setBlockAndUpdate(torch, Blocks.AIR.defaultBlockState());
+            level.setBlockAndUpdate(in, Blocks.AIR.defaultBlockState());
+        });
+        level.getEntitiesOfClass(ItemEntity.class, new AABB(in).inflate(4)).forEach(net.minecraft.world.entity.Entity::discard);
+        h.succeed();
+    }
+
+    private static int items(ServerLevel level, BlockPos at, double r, net.minecraft.world.item.Item item) {
+        return level.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(r), i -> i.getItem().is(item)).stream().mapToInt(i -> i.getItem().getCount()).sum();
+    }
+
+    /** С самим модом магии: туннель, стена и рост поперёк границы деревни. Предметов и блоков до и после поровну, деревня цела. */
+    @GameTest(template = "empty")
+    public static void drawnMagicKeepsVillage(GameTestHelper h) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("glyphcast")) {
+            h.succeed();
+            return;
+        }
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = TestPlayers.player(h, new BlockPos(1, 2, 1));
+        p.setGameMode(GameType.SURVIVAL);
+        BlockPos at = h.absolutePos(new BlockPos(1, 40, 1));
+        AABB all = new AABB(at).inflate(16);
+        Direction to = Direction.EAST;
+        p.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, to.toYRot(), 0);
+        with(h, () -> TestKnowledge.with(p.server, 2, List.of(), () -> {
+            // деревня — первые шесть блоков пути, дальше чужая земля
+            VillageData.get(p.server).box = BoundingBox.fromCorners(at.offset(-3, -4, -4), at.offset(6, 6, 4));
+            List<BlockPos> stones = new java.util.ArrayList<>();
+            for (BlockPos b : BlockPos.betweenClosed(at.offset(1, 0, -1), at.offset(12, 2, 1))) stones.add(b.immutable());
+            stones.forEach(b -> level.setBlockAndUpdate(b, Blocks.OAK_PLANKS.defaultBlockState()));
+            int rep = Reputation.get(p);
+            cast(p, "TUNNEL");
+            long left = stones.stream().filter(b -> level.getBlockState(b).is(Blocks.OAK_PLANKS)).count();
+            int fallen = items(level, at, 16, Items.OAK_PLANKS);
+            h.assertTrue(left + fallen == stones.size(), "туннель: было " + stones.size() + ", стоит " + left + ", выпало " + fallen);
+            h.assertTrue(stones.stream().allMatch(b -> !SiteProtection.isProtected(level, b) || level.getBlockState(b).is(Blocks.OAK_PLANKS)), "дома деревни целы");
+            h.assertTrue(fallen > 0, "вне деревни туннель копает");
+            h.assertTrue(Reputation.get(p) == rep, "репутация за нетронутые блоки не снята");
+            stones.forEach(b -> level.setBlockAndUpdate(b, Blocks.AIR.defaultBlockState()));
+            clear(level, all);
+
+            // стена в трёх шагах, поперёк границы: два столба внутри, три снаружи
+            var conjured = BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("glyphcast", "conjured_stone"));
+            for (BlockPos b : BlockPos.betweenClosed(at.offset(2, -1, -4), at.offset(4, -1, 4))) level.setBlockAndUpdate(b, Blocks.OAK_PLANKS.defaultBlockState());
+            VillageData.get(p.server).box = BoundingBox.fromCorners(at.offset(-3, -4, -4), at.offset(6, 6, -1));
+            // высокие цветы на месте двух столбов, в деревне и снаружи: мод их обходит
+            BlockPos inside = at.offset(3, 0, -1), outside = at.offset(3, 0, 1);
+            for (BlockPos b : List.of(inside, outside)) {
+                level.setBlockAndUpdate(b.below(), Blocks.GRASS_BLOCK.defaultBlockState());
+                net.minecraft.world.level.block.DoublePlantBlock.placeAt(level, Blocks.PEONY.defaultBlockState(), b, 3);
+            }
+            cast(p, "WALL");
+            for (BlockPos b : List.of(inside, outside)) h.assertTrue(level.getBlockState(b).is(Blocks.PEONY) && level.getBlockState(b.above()).is(Blocks.PEONY), "цветок цел: " + b);
+            h.assertTrue(level.getEntitiesOfClass(ItemEntity.class, all).isEmpty(), "цветы не стали предметами");
+            for (BlockPos b : List.of(inside, outside)) { // убрали сами — их предметы не в счёт
+                level.setBlock(b.above(), Blocks.AIR.defaultBlockState(), 18);
+                level.setBlock(b, Blocks.AIR.defaultBlockState(), 18);
+                level.setBlockAndUpdate(b.below(), Blocks.OAK_PLANKS.defaultBlockState());
+            }
+            clear(level, all);
+            cast(p, "WALL"); // ещё раз по стоящей
+            List<BlockPos> wall = new java.util.ArrayList<>();
+            for (BlockPos b : BlockPos.betweenClosed(at.offset(-1, -2, -5), at.offset(7, 6, 5))) if (level.getBlockState(b).is(conjured)) wall.add(b.immutable());
+            h.assertTrue(wall.size() == 9 && wall.stream().noneMatch(b -> SiteProtection.isProtected(level, b)), "стена — только снаружи, три столба: " + wall);
+            for (BlockPos b : wall) level.getBlockState(b).tick(level, b, level.getRandom());
+            h.assertTrue(wall.stream().allMatch(b -> level.getBlockState(b).isAir()), "время стены вышло — её нет");
+            h.assertTrue(level.getEntitiesOfClass(ItemEntity.class, all).isEmpty(), "от стены предметов не остаётся");
+            cast(p, "WALL"); // и на том же месте, когда прежней уже нет
+            h.assertTrue(wall.stream().allMatch(b -> level.getBlockState(b).is(conjured)), "снаружи стена встаёт снова");
+            for (BlockPos b : wall) level.getBlockState(b).tick(level, b, level.getRandom());
+            VillageData.get(p.server).box = BoundingBox.fromCorners(at.offset(-3, -4, -4), at.offset(6, 6, 4));
+            for (int i = 0; i < 3; i++) cast(p, "WALL");
+            h.assertTrue(BlockPos.betweenClosedStream(at.offset(-1, -2, -5), at.offset(7, 6, 5)).noneMatch(b -> level.getBlockState(b).is(conjured)), "целиком в деревне стена не встаёт");
+            h.assertTrue(BlockPos.betweenClosedStream(at.offset(2, -1, -4), at.offset(4, -1, 4)).allMatch(b -> level.getBlockState(b).is(Blocks.OAK_PLANKS)), "пол под стеной цел");
+            h.assertTrue(level.getEntitiesOfClass(ItemEntity.class, all).isEmpty(), "повторная стена предметов не даёт");
+            for (BlockPos b : BlockPos.betweenClosed(at.offset(2, -1, -4), at.offset(4, -1, 4))) level.setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
+
+            // саженец в деревне у самой границы: не растёт ни внутри, ни наружу
+            BlockPos sapling = at.offset(2, 0, -1);
+            level.setBlockAndUpdate(sapling.below(), Blocks.DIRT.defaultBlockState());
+            level.setBlockAndUpdate(sapling, Blocks.OAK_SAPLING.defaultBlockState());
+            for (int i = 0; i < 20; i++) cast(p, "GROW");
+            for (BlockPos b : BlockPos.betweenClosed(at.offset(-6, -1, -8), at.offset(10, 14, 8))) {
+                h.assertFalse(level.getBlockState(b).is(net.minecraft.tags.BlockTags.LOGS) || level.getBlockState(b).is(net.minecraft.tags.BlockTags.LEAVES), "дерево из ничего у " + b);
+            }
+            h.assertTrue(level.getBlockState(sapling).is(Blocks.OAK_SAPLING), "саженец на месте");
+            level.setBlockAndUpdate(sapling, Blocks.AIR.defaultBlockState());
+            level.setBlockAndUpdate(sapling.below(), Blocks.AIR.defaultBlockState());
+
+            // свой огонёк заклинание гасит и в деревне
+            level.setBlockAndUpdate(at, Blocks.LIGHT.defaultBlockState());
+            Magic.casting(true);
+            try {
+                h.assertTrue(level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState()), "огонёк погас");
+            } finally {
+                Magic.casting(false);
+            }
+        }));
+        clear(level, all);
+        h.succeed();
+    }
+
+    private static void clear(ServerLevel level, AABB box) {
+        level.getEntitiesOfClass(ItemEntity.class, box).forEach(net.minecraft.world.entity.Entity::discard);
+    }
+
+    /** Наколдовать и сразу выполнить всё отложенное: время в тесте не идёт, поэтому срок задач сдвигаем. */
+    private static void cast(ServerPlayer p, String spell) {
+        try {
+            Class<?> caster = Class.forName("com.glyphcast.spell.SpellCaster"), scheduler = Class.forName("com.glyphcast.spell.ServerScheduler");
+            var last = caster.getDeclaredField("LAST_CAST");
+            last.setAccessible(true);
+            ((java.util.Map<?, ?>) last.get(null)).remove(p.getUUID());
+            int id = ((Enum<?>) Class.forName("com.glyphcast.spell.Spell").getField(spell).get(null)).ordinal();
+            caster.getMethod("handleCast", ServerPlayer.class, int.class, Vec3.class, Vec3.class).invoke(null, p, id, p.getLookAngle(), Vec3.ZERO);
+            var tasks = scheduler.getDeclaredField("TASKS");
+            tasks.setAccessible(true);
+            for (Object t : (List<?>) tasks.get(null)) {
+                var at = t.getClass().getDeclaredField("runAt");
+                at.setAccessible(true);
+                at.setLong(t, 0);
+            }
+            scheduler.getMethod("tick").invoke(null);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Drawn Magic изменился", e);
+        }
     }
 
     /** Дорога: далеко — ждём кота (без мода кота остаётся метка), дошёл — запомнили; точка есть в Летописи; данные переживают запись. */

@@ -10,6 +10,7 @@ import dev.rezus.vivacore.protection.SiteProtection;
 import dev.rezus.vivacore.stage.ServerStage;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -17,6 +18,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.player.BonemealEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 
 /**
  * Магия (задача 24, п. 4): мод Drawn Magic (id {@code glyphcast}) и знание «Дружба — это магия». Колдуют там клавишей,
@@ -43,6 +50,42 @@ public final class Magic {
 
     public static boolean denies(Level level, BlockPos pos) {
         return SiteProtection.isProtected(level, pos);
+    }
+
+    /** То же с учётом нового блока: погасить свой огонёк ({@code light}) заклинание может везде, иначе свет остался бы навсегда. */
+    public static boolean denies(Level level, BlockPos pos, BlockState to) {
+        return denies(level, pos) && !((to.isAir() || to.is(Blocks.WATER)) && level.getBlockState(pos).is(Blocks.LIGHT));
+    }
+
+    static void register(IEventBus bus) {
+        bus.addListener(EventPriority.HIGHEST, Magic::onBreak);
+        bus.addListener(EventPriority.HIGHEST, Magic::onGrow);
+    }
+
+    /**
+     * Туннель спрашивает разрешения событием, потом зовёт {@code destroyBlock} с выпадением. Отказ — здесь, раньше всех: блок
+     * целый, предмет не падает (дюп, 25.12), и репутация за «сломанное» не снимается.
+     */
+    static void onBreak(BlockEvent.BreakEvent e) {
+        if (!casting || !(e.getLevel() instanceof Level level) || !denies(level, e.getPos())) return;
+        e.setCanceled(true);
+        e.getPlayer().displayClientMessage(Component.translatable("vivacore.magic.village"), true);
+    }
+
+    /** Рост: саженец у границы остался бы на месте, а дерево выросло бы снаружи — брёвна из ничего. */
+    static void onGrow(BonemealEvent e) {
+        if (casting && denies(e.getLevel(), e.getPos())) e.setCanceled(true);
+    }
+
+    /** Стена: пять столбов в трёх шагах перед игроком. В деревне она не встаёт — сказать об этом. */
+    public static void wall(ServerPlayer p) {
+        Direction to = p.getDirection();
+        BlockPos center = p.blockPosition().relative(to, 3);
+        for (int i = -2; i <= 2; i++) {
+            if (!denies(p.level(), center.relative(to.getClockWise(), i))) continue;
+            p.displayClientMessage(Component.translatable("vivacore.magic.village"), true);
+            return;
+        }
     }
 
     /** Может ли игрок колдовать. Нет мода — нет и знания, закрывать нечего. Одинаково на сервере и клиенте. */

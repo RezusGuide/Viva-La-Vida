@@ -67,6 +67,7 @@ public final class Reputation {
             if (e.getEntity() instanceof ServerPlayer p) sync(p, 0);
         });
         VillageCats.register(bus);
+        Magic.register(bus);
     }
 
     public static boolean enabled() {
