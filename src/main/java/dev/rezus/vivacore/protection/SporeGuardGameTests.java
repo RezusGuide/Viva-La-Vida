@@ -60,6 +60,34 @@ public final class SporeGuardGameTests {
         h.succeed();
     }
 
+    /** Отказ — до выпадения: блок в постройке цел, значит и предмета нет; вне постройки ломается и роняет, как раньше. */
+    @GameTest(template = "wheels", batch = "spore_drops")
+    public static void sporeLeavesNoDrops(GameTestHelper h) {
+        protect(h);
+        try {
+            var level = h.getLevel();
+            BlockPos inside = h.absolutePos(new BlockPos(3, 1, 3)), outside = h.absolutePos(new BlockPos(3, 1, 13 + VivaConfig.protectionMargin() + 3));
+            boolean[] broke = new boolean[2];
+            for (BlockPos b : List.of(inside, outside)) level.setBlock(b, Blocks.OAK_PLANKS.defaultBlockState(), 3);
+            SporeGuard.runAsSpore(() -> {
+                broke[0] = level.destroyBlock(inside, true);
+                broke[1] = level.destroyBlock(outside, true);
+            });
+            h.assertTrue(!broke[0] && level.getBlockState(inside).is(Blocks.OAK_PLANKS) && planks(level, inside) == 0, "в постройке: блок цел, предмета нет");
+            h.assertTrue(broke[1] && level.getBlockState(outside).isAir() && planks(level, outside) == 1, "снаружи: сломан, предмет один");
+            level.setBlock(inside, Blocks.AIR.defaultBlockState(), 3);
+            level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(outside).inflate(2)).forEach(net.minecraft.world.entity.Entity::discard);
+        } finally {
+            Structures.resetForTests(h.getLevel().getServer());
+        }
+        h.succeed();
+    }
+
+    private static int planks(net.minecraft.world.level.Level level, BlockPos at) {
+        return level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(at).inflate(2), e -> e.getItem().is(Blocks.OAK_PLANKS.asItem()))
+                .stream().mapToInt(e -> e.getItem().getCount()).sum();
+    }
+
     @GameTest(template = "wheels", batch = "spore_tick")
     public static void sporeTickTurnsGuardOn(GameTestHelper h) {
         protect(h);
