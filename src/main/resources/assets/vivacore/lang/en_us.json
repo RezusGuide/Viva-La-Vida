@@ -659,7 +659,7 @@
   "vivacore.zhiva.bond.silent": "Zhiva is silent. No connection.",
   "vivacore.zhiva.bond.line": "Closeness: level %s (%s / %s)",
   "vivacore.zhiva.bond.line_max": "Closeness: level %s (%s, the highest)",
-  "vivacore.zhiva.command.bond": "%s: closeness points %s, level %s, coins today %s, gift today: %s, old look: %s",
+  "vivacore.zhiva.command.bond": "%s: closeness points %s, level %s, coins this hour of play %s of %s, deeds for a gift %s of %s, minutes to a gift %s, old look: %s",
   "vivacore.zhiva.command.gift_given": "%s received a gift from Zhiva.",
   "vivacore.zhiva.command.gift_none": "%s: no gift (level below the threshold, implant removed or empty table).",
   "vivacore.zhiva.command.look_old": "Zhiva will look the way she used to in conversations.",

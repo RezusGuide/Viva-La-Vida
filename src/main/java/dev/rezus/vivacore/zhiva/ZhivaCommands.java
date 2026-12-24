@@ -64,10 +64,11 @@ public final class ZhivaCommands {
     private static int bond(CommandContext<CommandSourceStack> ctx, Words w) throws CommandSyntaxException {
         ServerPlayer player = EntityArgument.getPlayer(ctx, w.player());
         ZhivaBond b = ZhivaCloseness.bond(player);
-        long day = ZhivaCloseness.day(player.server);
+        long left = b.giftTime() < 0 ? VivaConfig.bondGiftPlayMinutes()
+                : Math.max(0, VivaConfig.bondGiftPlayMinutes() - (ZhivaCloseness.played(player) - b.giftTime()) / 1200);
         ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.zhiva.command.bond", player.getGameProfile().getName(),
-                b.points(), ZhivaCloseness.level(b.points()), b.coinDay() == day ? b.coinsToday() : 0,
-                yesNo(b.giftDay() == day), yesNo(b.oldLook())), false);
+                b.points(), ZhivaCloseness.level(b.points()), ZhivaCloseness.coinsThisHour(player), ZhivaCloseness.coinCap(player.server),
+                b.deeds(), VivaConfig.bondGiftDeeds(), left, yesNo(b.oldLook())), false);
         return ZhivaCloseness.level(b.points());
     }
 
@@ -78,11 +79,10 @@ public final class ZhivaCommands {
         return bond(ctx, w);
     }
 
-    /** Подарок сейчас (сбрасывает «уже дарила сегодня»): проверить таблицы добычи. */
+    /** Подарок сейчас, без счёта дел и времени: проверить таблицы добычи. */
     private static int bondGift(CommandContext<CommandSourceStack> ctx, Words w) throws CommandSyntaxException {
         ServerPlayer player = EntityArgument.getPlayer(ctx, w.player());
-        player.setData(dev.rezus.vivacore.VivaRegistries.ZHIVA_BOND, ZhivaCloseness.bond(player).withGiftDay(-1));
-        boolean given = ZhivaCloseness.gift(player);
+        boolean given = ZhivaCloseness.giveNow(player);
         ctx.getSource().sendSuccess(() -> Component.translatable(given ? "vivacore.zhiva.command.gift_given"
                 : "vivacore.zhiva.command.gift_none", player.getGameProfile().getName()), true);
         return given ? 1 : 0;

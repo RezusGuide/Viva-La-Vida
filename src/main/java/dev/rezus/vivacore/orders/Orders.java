@@ -406,6 +406,7 @@ public final class Orders {
         Component name = Component.translatable("vivacore.orders." + o.id());
         p.sendSystemMessage(pay > 0 ? Component.translatable("vivacore.orders.done", name, pay) : Component.translatable("vivacore.orders.done.no_coins", name));
         dev.rezus.vivacore.village.Reputation.orderDone(p);
+        dev.rezus.vivacore.zhiva.ZhivaCloseness.deed(p);
         finished.accept(p, o);
     }
 

@@ -144,7 +144,7 @@ public final class ZhivaStoryGameTests {
         ServerPlayer p = TestPlayers.player(h);
         p.setData(VivaRegistries.ZHIVA_BOND, ZhivaBond.DEFAULT.withPoints(1000));
         Zhiva.setState(p, ZhivaState.REVEALED);
-        h.assertTrue(ZhivaCloseness.gift(p) && said(p, "gift.confession"), "первый подарок после правды — признание");
+        h.assertTrue(ZhivaCloseness.giveNow(p) && said(p, "gift.confession"), "первый подарок после правды — признание");
         h.succeed();
     }
 

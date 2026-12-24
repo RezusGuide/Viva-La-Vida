@@ -1926,9 +1926,9 @@ public final class VivaConfig {
     public static int zhivaHomeRadius() { return i(zhivaHomeRadius); }
 
     // --- zhivaBond: близость с Живой (задача 19, п. 11) ---
-    public static final ModConfigSpec.IntValue BOND_POINTS_PER_KNOWLEDGE, BOND_POINTS_PER_ENCOUNTER, BOND_POINTS_PER_FEAT, BOND_WARN_LEVEL, BOND_GIFT_LEVEL, BOND_GIFT_CHECK_SECONDS,
-            BOND_COIN_LEVEL, BOND_COINS_PER_LEVEL, BOND_COIN_DAILY_CAP;
-    public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> BOND_LEVELS;
+    public static final ModConfigSpec.IntValue BOND_POINTS_PER_KNOWLEDGE, BOND_POINTS_PER_ENCOUNTER, BOND_POINTS_PER_FEAT, BOND_WARN_LEVEL, BOND_GIFT_LEVEL, BOND_GIFT_DEEDS, BOND_GIFT_PLAY_MINUTES,
+            BOND_COIN_LEVEL, BOND_COINS_FOR_KNOWLEDGE;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> BOND_LEVELS, BOND_COIN_HOUR_CAP;
     public static final ModConfigSpec.ConfigValue<String> BOND_COIN_ITEM;
 
     static {
@@ -1941,15 +1941,19 @@ public final class VivaConfig {
                 .defineList("levels", java.util.List.of(5, 20, 60, 140, 230, 330), () -> 10, o -> o instanceof Integer i && i > 0);
         BOND_WARN_LEVEL = BUILDER.comment("С какого уровня Жива предупреждает о ивенте, запущенном с задержкой")
                 .defineInRange("warnLevel", 1, 0, 100);
-        BOND_GIFT_LEVEL = BUILDER.comment("С какого уровня Жива дарит подарок — не чаще раза в игровой день",
-                        "(таблица добычи vivacore:zhiva/gift_<уровень>, для уровней выше последней таблицы — последняя)")
+        BOND_GIFT_LEVEL = BUILDER.comment("С какого уровня Жива дарит подарок. Что — таблицы vivacore:zhiva/gift_<уровень>;",
+                        "нет таблицы уровня — берётся ближайшая ниже")
                 .defineInRange("giftLevel", 2, 0, 100);
-        BOND_GIFT_CHECK_SECONDS = BUILDER.comment("Как часто проверять, не пора ли дарить, секунды")
-                .defineInRange("giftCheckSeconds", 30, 1, 3600);
+        // 25.12: имена новые нарочно — сохранённые на живом сервере giftCheckSeconds, coinsPerLevel, coinDailyCap больше ничего не значат
+        BOND_GIFT_DEEDS = BUILDER.comment("Сколько дел нужно для подарка: сданный заказ, новое умение, подвиг — по одному. Впрок не копятся")
+                .defineInRange("giftDeeds", 5, 0, 1000);
+        BOND_GIFT_PLAY_MINUTES = BUILDER.comment("И не чаще раза в столько минут игры этого игрока (сон время не ускоряет)")
+                .defineInRange("giftPlayMinutes", 60, 0, 100000);
         BOND_COIN_LEVEL = BUILDER.comment("С какого уровня Жива даёт монеты за новые знания").defineInRange("coinLevel", 1, 0, 100);
-        BOND_COINS_PER_LEVEL = BUILDER.comment("Монет за новое знание на каждый уровень близости (уровень 3 → ×3)")
-                .defineInRange("coinsPerLevel", 2, 0, 1000);
-        BOND_COIN_DAILY_CAP = BUILDER.comment("Не больше стольких монет за игровой день").defineInRange("coinDailyCap", 48, 0, 100000);
+        BOND_COINS_FOR_KNOWLEDGE = BUILDER.comment("Монет за новое знание на каждый уровень близости (уровень 3 → ×3)")
+                .defineInRange("coinsForKnowledge", 1, 0, 1000);
+        BOND_COIN_HOUR_CAP = BUILDER.comment("Не больше стольких монет за час игры этого игрока — на стадиях 1, 2, 3… Дальше списка — последнее число")
+                .defineList("coinHourCap", java.util.List.of(3, 4, 6, 10, 14), () -> 3, o -> o instanceof Integer i && i >= 0);
         BOND_COIN_ITEM = BUILDER.comment("Предмет-монета (Numismatics: spur = 1, bevel = 8, sprocket = 16, cog = 64).",
                         "Нет такого предмета в игре — монет нет").define("coinItem", "numismatics:spur");
         BUILDER.pop();
@@ -2763,10 +2767,11 @@ public final class VivaConfig {
     public static java.util.List<Integer> bondLevels() { return (java.util.List<Integer>) (java.util.List<?>) c(BOND_LEVELS); }
     public static int bondWarnLevel() { return i(BOND_WARN_LEVEL); }
     public static int bondGiftLevel() { return i(BOND_GIFT_LEVEL); }
-    public static int bondGiftCheckSeconds() { return i(BOND_GIFT_CHECK_SECONDS); }
+    public static int bondGiftDeeds() { return i(BOND_GIFT_DEEDS); }
+    public static int bondGiftPlayMinutes() { return i(BOND_GIFT_PLAY_MINUTES); }
     public static int bondCoinLevel() { return i(BOND_COIN_LEVEL); }
-    public static int bondCoinsPerLevel() { return i(BOND_COINS_PER_LEVEL); }
-    public static int bondCoinDailyCap() { return i(BOND_COIN_DAILY_CAP); }
+    public static int bondCoinsForKnowledge() { return i(BOND_COINS_FOR_KNOWLEDGE); }
+    public static java.util.List<? extends Integer> bondCoinHourCap() { return c(BOND_COIN_HOUR_CAP); }
     public static String bondCoinItem() { return c(BOND_COIN_ITEM); }
     @SuppressWarnings("unchecked")
     public static java.util.List<String> shieldHostileProjectiles() { return (java.util.List<String>) (java.util.List<?>) SHIELD_HOSTILE_PROJECTILES.get(); }

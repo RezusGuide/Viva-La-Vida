@@ -659,7 +659,7 @@
   "vivacore.zhiva.bond.silent": "Жива молчит. Связи нет.",
   "vivacore.zhiva.bond.line": "Близость: уровень %s (%s / %s)",
   "vivacore.zhiva.bond.line_max": "Близость: уровень %s (%s, выше некуда)",
-  "vivacore.zhiva.command.bond": "%s: очков близости %s, уровень %s, монет сегодня %s, подарок сегодня: %s, старый облик: %s",
+  "vivacore.zhiva.command.bond": "%s: очков близости %s, уровень %s, монет за час игры %s из %s, дел к подарку %s из %s, минут до подарка %s, старый облик: %s",
   "vivacore.zhiva.command.gift_given": "%s получил подарок Живы.",
   "vivacore.zhiva.command.gift_none": "%s: подарка нет (уровень ниже порога, имплант вынут или таблица пуста).",
   "vivacore.zhiva.command.look_old": "В разговорах Жива будет выглядеть, как раньше.",

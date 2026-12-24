@@ -176,6 +176,7 @@ public final class OrdersGameTests {
             int rep = dev.rezus.vivacore.village.Reputation.get(p);
             Orders.press(p, "p");
             h.assertTrue(Orders.total(p) == 1, "сдан");
+            h.assertTrue(p.getData(dev.rezus.vivacore.VivaRegistries.ZHIVA_BOND).deeds() == 1, "сданный заказ — дело для подарка Живы");
             h.assertTrue(dev.rezus.vivacore.village.Reputation.get(p) == Math.min(100, rep + VivaConfig.REPUTATION_ORDER.get()), "плюс к репутации");
         });
     }

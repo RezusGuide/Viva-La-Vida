@@ -7,9 +7,21 @@ import dev.rezus.vivacore.events.EventData;
 import dev.rezus.vivacore.events.EventKind;
 import dev.rezus.vivacore.events.EventManager;
 import dev.rezus.vivacore.gametest.TestPlayers;
+import dev.rezus.vivacore.knowledge.Knowledge;
+import dev.rezus.vivacore.knowledge.KnowledgeManager;
+import dev.rezus.vivacore.knowledge.TestKnowledge;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
+import java.util.List;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -43,64 +55,146 @@ public final class ZhivaBondGameTests {
         h.succeed();
     }
 
-    /** Очки копятся всегда; пока имплант вынут — монет нет; с Живой — монеты до дневного лимита. */
+    private static void played(ServerPlayer p, long ticks) {
+        p.getStats().setValue(p, Stats.CUSTOM.get(Stats.PLAY_TIME), (int) ticks);
+    }
+
+    private static final int MINUTE = 1200;
+
+    /** Очки копятся всегда; пока имплант вынут — монет нет; с Живой — монеты до предела за час игры, свой у каждой стадии. */
     @GameTest(template = "empty", batch = "zhiva_bond")
     public static void bondPointsCoinsSilence(GameTestHelper h) {
         String oldItem = VivaConfig.bondCoinItem();
-        int oldCap = VivaConfig.bondCoinDailyCap(), oldPer = VivaConfig.bondCoinsPerLevel(), oldLevel = VivaConfig.bondCoinLevel();
         try {
             VivaConfig.BOND_COIN_ITEM.set("minecraft:gold_nugget");
-            VivaConfig.BOND_COIN_LEVEL.set(1);
-            VivaConfig.BOND_COINS_PER_LEVEL.set(2);
-            VivaConfig.BOND_COIN_DAILY_CAP.set(3);
             ServerPlayer p = TestPlayers.player(h);
-            int first = VivaConfig.bondLevels().get(0), per = VivaConfig.bondPointsPerKnowledge();
-            p.setData(VivaRegistries.ZHIVA_BOND, ZhivaBond.DEFAULT.withPoints(first));
+            played(p, 500 * MINUTE);
+            int second = VivaConfig.bondLevels().get(1), per = VivaConfig.bondPointsPerKnowledge();
+            p.setData(VivaRegistries.ZHIVA_BOND, ZhivaBond.DEFAULT.withPoints(second));
             state(p, ZhivaState.REMOVED);
-            ZhivaCloseness.onLearned(p, dev.rezus.vivacore.knowledge.Knowledge.Kind.SKILL);
-            check(h, ZhivaCloseness.bond(p).points() == first + per, "очки копятся и без импланта");
-            check(h, p.getInventory().countItem(Items.GOLD_NUGGET) == 0, "без импланта монет нет");
-            check(h, !ZhivaCloseness.gift(p), "без импланта подарков нет");
-            state(p, ZhivaState.IMPLANTED);
-            ZhivaCloseness.onLearned(p, dev.rezus.vivacore.knowledge.Knowledge.Kind.SKILL);
-            check(h, p.getInventory().countItem(Items.GOLD_NUGGET) == 2, "уровень 1 × 2 монеты");
-            ZhivaCloseness.onLearned(p, dev.rezus.vivacore.knowledge.Knowledge.Kind.SKILL);
-            check(h, p.getInventory().countItem(Items.GOLD_NUGGET) == 3, "дневной лимит 3");
-            ZhivaCloseness.onLearned(p, dev.rezus.vivacore.knowledge.Knowledge.Kind.SKILL);
-            check(h, p.getInventory().countItem(Items.GOLD_NUGGET) == 3, "сверх лимита — ничего");
-            check(h, ZhivaCloseness.bond(p).points() == first + 4 * per, "все четыре знания засчитаны");
+            TestKnowledge.with(p.server, 1, List.of(), () -> {
+                ZhivaCloseness.onLearned(p, Knowledge.Kind.SKILL);
+                check(h, ZhivaCloseness.bond(p).points() == second + per, "очки копятся и без импланта");
+                check(h, nuggets(p) == 0, "без импланта монет нет");
+                check(h, !ZhivaCloseness.giveNow(p), "без импланта подарков нет");
+                state(p, ZhivaState.IMPLANTED);
+                ZhivaCloseness.onLearned(p, Knowledge.Kind.SKILL);
+                check(h, nuggets(p) == 2, "уровень 2 × 1 монета: " + nuggets(p));
+                for (int i = 0; i < 20; i++) ZhivaCloseness.onLearned(p, Knowledge.Kind.ENCOUNTER);
+                check(h, nuggets(p) == 3, "стадия 1: предел за час — 3, а не " + nuggets(p));
+                played(p, 559 * MINUTE);
+                ZhivaCloseness.onLearned(p, Knowledge.Kind.SKILL);
+                check(h, nuggets(p) == 3, "59 минут игры — ещё тот же час");
+                played(p, 560 * MINUTE);
+                ZhivaCloseness.onLearned(p, Knowledge.Kind.SKILL);
+                check(h, nuggets(p) > 3, "час игры прошёл — снова платит");
+            });
+            int[] caps = {3, 4, 6, 10, 14};
+            for (int stage = 1; stage <= caps.length; stage++) {
+                int st = stage;
+                TestKnowledge.with(p.server, stage, List.of(), () -> check(h, ZhivaCloseness.coinCap(p.server) == caps[st - 1], "предел стадии " + st));
+            }
             h.succeed();
         } finally {
             VivaConfig.BOND_COIN_ITEM.set(oldItem);
-            VivaConfig.BOND_COIN_DAILY_CAP.set(oldCap);
-            VivaConfig.BOND_COINS_PER_LEVEL.set(oldPer);
-            VivaConfig.BOND_COIN_LEVEL.set(oldLevel);
         }
     }
 
-    /** Подарок: только с уровня giftLevel, раз в игровой день, из таблицы vivacore:zhiva/gift_N. */
+    private static int nuggets(ServerPlayer p) {
+        return p.getInventory().countItem(Items.GOLD_NUGGET);
+    }
+
+    /** Подарок — за дела и время игры: сон, простой и дела без часа не дают ничего; час и 5 дел — один; дальше счёт с нуля. */
     @GameTest(template = "empty", batch = "zhiva_bond")
-    public static void bondGiftDaily(GameTestHelper h) {
+    public static void bondGiftForDeeds(GameTestHelper h) {
         ServerPlayer p = TestPlayers.player(h);
-        state(p, ZhivaState.REVEALED);
+        state(p, ZhivaState.IMPLANTED);
+        played(p, 100 * MINUTE);
         var levels = VivaConfig.bondLevels();
-        int gl = VivaConfig.bondGiftLevel();
-        if (gl > 1) {
-            p.setData(VivaRegistries.ZHIVA_BOND, ZhivaBond.DEFAULT.withPoints(levels.get(gl - 2)));
-            check(h, !ZhivaCloseness.gift(p), "ниже уровня подарка — ничего");
-        }
         p.setData(VivaRegistries.ZHIVA_BOND, ZhivaBond.DEFAULT.withPoints(levels.get(levels.size() - 1)));
-        // таблица может выкинуть пустой бросок — несколько попыток в разные «дни»
-        boolean got = false;
-        for (int i = 0; i < 8 && !got; i++) {
-            p.setData(VivaRegistries.ZHIVA_BOND, ZhivaCloseness.bond(p).withGiftDay(-1));
-            got = ZhivaCloseness.gift(p);
+        check(h, !ZhivaCloseness.gift(p) && ZhivaCloseness.bond(p).giftTime() == 100 * MINUTE, "первая проверка только начинает счёт");
+        long time = h.getLevel().getDayTime();
+        try {
+            for (int i = 0; i < 5; i++) { // проспали пять ночей
+                h.getLevel().setDayTime(h.getLevel().getDayTime() + 24000);
+                check(h, !ZhivaCloseness.gift(p), "сон подарка не даёт");
+            }
+        } finally {
+            h.getLevel().setDayTime(time);
         }
-        check(h, got, "подарок выдан");
-        boolean empty = true;
-        for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (!p.getInventory().getItem(i).isEmpty()) empty = false;
-        check(h, !empty, "подарок в инвентаре");
-        check(h, !ZhivaCloseness.gift(p), "второй раз за день — нет");
+        played(p, 400 * MINUTE);
+        check(h, !ZhivaCloseness.gift(p), "пять часов без дел — подарка нет");
+        for (int i = 0; i < 9; i++) ZhivaCloseness.onLearned(p, Knowledge.Kind.ENCOUNTER);
+        check(h, ZhivaCloseness.bond(p).deeds() == 0, "встреча — не дело");
+        for (int i = 0; i < 3; i++) ZhivaCloseness.onLearned(p, Knowledge.Kind.SKILL);
+        ZhivaCloseness.onLearned(p, Knowledge.Kind.FEAT);
+        check(h, ZhivaCloseness.bond(p).deeds() == 4 && !ZhivaCloseness.gift(p), "четыре дела — рано");
+        for (int i = 0; i < 6; i++) ZhivaCloseness.deed(p);
+        check(h, ZhivaCloseness.bond(p).deeds() == 5, "больше пяти не копится");
+        p.getInventory().clearContent();
+        check(h, ZhivaCloseness.gift(p) && !p.getInventory().isEmpty(), "час и пять дел — подарок в сумке");
+        check(h, ZhivaCloseness.bond(p).deeds() == 0 && !ZhivaCloseness.gift(p), "второго подряд нет, дела с нуля");
+        for (int i = 0; i < 5; i++) ZhivaCloseness.deed(p);
+        played(p, 459 * MINUTE);
+        check(h, !ZhivaCloseness.gift(p), "пять дел раньше часа — нет");
+        played(p, 460 * MINUTE);
+        check(h, ZhivaCloseness.gift(p), "час прошёл — подарок");
+        played(p, 0);
+        for (int i = 0; i < 5; i++) ZhivaCloseness.deed(p);
+        check(h, !ZhivaCloseness.gift(p) && ZhivaCloseness.bond(p).giftTime() == 0, "статистику сбросили — счёт заново, а не навсегда");
+        p.setData(VivaRegistries.ZHIVA_BOND, ZhivaBond.DEFAULT.withDeeds(5).withGift(5, 0));
+        played(p, 100 * MINUTE);
+        check(h, !ZhivaCloseness.gift(p), "ниже уровня подарка — ничего");
+        h.succeed();
+    }
+
+    /** Запись с живого сервера (до 25.12): очки и облик целы, подарок при входе не выпадает; клиенту уходит прежний вид пакета. */
+    @GameTest(template = "empty", batch = "zhiva_bond")
+    public static void bondOldSaveIsKept(GameTestHelper h) {
+        CompoundTag old = new CompoundTag();
+        old.putInt("points", 141);
+        old.putLong("gift_day", 37);
+        old.putLong("coin_day", 38);
+        old.putInt("coins_today", 46);
+        old.putBoolean("old_look", true);
+        ZhivaBond b = ZhivaBond.CODEC.parse(NbtOps.INSTANCE, old).getOrThrow();
+        check(h, b.points() == 141 && b.oldLook() && b.deeds() == 0 && b.coins() == 0, "старая запись прочитана: " + b);
+        ServerPlayer p = TestPlayers.player(h);
+        state(p, ZhivaState.IMPLANTED);
+        played(p, 480 * MINUTE);
+        p.setData(VivaRegistries.ZHIVA_BOND, b);
+        for (int i = 0; i < 5; i++) ZhivaCloseness.deed(p);
+        check(h, !ZhivaCloseness.gift(p), "восемь часов игры до обновления подарка не дают");
+        played(p, 539 * MINUTE);
+        check(h, !ZhivaCloseness.gift(p), "час считается с обновления");
+        played(p, 540 * MINUTE);
+        check(h, ZhivaCloseness.gift(p) && ZhivaCloseness.bond(p).points() == 141, "через час — подарок, очки прежние");
+        ZhivaBond now = ZhivaCloseness.bond(p);
+        check(h, ZhivaBond.CODEC.parse(NbtOps.INSTANCE, ZhivaBond.CODEC.encodeStart(NbtOps.INSTANCE, now).getOrThrow()).getOrThrow().equals(now), "запись и чтение");
+        ByteBuf buf = Unpooled.buffer();
+        ZhivaBond.STREAM_CODEC.encode(buf, now);
+        int points = ByteBufCodecs.VAR_INT.decode(buf);
+        ByteBufCodecs.VAR_LONG.decode(buf);
+        ByteBufCodecs.VAR_LONG.decode(buf);
+        ByteBufCodecs.VAR_INT.decode(buf);
+        check(h, points == 141 && ByteBufCodecs.BOOL.decode(buf) && !buf.isReadable(), "пакет клиенту — прежние пять полей");
+        h.succeed();
+    }
+
+    /** Таблицы подарков: один предмет, не еда и не слиток, знаниями не заперт — ни на какой стадии. */
+    @GameTest(template = "empty", batch = "zhiva_bond")
+    public static void bondGiftsAreKeepsakes(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.player(h);
+        for (int level = VivaConfig.bondGiftLevel(); level <= VivaConfig.bondLevels().size(); level++) {
+            for (int i = 0; i < 60; i++) {
+                var loot = ZhivaCloseness.roll(p, level);
+                check(h, loot.size() == 1, "уровень " + level + ": один предмет, а не " + loot);
+                ItemStack s = loot.getFirst();
+                check(h, !s.has(DataComponents.FOOD) && !s.is(net.neoforged.neoforge.common.Tags.Items.INGOTS) && !s.is(net.neoforged.neoforge.common.Tags.Items.GEMS_DIAMOND),
+                        "уровень " + level + ": еда или металл — " + s);
+                check(h, dev.rezus.vivacore.knowledge.KnowledgeAccess.allowed(p, s), "уровень " + level + ": игрок этого ещё не изучил — " + s);
+            }
+        }
         h.succeed();
     }
 
