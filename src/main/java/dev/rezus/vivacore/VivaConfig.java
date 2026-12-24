@@ -1925,6 +1925,18 @@ public final class VivaConfig {
     public static int zhivaQuietDays() { return i(zhivaQuietDays); }
     public static int zhivaHomeRadius() { return i(zhivaHomeRadius); }
 
+    // --- перезарядка магии (25.12) ---
+    public static final ModConfigSpec.DoubleValue MAGIC_COOLDOWN;
+
+    static {
+        BUILDER.push("magic");
+        MAGIC_COOLDOWN = BUILDER.comment("Перезарядка магии (Drawn Magic), секунды: одна на все знаки. Меньше, чем castCooldownTicks самого мода, не станет")
+                .defineInRange("cooldownSeconds", 5.0, 0.0, 600.0);
+        BUILDER.pop();
+    }
+
+    public static double magicCooldownSeconds() { return d(MAGIC_COOLDOWN); }
+
     // --- zhivaBond: близость с Живой (задача 19, п. 11) ---
     public static final ModConfigSpec.IntValue BOND_POINTS_PER_KNOWLEDGE, BOND_POINTS_PER_ENCOUNTER, BOND_POINTS_PER_FEAT, BOND_WARN_LEVEL, BOND_GIFT_LEVEL, BOND_GIFT_DEEDS, BOND_GIFT_PLAY_MINUTES,
             BOND_COIN_LEVEL, BOND_COINS_FOR_KNOWLEDGE;

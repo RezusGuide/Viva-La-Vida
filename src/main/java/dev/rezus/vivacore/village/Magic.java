@@ -77,6 +77,12 @@ public final class Magic {
         if (casting && denies(e.getLevel(), e.getPos())) e.setCanceled(true);
     }
 
+    /** Перезарядка (Батыр, 25.12): одна на все знаки. Второй знак раньше срока гаснет молча — так решил Батыр, без отсчёта. */
+    public static boolean cooling(ServerPlayer p, @Nullable Long last) {
+        long now = p.serverLevel().getGameTime();
+        return last != null && now >= last && now - last < Math.round(VivaConfig.magicCooldownSeconds() * 20);
+    }
+
     /** Стена: пять столбов в трёх шагах перед игроком. В деревне она не встаёт — сказать об этом. */
     public static void wall(ServerPlayer p) {
         Direction to = p.getDirection();

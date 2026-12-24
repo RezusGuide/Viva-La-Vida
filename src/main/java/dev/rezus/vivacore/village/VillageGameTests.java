@@ -314,6 +314,18 @@ public final class VillageGameTests {
         h.succeed();
     }
 
+    /** Перезарядка магии (25.12): одна на все знаки, 5 секунд; раньше срока знак не срабатывает. */
+    @GameTest(template = "empty")
+    public static void magicCoolsDown(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.player(h, new BlockPos(1, 2, 1));
+        long now = p.serverLevel().getGameTime();
+        h.assertTrue(VivaConfig.magicCooldownSeconds() == 5, "пять секунд");
+        h.assertFalse(Magic.cooling(p, null), "первый знак — сразу");
+        h.assertTrue(Magic.cooling(p, now) && Magic.cooling(p, now - 99), "раньше пяти секунд — нет");
+        h.assertFalse(Magic.cooling(p, now - 100), "через пять секунд — можно");
+        h.succeed();
+    }
+
     private static void clear(ServerLevel level, AABB box) {
         level.getEntitiesOfClass(ItemEntity.class, box).forEach(net.minecraft.world.entity.Entity::discard);
     }

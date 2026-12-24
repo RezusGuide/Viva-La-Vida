@@ -1,10 +1,14 @@
 package dev.rezus.vivacore.mixin;
 
 import dev.rezus.vivacore.village.Magic;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -18,13 +22,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Pseudo
 @Mixin(targets = "com.glyphcast.spell.SpellCaster", remap = false)
 public abstract class GlyphCastMixin {
+    /** Когда игрок колдовал в последний раз, время мира. */
+    @Shadow
+    @Final
+    private static Map<UUID, Long> LAST_CAST;
+
     @Inject(method = "handleCast", at = @At("HEAD"), cancellable = true, require = 0)
     private static void vivacore$knowledge(ServerPlayer player, int spell, Vec3 look, Vec3 hand, CallbackInfo ci) {
-        if (Magic.allowed(player)) {
-            Magic.casting(true);
-        } else {
+        if (!Magic.allowed(player)) {
             Magic.refuse(player);
             ci.cancel();
+        } else if (Magic.cooling(player, LAST_CAST.get(player.getUUID()))) {
+            ci.cancel();
+        } else {
+            Magic.casting(true);
         }
     }
 
