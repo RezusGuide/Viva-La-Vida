@@ -23,6 +23,7 @@ public final class VivaClient {
         });
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(Tracers::onRenderLevel);
         TabletClient.init(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
+        RagdollClient.init(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         PaperClient.register(modBus);
         KnowledgeClient.init(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         EventHud.init(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
