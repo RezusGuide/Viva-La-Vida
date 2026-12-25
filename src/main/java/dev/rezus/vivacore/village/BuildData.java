@@ -28,6 +28,9 @@ final class BuildData extends SavedData {
     /** Участок → коробки отметки старого здания (отметку перенесли на участок при открытии). */
     final Map<Integer, List<BoundingBox>> boxes = new HashMap<>();
 
+    /** Участок → дорожки деревни на нём до стройки: сломали — отметка пропала, отменили — вернётся, если блок на месте. */
+    final Map<Integer, long[]> paths = new HashMap<>();
+
     static BuildData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, ID);
     }
@@ -47,6 +50,9 @@ final class BuildData extends SavedData {
         CompoundTag a = new CompoundTag();
         air.forEach((id, bits) -> a.putLongArray(String.valueOf(id), bits));
         tag.put("air", a);
+        CompoundTag w = new CompoundTag();
+        paths.forEach((id, at) -> w.putLongArray(String.valueOf(id), at));
+        tag.put("paths", w);
         return tag;
     }
 
@@ -65,6 +71,8 @@ final class BuildData extends SavedData {
         }
         CompoundTag a = tag.getCompound("air");
         for (String k : a.getAllKeys()) d.air.put(Integer.parseInt(k), a.getLongArray(k));
+        CompoundTag w = tag.getCompound("paths");
+        for (String k : w.getAllKeys()) d.paths.put(Integer.parseInt(k), w.getLongArray(k));
         return d;
     }
 }

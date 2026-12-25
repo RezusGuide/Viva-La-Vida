@@ -58,7 +58,7 @@ public final class ResidentConfig {
     static final ModConfigSpec.IntValue KNOCK_WAIT = B.comment("Ждёт у двери столько секунд, потом уходит").defineInRange("knockWait", 25, 5, 300);
     static final ModConfigSpec.IntValue VISIT_MIN = B.comment("Сколько секунд самое меньшее сидит в гостях").defineInRange("visitMinSeconds", 60, 5, 600);
     static final ModConfigSpec.IntValue VISIT_MAX = B.comment("Сколько секунд самое большее сидит в гостях").defineInRange("visitMaxSeconds", 90, 5, 600);
-    static final ModConfigSpec.IntValue THEFT_HOUSE = B.comment("Минус репутации за сундук или бочку, обкраденные в доме, таверне или лавке деревни").defineInRange("theftHouse", 5, 0, 1000);
+    public static final ModConfigSpec.IntValue THEFT_HOUSE = B.comment("Минус репутации за сундук или бочку, обкраденные в доме, таверне или лавке деревни").defineInRange("theftHouse", 5, 0, 1000);
     static final ModConfigSpec.IntValue THEFT_BANK = B.comment("Минус репутации за кражу из сундука банка").defineInRange("theftBank", 75, 0, 1000);
     static final ModConfigSpec.IntValue THEFT_FREEZE = B.comment("После кражи из банка репутация не растёт столько игровых дней").defineInRange("theftFreezeDays", 10, 0, 365);
     // Р1, стройки деревни. Здание — строка «id|тип|стадия|заказ;заказ;заказ|кто говорит о беде»; заказ — «предмет или #тег*сколько*шпор»,
@@ -101,6 +101,11 @@ public final class ResidentConfig {
     public static final ModConfigSpec.IntValue BUILD_BLOCKS = B.comment("Староста откроет здание, когда на участке столько новых блоков").defineInRange("buildBlocks", 80, 0, 100000);
     public static final ModConfigSpec.IntValue BUILD_ROOF = B.comment("И столько столбцов под крышей (над полом не меньше двух блоков воздуха)").defineInRange("buildRoof", 12, 0, 10000);
     public static final ModConfigSpec.IntValue BUILD_HEIGHT = B.comment("Участок захватывает столько блоков вверх от верхнего колышка").defineInRange("buildPlotHeight", 24, 4, 128);
+    public static final ModConfigSpec.IntValue BUILD_GRACE = B.comment("Сколько игровых дней после печати строители (начавший и те, кто в бумаге) правят здание без штрафа").defineInRange("buildGraceDays", 3, 0, 100);
+    public static final ModConfigSpec.IntValue BUILD_STALLED = B.comment("Столько игровых дней без новых блоков — стройка стоит: операторам придёт сообщение, а убрать нетронутые колышки сможет любой. 0 — не следить").defineInRange("buildStalledDays", 3, 0, 100);
+    public static final ModConfigSpec.IntValue BUILD_AGAIN = B.comment("Принятое здание можно перестроить через столько игровых дней после печати (очков роста и срочных заказов нет)").defineInRange("buildAgainDays", 7, 0, 1000);
+    public static final ModConfigSpec.IntValue BUILD_SLOPE = B.comment("Самая большая разница высот между колышками, блоков").defineInRange("buildPlotSlope", 8, 0, 128);
+    public static final ModConfigSpec.IntValue BUILD_SPAWN = B.comment("Участок не ближе стольких блоков к точке возрождения").defineInRange("buildPlotSpawn", 4, 0, 64);
     public static final ModConfigSpec.ConfigValue<List<? extends String>> LEVELS = B.comment(
             "Уровни деревни (Р6), до пяти: очков роста|строить можно на столько блоков от старой границы|жителей помещается (со старостой)|заказов в день сверх orders.perDay.",
             "Пятый уровень ждёт ещё и готового «Пускового комплекса»")

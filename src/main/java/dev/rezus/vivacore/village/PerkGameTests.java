@@ -157,7 +157,13 @@ public final class PerkGameTests {
                 h.assertTrue(h.absolutePos(AT).equals(Stall.at(server)) && h.getLevel().getBlockState(old).isAir(),
                         "старый прилавок убран: " + Stall.at(server) + " " + h.getLevel().getBlockState(old));
                 h.assertTrue(Builds.missing(h.getLevel(), plot).stream().noneMatch(c -> key(c).equals("vivacore.build.check.stall")), "прилавок на месте");
+                h.getLevel().setBlockAndUpdate(old, Blocks.BARREL.defaultBlockState()); // место старого прилавка заняли бочкой с вещами
+                ((net.minecraft.world.Container) h.getLevel().getBlockEntity(old)).setItem(0, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 3));
                 Builds.restore(server, plot);
+                var loose = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(old).inflate(2));
+                h.assertTrue(loose.stream().filter(e -> e.getItem().is(net.minecraft.world.item.Items.DIAMOND)).mapToInt(e -> e.getItem().getCount()).sum() == 3
+                        && loose.stream().anyMatch(e -> e.getItem().is(net.minecraft.world.item.Items.BARREL)), "бочка и вещи выпали, не пропали: " + loose);
+                loose.forEach(net.minecraft.world.entity.Entity::discard);
                 h.assertTrue(old.equals(Stall.at(server)) && h.getLevel().getBlockState(old).is(Stall.BLOCK.get())
                         && !h.getLevel().getBlockState(h.absolutePos(AT)).is(Stall.BLOCK.get()), "отменили — прилавок на старом месте");
                 int goods = Stall.count(p);

@@ -116,11 +116,24 @@ public final class VillageCats {
         cat.clearFire();
         cat.setDeltaMovement(Vec3.ZERO);
         cat.fallDistance = 0;
-        BlockPos home = home(cat);
+        BlockPos home = clear(level, home(cat));
         if (home != null && level.dimension() == Level.OVERWORLD) {
             cat.teleportTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5);
             level.sendParticles(ParticleTypes.POOF, cat.getX(), cat.getY() + 0.4, cat.getZ(), 20, 0.3, 0.3, 0.3, 0.02);
         }
+    }
+
+    /** На месте кота поставили блок: в нём он бы задыхался и возвращался туда же без конца. Ближайшее свободное место рядом. */
+    @Nullable
+    static BlockPos clear(ServerLevel level, @Nullable BlockPos home) {
+        if (home == null || !stuck(level, home)) return home;
+        for (BlockPos at : BlockPos.withinManhattan(home, 4, 4, 4))
+            if (!stuck(level, at) && level.getBlockState(at).getFluidState().isEmpty() && level.getBlockState(at.below()).isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP)) return at.immutable();
+        return home;
+    }
+
+    private static boolean stuck(ServerLevel level, BlockPos at) {
+        return level.getBlockState(at).isSuffocating(level, at) || level.getBlockState(at.above()).isSuffocating(level, at.above());
     }
 
     static float hurtSoFar(Entity cat) {

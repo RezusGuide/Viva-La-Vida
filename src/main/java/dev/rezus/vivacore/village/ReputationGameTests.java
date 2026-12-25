@@ -211,6 +211,11 @@ public final class ReputationGameTests {
             h.assertTrue(cat.isAlive() && cat.getHealth() == cat.getMaxHealth(), "жив и цел");
             h.assertTrue(cat.blockPosition().equals(home) && VillageCats.hurtSoFar(cat) == 0, "дома: " + cat.blockPosition());
             h.assertTrue(Reputation.get(p) == start - 4 * VivaConfig.REPUTATION_HIT_VILLAGE_CAT.get(), "репутация ниже: " + Reputation.get(p));
+            // на его месте поставили блок: не внутрь, а рядом
+            for (int y = 0; y < 2; y++) h.getLevel().setBlockAndUpdate(home.above(y), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            VillageCats.goHome(cat);
+            h.assertTrue(!h.getLevel().getBlockState(cat.blockPosition()).isSuffocating(h.getLevel(), cat.blockPosition()) && cat.blockPosition().distManhattan(home) <= 4, "место занято — рядом: " + cat.blockPosition() + " от " + home);
+            for (int y = 0; y < 2; y++) h.getLevel().setBlockAndUpdate(home.above(y), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
             cat.discard();
             int before = Reputation.get(p);
             var fish = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COD, 2);

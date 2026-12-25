@@ -378,6 +378,7 @@ public final class Stall {
             ServerLevel level = server.overworld();
             if (d.stall != null && level.getBlockState(d.stall).is(BLOCK.get())) level.removeBlock(d.stall, false);
             d.stall = d.was;
+            if (d.was != null && !level.getBlockState(d.was).canBeReplaced()) level.destroyBlock(d.was, true); // место успели занять: вещи не пропадут
             if (d.was != null) level.setBlockAndUpdate(d.was, BLOCK.get().defaultBlockState()
                     .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.from2DDataValue(d.wasFacing)));
         }

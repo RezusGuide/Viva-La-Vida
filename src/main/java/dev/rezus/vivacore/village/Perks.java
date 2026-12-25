@@ -105,7 +105,7 @@ public final class Perks {
         Set<Marks.Kind> out = EnumSet.noneOf(Marks.Kind.class);
         for (Plot p : VillageData.get(server).plots) {
             Building b = p.state == Plot.State.ACCEPTED ? Builds.building(p.building) : null;
-            if (b != null) out.add(b.kind());
+            if (b != null && !Builds.closed(server, b.kind())) out.add(b.kind()); // перестраивают — пока не пользуются
         }
         return out;
     }
@@ -116,6 +116,7 @@ public final class Perks {
         List<Plot> plots = VillageData.get(server).plots;
         for (int i = plots.size() - 1; i >= 0; i--) {
             Plot p = plots.get(i);
+            if (p.state == Plot.State.BUILDING && p.box.isInside(at)) return null; // перестраивают
             if ((p.state == Plot.State.ACCEPTED || p.state == Plot.State.OPEN) && p.box.isInside(at)) return p;
         }
         return null;

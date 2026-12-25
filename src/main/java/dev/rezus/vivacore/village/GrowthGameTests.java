@@ -192,7 +192,7 @@ public class GrowthGameTests {
             MinecraftServer server = h.getLevel().getServer();
             VillageData v = VillageData.get(server);
             for (int i = 1; i <= 2; i++) {
-                Plot plot = new Plot(i, "tavern", Builds.box(east(server, 2).south(12 * i), east(server, 8).south(12 * i + 5)));
+                Plot plot = new Plot(i, i == 1 ? "tavern" : "barn", Builds.box(east(server, 2).south(12 * i), east(server, 8).south(12 * i + 5)));
                 plot.state = Plot.State.ACCEPTED;
                 v.plots.add(plot);
             }
@@ -203,6 +203,24 @@ public class GrowthGameTests {
             home(server, east(server, 100), A);
             Growth.sync(server);
             h.assertTrue(Growth.points(server) == 8 && Growth.advance(server) && Growth.level(server) == 2, "два здания и дом — 8 очков, Деревня");
+        });
+    }
+
+    /** «Бумага на дом» на домике жителя: место одно, очки как за дом (2), а не 1 + 2; в любом порядке. */
+    @GameTest(template = "empty", batch = "builds")
+    public static void cottageTurnedHomeCountsOnce(GameTestHelper h) {
+        for (boolean first : List.of(true, false)) with(h, () -> {
+            MinecraftServer server = h.getLevel().getServer();
+            BlockPos at = east(server, 10);
+            Plot plot = new Plot(1, Builds.COTTAGE, Builds.box(at.offset(-3, 0, -3), at.offset(6, 0, 6)));
+            plot.state = Plot.State.ACCEPTED;
+            if (first) VillageData.get(server).plots.add(plot);
+            else home(server, at, A);
+            Growth.sync(server);
+            if (first) home(server, at, A);
+            else VillageData.get(server).plots.add(plot);
+            for (int i = 0; i < 3; i++) Growth.sync(server);
+            h.assertTrue(Growth.points(server) == dev.rezus.vivacore.village.npc.ResidentConfig.get(dev.rezus.vivacore.village.npc.ResidentConfig.POINTS_HOME), (first ? "сначала домик: " : "сначала дом: ") + Growth.points(server));
         });
     }
 

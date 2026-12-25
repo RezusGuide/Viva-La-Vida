@@ -181,7 +181,11 @@ public final class Growth {
     static void sync(MinecraftServer server) {
         VillageData d = VillageData.get(server);
         if (d.point == null && d.box == null) return;
-        for (Plot p : d.plots) if (p.state == Plot.State.ACCEPTED) put(server, d, p.key(), Builds.COTTAGE.equals(p.building) ? Land.Kind.HOUSE : Land.Kind.BUILDING, p.box, false); // Р5: домик жителя — как дом
+        for (Plot p : d.plots) {
+            if (p.state != Plot.State.ACCEPTED) continue;
+            if (!Builds.COTTAGE.equals(p.building)) put(server, d, first(d, p).key(), Land.Kind.BUILDING, p.box, false); // здание — одно, сколько раз его ни строй
+            else if (d.lands.stream().noneMatch(l -> l.key.startsWith("home_") && l.counted && stands(l, p.box))) put(server, d, p.key(), Land.Kind.HOUSE, p.box, false); // Р5: домик жителя — как дом
+        }
         for (HomeData.Home h : HomeData.get(server).all()) {
             boolean players = !h.members().isEmpty(), stamped = h.approved() && players;
             if (!stamped && h.rooms().isEmpty()) continue; // дом отметил сам игрок, печати нет
@@ -226,7 +230,8 @@ public final class Growth {
         }
         // дом одобрили заново под другим номером, а стоит он там же: земля и очки прежние
         if (at == null && !known && box != null && kind != Land.Kind.BUILDING) {
-            for (Land l : d.lands) if (l.kind != Land.Kind.BUILDING && l.box != null && l.box.intersects(box) && gone(server, l.key)) at = l;
+            for (Land l : d.lands) if (l.kind != Land.Kind.BUILDING && l.box != null && l.box.intersects(box) && gone(server, l.key)
+                    && (!l.key.startsWith("plot_") || l.box.isInside(box.getCenter()))) at = l; // домик жителя стал домом игрока — если дом на его участке, а не рядом
             if (at != null) {
                 at.key = key;
                 d.setDirty();
@@ -247,6 +252,17 @@ public final class Growth {
             at.players = players;
             d.setDirty();
         }
+    }
+
+    /** Первый принятый участок с этим же зданием: под его ключом земля и очки. */
+    private static Plot first(VillageData d, Plot p) {
+        for (Plot o : d.plots) if (o.state == Plot.State.ACCEPTED && o.building.equals(p.building)) return o;
+        return p;
+    }
+
+    /** Дом стоит на этом участке, а не по соседству: середина внутри. */
+    private static boolean stands(Land home, BoundingBox plot) {
+        return home.box != null && plot.isInside(home.box.getCenter());
     }
 
     private static boolean gone(MinecraftServer server, String key) {

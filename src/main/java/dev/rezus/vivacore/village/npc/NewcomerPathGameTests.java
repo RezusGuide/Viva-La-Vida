@@ -84,6 +84,7 @@ public final class NewcomerPathGameTests {
         VillageLifeGameTests.after();
         if (savedNicks != null) VivaConfig.BUILDER_NICKS.set(savedNicks);
         if (savedOff != null) ResidentConfig.DISABLED.set(savedOff);
+        ResidentConfig.BUILD_SPAWN.set(ResidentConfig.BUILD_SPAWN.getDefault());
         if (savedLevels != null) ResidentConfig.LEVELS.set(savedLevels);
         if (savedStage >= 0) ServerStage.set(level.getServer(), savedStage);
         savedNicks = savedOff = savedLevels = null;
@@ -214,7 +215,8 @@ public final class NewcomerPathGameTests {
     }
 
     private static void stake(Bot b, GameTestHelper h, BlockPos a, BlockPos c) {
-        ItemStack stakes = b.p.getInventory().getItem(b.p.getInventory().findSlotMatchingItem(new ItemStack(Builds.STAKE.get())));
+        ItemStack stakes = b.p.getInventory().items.stream().filter(s -> s.is(Builds.STAKE.get())).findFirst().orElse(ItemStack.EMPTY); // у колышков домика — метка
+        h.assertFalse(stakes.isEmpty(), "колышков в сумке нет");
         Builds.stake(b.p, h.absolutePos(a), stakes);
         Builds.stake(b.p, h.absolutePos(c), stakes);
     }
@@ -230,6 +232,7 @@ public final class NewcomerPathGameTests {
     public static void newcomerPath(GameTestHelper h) {
         savedNicks = VivaConfig.builderNicks();
         savedOff = ResidentConfig.DISABLED.get();
+        ResidentConfig.BUILD_SPAWN.set(0); // площадка мала: точка возрождения рядом с участком; сам запрет — в BuildGameTests
         savedLevels = ResidentConfig.LEVELS.get();
         ResidentConfig.LEVELS.set(ResidentConfig.LEVELS.getDefault());
         VivaConfig.BUILDER_NICKS.set(List.of(BUILDER)); // строитель назначен, но в игре его нет — печать ставит бот за него

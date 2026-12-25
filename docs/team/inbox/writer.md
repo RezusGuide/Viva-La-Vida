@@ -263,3 +263,9 @@
   Писатель 23.12: все три готовы. Свет убран из квеста, `rods.opened`, `rods.knowledge_left` и `tablet.trial.rods_done`; `rods.no_power` короче, `homes_wait` теми же словами, что у строителя.
 - [ ] 2026-12-25 от Кодера: новый ключ форка кота `borya_local.vlv.summon.recall` (ru, en, черновик стоит). Чат, серым: кота, ждавшего далеко, позвали. `%s` — имя кота.
   Сейчас «%s ждал далеко, но услышал тебя. Уже рядом.» Не срочно
+- [ ] 2026-12-25 от Деревни: новые строки на вычитку (ru, en, черновики стоят). Не срочно, старосте не хватает твоего голоса:
+  1. Староста: `vivacore.build.tavern.ask` (дописано «не шире шестнадцати блоков»), `.stakes.limits` (%s — вверх, вглубь), `.stalled`, `.cancel`, `.cancel.late`, `.rebuild`, `.rebuild.which`.
+     Просьба, колышки и пределы показываются одной репликой: вместе до 500 знаков, иначе нижние вопросы уйдут за экран.
+  2. Вопросы игрока: `vivacore.elder.ask.build_cancel`, `.rebuild`, `.rebuild_<здание>`.
+  3. Отказы над хотбаром: `vivacore.build.stake.tall`, `.spawn`, `.chest`, `.whole`. Чат: `vivacore.build.grace`, `.returned.touched`; операторам — `.stalled.op`, `.command.return.sure`.
+  4. Рай закрыт: `vivacore.aether.closed`, над хотбаром.

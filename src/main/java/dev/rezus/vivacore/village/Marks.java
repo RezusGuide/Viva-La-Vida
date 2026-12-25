@@ -112,8 +112,14 @@ public final class Marks {
     @Nullable
     public static Kind kindAt(MinecraftServer server, BlockPos at) {
         ReputationData d = ReputationData.get(server);
-        for (var e : d.buildings.entrySet()) if (inside(e.getValue(), at) && d.kinds.get(e.getKey()) != null) return d.kinds.get(e.getKey());
-        return null;
+        Kind found = null; // OTHER — в последнюю очередь: новое здание может стоять краем на старом
+        for (var e : d.buildings.entrySet()) {
+            Kind k = d.kinds.get(e.getKey());
+            if (k == null || !inside(e.getValue(), at)) continue;
+            if (k != Kind.OTHER) return k;
+            found = k;
+        }
+        return found;
     }
 
     /** Блок поставил сам этот игрок и деревне его не дарил. */

@@ -229,7 +229,9 @@ public final class Elder {
             return;
         }
         Component line = answer(p, option);
-        if (line != null) VillageNetwork.send(p, line, options(p));
+        if (line == null) return;
+        // «что перестроим?» — только здания, иначе вопросы не поместятся в окно
+        VillageNetwork.send(p, line, option.equals("rebuild") ? Builds.again(p.server).stream().map(b -> Builds.REBUILD + b.id()).toList() : options(p));
     }
 
     /** Ответ словами; запись или знание выданы здесь же. null — такого вопроса нет. */
@@ -255,6 +257,9 @@ public final class Elder {
             return Growth.tell(p.server).append("\n").append(Component.translatable("vivacore.village.level.border"));
         }
         if (option.equals("build_ready")) return Builds.ready(p);
+        if (option.equals("build_cancel")) return Builds.cancel(p);
+        if (option.equals("rebuild")) return Builds.again(p.server).isEmpty() ? null : Component.translatable("vivacore.build.rebuild.which");
+        if (option.startsWith(Builds.REBUILD)) return Builds.rebuild(p, option.substring(Builds.REBUILD.length()));
         if (option.equals("almost")) {
             Plot back = Builds.almost(p.server);
             return back == null ? null : Builds.almost(back);

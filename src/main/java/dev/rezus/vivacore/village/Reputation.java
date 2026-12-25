@@ -296,7 +296,8 @@ public final class Reputation {
         } else if (placer != null) {
             boolean yard = !own && Growth.housemates(p.server, me, placer) && Growth.own(p.server, me, pos, Growth.strip()); // свой двор
             if (!placer.equals(me) && !own && !yard) add(p, -VivaConfig.REPUTATION_BREAK_OTHERS.get(), "чужой блок");
-        } else if (path || villageBlock(d, pos, s)) {
+        } else if (dev.rezus.vivacore.village.npc.Theft.broke(p, pos, s)) { // непустой сундук деревни: это кража, а не блок
+        } else if ((path || villageBlock(d, pos, s)) && !Builds.graced(p, pos)) {
             add(p, -VivaConfig.REPUTATION_BREAK_VILLAGE.get(), "блок деревни");
         }
     }
@@ -309,8 +310,12 @@ public final class Reputation {
 
     /** Игрок поставил блок в деревне: он его; если это переносимый подарок — снова подарок; если идёт заказ «поставь» — подарок. */
     static void placed(ServerPlayer p, BlockPos pos, BlockState s, List<BlockPos> parts) {
-        if (Builds.site(p.server, pos)) return; // на участке блоки ничьи: после печати здание целиком деревенское
         ReputationData d = ReputationData.get(p.server);
+        if (Builds.built(p.server, pos)) { // на участке — за поставившим до печати: отменят стройку, и своё можно забрать. Печать оставит за ним сундуки
+            for (BlockPos part : parts) d.placed.put(part.asLong(), p.getUUID());
+            d.setDirty();
+            return;
+        }
         String block = id(s);
         ReputationData.Gift gift = null;
         long now = p.serverLevel().getGameTime();

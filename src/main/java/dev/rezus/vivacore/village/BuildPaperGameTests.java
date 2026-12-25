@@ -48,6 +48,10 @@ public final class BuildPaperGameTests {
                 h.assertTrue(plot.state == Plot.State.OPEN && PapersData.get(server).open() == was + 1, "временно открыто, заявка одна");
                 Papers.openBlank(cat);
                 h.assertTrue(Papers.issue(cat, draft(plot, a, false)) == null && plot.state == Plot.State.OPEN && PapersData.get(server).open() == was, "«почти» — работает дальше, заявка закрыта");
+                h.setBlock(6, 1, 6, net.minecraft.world.level.block.Blocks.AIR);
+                Builds.ready(a);
+                h.assertTrue(PapersData.get(server).open() == was, "после «почти» разобрали очаг — строителя не зовут"); // № 15
+                h.setBlock(6, 1, 6, net.minecraft.world.level.block.Blocks.CAMPFIRE);
                 Builds.ready(a);
                 h.assertTrue(PapersData.get(server).open() == was + 1, "доделали — позвали снова");
                 Papers.openBlank(cat);

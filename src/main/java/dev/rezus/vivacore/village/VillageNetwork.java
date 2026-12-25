@@ -24,7 +24,7 @@ public final class VillageNetwork {
         public static final Type<Talk> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "elder_talk"));
         static final StreamCodec<RegistryFriendlyByteBuf, Talk> CODEC = StreamCodec.composite(
                 ComponentSerialization.TRUSTED_STREAM_CODEC, Talk::line,
-                ByteBufCodecs.stringUtf8(32).apply(ByteBufCodecs.list(12)), Talk::options, Talk::new);
+                ByteBufCodecs.stringUtf8(32).apply(ByteBufCodecs.list(OPTIONS)), Talk::options, Talk::new);
 
         @Override
         public Type<Talk> type() {
@@ -121,7 +121,14 @@ public final class VillageNetwork {
         if (p.connection != null && p.connection.hasChannel(ResidentTalk.TYPE)) PacketDistributor.sendToPlayer(p, new ResidentTalk(entity, who, title, line, options));
     }
 
+    /** Больше вопросов пакет не вмещает: тринадцатый оборвал бы игроку связь. */
+    static final int OPTIONS = 12;
+
+    static List<String> fit(List<String> options) {
+        return options.size() > OPTIONS ? options.subList(0, OPTIONS) : options;
+    }
+
     static void send(ServerPlayer p, Component line, List<String> options) {
-        if (p.connection != null && p.connection.hasChannel(Talk.TYPE)) PacketDistributor.sendToPlayer(p, new Talk(line, options));
+        if (p.connection != null && p.connection.hasChannel(Talk.TYPE)) PacketDistributor.sendToPlayer(p, new Talk(line, fit(options)));
     }
 }

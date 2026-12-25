@@ -68,6 +68,16 @@ public final class Theft {
         OPEN.put(p.getUUID(), new Open(chest, kind, count(menu), held(p, menu), new HashMap<>()));
     }
 
+    /** Сломал непустой сундук деревни (её самой, не игрока): та же кража, что из окна. На участке стройки не действует. false — не то. */
+    public static boolean broke(ServerPlayer p, BlockPos at, BlockState s) {
+        if (!(s.getBlock() instanceof ChestBlock) && !(s.getBlock() instanceof BarrelBlock)) return false;
+        Marks.Kind kind = Marks.kindAt(p.server, at);
+        if (kind == null || !watched(kind) || !(p.serverLevel().getBlockEntity(at) instanceof net.minecraft.world.RandomizableContainer c)) return false;
+        if (c.getLootTable() == null && c.isEmpty()) return false;
+        punish(p, at, kind);
+        return true;
+    }
+
     /** Выбросил предмет, пока ящик открыт (из окна или клавишей): тоже «прибыло у игрока». */
     static void tossed(ServerPlayer p, ItemStack st) {
         Open o = OPEN.get(p.getUUID());
@@ -92,7 +102,7 @@ public final class Theft {
 
     private static boolean watched(Marks.Kind kind) {
         return switch (kind) {
-            case HOUSE, ELDER, TAVERN, SHOP, BANK -> true;
+            case HOUSE, ELDER, TAVERN, SHOP, BANK, OTHER -> true; // OTHER — старое здание рядом с новым
             default -> false;
         };
     }

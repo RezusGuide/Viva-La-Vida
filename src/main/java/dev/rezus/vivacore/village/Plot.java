@@ -41,6 +41,14 @@ public final class Plot {
     /** Отметка здания деревни, которую стройка заменяет; null — старого здания этого типа не было. */
     @Nullable
     public String mark;
+    /** Старое здание рядом, которое участок не накрывает целиком: при открытии его отметка становится {@code other}, при отмене — прежней. */
+    @Nullable
+    public String old;
+    /** Последний игровой день, когда на участке что-то поставили (сначала — день начала), и сказали ли операторам, что стройка стоит. */
+    public long moved;
+    public boolean told;
+    /** Перестройка уже принятого здания: ни беды, ни срочных заказов, ни новых очков роста. */
+    public boolean again;
     /** Чьими руками: имена из бумаги строителя или команды. */
     public final List<String> names = new ArrayList<>();
     /** Строитель вернул бумагу «почти»: её галочки и записка, чтобы староста пересказал. -1 — не возвращали (или уже приняли). */
@@ -75,6 +83,10 @@ public final class Plot {
         t.putInt("given", given);
         if (by != null) t.putUUID("by", by);
         if (mark != null) t.putString("mark", mark);
+        if (old != null) t.putString("old", old);
+        t.putLong("moved", moved);
+        t.putBoolean("told", told);
+        t.putBoolean("again", again);
         ListTag n = new ListTag();
         names.forEach(s -> n.add(StringTag.valueOf(s)));
         t.put("names", n);
@@ -98,6 +110,10 @@ public final class Plot {
         p.given = t.getInt("given");
         if (t.hasUUID("by")) p.by = t.getUUID("by");
         if (t.contains("mark")) p.mark = t.getString("mark");
+        if (t.contains("old")) p.old = t.getString("old");
+        p.moved = Math.max(p.start, t.getLong("moved"));
+        p.told = t.getBoolean("told");
+        p.again = t.getBoolean("again");
         for (Tag n : t.getList("names", Tag.TAG_STRING)) p.names.add(n.getAsString());
         if (t.contains("almostMarks")) {
             p.almostMarks = t.getInt("almostMarks");
