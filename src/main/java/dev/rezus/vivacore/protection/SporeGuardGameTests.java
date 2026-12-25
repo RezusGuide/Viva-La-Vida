@@ -63,6 +63,19 @@ public final class SporeGuardGameTests {
     /** Отказ — до выпадения: блок в постройке цел, значит и предмета нет; вне постройки ломается и роняет, как раньше. */
     @GameTest(template = "wheels", batch = "spore_drops")
     public static void sporeLeavesNoDrops(GameTestHelper h) {
+        // точка снаружи бывает в соседнем чанке: пока он не загружен целиком, предмет там есть, а поиском не находится
+        var far = new net.minecraft.world.level.ChunkPos(h.absolutePos(new BlockPos(3, 1, 13 + VivaConfig.protectionMargin() + 3)));
+        h.getLevel().setChunkForced(far.x, far.z, true);
+        h.runAfterDelay(20, () -> {
+            try {
+                dropsOnlyOutside(h);
+            } finally {
+                h.getLevel().setChunkForced(far.x, far.z, false);
+            }
+        });
+    }
+
+    private static void dropsOnlyOutside(GameTestHelper h) {
         protect(h);
         try {
             var level = h.getLevel();
