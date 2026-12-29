@@ -275,3 +275,4 @@
   `planets.moon.air.start` — очаг в станции выжжен, теперь закройте пробоины и дайте воздух; `planets.moon.air.count` — отсчёт, пока воздух держится; `planets.moon.air.lost` — воздух ушёл;
   `planets.moon.air.done` — станция ожила; `planets.moon.calamity` — за минуту до большого заражённого, без имени; `planets.reward` — награда за порог.
   Предупреждение перед взлётом: нет топлива на обратный путь (`planets.launch.oneway`), нет полного скафандра (`planets.launch.suit`)
+  И команда `/viva return`, возврат застрявшего на Землю: `planets.return.wait` (отсчёт, стой на месте), `.broken` (сбилось), `.done` (дома, ракета осталась там), `.cooldown` (сегодня уже было), `.earth` (ты и так на Земле)
