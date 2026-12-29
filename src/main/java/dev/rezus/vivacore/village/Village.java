@@ -45,6 +45,7 @@ public final class Village {
 
     public static void register(IEventBus bus) {
         bus.addListener(Village::onLogin);
+        bus.addListener(NewYear::onJoin);
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
             ON_THE_WAY.remove(e.getEntity().getUUID());
             INTRO.remove(e.getEntity().getUUID()); // недослушал — при следующем входе с начала

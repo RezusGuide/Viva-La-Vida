@@ -135,11 +135,12 @@ public final class EventManager {
         MinecraftServer server = event.getServer();
         EventData data = EventData.get(server);
         runPending(server, data);
-        WeatherEvent.tickThaw(server);
+        WeatherEvent.tickSnow(server);
         if (server.getTickCount() % 1200 == 0) NewYearEvent.auto(server);
         StoryEvents.tick(server);
         if (data.isEmpty()) return;
-        for (ActiveEvent e : data.events()) e.kind().logic.tick(server, e);
+        // список — копия: событие, которое только что закончило другое («Новый снег» — свой снегопад), в этом тике уже не идёт
+        for (ActiveEvent e : data.events()) if (data.byId(e.id()) != null) e.kind().logic.tick(server, e);
         if (!VivaConfig.eventsPauseWhenEmpty() || dev.rezus.vivacore.builder.Builder.players(server) > 0) advance(server, 1);
         if (server.getTickCount() % VivaConfig.eventsBarInterval() == 0) syncHud(server);
     }

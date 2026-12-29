@@ -2866,8 +2866,6 @@
 "sable:diode": ["createpropulsion:redstone_converter"],
 "sable:paddles": ["#minecraft:shovels"],
 "sable:quarter_volume": ["createpropulsion:redstone_converter"],
-"sable_player_ragdoll:ragdoll_on_critical_hit": [],
-"sable_player_ragdoll:ragdoll_on_hit": [],
 "sable_schematic_api:blueprints": ["sable_schematic_api:survival_blueprint"],
 "sereneseasons:autumn_crops": ["farmersdelight:cabbage_seeds","farmersdelight:onion","farmersdelight:rice","rusticdelight:bell_pepper_seeds","rusticdelight:pale_bell_pepper_seeds","rusticdelight:dark_bell_pepper_seeds","rusticdelight:coffee_beans"],
 "sereneseasons:spring_crops": ["farmersdelight:onion","rusticdelight:cotton_seeds","supplementaries:flax","supplementaries:flax_seeds"],

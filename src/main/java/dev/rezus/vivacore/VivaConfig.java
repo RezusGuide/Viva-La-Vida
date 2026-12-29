@@ -742,6 +742,36 @@ public final class VivaConfig {
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> ZONES_LAB_COMPOSITION;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> ZONES_INFECTION_STUB;
     public static final ModConfigSpec.DoubleValue NEXUS_HEALTH;
+    public static final ModConfigSpec.IntValue ZHIVA_SPACE_GAP;
+    public static final ModConfigSpec.BooleanValue PLANETS_ENABLED;
+    public static final ModConfigSpec.BooleanValue FRONT_STARVE;
+    public static final ModConfigSpec.IntValue PLANETS_STAGE;
+    public static final ModConfigSpec.DoubleValue PLANETS_REGROW_DAYS;
+    public static final ModConfigSpec.DoubleValue PLANETS_REGROW_TELL;
+    public static final ModConfigSpec.DoubleValue PLANETS_SCORE_DISTANCE;
+    public static final ModConfigSpec.IntValue PLANETS_SPAWN_MIN;
+    public static final ModConfigSpec.IntValue PLANETS_SPAWN_MAX;
+    public static final ModConfigSpec.IntValue PLANETS_SPAWNS;
+    public static final ModConfigSpec.DoubleValue PLANETS_LANDING_SAFE;
+    public static final ModConfigSpec.IntValue PLANETS_LANDING_SAFE_SECONDS;
+    public static final ModConfigSpec.IntValue PLANETS_CALAMITY_WARNING;
+    public static final ModConfigSpec.IntValue PLANETS_CALAMITY_MIN;
+    public static final ModConfigSpec.IntValue PLANETS_CALAMITY_MAX;
+    public static final ModConfigSpec.DoubleValue PLANETS_HEARTH_POINTS;
+    public static final ModConfigSpec.IntValue PLANETS_HEARTH_GUARD;
+    public static final ModConfigSpec.IntValue PLANETS_FIRST_HEARTH_MIN;
+    public static final ModConfigSpec.IntValue PLANETS_FIRST_HEARTH_MAX;
+    public static final ModConfigSpec.DoubleValue PLANETS_AIR_POINTS;
+    public static final ModConfigSpec.IntValue PLANETS_AIR_MAX;
+    public static final ModConfigSpec.IntValue PLANETS_AIR_SECONDS;
+    public static final ModConfigSpec.IntValue PLANETS_AIR_BLOCKS;
+    public static final ModConfigSpec.DoubleValue PLANETS_AIR_QUIET;
+    public static final ModConfigSpec.IntValue PLANETS_RETURN_SECONDS;
+    public static final ModConfigSpec.DoubleValue PLANETS_FUEL_RESERVE;
+    public static final ModConfigSpec.IntValue PLANETS_SUIT_OXYGEN;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> PLANETS_POINTS;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> PLANETS_NO_SCORE;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> PLANETS_RETURN_FROM;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> BOSS_MIN_MINUTES;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> EVENT_REWARDS;
     public static final ModConfigSpec.IntValue BOSS_BURST;
@@ -870,6 +900,7 @@ public final class VivaConfig {
         FRONT_SPAWN_SAFE = BUILDER.comment("Ближе этого к спавну блоки не заражаются и курганы не встают никогда").defineInRange("spawnSafe", 1000.0, 0.0, 1000000.0);
         FRONT_SPAWN_SHARE = BUILDER.comment("Доля заражённых среди враждебных мобов у спавна, когда фронт дошёл").defineInRange("spawnShare", 0.1, 0.0, 1.0);
         FRONT_EDGE_SHARE = BUILDER.comment("Наименьшая доля заражённых внутри фронта (к Нексусу растёт до 1 по zones.dropPer1000)").defineInRange("edgeShare", 0.05, 0.0, 1.0);
+        FRONT_STARVE = BUILDER.comment("Умирают ли заражённые внутри фронта и на планетах от голода, как в самой Spore (простые — за пять минут без добычи)").define("starve", false);
         FRONT_MOBS_PER_PLAYER = BUILDER.comment("Сколько мобов Spore на игрока в сети держит фронт; больше — новые не ставятся").defineInRange("mobsPerPlayer", 30, 0, 1000);
         FRONT_HEARTH_SECONDS = BUILDER.comment("Раз во сколько секунд у каждого игрока внутри фронта пробует встать очаг (шанс — доля заражения)").defineInRange("hearthSeconds", 180, 5, 86400);
         FRONT_HEARTHS_NEAR = BUILDER.comment("Больше стольких курганов рядом очаг не встаёт").defineInRange("hearthsNear", 2, 0, 100);
@@ -1080,7 +1111,7 @@ public final class VivaConfig {
                         "compactflap=ponimanie", "dashpanels=ponimanie", "drivebysable=ponimanie", "vsfluidlink=ponimanie",
                         "sable_schematic_api=ponimanie", "synaxis=ponimanie", "let_it_walk=ponimanie", "sinfyukesmod=ponimanie",
                         "cmpackagepipebomb=ponimanie", "cmparallelpipes=ponimanie", "hostile_skies=ponimanie",
-                        "sable_player_ragdoll=ponimanie", "linearbearing=ponimanie", "kineticgrip=ponimanie", "buildinggadgets2=ponimanie",
+                        "linearbearing=ponimanie", "kineticgrip=ponimanie", "buildinggadgets2=ponimanie",
                         "create_mob_spawners=ponimanie", "create_sa=ponimanie", "create_radar=ponimanie",
                         "create_flight_control=ponimanie", "createthrusters=ponimanie", "create_hypertube=ponimanie",
                         "create_mobile_packages=ponimanie", "create_tweaked_controllers=ponimanie", "createtransmission=ponimanie",
@@ -1349,7 +1380,7 @@ public final class VivaConfig {
             moonHealth, moonDamage, moonSpeed, moonExtra, storyChance;
     private static ModConfigSpec.IntValue nukeDays, nukeFallout, outbreakDays, outbreakInterval, outbreakCount, outbreakMin, outbreakMax,
             noticedMinutes, noticedAlarm, meteorDays, meteorInterval, meteorMin, meteorMax, meteorAliens, moonNights, weatherDays,
-            weatherThaw, storyWarn, storyGap, storyPlayers;
+            weatherLayers, storyWarn, storyGap, storyPlayers;
     private static ModConfigSpec.ConfigValue<String> nukeEffect, weatherSnowMode, newYearFrom, newYearTo, newYearZone;
     private static ModConfigSpec.BooleanValue fixShipAir, fixShipPreload, fixArrows;
     private static ModConfigSpec.BooleanValue newYearAuto;
@@ -1460,12 +1491,11 @@ public final class VivaConfig {
         newYearSoon = BUILDER.comment("За сколько минут до полуночи позвать к ёлке").defineInRange("soonMinutes", 10, 0, 120);
         BUILDER.pop();
 
-        BUILDER.comment("Вечный дождь или снег. Снег копит мод Snow Real Magic (до accumulation.maxLayers слоёв)").push("weather");
+        BUILDER.comment("Вечный дождь или снег. Снег свой: ложится только на пустое место и после ивента убирается весь").push("weather");
         weatherDays = BUILDER.defineInRange("days", 10, 1, 60);
-        weatherSnowMode = BUILDER.comment("snowfall — обычный снегопад, на время события в SRM включается накопление при снегопаде;",
-                "storm — снежная буря (гроза: молнии, тьма), SRM копит сам").define("snowMode", "snowfall");
-        weatherThaw = BUILDER.comment("После снега: сколько игровых дней тает и в тёплых биомах (иначе SRM там снег не трогает)")
-                .defineInRange("thawDays", 3, 0, 30);
+        weatherSnowMode = BUILDER.comment("snowfall — обычный снегопад;",
+                "storm — снежная буря (гроза: молнии, тьма)").define("snowMode", "snowfall");
+        weatherLayers = BUILDER.comment("До скольких слоёв ложится снег; у дверей — всегда один").defineInRange("snowLayers", 3, 1, 7);
         BUILDER.pop();
 
         BUILDER.comment("«Мародёры»: рейд мародёров на базу игрока с земли и корабли Hostile Skies с воздуха").push("marauders");
@@ -1908,6 +1938,7 @@ public final class VivaConfig {
     static {
         BUILDER.comment("Жива говорит с первой минуты: первые реплики и стадии — по разу на игрока, остальное иногда").push("zhivaStory");
         zhivaGapSeconds = BUILDER.comment("Пауза после такой реплики до следующей, секунды").defineInRange("gapSeconds", 30, 0, 3600);
+        ZHIVA_SPACE_GAP = BUILDER.comment("Перерыв между репликами Живы о небе после последней стадии, секунды").defineInRange("spaceGapSeconds", 240, 1, 36000);
         zhivaNameMinutes = BUILDER.comment("Через сколько минут игры Жива называет своё имя").defineInRange("nameMinutes", 10, 0, 10000);
         zhivaFriendRadius = BUILDER.comment("Другой игрок ближе стольких блоков — «рядом»").defineInRange("friendRadius", 16, 1, 256);
         zhivaBackDays = BUILDER.comment("«Тебя не было»: после стольких настоящих суток без входа").defineInRange("backDays", 3, 1, 1000);
@@ -2024,10 +2055,25 @@ public final class VivaConfig {
 
     // --- cyberCapacity: вместимость Chromeware от знаний и стадий (задача 19, п. 13) ---
     public static final ModConfigSpec.BooleanValue CYBER_ENABLED;
+    public static final ModConfigSpec.BooleanValue MOB_CHROME_ENABLED, MOB_CHROME_STRIP_OLD;
+    public static final ModConfigSpec.DoubleValue MOB_CHROME_MAX_SHARE;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> MOB_CHROME_SETTINGS;
     public static final ModConfigSpec.IntValue CYBER_START, CYBER_KNOWLEDGE_TENTHS, CYBER_ENCOUNTER_TENTHS, CYBER_FEAT_TENTHS, CYBER_CREATE_PERCENT, CYBER_SYNC_SECONDS;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> CYBER_STAGE_BONUS;
 
     static {
+        BUILDER.comment("Мобы с имплантами Chromeware: не убивают игрока одним ударом").push("mobChrome");
+        MOB_CHROME_ENABLED = BUILDER.comment("Выкл — мобами с имплантами управляет только сам Chromeware").define("enabled", true);
+        MOB_CHROME_MAX_SHARE = BUILDER.comment("Один такой моб снимает с игрока за секунду не больше этой доли полного здоровья, уже после брони")
+                .defineInRange("maxSharePerSecond", 0.35, 0.0, 1.0);
+        MOB_CHROME_STRIP_OLD = BUILDER.comment("Снимать импланты с враждебных мобов без имени, сохранённых в мире до этой правки").define("stripOld", true);
+        MOB_CHROME_SETTINGS = BUILDER.comment("Настройки Chromeware, которые Viva Core ставит при запуске сервера: «раздел.ключ=число». Файл Chromeware не меняется")
+                .defineListAllowEmpty("settings", java.util.List.of(
+                        "chromed_mobs.tier_3_chance=0", "chromed_mobs.tier_4_chance=0", "chromed_mobs.tier_5_chance=0",
+                        "chromed_mobs.world_level.tier_3_chance=0", "chromed_mobs.world_level.tier_4_chance=0", "chromed_mobs.world_level.tier_5_chance=0",
+                        "chromed_mobs.sandevistan_chance=0", "chromed_mobs.cyberpsycho_chance=0", "chromed_mobs.boss_spawn_multiplier=0"), () -> "",
+                        o -> o instanceof String t && t.matches("[a-z0-9_.]+\\s*=\\s*[0-9]*\\.?[0-9]+"));
+        BUILDER.pop();
         BUILDER.comment("Вместимость имплантов Chromeware: Viva Core сам ставит игроку базу и бонус.",
                 "База = start + (умения × knowledgeTenths + встречи × encounterTenths + подвиги × featTenths) / 10 (вниз до целого) + stageBonus[стадия сервера − 1].",
                 "Бонус = задачи Create × 5 (так считает Chromeware) × createPercent / 100.",
@@ -2044,6 +2090,60 @@ public final class VivaConfig {
                 .defineInRange("createPercent", 20, 0, 100);
         CYBER_SYNC_SECONDS = BUILDER.comment("Как часто пересчитывать (кроме событий: новое знание, вход, достижение)")
                 .defineInRange("syncSeconds", 10, 1, 3600);
+        BUILDER.pop();
+
+        BUILDER.comment("Заражение планет (заметка 04, docs/knowledge/moon-numbers.md). Цель, состав и награды каждой планеты — в данных: data/vivacore/planets").push("planets");
+        PLANETS_ENABLED = BUILDER.comment("Включено ли заражение планет: карта неба, /viva return, сигнал, предупреждения перед взлётом").define("enabled", true);
+        PLANETS_STAGE = BUILDER.comment("С какой стадии сервера открыта карта неба").defineInRange("stage", 5, 1, 5);
+        PLANETS_REGROW_DAYS = BUILDER.comment("За сколько игровых дней (по 24 000 тиков сервера) болезнь пустой планеты вырастает на 1 %").defineInRange("regrowDays", 20.0, 0.01, 100000.0);
+        PLANETS_REGROW_TELL = BUILDER.comment("На сколько процентов болезнь должна вырасти, чтобы об этом сказали в чате").defineInRange("regrowTell", 5.0, 0.1, 100.0);
+        PLANETS_SCORE_DISTANCE = BUILDER.comment("Очки идут, только если игрок ближе этого к погибшему").defineInRange("scoreDistance", 128.0, 1.0, 1024.0);
+        PLANETS_SPAWN_MIN = BUILDER.comment("Заражённые встают не ближе этого к игроку, блоки").defineInRange("spawnMin", 28, 8, 128);
+        PLANETS_SPAWN_MAX = BUILDER.comment("И не дальше этого").defineInRange("spawnMax", 64, 8, 128);
+        PLANETS_SPAWNS = BUILDER.comment("Сколько заражённых в секунду может встать у одного игрока").defineInRange("spawnsPerSecond", 1, 0, 20);
+        PLANETS_LANDING_SAFE = BUILDER.comment("Ближе этого к месту посадки первые минуты никто не встаёт").defineInRange("landingSafe", 48.0, 0.0, 256.0);
+        PLANETS_LANDING_SAFE_SECONDS = BUILDER.comment("Сколько секунд после посадки это действует").defineInRange("landingSafeSeconds", 120, 0, 3600);
+        PLANETS_CALAMITY_WARNING = BUILDER.comment("За сколько секунд предупреждают о Бедствии").defineInRange("calamityWarning", 60, 0, 600);
+        PLANETS_CALAMITY_MIN = BUILDER.comment("Бедствие встаёт не ближе этого, блоки").defineInRange("calamityMin", 80, 16, 256);
+        PLANETS_CALAMITY_MAX = BUILDER.comment("И не дальше этого").defineInRange("calamityMax", 120, 16, 256);
+        PLANETS_HEARTH_POINTS = BUILDER.comment("Очки за выжженный очаг").defineInRange("hearthPoints", 75.0, 0.0, 100000.0);
+        PLANETS_HEARTH_GUARD = BUILDER.comment("Сколько заражённых охраняют очаг").defineInRange("hearthGuard", 8, 0, 64);
+        PLANETS_FIRST_HEARTH_MIN = BUILDER.comment("Первый очаг — не ближе этого к первой посадке").defineInRange("firstHearthMin", 150, 32, 1000);
+        PLANETS_FIRST_HEARTH_MAX = BUILDER.comment("И не дальше этого").defineInRange("firstHearthMax", 250, 32, 1000);
+        PLANETS_AIR_POINTS = BUILDER.comment("Очки за станцию, которой вернули воздух").defineInRange("airPoints", 150.0, 0.0, 100000.0);
+        PLANETS_AIR_MAX = BUILDER.comment("Сколько станций на планете дают очки").defineInRange("airMax", 10, 0, 1000);
+        PLANETS_AIR_SECONDS = BUILDER.comment("Сколько секунд подряд воздух должен держаться").defineInRange("airSeconds", 300, 1, 3600);
+        PLANETS_AIR_BLOCKS = BUILDER.comment("Воздух нужен в точке очага и ещё в стольких пустых блоках вокруг").defineInRange("airBlocks", 40, 0, 1000);
+        PLANETS_AIR_QUIET = BUILDER.comment("Ближе этого к живой станции заражённые не появляются").defineInRange("airQuiet", 32.0, 0.0, 256.0);
+        PLANETS_RETURN_SECONDS = BUILDER.comment("/viva return: сколько секунд стоять на месте").defineInRange("returnSeconds", 15, 1, 600);
+        PLANETS_FUEL_RESERVE = BUILDER.comment("Ракета: топлива меньше, чем туда и обратно, умноженное на это, — предупреждение").defineInRange("fuelReserve", 1.1, 0.0, 10.0);
+        PLANETS_SUIT_OXYGEN = BUILDER.comment("Ракета: кислорода в скафандре меньше стольких секунд — предупреждение").defineInRange("suitOxygen", 1200, 0, 100000);
+        PLANETS_POINTS = BUILDER.comment("Очки за убитых: «очки=моб|моб»; без мода — spore. Кого нет в списке, за того ноль").defineListAllowEmpty("points",
+                java.util.List.of("1=inf_human|inf_husk|inf_villager|inf_diseased_villager|inf_wanderer|inf_witch|inf_pillager|inf_player|inf_drowned|inf_hazmat|bairn|spitter|plagued|braiomil|scamper|scavenger|saugling|mephitic|conductor",
+                        "3=knight|slasher|leaper|griefer|howler|inf_vindicator|inf_evoker|lacerator|inebriater|chemist|volatile|gargoyle|busser|jagd|naiad|bloater|thorn|nuclea",
+                        "10=biobloob|gorgon|protector|stalker|inquisitor|inf_contruct|hollen|brute|specter|gastgaber|brot|wendigo|grober",
+                        "20=hvindicator|reaper|hevoker|ogre|vanguard",
+                        "300=stahl|hohlfresser",
+                        "350=sieger|verfall",
+                        "400=gazenbreacher|hindenburg|kraken|leviathan",
+                        "500=howitzer",
+                        "2000=proto"), () -> "", o -> o instanceof String);
+        PLANETS_NO_SCORE = BUILDER.comment("Погиб от такого урона — очков нет: иначе планету очистит яма без людей").defineListAllowEmpty("noScoreDamage",
+                java.util.List.of("minecraft:freeze",
+                        "minecraft:drown",
+                        "minecraft:fall",
+                        "minecraft:in_wall",
+                        "minecraft:cramming",
+                        "minecraft:starve",
+                        "minecraft:out_of_world",
+                        "minecraft:outside_border",
+                        "minecraft:generic_kill",
+                        "minecraft:generic",
+                        "minecraft:dry_out",
+                        "northstar:suffocation_no_oxygen",
+                        "northstar:suffocation_no_spacesuit"), () -> "", o -> o instanceof String);
+        PLANETS_RETURN_FROM = BUILDER.comment("/viva return работает в измерениях этих модов").defineListAllowEmpty("returnFrom",
+                java.util.List.of("northstar"), () -> "", o -> o instanceof String);
         BUILDER.pop();
     }
 
@@ -2695,6 +2795,36 @@ public final class VivaConfig {
     public static double zonesGuardChance() { return d(ZONES_GUARD_CHANCE); }
     public static int zonesFullStage() { return i(ZONES_FULL_STAGE); }
     public static java.util.List<? extends String> zonesLabComposition() { return c(ZONES_LAB_COMPOSITION); }
+    public static int zhivaSpaceGapSeconds() { return i(ZHIVA_SPACE_GAP); }
+    public static boolean frontStarve() { return b(FRONT_STARVE); }
+    public static boolean planetsEnabled() { return b(PLANETS_ENABLED); }
+    public static int planetsStage() { return i(PLANETS_STAGE); }
+    public static double planetsRegrowDays() { return d(PLANETS_REGROW_DAYS); }
+    public static double planetsRegrowTell() { return d(PLANETS_REGROW_TELL); }
+    public static double planetsScoreDistance() { return d(PLANETS_SCORE_DISTANCE); }
+    public static int planetsSpawnMin() { return i(PLANETS_SPAWN_MIN); }
+    public static int planetsSpawnMax() { return i(PLANETS_SPAWN_MAX); }
+    public static int planetsSpawnsPerSecond() { return i(PLANETS_SPAWNS); }
+    public static double planetsLandingSafe() { return d(PLANETS_LANDING_SAFE); }
+    public static int planetsLandingSafeSeconds() { return i(PLANETS_LANDING_SAFE_SECONDS); }
+    public static int planetsCalamityWarning() { return i(PLANETS_CALAMITY_WARNING); }
+    public static int planetsCalamityMin() { return i(PLANETS_CALAMITY_MIN); }
+    public static int planetsCalamityMax() { return i(PLANETS_CALAMITY_MAX); }
+    public static double planetsHearthPoints() { return d(PLANETS_HEARTH_POINTS); }
+    public static int planetsHearthGuard() { return i(PLANETS_HEARTH_GUARD); }
+    public static int planetsFirstHearthMin() { return i(PLANETS_FIRST_HEARTH_MIN); }
+    public static int planetsFirstHearthMax() { return i(PLANETS_FIRST_HEARTH_MAX); }
+    public static double planetsAirPoints() { return d(PLANETS_AIR_POINTS); }
+    public static int planetsAirMax() { return i(PLANETS_AIR_MAX); }
+    public static int planetsAirSeconds() { return i(PLANETS_AIR_SECONDS); }
+    public static int planetsAirBlocks() { return i(PLANETS_AIR_BLOCKS); }
+    public static double planetsAirQuiet() { return d(PLANETS_AIR_QUIET); }
+    public static int planetsReturnSeconds() { return i(PLANETS_RETURN_SECONDS); }
+    public static double planetsFuelReserve() { return d(PLANETS_FUEL_RESERVE); }
+    public static int planetsSuitOxygen() { return i(PLANETS_SUIT_OXYGEN); }
+    public static java.util.List<? extends String> planetsPoints() { return c(PLANETS_POINTS); }
+    public static java.util.List<? extends String> planetsNoScore() { return c(PLANETS_NO_SCORE); }
+    public static java.util.List<? extends String> planetsReturnFrom() { return c(PLANETS_RETURN_FROM); }
     public static double nexusHealth() { return d(NEXUS_HEALTH); }
     public static java.util.List<? extends String> bossMinMinutes() { return c(BOSS_MIN_MINUTES); }
     public static java.util.List<? extends String> eventRewards() { return c(EVENT_REWARDS); }
@@ -2770,6 +2900,10 @@ public final class VivaConfig {
     public static java.util.List<String> shopEntries() { return (java.util.List<String>) (java.util.List<?>) c(SHOP_ENTRIES); }
     public static int shopSyncSeconds() { return i(SHOP_SYNC_SECONDS); }
     public static boolean cyberEnabled() { return c(CYBER_ENABLED); }
+    public static boolean mobChromeEnabled() { return SPEC.isLoaded() ? MOB_CHROME_ENABLED.get() : MOB_CHROME_ENABLED.getDefault(); }
+    public static boolean mobChromeStripOld() { return SPEC.isLoaded() ? MOB_CHROME_STRIP_OLD.get() : MOB_CHROME_STRIP_OLD.getDefault(); }
+    public static double mobChromeMaxShare() { return SPEC.isLoaded() ? MOB_CHROME_MAX_SHARE.get() : MOB_CHROME_MAX_SHARE.getDefault(); }
+    public static java.util.List<? extends String> mobChromeSettings() { return SPEC.isLoaded() ? MOB_CHROME_SETTINGS.get() : MOB_CHROME_SETTINGS.getDefault(); }
     public static int cyberStart() { return i(CYBER_START); }
     public static int cyberKnowledgeTenths() { return i(CYBER_KNOWLEDGE_TENTHS); }
     public static int cyberEncounterTenths() { return i(CYBER_ENCOUNTER_TENTHS); }
@@ -2906,7 +3040,7 @@ public final class VivaConfig {
     public static String newYearZone() { return SPEC.isLoaded() ? newYearZone.get() : newYearZone.getDefault(); }
     public static int newYearSoon() { return i(newYearSoon); }
     public static String weatherSnowMode() { return SPEC.isLoaded() ? weatherSnowMode.get() : weatherSnowMode.getDefault(); }
-    public static int weatherThawDays() { return i(weatherThaw); }
+    public static int weatherSnowLayers() { return i(weatherLayers); }
     public static boolean storyEnabled() { return b(storyOn); }
     public static java.util.List<? extends String> storyTable() { return c(STORY_TABLE); }
     public static int storyWarnMinutes() { return i(storyWarn); }

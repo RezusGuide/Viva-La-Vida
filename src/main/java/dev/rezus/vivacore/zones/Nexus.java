@@ -88,7 +88,10 @@ public final class Nexus {
     public static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         if (server.getTickCount() % 20 == 9 && !(server instanceof GameTestServer)) guard(server);
-        if (server.getTickCount() % 100 == 29 && Structures.nexusDestroyed(server)) for (ServerLevel l : server.getAllLevels()) fade(l);
+        if (server.getTickCount() % 100 == 29 && Structures.nexusDestroyed(server)) {
+            // планеты больны сами по себе: победа на Земле их не лечит
+            for (ServerLevel l : server.getAllLevels()) if (dev.rezus.vivacore.planets.Planets.of(l) == null) fade(l);
+        }
         if (server.getTickCount() % 40 == 15 && saved(server)) for (ServerPlayer p : server.getPlayerList().getPlayers()) praise(p);
     }
 
@@ -185,14 +188,35 @@ public final class Nexus {
     /** Сам по себе Прото-разум не умирает: ни от холода, ни от тесноты. Огонь, взрыв и любой, кто бьёт, — работают. */
     public static void onDamage(LivingIncomingDamageEvent event) {
         LivingEntity e = event.getEntity();
-        if (isOurs(e) && !wounds(event.getSource()) || event.getSource().is(DamageTypeTags.IS_FREEZING) && sheltered(e)) event.setCanceled(true);
+        if (isOurs(e) && !wounds(event.getSource()) || event.getSource().getEntity() == null && (event.getSource().is(DamageTypeTags.IS_FREEZING) || airless(event.getSource())) && sheltered(e)) event.setCanceled(true);
     }
 
-    /** Нексусу досталось холодное место (тёплой суши рядом не нашлось): в его зоне заражённые от холода не умирают. */
+    /**
+     * В холодном месте внутри фронта заражённые от самого холода не умирают: иначе простой заражённый в снегу гибнет за
+     * 10–20 секунд (замер 30.12), и игроки видят, что мобы «исчезают». То же на заражаемой планете: там холодно всегда.
+     * Холодное оружие и машины их морозят как прежде.
+     */
     private static boolean sheltered(LivingEntity e) {
-        return e.level() instanceof ServerLevel level && level.dimension() == net.minecraft.world.level.Level.OVERWORLD && Factions.isSporeMob(e)
-                && SitePlanner.cold(level.getBiome(e.blockPosition()))
-                && Front.distance(level.getServer(), e.getX(), e.getZ()) < VivaConfig.frontRest();
+        if (!(e.level() instanceof ServerLevel level) || !Factions.isSporeMob(e)) return false;
+        if (dev.rezus.vivacore.planets.Planets.of(level) != null) return true;
+        return SitePlanner.cold(level.getBiome(e.blockPosition())) && Front.covers(level, e.blockPosition());
+    }
+
+    private static final net.minecraft.resources.ResourceLocation STARVATION = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("spore", "starvation");
+
+    /** Внутри фронта и на планете заражённые не умирают от голода: Spore морит простых за пять минут без добычи, в холоде — за две с половиной. */
+    public static void onEffect(net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable event) {
+        LivingEntity e = event.getEntity();
+        if (VivaConfig.frontStarve() || event.getEffectInstance() == null || !event.getEffectInstance().getEffect().is(STARVATION)) return;
+        if (!(e.level() instanceof ServerLevel level) || !Factions.isSporeMob(e)) return;
+        if (dev.rezus.vivacore.planets.Planets.of(level) != null || Front.covers(level, e.blockPosition())) {
+            event.setResult(net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+        }
+    }
+
+    /** Удушье Northstar. Мобам Spore воздух не нужен (тег doesnt_require_oxygen), но отдельные из них всё равно задыхались. */
+    private static boolean airless(DamageSource s) {
+        return s.typeHolder().unwrapKey().map(k -> k.location().getNamespace().equals("northstar") && k.location().getPath().contains("suffocat")).orElse(false);
     }
 
     private static boolean wounds(DamageSource s) {
@@ -216,7 +240,7 @@ public final class Nexus {
     }
 
     /** Старые мобы без Нексуса вымирают: раз в 5 секунд теряют седьмую часть здоровья. */
-    static void fade(ServerLevel level) {
+    public static void fade(ServerLevel level) {
         List<LivingEntity> sick = new ArrayList<>();
         for (Entity e : level.getAllEntities()) if (e instanceof LivingEntity l && Factions.isSporeMob(e) && l.isAlive()) sick.add(l);
         for (LivingEntity e : sick) {

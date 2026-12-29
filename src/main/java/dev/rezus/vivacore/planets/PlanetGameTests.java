@@ -1,0 +1,342 @@
+package dev.rezus.vivacore.planets;
+
+import com.google.gson.JsonParser;
+import dev.rezus.vivacore.VivaConfig;
+import dev.rezus.vivacore.VivaCore;
+import dev.rezus.vivacore.gametest.TestPlayers;
+import dev.rezus.vivacore.planets.PlanetData.Hearth;
+import dev.rezus.vivacore.planets.PlanetData.Phase;
+import dev.rezus.vivacore.planets.PlanetData.State;
+import dev.rezus.vivacore.protection.SporeGuard;
+import dev.rezus.vivacore.stage.ServerStage;
+import dev.rezus.vivacore.structures.Structures;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.BiConsumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** Заражение планет (К4). Номеров в «09 Тесты» нет. Измерений Northstar в dev нет — планетой служит мир теста. */
+@GameTestHolder(VivaCore.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class PlanetGameTests {
+    private PlanetGameTests() {}
+
+    private static final String TEST = """
+            {"dimension": "minecraft:overworld", "order": 1, "goal": 1000, "mobs_per_player": [16, 14, 12, 10],
+             "mobs": {"1": ["minecraft:zombie"], "3": ["minecraft:husk"]}, "mix": [[100, 0], [50, 50], [0, 100], [0, 100]],
+             "calamities": {"75": "minecraft:ravager"}, "rewards": {"75": ["minecraft:apple 3"], "0": ["trophy minecraft:stone"]},
+             "hearth": {"core": "minecraft:slime", "growth": ["minecraft:husk"]}}""";
+
+    /** Тело — на чистой планете-тесте; после всё как было. */
+    private static void planet(GameTestHelper h, BiConsumer<Planet, State> body) {
+        MinecraftServer server = h.getLevel().getServer();
+        List<Planet> before = Planets.all();
+        int stage = ServerStage.get(server);
+        Planet planet = Planet.parse("moon", JsonParser.parseString(TEST).getAsJsonObject());
+        PlanetData.get(server).forget("moon");
+        Planets.setAll(List.of(planet));
+        try {
+            body.accept(planet, Planets.state(server, planet));
+        } finally {
+            Planets.setAll(before);
+            PlanetData.get(server).forget("moon");
+            PlanetMobs.reset();
+            ServerStage.set(server, stage);
+        }
+        h.succeed();
+    }
+
+    /** Запись Луны: числа геймдизайнера, и у каждого моба из набора очки равны весу набора. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void moonIsInData(GameTestHelper h) {
+        Planet moon = Planets.byId("moon");
+        h.assertTrue(moon != null && moon.goal() == 5000 && moon.mix().size() == 4 && moon.mobsMax() == 60, "Луна: " + moon);
+        moon.pools().forEach((worth, pool) -> pool.forEach(id -> h.assertTrue(points(id) == worth, id + " стоит " + points(id) + ", а стоит в наборе " + worth)));
+        h.assertTrue(moon.calamities().size() == 3 && moon.calamities().values().stream().mapToInt(PlanetGameTests::points).sum() == 1050, "Бедствия — 1 050 очков");
+        h.assertTrue(moon.mobsPerPlayer(100) == 16 && moon.mobsPerPlayer(75) == 14 && moon.mobsPerPlayer(1) == 10, "мобов на игрока");
+        h.assertTrue(moon.rewards().keySet().containsAll(List.of(75, 50, 25, 0)), "награды");
+        h.succeed();
+    }
+
+    /** Очки по таблице: в dev самой Spore нет, поэтому по имени. */
+    private static int points(String id) {
+        for (String row : VivaConfig.planetsPoints()) {
+            if (List.of(row.substring(row.indexOf('=') + 1).split("\\|")).contains(id.replace("spore:", ""))) return Integer.parseInt(row.substring(0, row.indexOf('=')));
+        }
+        return 0;
+    }
+
+    /** 100 % → пороги по одному разу → 0 % навсегда; пустая планета болеет сильнее, чистая — нет. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void infectionFallsAndGrows(GameTestHelper h) {
+        planet(h, (planet, s) -> {
+            MinecraftServer server = h.getLevel().getServer();
+            ServerPlayer p = TestPlayers.player(h);
+            h.assertTrue(Planets.infection(server, planet) == 100, "в начале 100 %");
+            Planets.score(server, planet, 260, List.of(p));
+            h.assertTrue(Planets.percent(Planets.infection(server, planet)) == 74 && s.passed.contains(75) && s.calamities.equals(List.of(75)), "порог 75: " + s.passed);
+            h.assertTrue(s.owed.get(p.getUUID()).equals(List.of(75)), "не в сети — награда ждёт");
+            // 1 % — 20 игровых дней по 24 000 тиков
+            Planets.grow(server, planet, 480000);
+            h.assertTrue(Math.abs(Planets.infection(server, planet) - 75) < 0.01, "выросло на 1 %: " + Planets.infection(server, planet));
+            Planets.grow(server, planet, 480000 * 5);
+            Planets.score(server, planet, 100, List.of(p));
+            h.assertTrue(s.owed.get(p.getUUID()).size() == 1 && s.calamities.size() == 1, "порог второй раз не даётся");
+            Planets.score(server, planet, 5000, List.of(p));
+            h.assertTrue(Planets.clean(server, planet) && Planets.infection(server, planet) == 0 && s.owed.get(p.getUUID()).equals(List.of(75, 0)), "чистая: " + s.owed);
+            h.assertTrue(s.calamities.isEmpty(), "Бедствий больше нет");
+            Planets.grow(server, planet, 480000 * 50);
+            h.assertTrue(Planets.infection(server, planet) == 0, "чистая не заражается");
+        });
+    }
+
+    /** Награды: предметы и именной трофей, один раз. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void rewardsWaitForPlayer(GameTestHelper h) {
+        planet(h, (planet, s) -> {
+            ServerPlayer p = TestPlayers.player(h), stranger = TestPlayers.player(h);
+            Planets.score(h.getLevel().getServer(), planet, 1000, List.of(p));
+            Planets.payDebts(p);
+            Planets.payDebts(p);
+            Planets.payDebts(stranger);
+            h.assertTrue(p.getInventory().countItem(net.minecraft.world.item.Items.APPLE) == 3, "яблок " + p.getInventory().countItem(net.minecraft.world.item.Items.APPLE));
+            h.assertTrue(p.getInventory().countItem(net.minecraft.world.item.Items.STONE) == 1, "трофей один");
+            h.assertTrue(stranger.getInventory().isEmpty(), "кто здесь не воевал — без награды");
+        });
+    }
+
+    /** Очки — за честную гибель рядом с игроком: не за холод, не за падение и не без людей. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void onlyHonestKillsCount(GameTestHelper h) {
+        List<? extends String> before = VivaConfig.planetsPoints();
+        VivaConfig.PLANETS_POINTS.set(List.of("10=minecraft:zombie"));
+        try {
+            planet(h, (planet, s) -> {
+                ServerLevel level = h.getLevel();
+                ServerPlayer p = TestPlayers.player(h);
+                Entity zombie = EntityType.ZOMBIE.create(level);
+                Planets.died(level, planet, zombie, level.damageSources().freeze(), List.of(p));
+                Planets.died(level, planet, zombie, level.damageSources().fall(), List.of(p));
+                Planets.died(level, planet, zombie, level.damageSources().genericKill(), List.of(p));
+                Planets.died(level, planet, zombie, level.damageSources().playerAttack(p), List.of());
+                h.assertTrue(s.points == 0, "очков быть не должно: " + s.points);
+                Planets.died(level, planet, zombie, level.damageSources().playerAttack(p), List.of(p));
+                Planets.died(level, planet, zombie, level.damageSources().explosion(null, null), List.of(p)); // пушка без хозяина
+                h.assertTrue(s.points == 20, "за двоих 20: " + s.points);
+            });
+        } finally {
+            VivaConfig.PLANETS_POINTS.set(before);
+        }
+    }
+
+    /** Нексус на Земле погиб, а планета больна: мобы Spore на неё встают; растущее — только у очага; на чистую — никто. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void sporeLivesOnPlanetAfterNexus(GameTestHelper h) {
+        List<? extends String> names = VivaConfig.protectionSporeNamespaces(), growth = VivaConfig.frontGrowth();
+        VivaConfig.PROTECTION_SPORE_NAMESPACES.set(List.of("minecraft"));
+        VivaConfig.FRONT_GROWTH.set(List.of("minecraft:slime"));
+        MinecraftServer server = h.getLevel().getServer();
+        boolean destroyed = Structures.nexusDestroyed(server);
+        try {
+            planet(h, (planet, s) -> {
+                Structures.setNexusDestroyed(server, true);
+                BlockPos at = h.absolutePos(new BlockPos(1, 2, 1));
+                h.assertTrue(in(h, EntityType.ZOMBIE, at), "моб Spore встаёт");
+                h.assertTrue(!in(h, EntityType.SLIME, at) && !infects(h, at), "без очага ничего не растёт");
+                Hearth hearth = new Hearth(1, false, at);
+                hearth.phase = Phase.ALIVE;
+                s.hearths.add(hearth);
+                h.assertTrue(in(h, EntityType.SLIME, at) && infects(h, at) && !infects(h, at.offset(40, 0, 0)), "у очага растёт, дальше нет");
+                Planets.score(server, planet, 1000, List.of());
+                h.assertTrue(!in(h, EntityType.ZOMBIE, at) && !in(h, EntityType.SLIME, at) && !infects(h, at), "чистая планета");
+            });
+        } finally {
+            Structures.setNexusDestroyed(server, destroyed);
+            VivaConfig.PROTECTION_SPORE_NAMESPACES.set(names);
+            VivaConfig.FRONT_GROWTH.set(growth);
+        }
+    }
+
+    private static boolean in(GameTestHelper h, EntityType<?> type, BlockPos at) {
+        Entity e = type.create(h.getLevel());
+        e.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        boolean in = h.getLevel().addFreshEntity(e);
+        e.discard();
+        return in;
+    }
+
+    private static boolean infects(GameTestHelper h, BlockPos at) {
+        boolean[] out = new boolean[1];
+        SporeGuard.runAsSpore(() -> out[0] = !SporeGuard.denies(h.getLevel(), at, Blocks.DIRT.defaultBlockState()));
+        return out[0];
+    }
+
+    /** Очаг встаёт, выжигается с очками; станция ждёт воздуха подряд, потом рядом с ней тихо. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void hearthBurnsAndStationBreathes(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos at = h.absolutePos(new BlockPos(2, 1, 2));
+        Map<BlockPos, BlockState> was = new HashMap<>();
+        // ровная площадка высоко над местом теста: соседние тесты не задеты
+        BlockPos up = at.above(40);
+        for (BlockPos p : BlockPos.betweenClosed(up.offset(-14, -1, -14), up.offset(14, -1, 14))) {
+            was.put(p.immutable(), level.getBlockState(p));
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        try {
+            planet(h, (planet, s) -> {
+                ServerPlayer p = TestPlayers.player(h);
+                p.setPos(up.getCenter());
+                Hearth hearth = new Hearth(ChunkPos.asLong(up), false, up);
+                s.hearths.add(hearth);
+                h.assertTrue(Hearths.plant(level, planet, s, hearth) && hearth.phase == Phase.ALIVE, "очаг встал: " + hearth.phase);
+                h.assertTrue(hearth.alive.size() >= 2 && hearth.alive.size() <= 4, "курган и растущее: " + hearth.alive.size());
+                for (UUID u : List.copyOf(hearth.alive)) {
+                    h.assertTrue(hearth.phase == Phase.ALIVE, "ещё жив");
+                    LivingEntity e = (LivingEntity) level.getEntity(u);
+                    Planets.died(level, planet, e, level.damageSources().playerAttack(p), List.of(p));
+                }
+                h.assertTrue(hearth.phase == Phase.DONE && s.points == VivaConfig.planetsHearthPoints(), "выжжен: " + s.points);
+                Hearth station = new Hearth(5, true, up);
+                station.phase = Phase.BURNT;
+                s.hearths.add(station);
+                h.assertTrue(!Hearths.quiet(s, up), "воздуха ещё нет");
+                for (int i = 1; i < VivaConfig.planetsAirSeconds(); i++) Hearths.air(level, planet, s, station, List.of(p));
+                h.assertTrue(station.phase == Phase.BURNT, "секунды не хватает");
+                Hearths.air(level, planet, s, station, List.of(p));
+                h.assertTrue(station.phase == Phase.DONE && s.stations == 1 && Hearths.quiet(s, up.offset(20, 0, 0)) && !Hearths.quiet(s, up.offset(40, 0, 0)), "станция живая");
+                h.assertTrue(s.points == VivaConfig.planetsHearthPoints() + VivaConfig.planetsAirPoints(), "очки " + s.points);
+            });
+        } finally {
+            for (Entity e : level.getEntities((Entity) null, new net.minecraft.world.phys.AABB(up).inflate(20))) if (!(e instanceof ServerPlayer)) e.discard();
+            was.forEach((p, b) -> level.setBlock(p, b, 2));
+        }
+    }
+
+    /** Погибло без игроков — очаг не засчитан и встанет снова. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void hearthNeedsPlayers(GameTestHelper h) {
+        planet(h, (planet, s) -> {
+            Entity e = EntityType.SLIME.create(h.getLevel());
+            e.addTag(Hearths.TAG);
+            Hearth hearth = new Hearth(1, true, BlockPos.ZERO);
+            hearth.phase = Phase.ALIVE;
+            hearth.alive.add(e.getUUID());
+            s.hearths.add(hearth);
+            Planets.died(h.getLevel(), planet, e, h.getLevel().damageSources().freeze(), List.of(TestPlayers.player(h)));
+            h.assertTrue(hearth.phase == Phase.SEEN && s.points == 0, "замёрз сам: " + hearth.phase);
+        });
+    }
+
+    /** Чем чище планета, тем крупнее заражённые. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void mobsGrowBigger(GameTestHelper h) {
+        planet(h, (planet, s) -> {
+            RandomSource random = RandomSource.create(7);
+            int[] big = new int[3];
+            double[] at = {100, 60, 30};
+            for (int i = 0; i < 3; i++) for (int n = 0; n < 400; n++) if ("minecraft:husk".equals(PlanetMobs.pick(planet, at[i], random))) big[i]++;
+            h.assertTrue(big[0] == 0 && big[1] > 140 && big[1] < 260 && big[2] == 400, "крупных " + big[0] + ", " + big[1] + ", " + big[2]);
+        });
+    }
+
+    /** Состояние переживает перезапуск. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void planetSurvivesRestart(GameTestHelper h) {
+        UUID who = UUID.randomUUID();
+        PlanetData d = new PlanetData();
+        d.signal = true;
+        State s = d.state("moon");
+        s.points = 1234.5;
+        s.passed.add(75);
+        s.calamities.add(75);
+        s.earned.add(who);
+        s.owed.put(who, new java.util.ArrayList<>(List.of(75, 50)));
+        s.stations = 2;
+        Hearth hearth = new Hearth(77, true, new BlockPos(1, -20, 3));
+        hearth.phase = Phase.BURNT;
+        hearth.alive.add(who);
+        s.hearths.add(hearth);
+        var registries = h.getLevel().registryAccess();
+        PlanetData back = PlanetData.load(d.save(new CompoundTag(), registries), registries);
+        State b = back.state("moon");
+        Hearth bh = b.hearth(77, true);
+        h.assertTrue(back.signal && b.points == 1234.5 && b.passed.contains(75) && b.calamities.contains(75) && b.earned.contains(who) && b.stations == 2, "числа");
+        h.assertTrue(b.owed.get(who).equals(List.of(75, 50)) && bh != null && bh.phase == Phase.BURNT && bh.pos.getY() == -20 && bh.alive.contains(who), "долги и очаг");
+        h.succeed();
+    }
+
+    /** Карта: до последней стадии пустая, потом — проценты и «ты здесь»; вернуться с Земли командой нельзя. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void mapAndReturn(GameTestHelper h) {
+        planet(h, (planet, s) -> {
+            MinecraftServer server = h.getLevel().getServer();
+            ServerPlayer p = TestPlayers.player(h);
+            ServerStage.set(server, 4);
+            h.assertTrue(keys(Planets.map(server, p)).equals(List.of("vivacore.planets.map.locked")), "до стадии 5: " + keys(Planets.map(server, p)));
+            ServerStage.set(server, 5);
+            Planets.score(server, planet, 100, List.of());
+            List<Component> map = Planets.map(server, p);
+            h.assertTrue(keys(map).contains("vivacore.planets.map.row.grows"), "строка планеты: " + keys(map));
+            Component row = map.get(2);
+            h.assertTrue(row.getContents() instanceof TranslatableContents t && Integer.valueOf(90).equals(t.getArgs()[1]), "90 %");
+            h.assertTrue(row.getSiblings().size() == 2, "«ты здесь»");
+            h.assertTrue(!PlanetReturn.ask(p), "с Земли возвращаться некуда");
+            h.assertTrue(Hearths.side(0, -5).equals("n") && Hearths.side(5, -5).equals("ne") && Hearths.side(-5, 0).equals("w") && Hearths.side(0, 5).equals("s"), "стороны света");
+        });
+    }
+
+    /** Поиск пола в постройке не выходит за её короб: у перегородки в один блок — ничего, а не полпланеты. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void baseFloorsStayInside(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos o = h.absolutePos(new BlockPos(1, 1, 1));
+        for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) level.setBlockAndUpdate(o.offset(x, 1, z), Blocks.STONE.defaultBlockState());
+        List<BlockPos> out = new java.util.ArrayList<>();
+        Hearths.floors(level, new net.minecraft.world.level.levelgen.structure.BoundingBox(o.getX(), o.getY(), o.getZ(), o.getX() + 2, o.getY() + 5, o.getZ() + 2), out);
+        h.assertTrue(out.equals(List.of(o.offset(1, 2, 1))), "обычный короб: " + out);
+        out.clear();
+        int chunks = level.getChunkSource().getLoadedChunksCount();
+        var thin = new net.minecraft.world.level.levelgen.structure.BoundingBox(o);
+        Hearths.floors(level, thin, out);
+        Hearths.floors(level, new net.minecraft.world.level.levelgen.structure.BoundingBox(o.getX() + 100000, 0, o.getZ(), o.getX() + 100064, 40, o.getZ() + 64), out);
+        h.assertTrue(out.isEmpty() && level.getChunkSource().getLoadedChunksCount() == chunks, "лишнее не грузим: " + out.size());
+        h.succeed();
+    }
+
+    /** Выключатель: планет нет ни для карты, ни для правил Spore, сигнал молчит. */
+    @GameTest(template = "empty", batch = "planets_off")
+    public static void planetsSwitchedOff(GameTestHelper h) {
+        h.assertTrue(!Planets.all().isEmpty(), "по умолчанию планеты есть");
+        dev.rezus.vivacore.VivaConfig.PLANETS_ENABLED.set(false);
+        try {
+            h.assertTrue(Planets.all().isEmpty() && Planets.of(h.getLevel()) == null && Planets.byId("moon") == null, "выключено — планет нет");
+        } finally {
+            dev.rezus.vivacore.VivaConfig.PLANETS_ENABLED.set(true);
+        }
+        h.succeed();
+    }
+
+    private static List<String> keys(List<Component> lines) {
+        return lines.stream().map(c -> c.getContents() instanceof TranslatableContents t ? t.getKey() : c.getString()).toList();
+    }
+}

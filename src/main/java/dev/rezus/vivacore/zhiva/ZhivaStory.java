@@ -40,6 +40,8 @@ public final class ZhivaStory {
     /** Нынешний заход: сколько секунд молчать; сколько без сна и еды; что сказать через N секунд. */
     static final class Session {
         int wait = 5, awake;
+        /** Сколько секунд до следующей реплики о небе. */
+        int space = VivaConfig.zhivaSpaceGapSeconds();
         final Map<String, Integer> due = new LinkedHashMap<>();
     }
 
@@ -113,6 +115,11 @@ public final class ZhivaStory {
         session(p).due.put("first.house", 2);
     }
 
+    /** Впервые на планете. */
+    public static void landed(ServerPlayer p, String planet) {
+        session(p).due.put(planet + ".arrive", 6);
+    }
+
     /** Первый разговор со старостой. */
     public static void metElder(ServerPlayer p) {
         session(p).due.put("first.village", 2);
@@ -123,6 +130,7 @@ public final class ZhivaStory {
         if (p.isSpectator() || !p.isAlive() || dev.rezus.vivacore.builder.Builder.is(p)) return;
         Session s = session(p);
         s.awake++;
+        if (s.space > 0) s.space--;
         s.due.replaceAll((k, left) -> Math.max(0, left - 1));
         if (first(p, MET)) arrived(p);
         if (s.wait > 0) {
@@ -136,6 +144,7 @@ public final class ZhivaStory {
         boolean said = again ? ZhivaVoice.dialog(p, occasion(key), "vivacore.zhiva." + key) : once(p, occasion(key), key);
         s.due.remove(key);
         if (key.equals("long_work")) s.awake = 0;
+        if (key.startsWith("space.")) s.space = VivaConfig.zhivaSpaceGapSeconds();
         if (key.equals("quiet")) remember(p, memory(p).withQuietDay(ZhivaCloseness.day(p.server)));
         if (said) s.wait = VivaConfig.zhivaGapSeconds();
     }
@@ -167,6 +176,9 @@ public final class ZhivaStory {
         if (!said.contains("orion.cancelled") && Orion.isProgramCancelled(server)) return "orion.cancelled";
         if (!said.contains("nexus.destroyed") && Structures.nexusDestroyed(server)) return "nexus.destroyed";
         if (!said.contains("finale.earth") && dev.rezus.vivacore.zones.Nexus.saved(server)) return "finale.earth";
+        String planet = dev.rezus.vivacore.planets.Planets.zhivaLine(p, said);
+        if (planet != null) return planet;
+        if (dev.rezus.vivacore.planets.Planets.enabled() && said.contains("stage.5") && s.space <= 0) for (String k : SPACE) if (!said.contains(k)) return k;
         boolean outside = p.level().dimension() == Level.OVERWORLD && p.level().canSeeSky(p.blockPosition());
         long time = server.overworld().getDayTime() % 24000L;
         if (outside && !said.contains("first.outside")) return "first.outside";
@@ -177,6 +189,9 @@ public final class ZhivaStory {
         if (time >= 11500 && time < 13500 && Math.abs(ZhivaCloseness.day(server) - memory(p).quietDay()) >= VivaConfig.zhivaQuietDays() && calmHome(p)) return "quiet";
         return null;
     }
+
+    /** После пуска: что за сигнал, зачем туда и с чего начать — по одной, с перерывом. */
+    private static final java.util.List<String> SPACE = java.util.List.of("space.signal", "space.why", "space.moon");
 
     private static boolean friendNear(ServerPlayer p) {
         double r = VivaConfig.zhivaFriendRadius();
@@ -198,9 +213,9 @@ public final class ZhivaStory {
     static String occasion(String key) {
         return switch (key) {
             case "first.outside", "first.friend", "stage.2", "stage.5" -> "happy";
-            case "first.house", "first.village", "back", "quiet", "stage.3", "nexus.destroyed", "finale.earth" -> "warm";
-            case "first.night", "first.death", "long_work", "orion.cancelled" -> "care";
-            case "stage.4" -> "worried";
+            case "first.house", "first.village", "back", "quiet", "stage.3", "nexus.destroyed", "finale.earth", "moon.clean", "moon.home" -> "warm";
+            case "first.night", "first.death", "long_work", "orion.cancelled", "space.moon", "moon.arrive" -> "care";
+            case "stage.4", "space.signal", "space.why" -> "worried";
             default -> "neutral";
         };
     }

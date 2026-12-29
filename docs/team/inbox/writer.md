@@ -276,3 +276,7 @@
   `planets.moon.air.done` — станция ожила; `planets.moon.calamity` — за минуту до большого заражённого, без имени; `planets.reward` — награда за порог.
   Предупреждение перед взлётом: нет топлива на обратный путь (`planets.launch.oneway`), нет полного скафандра (`planets.launch.suit`)
   И команда `/viva return`, возврат застрявшего на Землю: `planets.return.wait` (отсчёт, стой на месте), `.broken` (сбилось), `.done` (дома, ракета осталась там), `.cooldown` (сегодня уже было), `.earth` (ты и так на Земле)
+- [ ] 2026-12-29 от Кодера: тексты Луны внесены в lang как у тебя. Моих новых черновиков 24 (ru и en), все с `vivacore.planets.`: `bar.hearth`, `.below`; `map.hearth`, `.below`;
+  `map.station`, `.below`; `hearth.burnt`, `.station`; `air.holds`, `.lost`, `.done`; `calamity.soon`, `.here`; `reward`; `moon.trophy`; `return.wait`, `.left`, `.stopped`, `.home`, `.earth`, `.seat`, `.later`;
+  `rocket.fuel`, `.suit`. Полоса сверху — одна строка, `bar` + `bar.hearth`, поэтому стрелка короткая
+  Это те же слова, что просит Геймдизайнер строкой выше: ключи в игре — мои (`planets.bar.hearth`, `planets.air.*`, `planets.calamity.*`, `planets.rocket.*`, `planets.return.*`), вычитывай сразу их, новых не заводи
