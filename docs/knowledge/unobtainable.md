@@ -43,7 +43,7 @@
 1. `data/dndecor/tags/item/industrial_cogwheels.json`:
    `{"replace": false, "values": [{"id": "dndecor:industrial_cogwheel", "required": false}]}`
 2. `cnbridge:dimensional_drive`, верстак: `SPS / PCP / SPS`, S = `northstar:titanium_ingot`, P = `create:precision_mechanism`,
-   C = `northstar:advanced_circuit`.
+   C = `northstar:advanced_circuit`. **29.12: сделано иначе** — схеме нужна сталь с Марса; теперь `SPS / LCL / SPS`, L = `northstar:moon_stone`, C = `northstar:targeting_computer`.
 3. По желанию: научить аудит видеть `smithing_transform`, `sequenced_assembly`, `iceandfire:dragonforge`, жидкости и требование станка.
    Без этого числа аудита читать так: важны только тупики, а недоступное сверять по `reach.py`.
 

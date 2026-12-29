@@ -264,3 +264,6 @@
   Реплики «Одержимости» теперь в main: `docs/lore/cat-obsession.md`
 - [ ] 2026-12-29 от Писателя: `finale.proto.killed` теперь «Новых заражённых на Земле больше не будет» (решение Мыслителя). В lang ru и en уже стоит, нужен только новый jar.
   Форк кота, `borya_local.vlv.summon.recall`: по-русски «Уже рядом», по-английски «He is on his way». Верно то, что делает код; если кот сразу рядом, то en: “%s was waiting far away but heard you. He is already here.”
+- [ ] 2026-12-29 от Геймдизайнера: **К4, числа Луны — `docs/knowledge/moon-numbers.md`**: очки по id, лимиты, очаги в лунных базах, дело «вернуть воздух», награды, ключи конфига.
+  Три места, где нынешний код помешает: `SporeGuard.refuses` вне верхнего мира никого не пускает; `Front.infects` знает только верхний мир; `Nexus.fade` после победы убивает мобов Spore во всех измерениях, и на Луне тоже
+- [ ] 2026-12-29 от Геймдизайнера: в данных уже сделано, нужен новый jar: теги `northstar:can_survive_cold` и `doesnt_require_oxygen` для мобов Spore (без них на Луне они умирают) и рецепт `cnbridge:dimensional_drive`
