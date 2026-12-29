@@ -188,7 +188,7 @@ public final class Nexus {
     /** Сам по себе Прото-разум не умирает: ни от холода, ни от тесноты. Огонь, взрыв и любой, кто бьёт, — работают. */
     public static void onDamage(LivingIncomingDamageEvent event) {
         LivingEntity e = event.getEntity();
-        if (isOurs(e) && !wounds(event.getSource()) || event.getSource().getEntity() == null && event.getSource().is(DamageTypeTags.IS_FREEZING) && sheltered(e)) event.setCanceled(true);
+        if (isOurs(e) && !wounds(event.getSource()) || event.getSource().getEntity() == null && (event.getSource().is(DamageTypeTags.IS_FREEZING) || airless(event.getSource())) && sheltered(e)) event.setCanceled(true);
     }
 
     /**
@@ -212,6 +212,11 @@ public final class Nexus {
         if (dev.rezus.vivacore.planets.Planets.of(level) != null || Front.covers(level, e.blockPosition())) {
             event.setResult(net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
         }
+    }
+
+    /** Удушье Northstar. Мобам Spore воздух не нужен (тег doesnt_require_oxygen), но отдельные из них всё равно задыхались. */
+    private static boolean airless(DamageSource s) {
+        return s.typeHolder().unwrapKey().map(k -> k.location().getNamespace().equals("northstar") && k.location().getPath().contains("suffocat")).orElse(false);
     }
 
     private static boolean wounds(DamageSource s) {

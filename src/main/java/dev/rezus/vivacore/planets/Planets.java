@@ -464,14 +464,15 @@ public final class Planets {
                     : Component.translatable(state(server, planet).points > 0 && here(level).isEmpty() ? "vivacore.planets.map.row.grows" : "vivacore.planets.map.row",
                             planet.title(), percent(now));
             out.add(mark(row, p, planet.dimension()));
-            Component arrow = p != null && of(p.level()) == planet ? Hearths.arrow(p, planet, "vivacore.planets.map.hearth") : null;
+            Component arrow = p != null && of(p.level()) == planet && !clean(server, planet) ? Hearths.arrow(p, planet, "vivacore.planets.map.hearth") : null;
             if (arrow != null) out.add(arrow);
             Component station = p != null && of(p.level()) == planet ? Hearths.station(p, planet) : null;
             if (station != null) out.add(station);
             // дорога дальше — только когда эта планета чистая
             open = clean(server, planet);
         }
-        out.add(Component.translatable("vivacore.planets.map.hint").withStyle(ChatFormatting.GRAY));
+        boolean ill = all().stream().anyMatch(q -> q.goal() > 0 && level(server, q) != null && !clean(server, q));
+        if (ill) out.add(Component.translatable("vivacore.planets.map.hint").withStyle(ChatFormatting.GRAY));
         return out;
     }
 
