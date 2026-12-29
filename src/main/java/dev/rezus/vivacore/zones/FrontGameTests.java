@@ -52,6 +52,35 @@ public final class FrontGameTests {
         return Math.abs(a - b) < 0.01;
     }
 
+    /** В предел идут только мобы рядом с игроком: далёкий вечный место не занимает и остаётся, далёкий от фронта исчезает. */
+    @GameTest(template = "empty", batch = "front")
+    public static void farMobsLeaveRoom(GameTestHelper h) {
+        var level = h.getLevel();
+        var pos = h.absolutePos(new BlockPos(2, 1, 2)).getCenter();
+        var bot = dev.rezus.vivacore.gametest.TestPlayers.player(h);
+        java.util.List<net.minecraft.world.entity.Entity> two = new java.util.ArrayList<>(), far = new java.util.ArrayList<>();
+        for (int i = 0; i < 2; i++) {
+            var z = net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
+            z.setPos(pos);
+            z.setPersistenceRequired();
+            if (i == 1) z.addTag(Front.TAG);
+            two.add(z);
+            h.assertTrue(level.addFreshEntity(z), "моб встал");
+        }
+        level.players().add(bot);
+        try {
+            bot.setPos(pos.add(100, 0, 0));
+            h.assertTrue(Front.count(level, two::contains, far) == 2 && far.isEmpty(), "рядом — считаются оба");
+            bot.setPos(pos.add(140, 0, 0));
+            h.assertTrue(Front.count(level, two::contains, far) == 0, "далеко — места не занимают");
+            h.assertTrue(far.equals(java.util.List.of(two.get(1))), "убирать только своего: " + far.size());
+        } finally {
+            level.players().remove(bot);
+            two.forEach(net.minecraft.world.entity.Entity::discard);
+        }
+        h.succeed();
+    }
+
     /** До 4-й стадии фронта нет; с 4-й растёт на 1 000 за игровой день и только при игроках. */
     @GameTest(template = "empty", batch = "front")
     public static void frontGrowsFromStageFour(GameTestHelper h) {
