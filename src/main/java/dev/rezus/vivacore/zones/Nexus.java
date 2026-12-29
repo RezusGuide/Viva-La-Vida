@@ -188,14 +188,18 @@ public final class Nexus {
     /** Сам по себе Прото-разум не умирает: ни от холода, ни от тесноты. Огонь, взрыв и любой, кто бьёт, — работают. */
     public static void onDamage(LivingIncomingDamageEvent event) {
         LivingEntity e = event.getEntity();
-        if (isOurs(e) && !wounds(event.getSource()) || event.getSource().is(DamageTypeTags.IS_FREEZING) && sheltered(e)) event.setCanceled(true);
+        if (isOurs(e) && !wounds(event.getSource()) || event.getSource().getEntity() == null && event.getSource().is(DamageTypeTags.IS_FREEZING) && sheltered(e)) event.setCanceled(true);
     }
 
-    /** Нексусу досталось холодное место (тёплой суши рядом не нашлось): в его зоне заражённые от холода не умирают. */
+    /**
+     * В холодном месте внутри фронта заражённые от самого холода не умирают: иначе простой заражённый в снегу гибнет за
+     * 10–20 секунд (замер 30.12), и игроки видят, что мобы «исчезают». То же на заражаемой планете: там холодно всегда.
+     * Холодное оружие и машины их морозят как прежде.
+     */
     private static boolean sheltered(LivingEntity e) {
-        return e.level() instanceof ServerLevel level && level.dimension() == net.minecraft.world.level.Level.OVERWORLD && Factions.isSporeMob(e)
-                && SitePlanner.cold(level.getBiome(e.blockPosition()))
-                && Front.distance(level.getServer(), e.getX(), e.getZ()) < VivaConfig.frontRest();
+        if (!(e.level() instanceof ServerLevel level) || !Factions.isSporeMob(e)) return false;
+        if (dev.rezus.vivacore.planets.Planets.of(level) != null) return true;
+        return SitePlanner.cold(level.getBiome(e.blockPosition())) && Front.covers(level, e.blockPosition());
     }
 
     private static boolean wounds(DamageSource s) {

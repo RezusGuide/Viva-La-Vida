@@ -71,8 +71,8 @@ public final class VivaCommands {
                 .then(dev.rezus.vivacore.knowledge.KnowledgeCommands.build(dev.rezus.vivacore.knowledge.KnowledgeCommands.EN, false))
                 .then(dev.rezus.vivacore.journal.Journal.command())
                 .then(dev.rezus.vivacore.village.VillageCommands.player())
-                .then(dev.rezus.vivacore.planets.Planets.command())
-                .then(dev.rezus.vivacore.planets.Planets.returnCommand())
+                .then(dev.rezus.vivacore.planets.Planets.command().requires(c -> dev.rezus.vivacore.planets.Planets.enabled()))
+                .then(dev.rezus.vivacore.planets.Planets.returnCommand().requires(c -> dev.rezus.vivacore.planets.Planets.enabled()))
                 .then(ZhivaCommands.build(ZhivaCommands.EN, false))
                 .then(admin)
                 .then(test));

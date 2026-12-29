@@ -66,8 +66,13 @@ public final class Planets {
         all = List.copyOf(planets);
     }
 
+    /** Космос открыт. Выключен — планет для Viva Core нет: ни заражения, ни карты, ни сигнала. */
+    public static boolean enabled() {
+        return dev.rezus.vivacore.VivaConfig.planetsEnabled();
+    }
+
     public static List<Planet> all() {
-        return all;
+        return enabled() ? all : List.of();
     }
 
     /** Измерение планеты; null — мода с этим измерением в сборке нет. */
@@ -80,7 +85,7 @@ public final class Planets {
     @Nullable
     public static Planet of(@Nullable Level level) {
         if (level == null || level.isClientSide()) return null;
-        for (Planet p : all) if (p.goal() > 0 && p.dimension() == level.dimension()) return p;
+        for (Planet p : all()) if (p.goal() > 0 && p.dimension() == level.dimension()) return p;
         return null;
     }
 
@@ -127,7 +132,7 @@ public final class Planets {
     private static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         if (server.getTickCount() % 20 != 7 || server instanceof GameTestServer) return;
-        for (Planet planet : all) {
+        for (Planet planet : all()) {
             ServerLevel level = level(server, planet);
             if (level == null || planet.goal() <= 0) continue;
             second(level, planet);
@@ -142,7 +147,7 @@ public final class Planets {
     /** Последняя стадия открыта: один раз за игру. */
     static void signal(MinecraftServer server) {
         PlanetData d = PlanetData.get(server);
-        if (d.signal || all.isEmpty() || ServerStage.get(server) < VivaConfig.planetsStage() || server.getPlayerList().getPlayers().isEmpty()) return;
+        if (d.signal || all().isEmpty() || ServerStage.get(server) < VivaConfig.planetsStage() || server.getPlayerList().getPlayers().isEmpty()) return;
         d.signal = true;
         d.setDirty();
         server.getPlayerList().broadcastSystemMessage(Component.translatable("vivacore.space.signal"), false);
@@ -154,7 +159,7 @@ public final class Planets {
     private static void home(ServerPlayer p) {
         if (p.server.getTickCount() % 100 >= 20) return;
         var kept = p.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG);
-        for (Planet planet : all) {
+        for (Planet planet : all()) {
             if (planet.dimension() != p.level().dimension() || kept.getString(AWAY).equals(planet.id())) continue;
             kept.putString(AWAY, planet.id());
             p.getPersistentData().put(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG, kept);
@@ -165,7 +170,7 @@ public final class Planets {
     /** Что Живе пора сказать о планетах: очищена, вернулся с неё; null — нечего. */
     @Nullable
     public static String zhivaLine(ServerPlayer p, java.util.Set<String> said) {
-        for (Planet planet : all) {
+        for (Planet planet : all()) {
             if (planet.goal() <= 0 || level(p.server, planet) == null) continue;
             if (!said.contains(planet.id() + ".clean") && clean(p.server, planet)) return planet.id() + ".clean";
             if (p.level().dimension() == Level.OVERWORLD && said.contains(planet.id() + ".arrive") && !said.contains(planet.id() + ".home")) return planet.id() + ".home";
@@ -355,7 +360,7 @@ public final class Planets {
     // ---------------------------------------------------------------- награды
 
     static void payDebts(ServerPlayer p) {
-        for (Planet planet : all) {
+        for (Planet planet : all()) {
             List<Integer> owed = state(p.server, planet).owed.remove(p.getUUID());
             if (owed == null) continue;
             for (int at : owed) for (String row : planet.rewards().getOrDefault(at, List.of())) pay(p, planet, row);
@@ -447,7 +452,7 @@ public final class Planets {
         boolean sick = !dev.rezus.vivacore.structures.Structures.nexusDestroyed(server);
         out.add(mark(Component.translatable(sick ? "vivacore.planets.map.earth.sick" : "vivacore.planets.map.earth"), p, Level.OVERWORLD));
         boolean open = true;
-        for (Planet planet : all) {
+        for (Planet planet : all()) {
             ServerLevel level = level(server, planet);
             if (level == null) continue;
             if (!open) {
@@ -496,7 +501,7 @@ public final class Planets {
     public static LiteralArgumentBuilder<CommandSourceStack> admin() {
         return Commands.literal("planet").requires(src -> src.hasPermission(VivaConfig.knowledgeCommandPermission()))
                 .then(Commands.argument("planet", StringArgumentType.word())
-                        .suggests((ctx, b) -> SharedSuggestionProvider.suggest(all.stream().map(Planet::id), b))
+                        .suggests((ctx, b) -> SharedSuggestionProvider.suggest(all().stream().map(Planet::id), b))
                         .executes(ctx -> {
                             Planet planet = byId(StringArgumentType.getString(ctx, "planet"));
                             return planet == null ? 0 : report(ctx.getSource(), planet);
@@ -523,7 +528,7 @@ public final class Planets {
 
     @Nullable
     static Planet byId(String id) {
-        for (Planet p : all) if (p.id().equals(id)) return p;
+        for (Planet p : all()) if (p.id().equals(id)) return p;
         return null;
     }
 }

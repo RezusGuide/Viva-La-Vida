@@ -33,7 +33,7 @@ public final class RocketCheck {
 
     /** Из миксина: статус ракеты меняется. */
     public static void status(Entity rocket, Object status) {
-        if (!(rocket.level() instanceof ServerLevel level) || !String.valueOf(status).equalsIgnoreCase("countdown")) return;
+        if (!Planets.enabled() || !(rocket.level() instanceof ServerLevel level) || !String.valueOf(status).equalsIgnoreCase("countdown")) return;
         try {
             // кот остаётся внизу: прощается, пока хозяин ещё рядом
             if (level.dimension() == Level.OVERWORLD) for (Entity e : rocket.getPassengers()) {

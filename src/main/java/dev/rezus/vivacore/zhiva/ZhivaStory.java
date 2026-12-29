@@ -178,7 +178,7 @@ public final class ZhivaStory {
         if (!said.contains("finale.earth") && dev.rezus.vivacore.zones.Nexus.saved(server)) return "finale.earth";
         String planet = dev.rezus.vivacore.planets.Planets.zhivaLine(p, said);
         if (planet != null) return planet;
-        if (said.contains("stage.5") && s.space <= 0) for (String k : SPACE) if (!said.contains(k)) return k;
+        if (dev.rezus.vivacore.planets.Planets.enabled() && said.contains("stage.5") && s.space <= 0) for (String k : SPACE) if (!said.contains(k)) return k;
         boolean outside = p.level().dimension() == Level.OVERWORLD && p.level().canSeeSky(p.blockPosition());
         long time = server.overworld().getDayTime() % 24000L;
         if (outside && !said.contains("first.outside")) return "first.outside";

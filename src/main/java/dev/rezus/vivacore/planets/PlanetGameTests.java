@@ -305,6 +305,19 @@ public final class PlanetGameTests {
         });
     }
 
+    /** Выключатель: планет нет ни для карты, ни для правил Spore, сигнал молчит. */
+    @GameTest(template = "empty", batch = "planets_off")
+    public static void planetsSwitchedOff(GameTestHelper h) {
+        h.assertTrue(!Planets.all().isEmpty(), "по умолчанию планеты есть");
+        dev.rezus.vivacore.VivaConfig.PLANETS_ENABLED.set(false);
+        try {
+            h.assertTrue(Planets.all().isEmpty() && Planets.of(h.getLevel()) == null && Planets.byId("moon") == null, "выключено — планет нет");
+        } finally {
+            dev.rezus.vivacore.VivaConfig.PLANETS_ENABLED.set(true);
+        }
+        h.succeed();
+    }
+
     private static List<String> keys(List<Component> lines) {
         return lines.stream().map(c -> c.getContents() instanceof TranslatableContents t ? t.getKey() : c.getString()).toList();
     }

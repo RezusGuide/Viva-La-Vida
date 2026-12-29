@@ -743,6 +743,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> ZONES_INFECTION_STUB;
     public static final ModConfigSpec.DoubleValue NEXUS_HEALTH;
     public static final ModConfigSpec.IntValue ZHIVA_SPACE_GAP;
+    public static final ModConfigSpec.BooleanValue PLANETS_ENABLED;
     public static final ModConfigSpec.IntValue PLANETS_STAGE;
     public static final ModConfigSpec.DoubleValue PLANETS_REGROW_DAYS;
     public static final ModConfigSpec.DoubleValue PLANETS_REGROW_TELL;
@@ -2091,6 +2092,7 @@ public final class VivaConfig {
         BUILDER.pop();
 
         BUILDER.comment("Заражение планет (заметка 04, docs/knowledge/moon-numbers.md). Цель, состав и награды каждой планеты — в данных: data/vivacore/planets").push("planets");
+        PLANETS_ENABLED = BUILDER.comment("Включено ли заражение планет: карта неба, /viva return, сигнал, предупреждения перед взлётом").define("enabled", true);
         PLANETS_STAGE = BUILDER.comment("С какой стадии сервера открыта карта неба").defineInRange("stage", 5, 1, 5);
         PLANETS_REGROW_DAYS = BUILDER.comment("За сколько игровых дней (по 24 000 тиков сервера) болезнь пустой планеты вырастает на 1 %").defineInRange("regrowDays", 20.0, 0.01, 100000.0);
         PLANETS_REGROW_TELL = BUILDER.comment("На сколько процентов болезнь должна вырасти, чтобы об этом сказали в чате").defineInRange("regrowTell", 5.0, 0.1, 100.0);
@@ -2793,6 +2795,7 @@ public final class VivaConfig {
     public static int zonesFullStage() { return i(ZONES_FULL_STAGE); }
     public static java.util.List<? extends String> zonesLabComposition() { return c(ZONES_LAB_COMPOSITION); }
     public static int zhivaSpaceGapSeconds() { return i(ZHIVA_SPACE_GAP); }
+    public static boolean planetsEnabled() { return b(PLANETS_ENABLED); }
     public static int planetsStage() { return i(PLANETS_STAGE); }
     public static double planetsRegrowDays() { return d(PLANETS_REGROW_DAYS); }
     public static double planetsRegrowTell() { return d(PLANETS_REGROW_TELL); }
