@@ -74,7 +74,7 @@ LINES = [
                            "cbcatfix", "cbc_cryo_cannon", "chromeware", "spore", "sporeinquisition", "sophisticatedairtank",
                            "coastersengineered", "tracks", "offroad", "offroadstepup", "create_lnl", "hotstuff", "compactflap",
                            "dashpanels", "drivebysable", "vsfluidlink", "sable_schematic_api", "synaxis", "let_it_walk",
-                           "sinfyukesmod", "cmpackagepipebomb", "cmparallelpipes", "hostile_skies", "sable_player_ragdoll",
+                           "sinfyukesmod", "cmpackagepipebomb", "cmparallelpipes", "hostile_skies",
                            "linearbearing", "kineticgrip", "buildinggadgets2", "create_mob_spawners", "create_sa", "create_radar",
                            "create_flight_control", "createthrusters", "create_hypertube", "create_mobile_packages",
                            "create_tweaked_controllers", "createtransmission", "create_pattern_schematics", "createshufflefilter",

@@ -33,8 +33,6 @@
     "KnowledgeMenuMixin",
     "KnowledgeSlotMixin",
     "PortalForcerMixin",
-    "RagdollApiMixin",
-    "RagdollTriggerMixin",
     "RaidAccessor",
     "PathfindToRaidGoalMixin",
     "RaidMixin",

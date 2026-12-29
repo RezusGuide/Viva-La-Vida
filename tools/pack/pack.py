@@ -36,6 +36,8 @@ PERSONAL = ['config/quickskin_preferences.json', 'config/quickskin-client.json',
 # Настройки мира Viva Core у клиента старые и нужны только в одиночной игре: без файла мод впишет новые числа сам.
 CLIENT_DROP = ['config/vivacore-server.toml', 'config/vivacore-village-server.toml']
 STORED = {'.jar', '.zip', '.png', '.apng', '.ogg', '.mca', '.sst', '.db', '.gz', '.disabled'}
+# Убраны решением Батыра: ragdoll ронял игру (29.12). Сами jar из инстанса убирают руками.
+GONE = ['ragdoll']
 WORLD = SERVER / 'world'  # --world подменяет
 problems = []
 
@@ -333,6 +335,8 @@ def check(out, client, server):
         for n in sorted(c.keys() & s.keys()):
             if c[n] != s[n]:
                 bad('у клиента и сервера разный jar: ' + n)
+        for n in sorted(x for x in c.keys() | s.keys() if any(g in x.lower() for g in GONE)):
+            bad('мод убран из сборки, а в архиве есть: ' + n)
         for key in ('vivacore-', 'cat-companion'):
             a, b = [{n: h for n, h in m.items() if n.startswith(key)} for m in (c, s)]
             if len(a) != 1 or a != b:

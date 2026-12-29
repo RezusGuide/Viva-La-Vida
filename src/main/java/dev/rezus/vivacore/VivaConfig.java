@@ -1080,7 +1080,7 @@ public final class VivaConfig {
                         "compactflap=ponimanie", "dashpanels=ponimanie", "drivebysable=ponimanie", "vsfluidlink=ponimanie",
                         "sable_schematic_api=ponimanie", "synaxis=ponimanie", "let_it_walk=ponimanie", "sinfyukesmod=ponimanie",
                         "cmpackagepipebomb=ponimanie", "cmparallelpipes=ponimanie", "hostile_skies=ponimanie",
-                        "sable_player_ragdoll=ponimanie", "linearbearing=ponimanie", "kineticgrip=ponimanie", "buildinggadgets2=ponimanie",
+                        "linearbearing=ponimanie", "kineticgrip=ponimanie", "buildinggadgets2=ponimanie",
                         "create_mob_spawners=ponimanie", "create_sa=ponimanie", "create_radar=ponimanie",
                         "create_flight_control=ponimanie", "createthrusters=ponimanie", "create_hypertube=ponimanie",
                         "create_mobile_packages=ponimanie", "create_tweaked_controllers=ponimanie", "createtransmission=ponimanie",
