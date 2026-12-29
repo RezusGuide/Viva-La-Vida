@@ -202,6 +202,18 @@ public final class Nexus {
         return SitePlanner.cold(level.getBiome(e.blockPosition())) && Front.covers(level, e.blockPosition());
     }
 
+    private static final net.minecraft.resources.ResourceLocation STARVATION = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("spore", "starvation");
+
+    /** Внутри фронта и на планете заражённые не умирают от голода: Spore морит простых за пять минут без добычи, в холоде — за две с половиной. */
+    public static void onEffect(net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable event) {
+        LivingEntity e = event.getEntity();
+        if (VivaConfig.frontStarve() || event.getEffectInstance() == null || !event.getEffectInstance().getEffect().is(STARVATION)) return;
+        if (!(e.level() instanceof ServerLevel level) || !Factions.isSporeMob(e)) return;
+        if (dev.rezus.vivacore.planets.Planets.of(level) != null || Front.covers(level, e.blockPosition())) {
+            event.setResult(net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+        }
+    }
+
     private static boolean wounds(DamageSource s) {
         return s.getEntity() != null || s.getDirectEntity() != null || s.is(DamageTypeTags.IS_EXPLOSION) || s.is(DamageTypeTags.IS_FIRE)
                 || s.is(DamageTypeTags.BYPASSES_INVULNERABILITY);

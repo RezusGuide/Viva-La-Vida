@@ -744,6 +744,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.DoubleValue NEXUS_HEALTH;
     public static final ModConfigSpec.IntValue ZHIVA_SPACE_GAP;
     public static final ModConfigSpec.BooleanValue PLANETS_ENABLED;
+    public static final ModConfigSpec.BooleanValue FRONT_STARVE;
     public static final ModConfigSpec.IntValue PLANETS_STAGE;
     public static final ModConfigSpec.DoubleValue PLANETS_REGROW_DAYS;
     public static final ModConfigSpec.DoubleValue PLANETS_REGROW_TELL;
@@ -899,6 +900,7 @@ public final class VivaConfig {
         FRONT_SPAWN_SAFE = BUILDER.comment("Ближе этого к спавну блоки не заражаются и курганы не встают никогда").defineInRange("spawnSafe", 1000.0, 0.0, 1000000.0);
         FRONT_SPAWN_SHARE = BUILDER.comment("Доля заражённых среди враждебных мобов у спавна, когда фронт дошёл").defineInRange("spawnShare", 0.1, 0.0, 1.0);
         FRONT_EDGE_SHARE = BUILDER.comment("Наименьшая доля заражённых внутри фронта (к Нексусу растёт до 1 по zones.dropPer1000)").defineInRange("edgeShare", 0.05, 0.0, 1.0);
+        FRONT_STARVE = BUILDER.comment("Умирают ли заражённые внутри фронта и на планетах от голода, как в самой Spore (простые — за пять минут без добычи)").define("starve", false);
         FRONT_MOBS_PER_PLAYER = BUILDER.comment("Сколько мобов Spore на игрока в сети держит фронт; больше — новые не ставятся").defineInRange("mobsPerPlayer", 30, 0, 1000);
         FRONT_HEARTH_SECONDS = BUILDER.comment("Раз во сколько секунд у каждого игрока внутри фронта пробует встать очаг (шанс — доля заражения)").defineInRange("hearthSeconds", 180, 5, 86400);
         FRONT_HEARTHS_NEAR = BUILDER.comment("Больше стольких курганов рядом очаг не встаёт").defineInRange("hearthsNear", 2, 0, 100);
@@ -2795,6 +2797,7 @@ public final class VivaConfig {
     public static int zonesFullStage() { return i(ZONES_FULL_STAGE); }
     public static java.util.List<? extends String> zonesLabComposition() { return c(ZONES_LAB_COMPOSITION); }
     public static int zhivaSpaceGapSeconds() { return i(ZHIVA_SPACE_GAP); }
+    public static boolean frontStarve() { return b(FRONT_STARVE); }
     public static boolean planetsEnabled() { return b(PLANETS_ENABLED); }
     public static int planetsStage() { return i(PLANETS_STAGE); }
     public static double planetsRegrowDays() { return d(PLANETS_REGROW_DAYS); }
