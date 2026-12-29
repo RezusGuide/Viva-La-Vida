@@ -67,11 +67,14 @@ public final class NexusGameTests {
             Orion.cancel(server, "test");
             h.assertTrue(!Nexus.saved(server), "только код — ещё не всё");
             Structures.setNexusDestroyed(server, true);
-            h.assertTrue(Nexus.saved(server), "код и Нексус");
+            h.assertTrue(!Nexus.saved(server), "оборона ещё впереди");
+            dev.rezus.vivacore.events.Defence.setOver(server, true);
+            h.assertTrue(Nexus.saved(server), "код, Нексус и оборона");
             Nexus.praise(p);
             h.assertTrue(Journal.opened(p).contains("finale_1") && Journal.next(p, Journal.FINALE) == null, "запись открыта, один раз");
         } finally {
             Orion.reset(server);
+            dev.rezus.vivacore.events.Defence.setOver(server, false);
             ServerStage.set(server, stage);
             Structures.resetForTests(server);
         }

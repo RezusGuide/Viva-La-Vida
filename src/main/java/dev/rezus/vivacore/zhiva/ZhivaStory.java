@@ -156,6 +156,7 @@ public final class ZhivaStory {
         if (Orion.isProgramCancelled(p.server)) m = m.with("orion.cancelled");
         if (Structures.nexusDestroyed(p.server)) m = m.with("nexus.destroyed");
         if (dev.rezus.vivacore.zones.Nexus.saved(p.server)) m = m.with("finale.earth");
+        for (String k : dev.rezus.vivacore.events.Defence.past(p.server)) m = m.with(k);
         if (played(p) >= VivaConfig.zhivaNameMinutes()) m = m.with("first.wake").with("first.outside");
         remember(p, m);
     }
@@ -174,6 +175,8 @@ public final class ZhivaStory {
         String stage = "stage." + ServerStage.get(server);
         if (ServerStage.get(server) > 1 && !said.contains(stage)) return stage;
         if (!said.contains("orion.cancelled") && Orion.isProgramCancelled(server)) return "orion.cancelled";
+        String defence = dev.rezus.vivacore.events.Defence.zhivaLine(server, said);
+        if (defence != null) return defence;
         if (!said.contains("nexus.destroyed") && Structures.nexusDestroyed(server)) return "nexus.destroyed";
         if (!said.contains("finale.earth") && dev.rezus.vivacore.zones.Nexus.saved(server)) return "finale.earth";
         String planet = dev.rezus.vivacore.planets.Planets.zhivaLine(p, said);
@@ -211,6 +214,8 @@ public final class ZhivaStory {
 
     /** Повод лица Живы для сюжетной фразы. Тест — ZhivaStoryGameTests.zhivaFacesMatchWords (номера в «09 Тесты» нет). */
     static String occasion(String key) {
+        String defence = dev.rezus.vivacore.events.Defence.occasion(key);
+        if (defence != null) return defence;
         return switch (key) {
             case "first.outside", "first.friend", "stage.2", "stage.5" -> "happy";
             case "first.house", "first.village", "back", "quiet", "stage.3", "nexus.destroyed", "finale.earth", "moon.clean", "moon.home" -> "warm";

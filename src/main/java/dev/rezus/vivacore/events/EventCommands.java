@@ -107,6 +107,14 @@ public final class EventCommands {
                 .then(Commands.literal("pause").executes(ctx -> pause(ctx, true)))
                 .then(Commands.literal("resume").executes(ctx -> pause(ctx, false)))
                 .then(Commands.literal("story").executes(EventCommands::story))
+                .then(Commands.literal(EventKind.DEFENCE.id).executes(EventCommands::defence)
+                        .then(Commands.literal("next").executes(ctx -> {
+                            if (!Defence.skip(ctx.getSource().getServer())) {
+                                ctx.getSource().sendFailure(Defence.status(ctx.getSource().getServer()));
+                                return 0;
+                            }
+                            return defence(ctx);
+                        })))
                 .then(Commands.literal("list").executes(EventCommands::list));
     }
 
@@ -251,6 +259,12 @@ public final class EventCommands {
         String key = "vivacore.event.command." + (on ? "paused" : "resumed") + (changed ? "" : ".already");
         ctx.getSource().sendSuccess(() -> Component.translatable(key), changed);
         return changed ? 1 : 0;
+    }
+
+    /** Финал обороны: какой шаг. */
+    private static int defence(CommandContext<CommandSourceStack> ctx) {
+        ctx.getSource().sendSuccess(() -> Defence.status(ctx.getSource().getServer()), false);
+        return 1;
     }
 
     /** Таблица порогов: что было, сколько до следующего, что отложено. */

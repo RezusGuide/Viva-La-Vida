@@ -17,7 +17,9 @@ public enum EventKind {
     FULLMOON("fullmoon", new FullMoonEvent()),
     WEATHER("weather", new WeatherEvent()),
     MARAUDERS("marauders", new MarauderEvent()),
-    NEWYEAR("newyear", new NewYearEvent());
+    NEWYEAR("newyear", new NewYearEvent()),
+    /** Заражённые машины после отмены ОРИОНа — первый шаг {@link Defence}, сам по себе не запускается. */
+    DEFENCE("defence", new DefenceEvent());
 
     public final String id;
     public final EventLogic logic;

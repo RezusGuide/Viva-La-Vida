@@ -477,7 +477,7 @@ public final class Planets {
             return out;
         }
         out.add(Component.translatable("vivacore.planets.map.title").withStyle(ChatFormatting.BOLD));
-        boolean sick = !dev.rezus.vivacore.structures.Structures.nexusDestroyed(server);
+        boolean sick = !dev.rezus.vivacore.zones.Nexus.saved(server);
         out.add(mark(Component.translatable(sick ? "vivacore.planets.map.earth.sick" : "vivacore.planets.map.earth"), p, Level.OVERWORLD));
         boolean open = true;
         for (Planet planet : all()) {

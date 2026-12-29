@@ -177,11 +177,10 @@ public final class StoryEvents {
         return false;
     }
 
-    /** Есть ли смысл предупреждать: после отмены программы ОРИОН не шлёт ни машин, ни ракет. */
+    /** Есть ли смысл предупреждать: после отмены программы ОРИОН не шлёт машин. */
     private static boolean possible(MinecraftServer server, Spec s) {
         return switch (s.kind()) {
             case "noticed" -> !Orion.isProgramCancelled(server);
-            case "nuke" -> !VivaConfig.nukeOrionCancels() || !Orion.isProgramCancelled(server);
             case "boss" -> s.arg().isEmpty() || BossType.byId(s.arg()) != null;
             default -> true;
         };

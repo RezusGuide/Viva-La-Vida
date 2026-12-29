@@ -57,6 +57,6 @@ public final class EventSpawns {
     public static void onJoin(EntityJoinLevelEvent event) {
         if (!event.loadedFromDisk() || !(event.getEntity() instanceof Mob mob) || !(event.getLevel() instanceof ServerLevel level)) return;
         if (BossHuntEvent.staleOnLoad(level.getServer(), mob) || ZombieEvent.staleOnLoad(level.getServer(), mob)
-                || NoticedEvent.staleOnLoad(level.getServer(), mob)) event.setCanceled(true);
+                || NoticedEvent.staleOnLoad(level.getServer(), mob) || DefenceEvent.staleOnLoad(level.getServer(), mob)) event.setCanceled(true);
     }
 }

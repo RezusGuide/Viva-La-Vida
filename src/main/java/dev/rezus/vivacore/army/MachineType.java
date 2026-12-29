@@ -183,7 +183,8 @@ public enum MachineType {
     /** Помещается в пещеру (волна под землёй): дроны, рой, пехота. */
     public boolean fitsCave() {
         return switch (this) {
-            case SCOUT_DRONE, SPOTTER_DRONE, SWARM_UNIT, INFANTRY_LIGHT, INFANTRY_HEAVY, SNIPER -> true;
+            case SCOUT_DRONE, SPOTTER_DRONE, SWARM_UNIT, INFANTRY_LIGHT, INFANTRY_HEAVY, SNIPER,
+                 SCOUT_DRONE_INFECTED, INFANTRY_LIGHT_INFECTED, INFANTRY_HEAVY_INFECTED -> true;
             default -> false;
         };
     }

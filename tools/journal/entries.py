@@ -6,7 +6,8 @@ E(id, раздел, источник, стадия, заголовок ru, те�
 Источники: module — модуль памяти ОРИОНа; pod — мёртвая консоль жилого отсека; lab — терминал кода; diary — дневник
 экипажа; infected — дневник заражённого; bond — воспоминание Живы (уровень близости — bond=N); elder — рассказ старосты; early — дошёл до
 лаборатории или Нексуса раньше стадии 4 (orion/Early); hint — открывается сама, когда стадия наступила;
-finale — финал Земли: код принят и Прото-разум Нексуса убит (zones/Nexus).
+finale — финал Земли: код принят, Прото-разум Нексуса убит и оборона позади (zones/Nexus);
+defence — всем с первыми больными машинами финала обороны; countdown — всем с началом его последнего отсчёта (events/Defence).
 truth=True — только после правды о Живе.
 """
 ENTRIES = []
@@ -155,6 +156,17 @@ E('finale_1', 'zhiva', 'finale', 4,
   'Железо стоит там, где остановилось. На нём уже сидят птицы. В лесу снова пахнет лесом.\n\nОдни слушались приказа, который забыли отменить. Другие болели и не умели остановиться. Злых там не было. Тебе решать, легче от этого или тяжелее.\n\nКотята сегодня вернулись затемно, и никто за них не испугался. Запомни этот день целиком. Он получился у вас, не у меня. А небо подождёт до завтра.',
   'A Quiet Day',
   'The iron stands where it stopped. Birds are already sitting on it. The forest smells of forest again.\n\nSome were following an order no one remembered to cancel. Others were ill and did not know how to stop. There was no one wicked among them. Whether that makes it easier or harder is for you to say.\n\nThe kittens came home after dark today, and no one was afraid for them. Remember this day whole. You made it, all of you, not I. And the sky can wait till tomorrow.')
+
+E('orion_7', 'orion', 'defence', 4,
+  'Последняя сводка',
+  'Код принят. Указ отменён. Машины остановлены.\n\nЧасть машин не отвечает. Причина: внутри носитель. До отмены такие машины уничтожались. Теперь уничтожать некому.\n\nНоситель не понимает указов. Он повторяет. Машина ходила, и он ходит. Машина целилась, и он целится.\n\nНезавершённых задач: 1. Закрыть задачу. Нет ответа. Закрыть задачу. Нет ответа.',
+  'The last report',
+  'Code accepted. Order cancelled. Machines stopped.\n\nSome machines do not respond. Cause: a carrier inside. Before the cancellation such machines were destroyed. Now there is nothing to destroy them.\n\nThe carrier does not understand orders. It repeats. The machine walked, and it walks. The machine aimed, and it aims.\n\nUnfinished tasks: 1. Close the task. No response. Close the task. No response.')
+E('infected_4', 'infected', 'countdown', 4,
+  'Досчитаем',
+  'в железе тесно но мы подвинулись\n\nоно помнило как ходить и теперь мы помним оно помнило куда смотреть и мы смотрим\n\nглубоко лежит длинное ему обещали небо тот кто считал замолчал на середине\n\nнехорошо бросать на середине мы досчитаем за него\n\nмы не сердимся мы только не знаем что бывает после нуля',
+  'We will finish counting',
+  'it is cramped inside the iron but we moved over\n\nit remembered how to walk and now we remember it remembered where to look and we look\n\nsomething long lies deep below it was promised the sky the one who counted fell silent halfway\n\nit is not right to stop halfway we will finish counting for it\n\nwe are not angry we only do not know what comes after zero')
 
 # ------------------------------------------------------------------ стадия 5 — «Озарение»
 E('orion_5', 'orion', 'module', 5,
