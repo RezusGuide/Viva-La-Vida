@@ -21,19 +21,12 @@ public final class EventData extends SavedData {
     /** Отложенные запуски (задача 19, п. 11): игровое время запуска → команда «viva admin event start …». */
     private final List<Pending> pending = new ArrayList<>();
 
-    /** До какого игрового тика тает снег «Вечного снега» и в тёплых биомах; −1 — не тает. Переживает перезапуск. */
-    private long thawUntil = -1;
+    /** Когда кончился последний снег ивента (игровой тик): через день остаток в чанке тает сразу ({@link Snowfall}). */
+    long snowEnd;
+    /** С какого игрового тика убираем снег версии до 29.12 (её ивент или оттепель шли при обновлении); −1 — нечего. */
+    long oldSnow = -1;
     /** «Новый снег»: год сезона, в который он уже начинался сам (30.12.2026–02.01.2027 — 2026); -1 — ни разу. */
     int newYearSeason = -1;
-
-    long thawUntil() {
-        return thawUntil;
-    }
-
-    void setThawUntil(long tick) {
-        thawUntil = tick;
-        setDirty();
-    }
 
     public record Pending(long at, String kind, String command) {}
 
@@ -103,7 +96,8 @@ public final class EventData extends SavedData {
             later.add(t);
         }
         tag.put("pending", later);
-        if (thawUntil >= 0) tag.putLong("thawUntil", thawUntil);
+        tag.putLong("snowEnd", snowEnd);
+        if (oldSnow >= 0) tag.putLong("oldSnow", oldSnow);
         tag.putInt("newYearSeason", newYearSeason);
         return tag;
     }
@@ -120,7 +114,12 @@ public final class EventData extends SavedData {
             CompoundTag c = (CompoundTag) t;
             d.pending.add(new Pending(c.getLong("at"), c.getString("kind"), c.getString("command")));
         }
-        if (tag.contains("thawUntil")) d.thawUntil = tag.getLong("thawUntil");
+        d.snowEnd = tag.getLong("snowEnd");
+        if (tag.contains("oldSnow")) d.oldSnow = tag.getLong("oldSnow");
+        else if (!tag.contains("snowEnd")) { // сохранение версии до 29.12
+            ActiveEvent w = d.first(EventKind.WEATHER);
+            if (tag.contains("thawUntil") || w != null && w.data().getBoolean(WeatherEvent.SNOW)) d.oldSnow = 0;
+        }
         d.newYearSeason = tag.contains("newYearSeason") ? tag.getInt("newYearSeason") : -1;
         return d;
     }

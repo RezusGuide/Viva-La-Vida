@@ -74,7 +74,6 @@ public final class VivaCore {
         dev.rezus.vivacore.compat.AetherGate.register(NeoForge.EVENT_BUS);
         dev.rezus.vivacore.village.npc.Population.register(container, NeoForge.EVENT_BUS); // жители деревни
         modBus.addListener(dev.rezus.vivacore.village.VillageNetwork::register);
-        modBus.addListener(dev.rezus.vivacore.compat.Ragdolls::register);
         modBus.addListener(dev.rezus.vivacore.builder.BuilderNetwork::register);
         modBus.addListener(dev.rezus.vivacore.project.ProjectTerminalBlock::onCapabilities);
         modBus.addListener(dev.rezus.vivacore.schematic.SchematicNetwork::register);
@@ -82,6 +81,7 @@ public final class VivaCore {
         modBus.addListener(dev.rezus.vivacore.orders.OrdersNetwork::register);
         modBus.addListener(dev.rezus.vivacore.shop.StallNetwork::register);
         // ивенты по командам (задача 14)
+        dev.rezus.vivacore.events.Snowfall.register(modBus, NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.EventManager::onServerTick);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.EventManager::onSleepFinished);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.EventManager::onServerStopped);

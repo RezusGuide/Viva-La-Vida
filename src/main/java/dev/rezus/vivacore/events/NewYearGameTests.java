@@ -4,7 +4,6 @@ import com.mojang.authlib.GameProfile;
 import dev.rezus.vivacore.VivaCore;
 import dev.rezus.vivacore.village.NewYear;
 import java.time.OffsetDateTime;
-import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,8 +16,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
@@ -27,7 +24,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * «Новый снег» (агент деревни, 23.12): даты и пояс, один раз за сезон и после перезапуска, подарок старосты один раз каждому, ёлка на пустом
- * месте и убирается только своё, салют в полночь один раз, снег тает вместе с праздником, сугробы у дверей жителей, грядки.
+ * месте и убирается только своё, салют в полночь один раз, снег кончается вместе с праздником.
  */
 @GameTestHolder(VivaCore.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -46,6 +43,7 @@ public final class NewYearGameTests {
         var clock = NewYearEvent.clock;
         boolean weather = EventManager.isActive(server, EventKind.WEATHER);
         floor(h);
+        loaded(h, true);
         Runnable village = NewYear.lend(server, h.absolutePos(new BlockPos(8, 1, 8)),
                 BoundingBox.fromCorners(h.absolutePos(new BlockPos(0, 0, 0)), h.absolutePos(new BlockPos(15, 10, 15))));
         NewYearEvent.clock = () -> now;
@@ -61,6 +59,16 @@ public final class NewYearGameTests {
             ed.newYearSeason = season;
             ed.setDirty();
             village.run();
+            loaded(h, false);
+        }
+    }
+
+    /** Площадь ищут, только когда загружено всё вокруг неё: держим эти чанки на время теста. */
+    private static void loaded(GameTestHelper h, boolean on) {
+        BlockPos c = h.absolutePos(new BlockPos(8, 0, 8));
+        for (int x = c.getX() - 32 >> 4; x <= c.getX() + 32 >> 4; x++) for (int z = c.getZ() - 32 >> 4; z <= c.getZ() + 32 >> 4; z++) {
+            h.getLevel().setChunkForced(x, z, on);
+            if (on) h.getLevel().getChunk(x, z);
         }
     }
 
@@ -145,11 +153,21 @@ public final class NewYearGameTests {
             ServerLevel level = h.getLevel();
             BlockPos mine = h.absolutePos(new BlockPos(4, 1, 4)); // постройка игрока у площади
             level.setBlockAndUpdate(mine, Blocks.CHEST.defaultBlockState());
-            CompoundTag data = new CompoundTag();
-            NewYear.begin(level.getServer(), data);
+            // площадь заросла: дёрн, трава и высокая трава — после праздника всё это вернётся
+            for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
+                h.setBlock(new BlockPos(x, 0, z), Blocks.GRASS_BLOCK);
+                if (x == 4 && z == 4) continue;
+                BlockPos g = h.absolutePos(new BlockPos(x, 1, z));
+                if ((x + z) % 3 == 0) level.setBlock(g, Blocks.SHORT_GRASS.defaultBlockState(), 2);
+                if ((x + z) % 3 == 1) net.minecraft.world.level.block.DoublePlantBlock.placeAt(level, Blocks.TALL_GRASS.defaultBlockState(), g, 2);
+            }
+            var before = SnowfallGameTests.snapshot(h);
+            long now = at("2026-12-31T10:00:00+06:00");
+            CompoundTag data = NewYearEvent.start(level.getServer(), now + 3600_000L, at("2027-01-01T00:00:00+06:00"), 2026).event().data();
             h.assertTrue(data.contains(NewYear.AT), "место под ёлку нашлось");
+            level.setBlock(BlockPos.of(data.getLong(NewYear.AT)), Blocks.DIRT.defaultBlockState(), 2); // дёрн под стволом стал землёй
             BlockPos ground = BlockPos.of(data.getLong(NewYear.AT));
-            h.assertTrue(Math.abs(ground.getX() - mine.getX()) > 2 || Math.abs(ground.getZ() - mine.getZ()) > 2, "ёлка не на сундуке");
+            h.assertTrue(Math.abs(ground.getX() - mine.getX()) > 4 || Math.abs(ground.getZ() - mine.getZ()) > 4, "вокруг ёлки проход: сундук не ближе трёх блоков");
             h.assertTrue(level.getBlockState(ground.above()).is(Blocks.SPRUCE_LOG) && level.getBlockState(ground.above(7)).is(Blocks.GLOWSTONE), "ствол и звезда");
             long garland = java.util.Arrays.stream(data.getLongArray(NewYear.TREE)).filter(l -> level.getBlockState(BlockPos.of(l)).getBlock().toString().contains("froglight")).count();
             h.assertTrue(garland >= 3, "гирлянды: " + garland);
@@ -165,14 +183,19 @@ public final class NewYearGameTests {
             NewYear.finish(level.getServer(), data);
             h.assertTrue(level.getBlockState(ground.above()).isAir() && level.getBlockState(ground.above(7)).isAir(), "ёлки нет");
             h.assertTrue(level.getBlockState(leaf).is(Blocks.STONE) && level.getBlockState(mine).is(Blocks.CHEST), "чужое осталось");
-            h.assertTrue(level.getBlockState(ground.offset(2, 1, 0)).isAir(), "бубенчик убран");
+            h.assertTrue(!level.getBlockState(ground.offset(2, 1, 0)).is(Blocks.BELL), "бубенчик убран");
             h.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, new AABB(ground).inflate(4, 10, 4)).isEmpty(), "рамки убраны");
+            level.setBlock(leaf, before.get(leaf), 2);
+            SnowfallGameTests.same(h, before, "после праздника");
         });
         h.succeed();
     }
 
-    /** Полночь: за 10 минут — зов к ёлке, в полночь — салют один раз; к концу дней — праздник кончается сам. */
-    @GameTest(template = "empty", batch = "newyear", timeoutTicks = 400)
+    /**
+     * Полночь: за 10 минут — зов к ёлке, в полночь — салют один раз; к концу дней — праздник кончается сам. Начинается здесь с середины, вечером
+     * 31.12: так будет там, где его выключили на старой версии и включили обратно на новой.
+     */
+    @GameTest(template = "empty", batch = "newyear_midnight", timeoutTicks = 400)
     public static void newYearMidnight(GameTestHelper h) {
         long midnight = at("2027-01-01T00:00:00+06:00");
         long[] now = {midnight - 5 * 60_000L};
@@ -191,9 +214,16 @@ public final class NewYearGameTests {
         EventManager.stop(server, EventKind.NEWYEAR);
         boolean weather = EventManager.isActive(server, EventKind.WEATHER);
         NewYearEvent.clock = () -> now[0];
-        var started = NewYearEvent.start(server, midnight + 30 * 60_000L, midnight, 2026);
-        h.assertTrue(started.event() != null, "начался");
-        CompoundTag data = started.event().data();
+        EventData.get(server).newYearSeason = -1; // праздника в этом сезоне не было
+        boolean auto = NewYearEvent.autoInTests;
+        NewYearEvent.autoInTests = true;
+        NewYearEvent.auto(server);
+        NewYearEvent.autoInTests = auto;
+        var started = EventData.get(server).first(EventKind.NEWYEAR);
+        long end = at("2027-01-03T00:00:00+06:00");
+        h.assertTrue(started != null, "включили с середины — начался");
+        CompoundTag data = started.data();
+        h.assertTrue(data.getLong(NewYearEvent.END) == end && data.getLong(NewYearEvent.MIDNIGHT) == midnight, "конец и полночь — настоящие, а не от включения");
         if (!weather) EventManager.stop(server, EventKind.WEATHER); // снег другим тестам не нужен
         AABB around = new AABB(point).inflate(16);
         h.startSequence()
@@ -206,33 +236,104 @@ public final class NewYearGameTests {
                 .thenExecute(() -> {
                     int rockets = h.getLevel().getEntitiesOfClass(FireworkRocketEntity.class, around).size();
                     h.assertTrue(rockets > 0, "салют");
-                    now[0] = midnight + 31 * 60_000L;
+                    now[0] = end + 60_000L;
                 })
                 .thenWaitUntil(() -> h.assertTrue(!NewYearEvent.active(server), "конец сам"))
                 .thenExecute(restore)
                 .thenSucceed();
     }
 
-    /** Сугробы у дверей жителей — не выше двух слоёв с обеих сторон; дальше от двери — как есть. Грядка снега не держит. */
-    @GameTest(template = "empty", batch = "newyear")
-    public static void newYearDoorSnow(GameTestHelper h) {
-        ServerLevel level = h.getLevel();
-        for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
-        BlockPos door = h.absolutePos(new BlockPos(5, 1, 5));
-        level.setBlock(door, Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.NORTH), 3);
-        level.setBlock(door.above(), Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.NORTH)
-                .setValue(DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 3);
-        var deep = Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 6);
-        BlockPos out = door.north(), in = door.south(), far = h.absolutePos(new BlockPos(12, 1, 12));
-        for (BlockPos p : List.of(out, in, far)) level.setBlock(p, deep, 3);
-        int cut = NewYear.clearDoors(level, List.of(h.absolutePos(new BlockPos(5, 1, 8))));
-        h.assertTrue(cut == 2, "подрезано у двери: " + cut);
-        h.assertTrue(level.getBlockState(out).getValue(SnowLayerBlock.LAYERS) == NewYear.DOOR_LAYERS
-                && level.getBlockState(in).getValue(SnowLayerBlock.LAYERS) == NewYear.DOOR_LAYERS, "по два слоя");
-        h.assertTrue(level.getBlockState(far).getValue(SnowLayerBlock.LAYERS) == 6, "вдали от двери — как было");
-        BlockPos farm = h.absolutePos(new BlockPos(2, 0, 2));
-        level.setBlock(farm, Blocks.FARMLAND.defaultBlockState(), 3);
-        h.assertTrue(!Blocks.SNOW.defaultBlockState().canSurvive(level, farm.above()), "на грядке снег не лежит");
+    /** Чужое ёлка обходит: крышу и пол над пустотой, дверь рядом, дом игрока, поставленный им блок, стоящего на месте; место освободилось — встаёт. */
+    @GameTest(template = "empty", batch = "newyear", timeoutTicks = 200)
+    public static void newYearTreeAvoidsBuildings(GameTestHelper h) {
+        with(h, at("2026-12-31T10:00:00+06:00"), () -> {
+            ServerLevel level = h.getLevel();
+            MinecraftServer server = level.getServer();
+            BlockPos free = NewYear.spot(level);
+            h.assertTrue(free != null, "пустая площадка годится");
+            // плоская крыша: под ней пустота
+            for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
+                h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+                h.setBlock(new BlockPos(x, 4, z), Blocks.OAK_PLANKS);
+            }
+            h.assertTrue(!inside(h, NewYear.spot(level)), "на крышу не встаёт");
+            floor(h);
+            // двери через каждые пять блоков: проход у двери не закрываем
+            for (int x = 2; x < 16; x += 5) for (int z = 2; z < 16; z += 5) level.setBlock(h.absolutePos(new BlockPos(x, 1, z)), Blocks.OAK_DOOR.defaultBlockState(), 2);
+            h.assertTrue(!inside(h, NewYear.spot(level)), "у дверей не встаёт");
+            floor(h);
+            // стойка для брони на месте: ждём
+            var stand = new net.minecraft.world.entity.decoration.ArmorStand(level, free.getX() + 0.5, free.getY() + 1, free.getZ() + 0.5);
+            level.addFreshEntity(stand);
+            h.assertTrue(!free.equals(NewYear.spot(level)), "на стойку не встаёт");
+            stand.discard();
+            h.assertTrue(free.equals(NewYear.spot(level)), "ушла — место снова годится");
+            // пустой двор здания и блок, поставленный игроком: по самим блокам их не отличить
+            for (boolean block : new boolean[]{false, true}) {
+                var box = block ? new net.minecraft.world.level.levelgen.structure.BoundingBox(free) : net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(free.above(2), free.above(3));
+                Runnable undo = NewYear.claim(server, box, block);
+                try {
+                    h.assertTrue(!free.equals(NewYear.spot(level)), block ? "на блок игрока не встаёт" : "в границах здания не встаёт");
+                } finally {
+                    undo.run();
+                }
+                h.assertTrue(free.equals(NewYear.spot(level)), "убрали — место снова годится");
+            }
+            // рамка с игрушкой из прошлого праздника в мир не возвращается
+            EventManager.stop(server, EventKind.NEWYEAR);
+            var frame = new net.minecraft.world.entity.decoration.ItemFrame(level, free.above(), Direction.UP);
+            frame.addTag(NewYear.TOY_TAG);
+            h.assertTrue(!level.addFreshEntity(frame), "рамка-игрушка без праздника не появляется");
+        });
         h.succeed();
+    }
+
+    private static boolean inside(GameTestHelper h, BlockPos p) {
+        return p != null && new AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(15, 10, 15).contains(p.getCenter());
+    }
+
+    /**
+     * В момент начала деревня не готова (никого нет, место занято) — ёлка появляется позже, раз в минуту проверяем. Снег не кончается раньше
+     * праздника, а праздник, кончившись сам, выключает снегопад насовсем: событие, законченное посреди тика, в этом тике больше не идёт.
+     */
+    @GameTest(template = "empty", batch = "newyear_later", timeoutTicks = 1400)
+    public static void newYearTreeLater(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        long now = at("2026-12-30T12:00:00+06:00");
+        long[] time = {now};
+        int season = EventData.get(server).newYearSeason;
+        var clock = NewYearEvent.clock;
+        EventManager.stop(server, EventKind.NEWYEAR);
+        EventManager.stop(server, EventKind.WEATHER);
+        floor(h);
+        BlockPos point = h.absolutePos(new BlockPos(8, 1, 8));
+        Runnable village = NewYear.lend(server, new BlockPos(point.getX() + 100_000, point.getY(), point.getZ()), // точка не загружена
+                BoundingBox.fromCorners(h.absolutePos(new BlockPos(0, 0, 0)), h.absolutePos(new BlockPos(15, 10, 15))));
+        NewYearEvent.clock = () -> time[0];
+        var e = NewYearEvent.start(server, now + 3 * 3600_000L, at("2027-01-01T00:00:00+06:00"), 2026).event();
+        h.assertTrue(e != null && !e.data().contains(NewYear.AT), "площадь не загружена — ёлки пока нет");
+        village.run();
+        loaded(h, true);
+        Runnable village2 = NewYear.lend(server, point, BoundingBox.fromCorners(h.absolutePos(new BlockPos(0, 0, 0)), h.absolutePos(new BlockPos(15, 10, 15))));
+        ActiveEvent snow = EventData.get(server).first(EventKind.WEATHER);
+        h.assertTrue(snow != null, "снег идёт");
+        snow.setRemaining(200); // проспали почти весь срок снега
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(e.data().contains(NewYear.AT), "деревня загрузилась — ёлка есть"))
+                .thenExecute(() -> {
+                    h.assertTrue(EventData.get(server).byId(snow.id()) != null && Snowfall.on, "снег всё ещё идёт");
+                    time[0] = at("2027-01-05T00:00:00+06:00"); // праздник кончается сам, посреди тика событий
+                })
+                .thenWaitUntil(() -> h.assertTrue(!EventManager.isActive(server, EventKind.NEWYEAR), "праздник кончился"))
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    h.assertTrue(!EventManager.isActive(server, EventKind.WEATHER), "кончились вместе");
+                    h.assertTrue(!Snowfall.on && !WeatherEvent.snowEverywhere, "снегопад выключен насовсем");
+                    NewYearEvent.clock = clock;
+                    EventData.get(server).newYearSeason = season;
+                    village2.run();
+                    loaded(h, false);
+                })
+                .thenSucceed();
     }
 }

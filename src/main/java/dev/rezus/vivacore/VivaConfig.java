@@ -1111,7 +1111,7 @@ public final class VivaConfig {
                         "compactflap=ponimanie", "dashpanels=ponimanie", "drivebysable=ponimanie", "vsfluidlink=ponimanie",
                         "sable_schematic_api=ponimanie", "synaxis=ponimanie", "let_it_walk=ponimanie", "sinfyukesmod=ponimanie",
                         "cmpackagepipebomb=ponimanie", "cmparallelpipes=ponimanie", "hostile_skies=ponimanie",
-                        "sable_player_ragdoll=ponimanie", "linearbearing=ponimanie", "kineticgrip=ponimanie", "buildinggadgets2=ponimanie",
+                        "linearbearing=ponimanie", "kineticgrip=ponimanie", "buildinggadgets2=ponimanie",
                         "create_mob_spawners=ponimanie", "create_sa=ponimanie", "create_radar=ponimanie",
                         "create_flight_control=ponimanie", "createthrusters=ponimanie", "create_hypertube=ponimanie",
                         "create_mobile_packages=ponimanie", "create_tweaked_controllers=ponimanie", "createtransmission=ponimanie",
@@ -1380,7 +1380,7 @@ public final class VivaConfig {
             moonHealth, moonDamage, moonSpeed, moonExtra, storyChance;
     private static ModConfigSpec.IntValue nukeDays, nukeFallout, outbreakDays, outbreakInterval, outbreakCount, outbreakMin, outbreakMax,
             noticedMinutes, noticedAlarm, meteorDays, meteorInterval, meteorMin, meteorMax, meteorAliens, moonNights, weatherDays,
-            weatherThaw, storyWarn, storyGap, storyPlayers;
+            weatherLayers, storyWarn, storyGap, storyPlayers;
     private static ModConfigSpec.ConfigValue<String> nukeEffect, weatherSnowMode, newYearFrom, newYearTo, newYearZone;
     private static ModConfigSpec.BooleanValue fixShipAir, fixShipPreload, fixArrows;
     private static ModConfigSpec.BooleanValue newYearAuto;
@@ -1491,12 +1491,11 @@ public final class VivaConfig {
         newYearSoon = BUILDER.comment("За сколько минут до полуночи позвать к ёлке").defineInRange("soonMinutes", 10, 0, 120);
         BUILDER.pop();
 
-        BUILDER.comment("Вечный дождь или снег. Снег копит мод Snow Real Magic (до accumulation.maxLayers слоёв)").push("weather");
+        BUILDER.comment("Вечный дождь или снег. Снег свой: ложится только на пустое место и после ивента убирается весь").push("weather");
         weatherDays = BUILDER.defineInRange("days", 10, 1, 60);
-        weatherSnowMode = BUILDER.comment("snowfall — обычный снегопад, на время события в SRM включается накопление при снегопаде;",
-                "storm — снежная буря (гроза: молнии, тьма), SRM копит сам").define("snowMode", "snowfall");
-        weatherThaw = BUILDER.comment("После снега: сколько игровых дней тает и в тёплых биомах (иначе SRM там снег не трогает)")
-                .defineInRange("thawDays", 3, 0, 30);
+        weatherSnowMode = BUILDER.comment("snowfall — обычный снегопад;",
+                "storm — снежная буря (гроза: молнии, тьма)").define("snowMode", "snowfall");
+        weatherLayers = BUILDER.comment("До скольких слоёв ложится снег; у дверей — всегда один").defineInRange("snowLayers", 3, 1, 7);
         BUILDER.pop();
 
         BUILDER.comment("«Мародёры»: рейд мародёров на базу игрока с земли и корабли Hostile Skies с воздуха").push("marauders");
@@ -3041,7 +3040,7 @@ public final class VivaConfig {
     public static String newYearZone() { return SPEC.isLoaded() ? newYearZone.get() : newYearZone.getDefault(); }
     public static int newYearSoon() { return i(newYearSoon); }
     public static String weatherSnowMode() { return SPEC.isLoaded() ? weatherSnowMode.get() : weatherSnowMode.getDefault(); }
-    public static int weatherThawDays() { return i(weatherThaw); }
+    public static int weatherSnowLayers() { return i(weatherLayers); }
     public static boolean storyEnabled() { return b(storyOn); }
     public static java.util.List<? extends String> storyTable() { return c(STORY_TABLE); }
     public static int storyWarnMinutes() { return i(storyWarn); }
