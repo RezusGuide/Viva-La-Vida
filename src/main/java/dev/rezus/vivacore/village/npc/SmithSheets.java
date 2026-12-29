@@ -261,7 +261,7 @@ public final class SmithSheets {
         SmithData d = SmithData.get(ctx.getSource().getServer());
         d.ready = on;
         d.setDirty();
-        ctx.getSource().sendSuccess(() -> msg(on ? "ready" : "not_ready"), true);
+        ctx.getSource().sendSuccess(() -> msg(on ? "ready.done" : "not_ready.done"), true);
         return 1;
     }
 
@@ -271,7 +271,7 @@ public final class SmithSheets {
         SmithData d = SmithData.get(ctx.getSource().getServer());
         BlockPos at = BlockPos.containing(ctx.getSource().getPosition());
         if (level.dimension() != Level.OVERWORLD || d.joined || !Smith.enabled() || SmithCamp.blocked(level, at)) {
-            ctx.getSource().sendFailure(msg(d.joined ? "joined" : "camp.bad"));
+            ctx.getSource().sendFailure(msg(!Smith.enabled() ? "off" : d.joined ? "joined" : "camp.bad"));
             return 0;
         }
         move(level, d, at);
