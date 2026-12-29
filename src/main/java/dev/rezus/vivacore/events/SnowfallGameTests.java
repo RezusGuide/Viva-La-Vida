@@ -191,8 +191,10 @@ public final class SnowfallGameTests {
             data.snowEnd = 0;
             dev.rezus.vivacore.compat.SnowRealMagicCompat.restore();
             h.assertTrue(Boolean.TRUE.equals(dev.rezus.vivacore.compat.SnowRealMagicCompat.read("snowGravity")), "без праздника SRM — как настроен");
+            h.assertTrue(Boolean.FALSE.equals(dev.rezus.vivacore.compat.SnowRealMagicCompat.read("snowNeverMelt")), "и тает как обычно");
             EventKind.WEATHER.logic.tick(server, new ActiveEvent(-1, EventKind.WEATHER, 100, 100, snows));
             h.assertTrue(Boolean.FALSE.equals(dev.rezus.vivacore.compat.SnowRealMagicCompat.read("snowGravity")), "пошёл снег — слои SRM не падают сразу");
+            h.assertTrue(Boolean.TRUE.equals(dev.rezus.vivacore.compat.SnowRealMagicCompat.read("snowNeverMelt")), "SRM не топит наш снег сам");
             Snowfall.on = false;
             dev.rezus.vivacore.compat.SnowRealMagicCompat.restore();
             data.snowEnd = Math.max(1, level.getGameTime());

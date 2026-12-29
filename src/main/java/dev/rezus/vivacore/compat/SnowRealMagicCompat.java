@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Snow Real Magic и снег ивентов ({@link dev.rezus.vivacore.events.Snowfall}). Снег кладём и убираем сами, а SRM на это время не должен
- * ронять наши слои с обрыва (упавший снег подменяет чужие плиты и заборы) и сам разрастаться в бурю — эти флаги его конфига выключены в
+ * ронять наши слои с обрыва (упавший снег подменяет чужие плиты и заборы) и сам разрастаться в бурю или таять — эти флаги его конфига изменены в
  * памяти и возвращаются в {@link #restore()}. Без мода — ничего не делает. Проверка — SnowfallGameTests (с SRM в run/mods).
  */
 public final class SnowRealMagicCompat {
@@ -22,15 +22,20 @@ public final class SnowRealMagicCompat {
 
     private static final String CONFIG = "snownee.snow.SnowCommonConfig", TILE = "snownee.snow.block.entity.SnowBlockEntity";
     private static final String[] OFF = {"snowGravity", "snowAccumulationDuringSnowfall", "snowAccumulationDuringSnowstorm"};
+    /** Включаем: иначе в тёплых биомах SRM сам подтаивает наши слои и каждый раз обновляет соседей (наблюдатели, трава без опоры, листва). */
+    private static final String KEEP = "snowNeverMelt";
     private static final Boolean[] saved = new Boolean[OFF.length];
+    @Nullable
+    private static Boolean savedKeep;
 
     public static boolean available() {
         return field(OFF[0]) != null;
     }
 
-    /** На время нашего снега: не падать и не расти самому. */
+    /** На время нашего снега: не падать, не расти и не таять самому. */
     public static void quiet() {
         for (int i = 0; i < OFF.length; i++) saved[i] = set(OFF[i], false, saved[i]);
+        savedKeep = set(KEEP, true, savedKeep);
     }
 
     /** Вернуть значения конфига SRM, какими они были. */
@@ -39,6 +44,8 @@ public final class SnowRealMagicCompat {
             if (saved[i] != null) write(OFF[i], saved[i]);
             saved[i] = null;
         }
+        if (savedKeep != null) write(KEEP, savedKeep);
+        savedKeep = null;
     }
 
     @Nullable
