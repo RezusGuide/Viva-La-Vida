@@ -104,7 +104,7 @@ public final class SporeGuard {
      * сущности Spore в мир не попадают (кроме земли у самого Нексуса, Н2) — ни естественный спавн, ни спавнеры, ни {@code summon} из функций (курган и
      * апостолы стартового события Inquisition), ни сущности роста грибницы ({@code FoliageSpread}), ни уже сохранённые
      * в чанках. Минус: мобы, которых генерация мира ставит в постройки Spore, тоже отбрасываются — после открытия
-     * стадии такие постройки будут пустыми, пока Spore не заселит их сам.
+     * стадии такие постройки заселяет {@link dev.rezus.vivacore.zones.Dwellers}.
      */
     public static void onJoin(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide() || !(event.getLevel() instanceof net.minecraft.server.level.ServerLevel level)) return;

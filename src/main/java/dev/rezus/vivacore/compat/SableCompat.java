@@ -103,6 +103,23 @@ public final class SableCompat {
         }
     }
 
+    private static java.lang.reflect.Field splitOwner;
+    private static Method ownerRemoved;
+
+    /** Корабль, который делит этот SubLevelHeatMapManager, уже удалён ({@code SableSplitMixin}). */
+    public static boolean splitOwnerRemoved(Object manager) {
+        try {
+            if (ownerRemoved == null) {
+                splitOwner = manager.getClass().getDeclaredField("subLevel");
+                splitOwner.setAccessible(true);
+                ownerRemoved = splitOwner.getType().getMethod("isRemoved");
+            }
+            return (boolean) ownerRemoved.invoke(splitOwner.get(manager));
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return false;
+        }
+    }
+
     private static Method tracking, boxMethod, mojangMethod;
 
     /**

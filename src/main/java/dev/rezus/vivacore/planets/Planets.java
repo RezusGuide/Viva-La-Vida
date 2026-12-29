@@ -89,6 +89,11 @@ public final class Planets {
         return null;
     }
 
+    /** Любая планета Northstar, даже если её заражения у нас нет или оно выключено. */
+    public static boolean alien(Level level) {
+        return level.dimension().location().getNamespace().equals("northstar") || of(level) != null;
+    }
+
     public static State state(MinecraftServer server, Planet planet) {
         return PlanetData.get(server).state(planet.id());
     }

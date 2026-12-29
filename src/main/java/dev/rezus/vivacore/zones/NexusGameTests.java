@@ -95,4 +95,39 @@ public final class NexusGameTests {
         h.assertTrue(!e.isAlive(), "вымер");
         h.succeed();
     }
+
+    /**
+     * Полная сборка: ни один вид Spore не гибнет на планетах Northstar от воздуха, холода и жары, а лава и удар действуют. Виды
+     * берутся из реестра, поэтому новый не выпадет. Без Spore или Northstar проверять нечего.
+     */
+    @GameTest(template = "empty")
+    public static void sporeStandsOnPlanets(GameTestHelper h) {
+        var suffocation = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DAMAGE_TYPE,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("northstar", "suffocation_no_oxygen"));
+        int seen = 0;
+        for (net.minecraft.server.level.ServerLevel level : h.getLevel().getServer().getAllLevels()) {
+            if (!level.dimension().location().getNamespace().equals("northstar")) continue;
+            var types = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE).getHolder(suffocation);
+            if (types.isEmpty()) continue;
+            for (var type : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE) {
+                if (!dev.rezus.vivacore.protection.SporeGuard.isSporeType(type) || !(type.create(level) instanceof net.minecraft.world.entity.LivingEntity e)) continue;
+                e.setPos(0.5, 200, 0.5);
+                String who = type.toShortString() + " в " + level.dimension().location();
+                for (var source : java.util.List.of(level.damageSources().freeze(), new net.minecraft.world.damagesource.DamageSource(types.get()))) {
+                    var hit = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(e, new net.neoforged.neoforge.common.damagesource.DamageContainer(source, 5));
+                    Nexus.onDamage(hit);
+                    h.assertTrue(hit.isCanceled(), who + " страдает от " + source.getMsgId());
+                }
+                var breath = new net.neoforged.neoforge.event.entity.living.LivingBreatheEvent(e, false, 1, 1);
+                Nexus.onBreathe(breath);
+                h.assertTrue(breath.canBreathe(), who + " задыхается");
+                var lava = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(e, new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().lava(), 5));
+                Nexus.onDamage(lava);
+                h.assertTrue(!lava.isCanceled(), who + ": лава действует");
+                seen++;
+            }
+        }
+        dev.rezus.vivacore.VivaCore.LOGGER.info("Viva Core: виды Spore на планетах проверены: {}", seen);
+        h.succeed();
+    }
 }

@@ -124,7 +124,13 @@ public final class Front {
                 && !SiteProtection.isProtected(l, pos) && !Shields.covers(l, pos);
     }
 
-    /** Доля заражения среди враждебных мобов на расстоянии distance от Нексуса. Чистая функция. */
+    /** Доля заражённых среди враждебных мобов: дальше spawnSafe от спавна — не меньше farShare. Очагов это не касается. */
+    public static double mobShare(double distance, double radius, boolean nearSpawn) {
+        double s = share(distance, radius, nearSpawn);
+        return s <= 0 || nearSpawn ? s : Math.max(s, VivaConfig.frontFarShare());
+    }
+
+    /** Доля заражения на расстоянии distance от Нексуса. Чистая функция. */
     public static double share(double distance, double radius, boolean nearSpawn) {
         if (distance > radius) return 0;
         if (nearSpawn) return VivaConfig.frontSpawnShare();
@@ -146,6 +152,7 @@ public final class Front {
     public static void reset() {
         INSIDE.clear();
         mobs = 0;
+        Dwellers.reset();
     }
 
     public static void onServerTick(ServerTickEvent.Post event) {
@@ -159,6 +166,7 @@ public final class Front {
         List<ServerPlayer> players = players(server);
         advance(server, 20, !server.getPlayerList().getPlayers().isEmpty());
         for (ServerPlayer p : players) border(p);
+        Dwellers.tick(server, players);
         ServerLevel level = server.overworld();
         if (server.getTickCount() % (VivaConfig.frontHearthSeconds() * 20) < 20) for (ServerPlayer p : players) hearthNear(p, level.random);
         if (hordesOpen(server)) hordes(server, players);

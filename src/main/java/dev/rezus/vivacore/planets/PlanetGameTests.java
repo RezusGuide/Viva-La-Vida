@@ -191,7 +191,7 @@ public final class PlanetGameTests {
     }
 
     /** Очаг встаёт, выжигается с очками; станция ждёт воздуха подряд, потом рядом с ней тихо. */
-    @GameTest(template = "empty", batch = "planets")
+    @GameTest(template = "empty", batch = "planets", setupTicks = 20) // участку нужно время стать живым, иначе очаг не встаёт
     public static void hearthBurnsAndStationBreathes(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos at = h.absolutePos(new BlockPos(2, 1, 2));

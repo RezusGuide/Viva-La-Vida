@@ -74,8 +74,8 @@ public final class ZoneGameTests {
                     "15 500 от лаборатории — около 50%: " + lab);
             Front.set(server, 40000); // фронт дошёл дальше точки (Н2)
             InfluenceZones.Share inf = InfluenceZones.shareAt(server, -100000.5, 29000.5);
-            h.assertTrue(inf.side() == InfluenceZones.Side.INFECTION && Math.abs(inf.faction() - (1 - 0.0322 * 29)) < 1e-3,
-                    "29 000 от Нексуса — около 7%: " + inf);
+            h.assertTrue(inf.side() == InfluenceZones.Side.INFECTION && Math.abs(inf.faction() - VivaConfig.frontFarShare()) < 1e-3,
+                    "29 000 от Нексуса — не меньше farShare: " + inf);
             h.assertTrue(InfluenceZones.shareAt(server, 130000.5, 0.5).side() == InfluenceZones.Side.NONE, "30 000 от ядра — за кругом");
             h.assertTrue(InfluenceZones.shareAt(server, 0.5, 0.5).side() == InfluenceZones.Side.NONE, "между ядрами (спавн) — нейтрально");
             Front.set(server, 20000);

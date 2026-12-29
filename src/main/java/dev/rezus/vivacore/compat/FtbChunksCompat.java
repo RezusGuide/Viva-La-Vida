@@ -31,6 +31,16 @@ public final class FtbChunksCompat {
         }
     }
 
+    /** Занят ли чанк чьей-нибудь командой. */
+    public static boolean claimed(Level level, ChunkPos pos) {
+        if (!ModList.get().isLoaded("ftbchunks") || !ModList.get().isLoaded("ftbteams")) return false;
+        try {
+            return Api.claimed(level, pos);
+        } catch (RuntimeException | LinkageError e) {
+            return false;
+        }
+    }
+
     /** Середина базы: чанк, вокруг которого (2 чанка) больше всего своих. Одинокий дальний чанк базой не станет. */
     @Nullable
     public static ChunkPos densest(Collection<ChunkPos> chunks) {
@@ -48,6 +58,10 @@ public final class FtbChunksCompat {
             var data = FTBChunksAPI.api().getManager().getOrCreateData(team);
             ChunkPos loaded = densest(chunks(data.getForceLoadedChunks(), ok));
             return loaded != null ? loaded : densest(chunks(data.getClaimedChunks(), ok));
+        }
+
+        static boolean claimed(Level level, ChunkPos pos) {
+            return FTBChunksAPI.api().isManagerLoaded() && FTBChunksAPI.api().getManager().getChunk(new dev.ftb.mods.ftblibrary.math.ChunkDimPos(level.dimension(), pos)) != null;
         }
 
         private static List<ChunkPos> chunks(Collection<? extends ClaimedChunk> from, Predicate<ChunkPos> ok) {

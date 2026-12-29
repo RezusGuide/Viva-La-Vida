@@ -783,7 +783,11 @@ public final class VivaConfig {
     public static final ModConfigSpec.DoubleValue FRONT_SPAWN_SAFE;
     public static final ModConfigSpec.DoubleValue FRONT_SPAWN_SHARE;
     public static final ModConfigSpec.DoubleValue FRONT_EDGE_SHARE;
+    public static final ModConfigSpec.DoubleValue FRONT_FAR_SHARE;
     public static final ModConfigSpec.IntValue FRONT_MOBS_PER_PLAYER;
+    public static final ModConfigSpec.BooleanValue DWELLERS_ENABLED;
+    public static final ModConfigSpec.IntValue DWELLERS_REACH, DWELLERS_AWAY, DWELLERS_AREA, DWELLERS_MIN, DWELLERS_MAX, DWELLERS_REFILL, DWELLERS_REFILL_SECONDS;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> DWELLERS_LAB_MOBS, DWELLERS_EXCEPT;
     public static final ModConfigSpec.IntValue FRONT_HEARTH_SECONDS;
     public static final ModConfigSpec.IntValue FRONT_HEARTHS_NEAR;
     public static final ModConfigSpec.IntValue FRONT_HEARTH_MIN;
@@ -900,8 +904,10 @@ public final class VivaConfig {
         FRONT_SPAWN_SAFE = BUILDER.comment("Ближе этого к спавну блоки не заражаются и курганы не встают никогда").defineInRange("spawnSafe", 1000.0, 0.0, 1000000.0);
         FRONT_SPAWN_SHARE = BUILDER.comment("Доля заражённых среди враждебных мобов у спавна, когда фронт дошёл").defineInRange("spawnShare", 0.1, 0.0, 1.0);
         FRONT_EDGE_SHARE = BUILDER.comment("Наименьшая доля заражённых внутри фронта (к Нексусу растёт до 1 по zones.dropPer1000)").defineInRange("edgeShare", 0.05, 0.0, 1.0);
+        FRONT_FAR_SHARE = BUILDER.comment("Наименьшая доля заражённых среди враждебных мобов внутри фронта дальше spawnSafe от спавна. Очаги считают по edgeShare")
+                .defineInRange("farShare", 0.2, 0.0, 1.0);
         FRONT_STARVE = BUILDER.comment("Умирают ли заражённые внутри фронта и на планетах от голода, как в самой Spore (простые — за пять минут без добычи)").define("starve", false);
-        FRONT_MOBS_PER_PLAYER = BUILDER.comment("Сколько мобов Spore на игрока в сети держит фронт; больше — новые не ставятся").defineInRange("mobsPerPlayer", 30, 0, 1000);
+        FRONT_MOBS_PER_PLAYER = BUILDER.comment("Сколько мобов Spore на игрока в сети держит фронт; больше — новые не ставятся").defineInRange("mobsLimit", 20, 0, 1000); // до 30.12 — mobsPerPlayer 30: новое имя, чтобы число сменилось и в сохранённом конфиге
         FRONT_HEARTH_SECONDS = BUILDER.comment("Раз во сколько секунд у каждого игрока внутри фронта пробует встать очаг (шанс — доля заражения)").defineInRange("hearthSeconds", 180, 5, 86400);
         FRONT_HEARTHS_NEAR = BUILDER.comment("Больше стольких курганов рядом очаг не встаёт").defineInRange("hearthsNear", 2, 0, 100);
         FRONT_HEARTH_MIN = BUILDER.comment("Очаг не ближе этого к игроку").defineInRange("hearthMinDistance", 40, 8, 256);
@@ -916,6 +922,21 @@ public final class VivaConfig {
                 java.util.List.of("spore:inf_human", "spore:inf_husk", "spore:slasher", "spore:leaper", "spore:knight"), () -> "", o -> o instanceof String);
         FRONT_GROWTH = BUILDER.comment("Растущее: стоит на месте и разносит заражение (клешню Inquisition превращает в блок останков); вне фронта и у спавна не встаёт").defineListAllowEmpty("growthTypes",
                 java.util.List.of("spore:mound", "spore:hivetumor", "spore:umarmed", "spore:usurper", "spore:braurei", "spore:verva", "spore:delusioner", "spore:vigil", "spore:reconstructor", "spore:tendril", "spore:arena_tendril", "spore:proto", "spore:claw"), () -> "", o -> o instanceof String);
+        BUILDER.pop();
+        BUILDER.comment("Обитатели построек Spore и Spore Inquisition: один раз на постройку, когда игрок подошёл, со стадии protection.sporeOpenStage").push("dwellers");
+        DWELLERS_ENABLED = BUILDER.comment("Заселять ли постройки").define("enabled", true);
+        DWELLERS_REACH = BUILDER.comment("Как близко к постройке должен быть игрок, блоки").defineInRange("reach", 64, 8, 128);
+        DWELLERS_AWAY = BUILDER.comment("Ближе этого к игроку никто не встаёт; на глазах — тоже").defineInRange("minDistance", 10, 0, 64);
+        DWELLERS_AREA = BUILDER.comment("Один обитатель на столько блоков площади постройки").defineInRange("areaPerMob", 60, 1, 10000);
+        DWELLERS_MIN = BUILDER.comment("Обитателей не меньше").defineInRange("min", 3, 0, 100);
+        DWELLERS_MAX = BUILDER.comment("Обитателей не больше").defineInRange("max", 12, 0, 100);
+        DWELLERS_REFILL = BUILDER.comment("В лабораториях (тег spore:laboratories) заражённые появляются снова, пока игрок рядом: сколько за раз; 0 — не появляются").defineInRange("labRefill", 2, 0, 20);
+        DWELLERS_REFILL_SECONDS = BUILDER.comment("Как часто, секунды").defineInRange("labRefillSeconds", 30, 2, 3600);
+        DWELLERS_LAB_MOBS = BUILDER.comment("Кто живёт в лабораториях: «тип|вес», список самой Spore").defineListAllowEmpty("labMobs",
+                java.util.List.of("spore:inf_hazmat|70", "spore:saugling|15", "spore:inebriater|30", "spore:chemist|30", "spore:conductor|30", "spore:plagued|15", "spore:lacerator|20", "spore:biobloob|10"),
+                () -> "", o -> o instanceof String t && t.matches("[a-z0-9_.-]+:[a-z0-9_./-]+\\|[0-9]{1,6}"));
+        DWELLERS_EXCEPT = BUILDER.comment("Какие постройки не трогать: арена и финал Inquisition").defineListAllowEmpty("except",
+                java.util.List.of("inqui:arena", "inqui:entrance", "inqui:fin_villa"), () -> "", o -> o instanceof String);
         BUILDER.pop();
         BUILDER.pop();
 
@@ -2065,7 +2086,7 @@ public final class VivaConfig {
         BUILDER.comment("Мобы с имплантами Chromeware: не убивают игрока одним ударом").push("mobChrome");
         MOB_CHROME_ENABLED = BUILDER.comment("Выкл — мобами с имплантами управляет только сам Chromeware").define("enabled", true);
         MOB_CHROME_MAX_SHARE = BUILDER.comment("Один такой моб снимает с игрока за секунду не больше этой доли полного здоровья, уже после брони")
-                .defineInRange("maxSharePerSecond", 0.35, 0.0, 1.0);
+                .defineInRange("maxSharePerSecond", 0.25, 0.0, 1.0);
         MOB_CHROME_STRIP_OLD = BUILDER.comment("Снимать импланты с враждебных мобов без имени, сохранённых в мире до этой правки").define("stripOld", true);
         MOB_CHROME_SETTINGS = BUILDER.comment("Настройки Chromeware, которые Viva Core ставит при запуске сервера: «раздел.ключ=число». Файл Chromeware не меняется")
                 .defineListAllowEmpty("settings", java.util.List.of(
@@ -2837,6 +2858,17 @@ public final class VivaConfig {
     public static double frontSpawnSafe() { return d(FRONT_SPAWN_SAFE); }
     public static double frontSpawnShare() { return d(FRONT_SPAWN_SHARE); }
     public static double frontEdgeShare() { return d(FRONT_EDGE_SHARE); }
+    public static double frontFarShare() { return d(FRONT_FAR_SHARE); }
+    public static boolean dwellersEnabled() { return b(DWELLERS_ENABLED); }
+    public static int dwellersReach() { return i(DWELLERS_REACH); }
+    public static int dwellersAway() { return i(DWELLERS_AWAY); }
+    public static int dwellersArea() { return i(DWELLERS_AREA); }
+    public static int dwellersMin() { return i(DWELLERS_MIN); }
+    public static int dwellersMax() { return i(DWELLERS_MAX); }
+    public static int dwellersRefill() { return i(DWELLERS_REFILL); }
+    public static int dwellersRefillSeconds() { return i(DWELLERS_REFILL_SECONDS); }
+    public static java.util.List<? extends String> dwellersLabMobs() { return c(DWELLERS_LAB_MOBS); }
+    public static java.util.List<? extends String> dwellersExcept() { return c(DWELLERS_EXCEPT); }
     public static int frontMobsPerPlayer() { return i(FRONT_MOBS_PER_PLAYER); }
     public static int frontHearthSeconds() { return i(FRONT_HEARTH_SECONDS); }
     public static int frontHearthsNear() { return i(FRONT_HEARTHS_NEAR); }

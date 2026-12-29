@@ -78,7 +78,7 @@ public final class InfluenceZones {
         if (dev.rezus.vivacore.protection.SporeGuard.locked(server)) {
             return d <= VivaConfig.frontRest() ? new Share(Side.INFECTION, d, 1, VivaConfig.zonesGuardChance()) : Share.NONE;
         }
-        double share = Front.share(d, Front.radius(server), Front.nearSpawn(server.overworld(), BlockPos.containing(x, 0, z)));
+        double share = Front.mobShare(d, Front.radius(server), Front.nearSpawn(server.overworld(), BlockPos.containing(x, 0, z)));
         return share > 0 ? new Share(Side.INFECTION, d, share, share) : Share.NONE;
     }
 

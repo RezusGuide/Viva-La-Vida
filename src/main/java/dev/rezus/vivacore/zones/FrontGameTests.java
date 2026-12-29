@@ -27,7 +27,7 @@ public final class FrontGameTests {
     private FrontGameTests() {}
 
     /** Нексус в dx блоках от места теста, чистый фронт; после — всё как было. */
-    private static void world(GameTestHelper h, int dx, int stage, Consumer<BlockPos> body) {
+    static void world(GameTestHelper h, int dx, int stage, Consumer<BlockPos> body) {
         MinecraftServer server = h.getLevel().getServer();
         int before = ServerStage.get(server);
         BlockPos at = h.absolutePos(new BlockPos(3, 1, 3));
@@ -80,6 +80,8 @@ public final class FrontGameTests {
         h.assertTrue(near(Front.share(39000, 40000, false), VivaConfig.frontEdgeShare()), "у края");
         h.assertTrue(near(Front.share(30000, 40000, true), VivaConfig.frontSpawnShare()), "у спавна");
         h.assertTrue(Front.share(41000, 40000, false) == 0 && Front.share(41000, 40000, true) == 0, "за фронтом");
+        h.assertTrue(near(Front.mobShare(39000, 40000, false), VivaConfig.frontFarShare()), "мобы вдали от спавна — не реже farShare");
+        h.assertTrue(near(Front.mobShare(30000, 40000, true), VivaConfig.frontSpawnShare()) && Front.mobShare(41000, 40000, false) == 0, "у спавна и за фронтом как было");
         h.succeed();
     }
 

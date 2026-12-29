@@ -197,9 +197,19 @@ public final class Nexus {
      * Холодное оружие и машины их морозят как прежде.
      */
     private static boolean sheltered(LivingEntity e) {
-        if (!(e.level() instanceof ServerLevel level) || !Factions.isSporeMob(e)) return false;
-        if (dev.rezus.vivacore.planets.Planets.of(level) != null) return true;
+        if (!(e.level() instanceof ServerLevel level) || !dev.rezus.vivacore.protection.SporeGuard.isSporeType(e.getType())) return false;
+        if (dev.rezus.vivacore.planets.Planets.alien(level)) return true;
         return SitePlanner.cold(level.getBiome(e.blockPosition())) && Front.covers(level, e.blockPosition());
+    }
+
+    /**
+     * На планете любому виду Spore воздух не нужен (просьба Батыра 30.12). Тег Northstar doesnt_require_oxygen — список, и новый вид
+     * из него выпал бы, как chemist. Под водой и в лаве дышать по-прежнему нечем. Холод и жара планеты — NorthstarClimateMixin.
+     */
+    public static void onBreathe(net.neoforged.neoforge.event.entity.living.LivingBreatheEvent event) {
+        LivingEntity e = event.getEntity();
+        if (!event.canBreathe() && !e.level().isClientSide() && dev.rezus.vivacore.planets.Planets.alien(e.level()) && e.getEyeInFluidType().isAir()
+                && dev.rezus.vivacore.protection.SporeGuard.isSporeType(e.getType())) event.setCanBreathe(true);
     }
 
     private static final net.minecraft.resources.ResourceLocation STARVATION = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("spore", "starvation");
@@ -209,7 +219,7 @@ public final class Nexus {
         LivingEntity e = event.getEntity();
         if (VivaConfig.frontStarve() || event.getEffectInstance() == null || !event.getEffectInstance().getEffect().is(STARVATION)) return;
         if (!(e.level() instanceof ServerLevel level) || !Factions.isSporeMob(e)) return;
-        if (dev.rezus.vivacore.planets.Planets.of(level) != null || Front.covers(level, e.blockPosition())) {
+        if (dev.rezus.vivacore.planets.Planets.alien(level) || Front.covers(level, e.blockPosition())) {
             event.setResult(net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
         }
     }
