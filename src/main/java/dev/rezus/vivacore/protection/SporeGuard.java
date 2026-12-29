@@ -47,7 +47,14 @@ public final class SporeGuard {
     /** То же с учётом нового блока: заражённый блок встаёт только там, где фронт уже есть ({@code Front.infects}). */
     public static boolean denies(Level level, BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
         if (depth <= 0 || level.isClientSide()) return false;
-        return denies(level, pos) || spore > 0 && isSporeBlock(state) && !finale(level) && !dev.rezus.vivacore.zones.Front.infects(level, pos);
+        return denies(level, pos) || spore > 0 && isSporeBlock(state) && !finale(level) && !infects(level, pos);
+    }
+
+    /** Фронт Нексуса на Земле или живой очаг на планете. */
+    private static boolean infects(Level level, BlockPos pos) {
+        var planet = dev.rezus.vivacore.planets.Planets.of(level);
+        return planet != null && level instanceof net.minecraft.server.level.ServerLevel l ? dev.rezus.vivacore.planets.Planets.infects(l, planet, pos)
+                : dev.rezus.vivacore.zones.Front.infects(level, pos);
     }
 
     public static boolean isSporeBlock(net.minecraft.world.level.block.state.BlockState state) {
@@ -115,6 +122,8 @@ public final class SporeGuard {
     static boolean refuses(net.minecraft.server.level.ServerLevel level, Entity e, boolean saved) {
         if (!isSporeType(e.getType()) || bench) return false;
         var server = level.getServer();
+        var planet = dev.rezus.vivacore.planets.Planets.of(level);
+        if (planet != null) return dev.rezus.vivacore.planets.Planets.refuses(level, planet, e, saved);
         if (dev.rezus.vivacore.zones.Nexus.isOurs(e)) return dev.rezus.vivacore.structures.Structures.nexusDestroyed(server);
         if (dev.rezus.vivacore.orion.Early.isProto(e) && !finale(level)) return true;
         if (!saved && dev.rezus.vivacore.zones.Nexus.crowded(level, e)) return true;

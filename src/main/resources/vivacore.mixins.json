@@ -39,7 +39,9 @@
     "PathfindToRaidGoalMixin",
     "RaidMixin",
     "RaidsAccessor",
+    "RocketStatusMixin",
     "SporeProtoMixin",
+    "SuitOxygenMixin",
     "WaterWheelBlockEntityMixin",
     "ZombieMixin"
   ],

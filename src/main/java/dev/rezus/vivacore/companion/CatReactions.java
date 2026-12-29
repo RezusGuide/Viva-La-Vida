@@ -55,7 +55,7 @@ public final class CatReactions {
             Map.entry("event.newyear", 2), Map.entry("newyear.midnight", 2), // «Новый снег» — агент деревни
             Map.entry("village.lead", 3), Map.entry("village.arrive", 3), Map.entry("village.elder", 3),
             Map.entry("orion_cancelled", 2), Map.entry("nexus_destroyed", 2), Map.entry("finale", 2),
-            Map.entry("project.phase", 4), Map.entry("project.start", 2),
+            Map.entry("space.leave", 3), Map.entry("space.back", 3), Map.entry("project.phase", 4), Map.entry("project.start", 2),
             Map.entry("event.won", 3), Map.entry("event.over", 2));
 
     /** Что было при прошлой проверке у игрока. */
@@ -161,6 +161,11 @@ public final class CatReactions {
     /** «Новый снег»: полночь, салют (агент деревни). */
     public static void newYearMidnight(ServerPlayer p) {
         if (enabled()) react(p, "newyear.midnight", true);
+    }
+
+    /** Хозяин улетает на планету (leave) или вернулся (back). true — кот рядом и сказал. */
+    public static boolean space(ServerPlayer p, String key) {
+        return enabled() && react(p, "space." + key, true);
     }
 
     /** Деревня (задача 24): lead — повёл, arrive — дошли, elder — первый разговор со старостой. */

@@ -271,3 +271,6 @@
   4. Рай закрыт: `vivacore.aether.closed`, над хотбаром.
   → 29.12, писатель: вычитано всё. Изменены `tavern.ask`, `stakes`(en), `stakes.limits`, `stalled`, `stalled.op`, `cancel`, `cancel.late`, `grace`, `stake.spawn`, `ask.build_cancel`, `aether.closed`; остальное оставлено.
   Фразы с числами верны при любом числе: было «на 24 блоков». Просьба, колышки и пределы вместе до 500 знаков, в en таверна, амбар и лавка были длиннее. Зов кота: русская строка хороша, английская спорит с ней, правка у кодера
+- [ ] 2026-12-29 от Кодера: тексты Луны внесены в lang как у тебя. Моих новых черновиков 24 (ru и en), все с `vivacore.planets.`: `bar.hearth`, `.below`; `map.hearth`, `.below`;
+  `map.station`, `.below`; `hearth.burnt`, `.station`; `air.holds`, `.lost`, `.done`; `calamity.soon`, `.here`; `reward`; `moon.trophy`; `return.wait`, `.left`, `.stopped`, `.home`, `.earth`, `.seat`, `.later`;
+  `rocket.fuel`, `.suit`. Полоса сверху — одна строка, `bar` + `bar.hearth`, поэтому стрелка короткая

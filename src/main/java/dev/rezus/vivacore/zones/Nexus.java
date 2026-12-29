@@ -88,7 +88,10 @@ public final class Nexus {
     public static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         if (server.getTickCount() % 20 == 9 && !(server instanceof GameTestServer)) guard(server);
-        if (server.getTickCount() % 100 == 29 && Structures.nexusDestroyed(server)) for (ServerLevel l : server.getAllLevels()) fade(l);
+        if (server.getTickCount() % 100 == 29 && Structures.nexusDestroyed(server)) {
+            // планеты больны сами по себе: победа на Земле их не лечит
+            for (ServerLevel l : server.getAllLevels()) if (dev.rezus.vivacore.planets.Planets.of(l) == null) fade(l);
+        }
         if (server.getTickCount() % 40 == 15 && saved(server)) for (ServerPlayer p : server.getPlayerList().getPlayers()) praise(p);
     }
 
@@ -216,7 +219,7 @@ public final class Nexus {
     }
 
     /** Старые мобы без Нексуса вымирают: раз в 5 секунд теряют седьмую часть здоровья. */
-    static void fade(ServerLevel level) {
+    public static void fade(ServerLevel level) {
         List<LivingEntity> sick = new ArrayList<>();
         for (Entity e : level.getAllEntities()) if (e instanceof LivingEntity l && Factions.isSporeMob(e) && l.isAlive()) sick.add(l);
         for (LivingEntity e : sick) {
