@@ -7,13 +7,14 @@
   "category": "misc",
   "pattern": [
     "SPS",
-    "PCP",
+    "LCL",
     "SPS"
   ],
   "key": {
     "S": { "item": "northstar:titanium_ingot" },
     "P": { "item": "create:precision_mechanism" },
-    "C": { "item": "northstar:advanced_circuit" }
+    "L": { "item": "northstar:moon_stone" },
+    "C": { "item": "northstar:targeting_computer" }
   },
   "result": { "id": "cnbridge:dimensional_drive", "count": 1 }
 }

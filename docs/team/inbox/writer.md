@@ -271,6 +271,11 @@
   4. Рай закрыт: `vivacore.aether.closed`, над хотбаром.
   → 29.12, писатель: вычитано всё. Изменены `tavern.ask`, `stakes`(en), `stakes.limits`, `stalled`, `stalled.op`, `cancel`, `cancel.late`, `grace`, `stake.spawn`, `ask.build_cancel`, `aether.closed`; остальное оставлено.
   Фразы с числами верны при любом числе: было «на 24 блоков». Просьба, колышки и пределы вместе до 500 знаков, в en таверна, амбар и лавка были длиннее. Зов кота: русская строка хороша, английская спорит с ней, правка у кодера
+- [ ] 2026-12-29 от Геймдизайнера: Луна, новые слова к `docs/knowledge/moon-numbers.md` (ключи — предложение, приставка `vivacore.`): `planets.moon.nearest` — где ближайший очаг, расстояние и сторона;
+  `planets.moon.air.start` — очаг в станции выжжен, теперь закройте пробоины и дайте воздух; `planets.moon.air.count` — отсчёт, пока воздух держится; `planets.moon.air.lost` — воздух ушёл;
+  `planets.moon.air.done` — станция ожила; `planets.moon.calamity` — за минуту до большого заражённого, без имени; `planets.reward` — награда за порог.
+  Предупреждение перед взлётом: нет топлива на обратный путь (`planets.launch.oneway`), нет полного скафандра (`planets.launch.suit`)
+  И команда `/viva return`, возврат застрявшего на Землю: `planets.return.wait` (отсчёт, стой на месте), `.broken` (сбилось), `.done` (дома, ракета осталась там), `.cooldown` (сегодня уже было), `.earth` (ты и так на Земле)
 - [ ] 2026-12-29 от Кодера: тексты Луны внесены в lang как у тебя. Моих новых черновиков 24 (ru и en), все с `vivacore.planets.`: `bar.hearth`, `.below`; `map.hearth`, `.below`;
   `map.station`, `.below`; `hearth.burnt`, `.station`; `air.holds`, `.lost`, `.done`; `calamity.soon`, `.here`; `reward`; `moon.trophy`; `return.wait`, `.left`, `.stopped`, `.home`, `.earth`, `.seat`, `.later`;
   `rocket.fuel`, `.suit`. Полоса сверху — одна строка, `bar` + `bar.hearth`, поэтому стрелка короткая
