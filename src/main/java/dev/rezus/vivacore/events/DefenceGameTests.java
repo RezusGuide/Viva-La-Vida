@@ -3,6 +3,7 @@ package dev.rezus.vivacore.events;
 import dev.rezus.vivacore.VivaConfig;
 import dev.rezus.vivacore.VivaCore;
 import dev.rezus.vivacore.army.ArmyEntities;
+import dev.rezus.vivacore.army.Factions;
 import dev.rezus.vivacore.army.MachineType;
 import dev.rezus.vivacore.army.OrionMachine;
 import dev.rezus.vivacore.gametest.TestPlayers;
@@ -11,6 +12,7 @@ import dev.rezus.vivacore.orion.Orion;
 import dev.rezus.vivacore.structures.Structures;
 import dev.rezus.vivacore.zones.Nexus;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -233,6 +235,31 @@ public final class DefenceGameTests {
             }
             dev.rezus.vivacore.stage.ServerStage.set(server, stage);
         });
+    }
+
+    /** Больной босс: заражённые машины и мобы Spore ему свои, здоровые и игроки — враги; болезнь переживает сохранение. Файлы вида на месте. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void sickBossTakesSide(GameTestHelper h) {
+        OrionMachine boss = h.spawn(ArmyEntities.type(MachineType.GUNSHIP), new BlockPos(2, 3, 2));
+        OrionMachine sick = h.spawn(ArmyEntities.type(MachineType.INFANTRY_LIGHT_INFECTED), new BlockPos(1, 1, 1));
+        OrionMachine well = h.spawn(ArmyEntities.type(MachineType.INFANTRY_LIGHT), new BlockPos(3, 1, 3));
+        boss.setNoAi(true);
+        h.assertTrue(Factions.isTarget(boss, sick) && !Factions.isTarget(boss, well), "здоровый — за ОРИОН");
+        boss.setSick(true);
+        h.assertTrue(!Factions.isTarget(boss, sick) && !Factions.isTarget(sick, boss) && Factions.isTarget(boss, well), "больной — за заражение");
+        CompoundTag tag = new CompoundTag();
+        boss.addAdditionalSaveData(tag);
+        OrionMachine copy = ArmyEntities.type(MachineType.GUNSHIP).create(h.getLevel());
+        copy.readAdditionalSaveData(tag);
+        h.assertTrue(copy.sick() && copy.infected(), "после загрузки тоже болен");
+        List.of(boss, sick, well).forEach(net.minecraft.world.entity.Entity::discard);
+        for (String id : List.of("mech_titan", "gunship")) {
+            for (String f : List.of("geo/entity/%s_infected.geo.json", "textures/entity/%s_infected.png", "textures/entity/%s_infected_glowmask.png")) {
+                String path = "/assets/vivacore/" + f.formatted(id);
+                h.assertTrue(VivaCore.class.getResource(path) != null, "нет файла " + path);
+            }
+        }
+        h.succeed();
     }
 
     private static void line(GameTestHelper h, Set<String> said, String want) {

@@ -186,7 +186,10 @@ public final class BossHuntEvent extends EventLogic {
         boss.getPersistentData().putInt(TAG, e.id());
         boss.getPersistentData().putBoolean(dev.rezus.vivacore.army.Reach.TAG, true); // игрока на крыше и в небе достаёт обломками
         boss.finalizeSpawn(level, level.getCurrentDifficultyAt(boss.blockPosition()), MobSpawnType.EVENT, null);
-        if (boss instanceof OrionMachine machine) machine.keepAfterCancel(); // босс ивента живёт, даже если программа отменена
+        if (boss instanceof OrionMachine machine) {
+            machine.keepAfterCancel(); // босс ивента живёт, даже если программа отменена
+            machine.setSick(Defence.mine(e.data())); // в финале обороны он болен: заражённые машины ему свои
+        }
         boss.setPersistenceRequired();
         boss.setGlowingTag(VivaConfig.bossGlowing());
         // модификатор, а не базовое значение: машина ОРИОНа при каждой загрузке ставит базу из своего конфига

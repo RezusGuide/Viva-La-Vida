@@ -20,9 +20,31 @@ import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
  */
 public class MachineRenderer extends GeoEntityRenderer<OrionMachine> {
     public MachineRenderer(EntityRendererProvider.Context context, MachineType type) {
-        super(context, new DefaultedEntityGeoModel<>(ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, type.id)));
+        super(context, new Model(type));
         addRenderLayer(new AutoGlowingGeoLayer<>(this));
         this.shadowRadius = Math.min(type.width * 0.5f, 1.5f);
+    }
+
+    /** Модель и текстура по типу; больной босс — «id_infected» (tools/army/gen_sick.py), кости и анимации у них общие. */
+    private static final class Model extends DefaultedEntityGeoModel<OrionMachine> {
+        private final ResourceLocation sickModel, sickTexture;
+
+        Model(MachineType type) {
+            super(ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, type.id));
+            ResourceLocation sick = ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, type.id + "_infected");
+            this.sickModel = buildFormattedModelPath(sick);
+            this.sickTexture = buildFormattedTexturePath(sick);
+        }
+
+        @Override
+        public ResourceLocation getModelResource(OrionMachine machine) {
+            return machine.sick() ? sickModel : super.getModelResource(machine);
+        }
+
+        @Override
+        public ResourceLocation getTextureResource(OrionMachine machine) {
+            return machine.sick() ? sickTexture : super.getTextureResource(machine);
+        }
     }
 
     @Override
