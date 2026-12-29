@@ -282,11 +282,15 @@ public final class NewYearGameTests {
         return p != null && new AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(15, 10, 15).contains(p.getCenter());
     }
 
-    /** В момент начала деревня не готова (никого нет, место занято) — ёлка появляется позже, раз в минуту проверяем. Снег не кончается раньше праздника. */
+    /**
+     * В момент начала деревня не готова (никого нет, место занято) — ёлка появляется позже, раз в минуту проверяем. Снег не кончается раньше
+     * праздника, а праздник, кончившись сам, выключает снегопад насовсем: событие, законченное посреди тика, в этом тике больше не идёт.
+     */
     @GameTest(template = "empty", batch = "newyear_later", timeoutTicks = 1400)
     public static void newYearTreeLater(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
         long now = at("2026-12-30T12:00:00+06:00");
+        long[] time = {now};
         int season = EventData.get(server).newYearSeason;
         var clock = NewYearEvent.clock;
         EventManager.stop(server, EventKind.NEWYEAR);
@@ -295,7 +299,7 @@ public final class NewYearGameTests {
         BlockPos point = h.absolutePos(new BlockPos(8, 1, 8));
         Runnable village = NewYear.lend(server, new BlockPos(point.getX() + 100_000, point.getY(), point.getZ()), // точка не загружена
                 BoundingBox.fromCorners(h.absolutePos(new BlockPos(0, 0, 0)), h.absolutePos(new BlockPos(15, 10, 15))));
-        NewYearEvent.clock = () -> now;
+        NewYearEvent.clock = () -> time[0];
         var e = NewYearEvent.start(server, now + 3 * 3600_000L, at("2027-01-01T00:00:00+06:00"), 2026).event();
         h.assertTrue(e != null && !e.data().contains(NewYear.AT), "площадь не загружена — ёлки пока нет");
         village.run();
@@ -307,9 +311,14 @@ public final class NewYearGameTests {
         h.startSequence()
                 .thenWaitUntil(() -> h.assertTrue(e.data().contains(NewYear.AT), "деревня загрузилась — ёлка есть"))
                 .thenExecute(() -> {
-                    h.assertTrue(EventData.get(server).byId(snow.id()) != null, "снег всё ещё идёт");
-                    EventManager.stop(server, EventKind.NEWYEAR);
+                    h.assertTrue(EventData.get(server).byId(snow.id()) != null && Snowfall.on, "снег всё ещё идёт");
+                    time[0] = at("2027-01-05T00:00:00+06:00"); // праздник кончается сам, посреди тика событий
+                })
+                .thenWaitUntil(() -> h.assertTrue(!EventManager.isActive(server, EventKind.NEWYEAR), "праздник кончился"))
+                .thenIdle(3)
+                .thenExecute(() -> {
                     h.assertTrue(!EventManager.isActive(server, EventKind.WEATHER), "кончились вместе");
+                    h.assertTrue(!Snowfall.on && !WeatherEvent.snowEverywhere, "снегопад выключен насовсем");
                     NewYearEvent.clock = clock;
                     EventData.get(server).newYearSeason = season;
                     village2.run();
