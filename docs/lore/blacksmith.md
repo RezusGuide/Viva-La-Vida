@@ -42,7 +42,7 @@
 | `smith.opt.why` | кнопка | Почему сюда? | Why here? |
 | `smith.why` | ответ | Шёл на дым. Где дым, там едят. Где едят, там что-нибудь сломано. У вас петли скрипят, топоры тупые, коты вежливые. Остался бы. | I followed the smoke. Where there's smoke, people eat. Where people eat, something is broken. Your hinges squeak, your axes are blunt, your cats are polite. I'd stay. |
 | `smith.opt.help` | кнопка | Чем тебе помочь? | How can I help? |
-| `smith.ask` | просьба о кузне | Поставьте мне кузню в деревне. Крыша, свет, наковальня, печь, сундук. И светло-серая кровать, внутри или рядом. На молотке я уже выспался. | Build me a smithy in the village. A roof, light, an anvil, a furnace, a chest. And a light grey bed, inside or close by. I've had enough of sleeping on a hammer. |
+| `smith.ask` | просьба о кузне | Поставьте мне кузню в деревне. Крыша, свет, наковальня, печь, сундук и котёл с водой: мыть надо всё. И светло-серая кровать, внутри или рядом. На молотке я уже выспался. | Build me a smithy in the village. A roof, light, an anvil, a furnace, a chest and a cauldron of water: everything needs washing. And a light grey bed, inside or close by. I've had enough of sleeping on a hammer. |
 | `smith.ask.pay` | следом | Монет у меня нет, есть руки. Встанет кузня, сделаю каждому из вас по одной вещи. Своей, не с полки. | I have no coins, I have hands. Once the smithy stands, I'll make one thing for each of you. Your own, not off a shelf. |
 | `smith.ask.where` | следом, отдаёт два колышка | Вот два колышка. Вбей их в углы места, наискосок, кузня встанет между ними. Староста сказал: «Поглядим». Это у вас значит «да»? | Here are two stakes. Drive them into opposite corners of the spot, and the smithy will stand between them. The elder said: “We'll see.” Does that mean yes around here? |
 | `smith.joined` | всем в чат: после первого разговора он перебрался к костру | Енот с молотком перебрался к костру деревни. Дверные ручки пока на месте. | The raccoon with the hammer has moved to the village campfire. The door handles are still in place, so far. |
@@ -54,15 +54,16 @@
 
 ## 3. Стройка
 
-Колышки даёт сам кузнец. Для приёмки нужны крыша, свет, наковальня, печь любого вида, сундук и светло-серая кровать внутри или рядом. Строки проверок рядом с остальными `build.*`.
+Колышки даёт сам кузнец. Для приёмки нужны крыша, свет, наковальня, печь любого вида, котёл с водой, сундук и светло-серая кровать внутри или рядом. Строки проверок рядом с остальными `build.*`.
 
 | ключ | кто, когда | ru | en |
 |---|---|---|---|
 | `build.smithy` | название | Кузня | Smithy |
-| `build.smithy.ask` | староста, запасная: просит сам кузнец | Енот с молотком просит угол под кузню. Мы огня побаиваемся, а он с ним говорит, как с котёнком. Нужны крыша, свет, наковальня, печь, сундук и светло-серая кровать. | The raccoon with the hammer asks for a corner. Fire scares us, and he talks to it like a kitten. He needs a roof, light, an anvil, a furnace, a chest and a light grey bed. |
+| `build.smithy.ask` | староста, запасная: просит сам кузнец | Енот с молотком просит угол под кузню. Мы огня побаиваемся, а он с ним как с котёнком. Нужны крыша, свет, наковальня, печь, котёл с водой, сундук и светло-серая кровать. | The raccoon with the hammer asks for a corner. Fire scares us, but not him. He needs a roof, light, an anvil, a furnace, a water cauldron, a chest and a light grey bed. |
 | `build.smithy.open` | староста, приёмка, всем | Дым идёт прямо, молоток стучит ровно. Котята сели в ряд и смотрят на искры. Заходите, только хвосты берегите. | The smoke goes straight up, the hammer keeps time. The kittens sit in a row and watch the sparks. Come in, but mind your tails. |
 | `build.check.anvil` | староста, чего не хватает | ковать не на чем: нужна наковальня | nothing to forge on: it needs an anvil |
 | `build.check.furnace` |  | железо греть негде: нужна печь | nowhere to heat the iron: it needs a furnace |
+| `build.check.water` | | железо остудить негде: нужен котёл с водой | nowhere to cool the iron: it needs a cauldron of water |
 | `build.check.smithbed` |  | кузнецу спать негде: нужна светло-серая кровать, внутри или рядом | the smith has nowhere to sleep: he needs a light grey bed, inside or close by |
 | `smith.build.wait` | кузнец, колышки отданы, но не вбиты | Колышки пока не в земле. Я не тороплю. Стучу по пеньку, чтобы рука не забыла. | The stakes aren't in the ground yet. I'm not rushing you. I tap on a stump so my hand won't forget. |
 | `smith.build.1` | кузнец, стройка идёт, по кругу | Стена ровная. Я приложил ухо. Не спрашивай зачем, так надо. | The wall is straight. I put my ear to it. Don't ask why, it's how it's done. |
@@ -72,7 +73,7 @@
 | `smith.build.5` | | Фрак сказал, что угол кривой. Я проверил. Угол прямой, это Фрак стоял на склоне. | Tux said the corner was crooked. I checked. The corner is fine, Tux was standing on a slope. |
 | `smith.build.6` | | Ночевал между ваших стен. Дует. Зато уже почти моё. | I slept between your walls last night. Draughty. But it's almost mine already. |
 | `smith.build.stalled` | кузнец, стройка стоит | Давно не стучат. Ничего, ждать я умею, железо научило. | No hammering for a while now. That's all right. I know how to wait, iron taught me. |
-| `smith.done` | кузнец, первый разговор после приёмки | Горн тянет. Наковальня звенит чисто. Кровать мягче молотка. Я всё потрогал дважды. Спасибо. Дальше моя работа. | The fire draws well. The anvil rings clean. The bed is softer than the hammer. I touched everything twice. Thank you. The rest is my job. |
+| `smith.done` | кузнец, первый разговор после приёмки | Горн тянет. Вода холодная. Наковальня звенит чисто. Кровать мягче молотка. Я всё потрогал дважды. Спасибо. Дальше моя работа. | The fire draws well. The water is cold. The anvil rings clean. The bed is softer than the hammer. I touched everything twice. Thank you. The rest is my job. |
 
 ## 4. Просьба об идее
 
@@ -215,8 +216,7 @@
 1. **Имя** (раздел 1). Мой выбор — Полоскун.
 2. **Енот.** Нужна модель. Если делать енота некому, он может быть лисом или местным человеком, но тогда придётся переписать встречу, привычку мыть и Ржавый ручей.
 3. **Обещание «каждому по одной вещи»** (`smith.ask.pay`) звучит до стройки. Это решение Батыра. Кто придёт на сервер позже, тоже вправе ждать свою.
-4. **Котёл с водой.** Агент деревни в проверку его не берёт, Мыслитель 30.12 писал, что добавляет. Сейчас строки о котле молчат. Если он нужен, в `smith.ask` и `build.smithy.ask` после «сундук» дописать «котёл с водой» / “a water cauldron”
-   и вернуть проверку `build.check.water`: «железо остудить негде: нужен котёл с водой» / “nowhere to cool the iron: it needs a cauldron of water”.
+4. **Приёмка решена** (Мыслитель, 30.12): крыша, свет, наковальня, печь, котёл с водой, сундук, кровать.
 5. **Исправить лист** можно, пока работа не началась. Для `smith.idea.locked` нужен переключатель у оператора: взяли листы, правки закрыты.
 6. **«Навсегда, даже в следующих сборках»** в тексты не вошло: оружия ещё нет, обещать рано. Когда мод будет, добавлю одну строку к `smith.ready`.
 7. **Он не обычный житель.** Просьб, подарков и дел на день у него здесь нет. Захотите сделать его шестнадцатым соседом, понадобится ещё много строк: у Тропки их 58.
