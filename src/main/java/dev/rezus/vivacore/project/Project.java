@@ -252,7 +252,10 @@ public final class Project {
             s.set(DataComponents.FIREWORKS, new Fireworks(1 + r.nextInt(2), List.of(new FireworkExplosion(
                     i % 3 == 0 ? FireworkExplosion.Shape.STAR : FireworkExplosion.Shape.LARGE_BALL,
                     IntList.of(r.nextBoolean() ? 0x41E0D8 : 0xF0C860), IntList.of(0xFFFFFF), true, true))));
-            level.addFreshEntity(new FireworkRocketEntity(level, at.getX() + r.nextDouble() * 16 - 8, at.getY() + 2, at.getZ() + r.nextDouble() * 16 - 8, s));
+            double x = at.getX() + r.nextDouble() * 16 - 8, z = at.getZ() + r.nextDouble() * 16 - 8;
+            // над крышами: ракета, взорвавшаяся в комнате, ранит всех рядом
+            int roof = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, net.minecraft.util.Mth.floor(x), net.minecraft.util.Mth.floor(z));
+            level.addFreshEntity(new FireworkRocketEntity(level, x, Math.max(at.getY() + 2, roof + 1), z, s));
         }
     }
 

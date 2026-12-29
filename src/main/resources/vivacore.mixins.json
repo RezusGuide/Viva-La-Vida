@@ -39,6 +39,7 @@
     "PathfindToRaidGoalMixin",
     "RaidMixin",
     "RaidsAccessor",
+    "ServerLevelSnowMixin",
     "SporeProtoMixin",
     "WaterWheelBlockEntityMixin",
     "ZombieMixin"

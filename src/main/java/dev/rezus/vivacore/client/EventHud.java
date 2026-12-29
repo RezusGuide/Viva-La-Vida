@@ -37,6 +37,7 @@ public final class EventHud {
         entries = List.copyOf(list);
         // небо клиента: полная луна и снег везде, пока есть их плашки (задача 22)
         dev.rezus.vivacore.events.FullMoonEvent.forced = list.stream().anyMatch(e -> e.kind().equals("fullmoon"));
+        dev.rezus.vivacore.events.Snowfall.renderThread();
         dev.rezus.vivacore.events.WeatherEvent.snowEverywhere = list.stream().anyMatch(e -> e.kind().equals("weather") && e.icon().equals("snow"));
     }
 

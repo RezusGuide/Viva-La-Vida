@@ -2,41 +2,60 @@ package dev.rezus.vivacore.compat;
 
 import dev.rezus.vivacore.VivaCore;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Snow Real Magic: два флага его конфига на время события «Вечный снег» (задача 22, п. 1.10). Снег SRM копит сам, если
- * идёт дождь и {@code snowAccumulationDuringSnowfall} (или гроза и {@code …DuringSnowstorm}) — см. SRM CommonProxy
- * .snowAccumulationNow; в тёплых биомах снег тает только при {@code snowAndIceMeltInWarmBiomes}. Своё накопление не
- * пишем. Без мода — ничего не делает. Исходные значения возвращаются в {@link #restore()}.
- * Номера в «09 Тесты» нет — EventGameTests22.weatherSnow.
+ * Snow Real Magic и снег ивентов ({@link dev.rezus.vivacore.events.Snowfall}). Снег кладём и убираем сами, а SRM на это время не должен
+ * ронять наши слои с обрыва (упавший снег подменяет чужие плиты и заборы) и сам разрастаться в бурю — эти флаги его конфига выключены в
+ * памяти и возвращаются в {@link #restore()}. Без мода — ничего не делает. Проверка — SnowfallGameTests (с SRM в run/mods).
  */
 public final class SnowRealMagicCompat {
     private SnowRealMagicCompat() {}
 
-    private static final String CONFIG = "snownee.snow.SnowCommonConfig";
-    @Nullable
-    private static Boolean savedSnowfall, savedMelt;
+    private static final String CONFIG = "snownee.snow.SnowCommonConfig", TILE = "snownee.snow.block.entity.SnowBlockEntity";
+    private static final String[] OFF = {"snowGravity", "snowAccumulationDuringSnowfall", "snowAccumulationDuringSnowstorm"};
+    private static final Boolean[] saved = new Boolean[OFF.length];
 
     public static boolean available() {
-        return field("snowAccumulationDuringSnowfall") != null;
+        return field(OFF[0]) != null;
     }
 
-    /** Копить снег и при обычном снегопаде (не только в бурю). */
-    public static void accumulateDuringSnowfall(boolean on) {
-        savedSnowfall = set("snowAccumulationDuringSnowfall", on, savedSnowfall);
+    /** На время нашего снега: не падать и не расти самому. */
+    public static void quiet() {
+        for (int i = 0; i < OFF.length; i++) saved[i] = set(OFF[i], false, saved[i]);
     }
 
-    /** Таять и в тёплых биомах (после события, чтобы снег на равнинах не лежал вечно). */
-    public static void meltInWarmBiomes(boolean on) {
-        savedMelt = set("snowAndIceMeltInWarmBiomes", on, savedMelt);
-    }
-
-    /** Вернуть значения конфига SRM, какими они были до события. */
+    /** Вернуть значения конфига SRM, какими они были. */
     public static void restore() {
-        if (savedSnowfall != null) write("snowAccumulationDuringSnowfall", savedSnowfall);
-        if (savedMelt != null) write("snowAndIceMeltInWarmBiomes", savedMelt);
-        savedSnowfall = savedMelt = null;
+        for (int i = 0; i < OFF.length; i++) {
+            if (saved[i] != null) write(OFF[i], saved[i]);
+            saved[i] = null;
+        }
+    }
+
+    @Nullable
+    private static Method contained;
+
+    /** Какой блок лежит под снегом SRM (воздух — голый снег); null — это не снег SRM. */
+    @Nullable
+    public static BlockState under(BlockGetter level, BlockPos pos, BlockState state) {
+        if (!BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals("snowrealmagic")) return null;
+        try {
+            BlockEntity be = level.getBlockEntity(pos);
+            if (be == null) return state.getBlock() instanceof SnowLayerBlock ? Blocks.AIR.defaultBlockState() : null;
+            if (contained == null) contained = Class.forName(TILE).getMethod("getContainedState");
+            return contained.getDeclaringClass().isInstance(be) ? (BlockState) contained.invoke(be) : null;
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+            return null;
+        }
     }
 
     /** @return сохранённое исходное значение (первое за событие) */

@@ -135,7 +135,7 @@ public final class EventManager {
         MinecraftServer server = event.getServer();
         EventData data = EventData.get(server);
         runPending(server, data);
-        WeatherEvent.tickThaw(server);
+        WeatherEvent.tickSnow(server);
         if (server.getTickCount() % 1200 == 0) NewYearEvent.auto(server);
         StoryEvents.tick(server);
         if (data.isEmpty()) return;

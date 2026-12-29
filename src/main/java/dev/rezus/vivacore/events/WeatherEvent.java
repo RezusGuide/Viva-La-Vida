@@ -9,10 +9,9 @@ import net.minecraft.server.level.ServerLevel;
 
 /**
  * «Вечный дождь» или «Вечный снег» (задача 22, п. 10) в верхнем мире на events.weather.days игровых дней.
- * Снег: «холодно» во всех биомах с осадками ({@link dev.rezus.vivacore.mixin.BiomeSnowMixin} — Biome.coldEnoughToSnow,
- * его же читают SRM и отрисовка осадков), снег копит Snow Real Magic: в режиме snowfall на время события в нём
- * включается накопление при снегопаде, в режиме storm идёт гроза. После снега — thawDays дней таяния и в тёплых биомах.
- * Номера в «09 Тесты» нет — EventGameTests22.weather*.
+ * Снег: «холодно» во всех биомах с осадками ({@link dev.rezus.vivacore.mixin.BiomeSnowMixin}), слои кладёт и потом убирает
+ * {@link Snowfall} — чужих блоков он не заменяет. В режиме storm идёт гроза.
+ * Номера в «09 Тесты» нет — EventGameTests22.weather*, SnowfallGameTests.
  */
 public final class WeatherEvent extends EventLogic {
     static final String SNOW = "snow";
@@ -33,45 +32,31 @@ public final class WeatherEvent extends EventLogic {
     @Override
     void tick(MinecraftServer server, ActiveEvent e) {
         boolean snow = e.data().getBoolean(SNOW);
-        snowEverywhere = snow;
-        if (snow && EventData.get(server).thawUntil() >= 0) { // новый снегопад отменяет прошлую оттепель
-            EventData.get(server).setThawUntil(-1);
-            SnowRealMagicCompat.restore();
-        }
-        if (snow && !storm()) SnowRealMagicCompat.accumulateDuringSnowfall(true);
+        snowEverywhere = Snowfall.on = snow;
         ServerLevel level = server.overworld();
         if (server.getTickCount() % 20 == 0 || !level.isRaining()) level.setWeatherParameters(0, 1200, true, snow && storm());
     }
 
     @Override
     void onEnd(MinecraftServer server, ActiveEvent e, End reason) {
-        snowEverywhere = false;
+        snowEverywhere = Snowfall.on = false;
         server.overworld().setWeatherParameters(12000, 0, false, false);
         if (!e.data().getBoolean(SNOW)) return;
-        SnowRealMagicCompat.restore();
-        if (VivaConfig.weatherThawDays() > 0) {
-            EventData.get(server).setThawUntil(server.overworld().getGameTime() + (long) VivaConfig.weatherThawDays() * EventText.DAY);
-            tickThaw(server);
-        }
+        EventData.get(server).snowEnd = server.overworld().getGameTime();
+        EventData.get(server).setDirty();
     }
 
-    /**
-     * Раз в тик (EventManager): идёт оттепель — снег тает и в тёплых биомах, кончилась — вернуть конфиг SRM. Срок — в
-     * {@link EventData}, флаг SRM — в памяти: после перезапуска сервера он ставится здесь же на первом тике.
-     */
-    static void tickThaw(MinecraftServer server) {
-        EventData data = EventData.get(server);
-        if (data.thawUntil() < 0) return;
-        if (server.overworld().getGameTime() < data.thawUntil()) {
-            SnowRealMagicCompat.meltInWarmBiomes(true);
-        } else {
-            data.setThawUntil(-1);
-            SnowRealMagicCompat.restore();
-        }
+    /** Раз в тик (EventManager). Пока наш снег лежит или тает, SRM его не роняет и не растит сам; флаги — в памяти, потому и после перезапуска. */
+    static void tickSnow(MinecraftServer server) {
+        Snowfall.serverThread(server.getRunningThread());
+        if (server.getTickCount() % 20 != 0) return;
+        long end = EventData.get(server).snowEnd;
+        if (Snowfall.on || end > 0 && server.overworld().getGameTime() - end < 3L * EventText.DAY) SnowRealMagicCompat.quiet();
+        else SnowRealMagicCompat.restore();
     }
 
     static void onServerStopped() {
-        snowEverywhere = false;
+        snowEverywhere = Snowfall.on = false;
         SnowRealMagicCompat.restore();
     }
 

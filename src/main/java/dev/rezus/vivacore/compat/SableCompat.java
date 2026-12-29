@@ -73,6 +73,36 @@ public final class SableCompat {
         }
     }
 
+    private static Method plotMethod, intersecting;
+    private static java.lang.reflect.Constructor<?> boxOf;
+
+    /** Чанк — участок корабля Sable, а не земля. */
+    public static boolean inPlot(Level level, net.minecraft.world.level.ChunkPos pos) {
+        if (!ready()) return false;
+        try {
+            if (plotMethod == null) plotMethod = Class.forName(COMPANION_CLASS, true, SableCompat.class.getClassLoader()).getMethod("isInPlotGrid", Level.class, int.class, int.class);
+            return (boolean) plotMethod.invoke(companion, level, pos.x, pos.z);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            return false;
+        }
+    }
+
+    /** Стоит ли в этой коробке мира корабль Sable. */
+    public static boolean shipIn(Level level, net.minecraft.world.phys.AABB box) {
+        if (!ready()) return false;
+        try {
+            if (intersecting == null) {
+                ClassLoader cl = SableCompat.class.getClassLoader();
+                boxOf = Class.forName("dev.ryanhcode.sable.companion.math.BoundingBox3d", true, cl).getConstructor(net.minecraft.world.phys.AABB.class);
+                intersecting = Class.forName(COMPANION_CLASS, true, cl).getMethod("getAllIntersecting", Level.class,
+                        Class.forName("dev.ryanhcode.sable.companion.math.BoundingBox3dc", true, cl));
+            }
+            return ((Iterable<?>) intersecting.invoke(companion, level, boxOf.newInstance(box))).iterator().hasNext();
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            return false;
+        }
+    }
+
     private static Method tracking, boxMethod, mojangMethod;
 
     /**

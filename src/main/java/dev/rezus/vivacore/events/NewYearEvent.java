@@ -56,19 +56,22 @@ public final class NewYearEvent extends EventLogic {
         if (s.event() == null) return s;
         EventData d = EventData.get(server);
         d.newYearSeason = season;
-        if (!EventManager.isActive(server, EventKind.WEATHER)) {
-            EventManager.quiet = true;
-            EventManager.Started snow;
-            try {
-                snow = WeatherEvent.start(server, true, (int) Math.max(1, (ms + EventText.DAY * 50L - 1) / (EventText.DAY * 50L)));
-            } finally {
-                EventManager.quiet = false;
-            }
-            if (snow.event() != null) s.event().data().putInt(SNOW, snow.event().id());
-        }
+        snow(server, s.event(), ms);
         NewYear.begin(server, s.event().data());
         d.setDirty();
         return s;
+    }
+
+    /** Свой снегопад до конца праздника. Идёт чужая погода — не мешаем, начнём после неё. */
+    private static void snow(MinecraftServer server, ActiveEvent e, long ms) {
+        if (EventManager.isActive(server, EventKind.WEATHER)) return;
+        EventManager.quiet = true;
+        try {
+            EventManager.Started snow = WeatherEvent.start(server, true, (int) Math.max(1, (ms + EventText.DAY * 50L - 1) / (EventText.DAY * 50L)));
+            if (snow.event() != null) e.data().putInt(SNOW, snow.event().id());
+        } finally {
+            EventManager.quiet = false;
+        }
     }
 
     @Override
@@ -97,6 +100,9 @@ public final class NewYearEvent extends EventLogic {
             }
         }
         NewYear.tick(server, data);
+        ActiveEvent snow = data.contains(SNOW) ? EventData.get(server).byId(data.getInt(SNOW)) : null;
+        if (snow != null) snow.setRemaining(e.remaining() + 1200); // проспанные ночи не должны кончить снег раньше праздника
+        else if (!data.contains(SNOW) && server.getTickCount() % 1200 == 0) snow(server, e, data.getLong(END) - now);
         if (e.remaining() <= 0) EventManager.end(server, e, End.TIME);
     }
 

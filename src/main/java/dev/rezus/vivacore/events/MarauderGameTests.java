@@ -3,7 +3,6 @@ package dev.rezus.vivacore.events;
 import dev.rezus.vivacore.VivaConfig;
 import dev.rezus.vivacore.VivaCore;
 import dev.rezus.vivacore.compat.HostileSkiesCompat;
-import dev.rezus.vivacore.compat.SnowRealMagicCompat;
 import dev.rezus.vivacore.protection.AirRaidGate;
 import dev.rezus.vivacore.shield.Shields;
 import dev.rezus.vivacore.stage.ServerStage;
@@ -14,7 +13,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
@@ -218,30 +216,5 @@ public final class MarauderGameTests {
                 h.succeed();
             });
         });
-    }
-
-    /** Оттепель: срок в сохранении; после «перезапуска» (флаг SRM сброшен) таяние включается снова, в конце — конфиг мода. */
-    @GameTest(template = "empty", batch = "weather_thaw")
-    public static void thawSurvivesRestart(GameTestHelper h) {
-        MinecraftServer server = clean(h);
-        EventData data = EventData.get(server);
-        data.setThawUntil(-1);
-        SnowRealMagicCompat.restore();
-        Boolean config = SnowRealMagicCompat.read("snowAndIceMeltInWarmBiomes");
-        WeatherEvent.start(server, true, 1);
-        clean(h);
-        long until = data.thawUntil();
-        h.assertTrue(until == server.overworld().getGameTime() + (long) VivaConfig.weatherThawDays() * EventText.DAY, "снег кончился — идёт оттепель");
-        EventData loaded = EventData.load(data.save(new CompoundTag(), server.registryAccess()), server.registryAccess());
-        h.assertTrue(loaded.thawUntil() == until, "срок оттепели в сохранении");
-        WeatherEvent.onServerStopped();
-        h.assertTrue(java.util.Objects.equals(SnowRealMagicCompat.read("snowAndIceMeltInWarmBiomes"), config), "остановка сервера вернула конфиг SRM");
-        WeatherEvent.tickThaw(server);
-        h.assertTrue(data.thawUntil() == until && (config == null || SnowRealMagicCompat.read("snowAndIceMeltInWarmBiomes")), "первый тик после запуска — снова тает");
-        data.setThawUntil(0);
-        WeatherEvent.tickThaw(server);
-        h.assertTrue(data.thawUntil() == -1 && java.util.Objects.equals(SnowRealMagicCompat.read("snowAndIceMeltInWarmBiomes"), config), "срок вышел — конфиг как был");
-        if (config != null) VivaCore.LOGGER.info("Viva Core GameTest: оттепель переживает перезапуск — Snow Real Magic проверен");
-        h.succeed();
     }
 }

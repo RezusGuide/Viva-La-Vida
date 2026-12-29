@@ -81,6 +81,7 @@ public final class VivaCore {
         modBus.addListener(dev.rezus.vivacore.orders.OrdersNetwork::register);
         modBus.addListener(dev.rezus.vivacore.shop.StallNetwork::register);
         // ивенты по командам (задача 14)
+        dev.rezus.vivacore.events.Snowfall.register(modBus, NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.EventManager::onServerTick);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.EventManager::onSleepFinished);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.events.EventManager::onServerStopped);
