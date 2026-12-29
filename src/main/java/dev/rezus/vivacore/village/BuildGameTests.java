@@ -193,6 +193,55 @@ public final class BuildGameTests {
         });
     }
 
+    /** Кузня: колышки с меткой от кузнеца, идёт рядом с таверной и её беды не трогает; без любой из нужных вещей не открыть; вторая не нужна. */
+    @GameTest(template = "empty", batch = "builds")
+    public static void smithyBesideTavern(GameTestHelper h) {
+        with(h, () -> {
+            MinecraftServer server = h.getLevel().getServer();
+            ServerPlayer p = survivor(h);
+            Plot tavern = start(h);
+            Builds.smithyStakes(p);
+            Builds.smithyStakes(p);
+            h.assertTrue(p.getInventory().countItem(Builds.STAKE.get()) == 2, "колышков от кузнеца не два: " + p.getInventory().countItem(Builds.STAKE.get()));
+            ItemStack stakes = p.getInventory().items.stream().filter(s -> s.is(Builds.STAKE.get())).findFirst().orElseThrow();
+            Builds.stake(p, h.absolutePos(new BlockPos(9, 1, 1)), stakes);
+            Builds.stake(p, h.absolutePos(new BlockPos(14, 1, 6)), stakes);
+            Plot plot = Builds.smithy(server);
+            h.assertTrue(plot != null && plot.state == Plot.State.BUILDING && stakes.isEmpty(), "кузня не началась рядом с таверной");
+            h.assertTrue(Builds.underway(server) == tavern && Builds.active(server) == tavern, "кузня заняла очередь таверны");
+            Builds.testDay = tavern.start + 1;
+            h.assertTrue(Builds.urgent(server) != null && Builds.urgent(server).id().equals("urgent_tavern_1"), "срочные заказы таверны пропали");
+            for (int x = 9; x <= 14; x++) for (int z = 1; z <= 6; z++) {
+                h.setBlock(x, 5, z, Blocks.SPRUCE_PLANKS);
+                if (x == 9 || x == 14 || z == 1 || z == 6) for (int y = 1; y <= 4; y++) h.setBlock(x, y, z, Blocks.SPRUCE_LOG);
+            }
+            java.util.Map<String, Runnable> put = new java.util.LinkedHashMap<>();
+            put.put("anvil", () -> h.setBlock(10, 1, 2, Blocks.CHIPPED_ANVIL));
+            put.put("furnace", () -> h.setBlock(11, 1, 2, Blocks.BLAST_FURNACE));
+            put.put("water", () -> h.setBlock(12, 1, 2, Blocks.WATER_CAULDRON));
+            put.put("chest", () -> h.setBlock(13, 1, 2, Blocks.CHEST));
+            put.put("light", () -> h.setBlock(13, 1, 3, Blocks.LANTERN));
+            put.put("smithbed", () -> {
+                var bed = Blocks.LIGHT_GRAY_BED.defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING, net.minecraft.core.Direction.NORTH);
+                h.setBlock(new BlockPos(10, 1, 5), bed);
+                h.setBlock(new BlockPos(10, 1, 4), bed.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
+            });
+            List<String> left = new java.util.ArrayList<>(put.keySet());
+            for (var e : put.entrySet()) {
+                List<String> missing = Builds.missing(h.getLevel(), plot).stream().map(BuildGameTests::key).toList();
+                h.assertTrue(missing.equals(left.stream().map(n -> "vivacore.build.check." + n).toList()), "не хватает " + left + ", а староста говорит " + missing);
+                h.assertTrue(key(Builds.smithyReady(p)).equals("vivacore.build.check") && !Builds.smithyWorks(server), "открыли без " + e.getKey());
+                e.getValue().run();
+                left.remove(e.getKey());
+            }
+            h.assertTrue(key(Builds.smithyReady(p)).equals("vivacore.build.ready") && Builds.smithyWorks(server), "всё есть, а кузня не открылась");
+            h.assertTrue(tavern.state == Plot.State.BUILDING && Builds.closed(server, Marks.Kind.TAVERN), "вместе с кузней открылась таверна");
+            h.assertTrue(Marks.kindAt(server, h.absolutePos(new BlockPos(11, 2, 3))) == Marks.Kind.SMITHY, "здание не отмечено кузней");
+            Builds.Refusal second = Builds.start(h.getLevel(), null, Builds.building(Builds.SMITHY), h.absolutePos(new BlockPos(9, 1, 1)), h.absolutePos(new BlockPos(14, 1, 6)));
+            h.assertTrue(second != null && second.reason().equals("smithy"), "вторая кузня: " + second);
+        });
+    }
+
     /** Беда: день запасов, потом срочные заказы по дням; открыли — беда кончилась, последний заказ ещё день; предел на стройку. */
     @GameTest(template = "empty", batch = "builds")
     public static void urgentOrdersComeAndGo(GameTestHelper h) {

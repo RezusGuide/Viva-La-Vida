@@ -19,6 +19,10 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class VillageNetwork {
     private VillageNetwork() {}
 
+    /** Самый длинный ответ в листе кузнеца, знаков. */
+    public static final int ANSWER = 400;
+    private static final StreamCodec<io.netty.buffer.ByteBuf, List<String>> ANSWERS = ByteBufCodecs.stringUtf8(ANSWER).apply(ByteBufCodecs.list(16));
+
     /** @param options вопросы: lang {@code vivacore.elder.ask.<id>} */
     public record Talk(Component line, List<String> options) implements CustomPacketPayload {
         public static final Type<Talk> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "elder_talk"));
@@ -69,6 +73,28 @@ public final class VillageNetwork {
         }
     }
 
+    /** Лист для кузнеца: ответы игрока из мира; closed — приём закрыт, только читать. */
+    public record Sheet(List<String> answers, boolean closed) implements CustomPacketPayload {
+        public static final Type<Sheet> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "smith_sheet"));
+        static final StreamCodec<FriendlyByteBuf, Sheet> CODEC = StreamCodec.composite(ANSWERS, Sheet::answers, ByteBufCodecs.BOOL, Sheet::closed, Sheet::new);
+
+        @Override
+        public Type<Sheet> type() {
+            return TYPE;
+        }
+    }
+
+    /** Лист обратно: give — «Отдать лист», нет — просто закрыл, записанное сохранить. */
+    public record SheetBack(List<String> answers, boolean give) implements CustomPacketPayload {
+        public static final Type<SheetBack> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "smith_sheet_back"));
+        static final StreamCodec<FriendlyByteBuf, SheetBack> CODEC = StreamCodec.composite(ANSWERS, SheetBack::answers, ByteBufCodecs.BOOL, SheetBack::give, SheetBack::new);
+
+        @Override
+        public Type<SheetBack> type() {
+            return TYPE;
+        }
+    }
+
     /** Чьи заказы (Р3): id заказа → житель. Клиенту — для лиц на доске; шлём при входе и после /reload. */
     public record Authors(java.util.Map<String, String> authors) implements CustomPacketPayload {
         public static final Type<Authors> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "order_authors"));
@@ -104,6 +130,10 @@ public final class VillageNetwork {
         }));
         r.playToClient(Authors.TYPE, Authors.CODEC, (a, ctx) -> ctx.enqueueWork(() -> dev.rezus.vivacore.client.OrdersScreen.authors(a.authors())));
         r.playToClient(ResidentTalk.TYPE, ResidentTalk.CODEC, (t, ctx) -> ctx.enqueueWork(() -> dev.rezus.vivacore.client.ResidentScreen.show(t)));
+        r.playToClient(Sheet.TYPE, Sheet.CODEC, (s, ctx) -> ctx.enqueueWork(() -> dev.rezus.vivacore.client.SmithSheetScreen.show(s)));
+        r.playToServer(SheetBack.TYPE, SheetBack.CODEC, (s, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer p) dev.rezus.vivacore.village.npc.SmithSheets.receive(p, s.answers(), s.give());
+        }));
         r.playToServer(ResidentAsk.TYPE, ResidentAsk.CODEC, (a, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer p) dev.rezus.vivacore.village.npc.Talks.ask(p, a.entity(), a.option());
         }));
@@ -119,6 +149,10 @@ public final class VillageNetwork {
 
     public static void residentTalk(ServerPlayer p, int entity, String who, Component title, Component line, List<String> options) {
         if (p.connection != null && p.connection.hasChannel(ResidentTalk.TYPE)) PacketDistributor.sendToPlayer(p, new ResidentTalk(entity, who, title, line, options));
+    }
+
+    public static void sheet(ServerPlayer p, List<String> answers, boolean closed) {
+        if (p.connection != null && p.connection.hasChannel(Sheet.TYPE)) PacketDistributor.sendToPlayer(p, new Sheet(answers, closed));
     }
 
     /** Больше вопросов пакет не вмещает: тринадцатый оборвал бы игроку связь. */

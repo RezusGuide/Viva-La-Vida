@@ -140,6 +140,7 @@ final class Spots {
         if (s.is(BlockTags.CROPS)) return Deed.Place.CROPS;
         if (s.is(BlockTags.FLOWERS) && !s.is(BlockTags.LEAVES)) return Deed.Place.FLOWERS;
         if (s.is(Blocks.BOOKSHELF) || s.is(Blocks.CHISELED_BOOKSHELF) || s.is(Blocks.LECTERN)) return Deed.Place.BOOKS;
+        if (s.getBlock() instanceof net.minecraft.world.level.block.AnvilBlock) return Deed.Place.ANVIL;
         if (s.is(BlockTags.CAMPFIRES) || s.getBlock() instanceof AbstractFurnaceBlock) return Deed.Place.FIRE;
         if (s.getBlock() instanceof ChestBlock || s.getBlock() instanceof BarrelBlock) return Deed.Place.STORAGE;
         if (s.is(Blocks.WATER)) return s.getFluidState().isSource() ? Deed.Place.WATER : null;
