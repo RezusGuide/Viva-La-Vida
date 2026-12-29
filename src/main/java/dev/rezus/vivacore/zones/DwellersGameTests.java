@@ -105,18 +105,17 @@ public final class DwellersGameTests {
         });
     }
 
-    /** Кто уже есть — засчитан; нет места под общим пределом — встанут позже. */
+    /** Кто уже есть — засчитан; общий предел заражённых у игрока постройку не сдерживает. */
     @GameTest(template = "empty", batch = "front")
-    public static void dwellersWaitForRoom(GameTestHelper h) {
+    public static void dwellersIgnoreLimit(GameTestHelper h) {
         int limit = VivaConfig.frontMobsPerPlayer();
         try {
             room(h, 4, false, s -> {
                 ServerLevel level = h.getLevel();
                 int due = Dwellers.due(s.box());
                 VivaConfig.FRONT_MOBS_PER_PLAYER.set(1);
-                h.assertTrue(visits(level, s) == 1, "предел 1 — встал один");
-                VivaConfig.FRONT_MOBS_PER_PLAYER.set(20);
-                h.assertTrue(visits(level, s) == due - 1 && mobs(level, s.box()).size() == due, "место освободилось — встали остальные");
+                h.assertTrue(visits(level, s) == due && mobs(level, s.box()).size() == due, "предел 1 — встали все " + due);
+                h.assertTrue(mobs(level, s.box()).stream().allMatch(z -> z.getTags().contains(Front.DWELLER)), "и в предел не идут");
                 Dwellers.Data.get(level.getServer()).left.remove(s.key());
                 h.assertTrue(visits(level, s) == 0 && mobs(level, s.box()).size() == due, "обитатели есть — только отметка");
             });

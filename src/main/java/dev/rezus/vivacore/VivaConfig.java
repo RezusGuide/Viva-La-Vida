@@ -239,6 +239,7 @@ public final class VivaConfig {
     private static ModConfigSpec.IntValue percMark, percNotice;
     private static ModConfigSpec.DoubleValue infRange, infDamage, infSpeed, infTurn, infSporeAlert, infFollow;
     private static ModConfigSpec.IntValue infCooldown, infShooters;
+    private static ModConfigSpec.DoubleValue titanPlayerShare;
     private static final ModConfigSpec.DoubleValue[] titanD = new ModConfigSpec.DoubleValue[20];
     private static final ModConfigSpec.IntValue[] titanI = new ModConfigSpec.IntValue[12];
     /** Страж ядра: удар, ракеты по летящим, фазы, поводок. */
@@ -603,7 +604,8 @@ public final class VivaConfig {
                 titanI[1] = BUILDER.comment("Сколько тиков луч горит и наносит урон (3 с)").defineInRange("fireTicks", 60, 1, 1200);
                 titanI[2] = BUILDER.comment("Перезарядка после луча, тики (20 с)").defineInRange("cooldownTicks", 400, 1, 12000);
                 titanI[3] = BUILDER.comment("Урон лучом раз в столько тиков").defineInRange("hitIntervalTicks", 10, 1, 100);
-                titanD[0] = BUILDER.comment("Урон за одно попадание луча").defineInRange("damage", 20.0, 0.0, 1000.0);
+                titanD[0] = BUILDER.comment("Урон за одно попадание луча всем, кроме игроков").defineInRange("damage", 20.0, 0.0, 1000.0);
+                titanPlayerShare = BUILDER.comment("Игроку: какую долю его полного здоровья луч снимает за секунду, мимо брони и неуязвимости после удара").defineInRange("playerSharePerSecond", 1 / 3.0, 0.0, 20.0);
                 titanD[1] = BUILDER.comment("Радиус луча, блоки").defineInRange("radius", 1.5, 0.1, 8.0);
                 titanD[2] = BUILDER.comment("Дальность: дальше этого титан не заряжает луч, а идёт к цели, блоки").defineInRange("range", 96.0, 4.0, 256.0);
                 titanD[3] = BUILDER.comment("Насколько луч уходит дальше точки прицела, блоки").defineInRange("overshoot", 8.0, 0.0, 64.0);
@@ -1049,7 +1051,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> KNOWLEDGE_TRIAL_PERCENT;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> KNOWLEDGE_AUTO_ADVANCE;
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_RECIPE_STAGES;
-    private static final ModConfigSpec.BooleanValue DESIGN_A_ONCE, DESIGN_B_ONCE, GIFTS_ONCE, BALANCE_C_ONCE, PART_B_ONCE, STORY_C_ONCE, LAUNCH_ONCE;
+    private static final ModConfigSpec.BooleanValue DESIGN_A_ONCE, DESIGN_B_ONCE, GIFTS_ONCE, BALANCE_C_ONCE, PART_B_ONCE, STORY_C_ONCE, LAUNCH_ONCE, NUKE_LAST_ONCE;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> KNOWLEDGE_NATURAL_ITEMS;
     public static final ModConfigSpec.IntValue KNOWLEDGE_RECIPE_STAGE_ITERATIONS;
     public static final ModConfigSpec.BooleanValue KNOWLEDGE_INGREDIENT_CHECK;
@@ -1283,6 +1285,9 @@ public final class VivaConfig {
         LAUNCH_ONCE = BUILDER
                 .comment("Служебное: заказы стадий 2–5 и детали машин в лавке (23.12) уже дописаны. Не менять")
                 .define("launchOnce", false);
+        NUKE_LAST_ONCE = BUILDER
+                .comment("Служебное: ядерный удар уже убран из событий по порогам (30.12). Не менять")
+                .define("nukeLastOnce", false);
         PART_B_ONCE = BUILDER
                 .comment("Служебное: конфиг уже перенесён под виды знаний (часть Б, 22.12): доли испытания и пороги событий — от умений. Не менять")
                 .define("partBOnce", false);
@@ -1316,7 +1321,7 @@ public final class VivaConfig {
     private static final String TITAN_AGAIN = "4|55|boss:mech_titan|boss:mech_titan";
     private static final List<String> STORY_TABLE_DEFAULT = List.of("1|50|fullmoon|fullmoon", "2|50|zombie|zombie,bloodmoon,spring", "2|63|boss:yeti|boss*2",
             "3|20|boss:sandworm|", "3|35|boss:underworld_knight|", "3|50|boss:infernal_dragon|", "3|58|meteor|meteor,weather:rain", "3|64|marauders|marauders",
-            "4|28|noticed|noticed", "4|44|outbreak|outbreak,weather:snow", "4|50|army|", TITAN_AGAIN, "5|0|nuke|nuke*0.2");
+            "4|28|noticed|noticed", "4|44|outbreak|outbreak,weather:snow", "4|50|army|", TITAN_AGAIN);
     /** Пороги части Б до проверки геймдизайнера (22.12): стадия 4 без поправки на цепочки. */
     private static final List<String> STORY_TABLE_C = List.of("1|50|fullmoon|fullmoon", "2|50|zombie|zombie,bloodmoon", "2|63|boss:yeti|boss",
             "3|58|meteor|meteor,weather:rain", "3|64|marauders|marauders", "4|41|noticed|noticed", "4|51|outbreak|outbreak,weather:snow",
@@ -2114,7 +2119,8 @@ public final class VivaConfig {
         BUILDER.pop();
 
         BUILDER.comment("Заражение планет (заметка 04, docs/knowledge/moon-numbers.md). Цель, состав и награды каждой планеты — в данных: data/vivacore/planets").push("planets");
-        PLANETS_ENABLED = BUILDER.comment("Включено ли заражение планет: карта неба, /viva return, сигнал, предупреждения перед взлётом").define("enabled", true);
+        PLANETS_ENABLED = BUILDER.comment("Включено ли заражение планет: карта неба, /viva return, сигнал, предупреждения перед взлётом.",
+                "Выключено, пока весь полёт на Луну не проверен в игре (30.12). Сам полёт Northstar настройка не запрещает").define("enabled", false);
         PLANETS_STAGE = BUILDER.comment("С какой стадии сервера открыта карта неба").defineInRange("stage", 5, 1, 5);
         PLANETS_REGROW_DAYS = BUILDER.comment("За сколько игровых дней (по 24 000 тиков сервера) болезнь пустой планеты вырастает на 1 %").defineInRange("regrowDays", 20.0, 0.01, 100000.0);
         PLANETS_REGROW_TELL = BUILDER.comment("На сколько процентов болезнь должна вырасти, чтобы об этом сказали в чате").defineInRange("regrowTell", 5.0, 0.1, 100.0);
@@ -2122,8 +2128,8 @@ public final class VivaConfig {
         PLANETS_SPAWN_MIN = BUILDER.comment("Заражённые встают не ближе этого к игроку, блоки").defineInRange("spawnMin", 28, 8, 128);
         PLANETS_SPAWN_MAX = BUILDER.comment("И не дальше этого").defineInRange("spawnMax", 64, 8, 128);
         PLANETS_SPAWNS = BUILDER.comment("Сколько заражённых в секунду может встать у одного игрока").defineInRange("spawnsPerSecond", 1, 0, 20);
-        PLANETS_LANDING_SAFE = BUILDER.comment("Ближе этого к месту посадки первые минуты никто не встаёт").defineInRange("landingSafe", 48.0, 0.0, 256.0);
-        PLANETS_LANDING_SAFE_SECONDS = BUILDER.comment("Сколько секунд после посадки это действует").defineInRange("landingSafeSeconds", 120, 0, 3600);
+        PLANETS_LANDING_SAFE = BUILDER.comment("Ближе этого к месту посадки первые минуты никто не встаёт (с 48 добегали и сразу убивали, 30.12)").defineInRange("landingSafe", 96.0, 0.0, 256.0);
+        PLANETS_LANDING_SAFE_SECONDS = BUILDER.comment("Сколько секунд после посадки это действует; столько же заражённые не нападают на севшего, пока он сам никого не ударил").defineInRange("landingSafeSeconds", 120, 0, 3600);
         PLANETS_CALAMITY_WARNING = BUILDER.comment("За сколько секунд предупреждают о Бедствии").defineInRange("calamityWarning", 60, 0, 600);
         PLANETS_CALAMITY_MIN = BUILDER.comment("Бедствие встаёт не ближе этого, блоки").defineInRange("calamityMin", 80, 16, 256);
         PLANETS_CALAMITY_MAX = BUILDER.comment("И не дальше этого").defineInRange("calamityMax", 120, 16, 256);
@@ -2328,6 +2334,7 @@ public final class VivaConfig {
     public static int titanBeamCooldown() { return i(titanI[2]); }
     public static int titanBeamHitInterval() { return i(titanI[3]); }
     public static double titanBeamDamage() { return d(titanD[0]); }
+    public static double titanBeamPlayerShare() { return d(titanPlayerShare); }
     public static double titanBeamRadius() { return d(titanD[1]); }
     public static double titanBeamRange() { return d(titanD[2]); }
     public static double titanBeamOvershoot() { return d(titanD[3]); }
@@ -2616,6 +2623,13 @@ public final class VivaConfig {
                 insert(SHOP_ENTRIES, "sell|vivacore:", line.substring(0, cut), line.substring(cut));
             }
         }
+        if (!NUKE_LAST_ONCE.get()) {
+            // один раз (30.12, решение Батыра): удар — последнее в финале обороны, а по порогу стадии 5 он приходил сразу после «Пуска».
+            // Убираем и из своей таблицы: остальные строки не трогаем. Команда оператора остаётся
+            changed = true;
+            NUKE_LAST_ONCE.set(true);
+            STORY_TABLE.set(withoutNuke(STORY_TABLE.get()));
+        }
         List<? extends String> bosses = BOSS_TYPES.get();
         if (bosses.stream().noneMatch(s -> s.startsWith("yeti="))) {
             // один раз (метка — yeti): Bosses'Rise и пропущенные старыми конфигами Джауза и вертолёт
@@ -2668,6 +2682,31 @@ public final class VivaConfig {
     /** Дорогие желанные покупки (23.12): на стадиях 3 и 5 шпоры копились, а тратить их было не на что. */
     private static final java.util.Set<String> LAUNCH_GOODS = java.util.Set.of("sell|minecraft:name_tag|", "sell|minecraft:experience_bottle|",
             "sell|minecraft:sponge|", "sell|minecraft:totem_of_undying|", "sell|minecraft:enchanted_golden_apple|");
+
+    /** Таблица событий без ядерного удара: ни «первым разом», ни случайным. */
+    static List<String> withoutNuke(List<? extends String> table) {
+        List<String> out = new java.util.ArrayList<>();
+        for (String line : table) {
+            String[] p = line.split("\\|", -1);
+            if (p.length < 3 || !line.contains("nuke")) {
+                out.add(line);
+                continue;
+            }
+            List<String> pool = p.length < 4 ? List.of() : java.util.Arrays.stream(p[3].split(",")).filter(x -> !x.isBlank() && !nuke(x)).toList();
+            if (nuke(p[2]) && pool.isEmpty()) continue;
+            String first = nuke(p[2]) ? pool.get(0).split("\\*")[0].trim() : p[2];
+            out.add(p[0] + "|" + p[1] + "|" + first + "|" + String.join(",", pool));
+        }
+        return out;
+    }
+
+    private static boolean nuke(String spec) {
+        return spec.trim().matches("nuke([:*].*)?");
+    }
+
+    public static void nukeMigrationForTests(boolean done) {
+        NUKE_LAST_ONCE.set(done);
+    }
 
     public static void launchMigrationForTests(boolean done) {
         LAUNCH_ONCE.set(done);

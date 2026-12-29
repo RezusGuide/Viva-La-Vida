@@ -91,6 +91,30 @@ public final class TitanGameTests {
         h.succeed();
     }
 
+    /** Секунда под лучом снимает треть полного здоровья и в незерите, без паузы после удара; не игроку — прежний урон. */
+    @GameTest(template = AREA, batch = "titan_beam")
+    public static void beamIgnoresArmor(GameTestHelper h) throws ReflectiveOperationException {
+        MechTitan t = titan(h, new BlockPos(2, 1, 7), false);
+        ServerPlayer p = TestPlayers.player(h, new BlockPos(10, 1, 7));
+        p.setGameMode(GameType.SURVIVAL);
+        var fresh = ServerPlayer.class.getDeclaredField("spawnInvulnerableTime"); // новичка первые три секунды не ранить
+        fresh.setAccessible(true);
+        fresh.setInt(p, 0);
+        p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(20);
+        p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS).setBaseValue(12);
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_CHESTPLATE));
+        p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(30);
+        p.setHealth(30);
+        for (int i = 0; i < 20 / VivaConfig.titanBeamHitInterval(); i++) t.beamHurt(p);
+        h.assertTrue(Math.abs(p.getHealth() - 20) < 0.1, "после секунды из 30: " + p.getHealth());
+        Vindicator v = dummy(h, new BlockPos(10, 1, 7));
+        float before = v.getHealth();
+        t.beamHurt(v);
+        h.assertTrue(v.getHealth() < before && (v.getHealth() == 0 || Math.abs(before - v.getHealth() - VivaConfig.titanBeamDamage()) < 0.1), "поборнику прежний урон: " + v.getHealth());
+        cleanup(h, t, v);
+        h.succeed();
+    }
+
     /** Цикл: зарядка chargeTicks → луч fireTicks → перезарядка cooldownTicks. */
     @GameTest(template = AREA, batch = "titan_cycle", timeoutTicks = 400)
     public static void beamCycle(GameTestHelper h) {

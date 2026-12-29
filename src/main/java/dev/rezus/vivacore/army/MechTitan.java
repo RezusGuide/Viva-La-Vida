@@ -413,11 +413,24 @@ public class MechTitan extends OrionMachine {
             if (box.contains(from) || box.clip(from, to).isPresent()) hit.add(e);
         }
         for (Entity e : hit) {
-            e.hurt(damageSources().mobAttack(this), (float) VivaConfig.titanBeamDamage());
+            beamHurt(e);
             e.igniteForSeconds(2f);
         }
         combat.shotsFired++;
         return hit.size();
+    }
+
+    /** Урон луча. Игроку — доля полного здоровья мимо брони, чтобы броня поздних стадий луч не обесценивала (решение Батыра 30.12). */
+    static final net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> BEAM_DAMAGE = net.minecraft.resources.ResourceKey.create(
+            net.minecraft.core.registries.Registries.DAMAGE_TYPE, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(dev.rezus.vivacore.VivaCore.MOD_ID, "titan_beam"));
+
+    /** Одно попадание луча. */
+    void beamHurt(Entity e) {
+        if (e instanceof net.minecraft.world.entity.player.Player p) {
+            p.hurt(damageSources().source(BEAM_DAMAGE, this), (float) (p.getMaxHealth() * VivaConfig.titanBeamPlayerShare() * VivaConfig.titanBeamHitInterval() / 20));
+        } else {
+            e.hurt(damageSources().mobAttack(this), (float) VivaConfig.titanBeamDamage());
+        }
     }
 
     private boolean beamHittable(Entity e, @Nullable Entity targetRide) {

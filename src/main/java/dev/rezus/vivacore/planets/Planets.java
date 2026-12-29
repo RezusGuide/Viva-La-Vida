@@ -119,6 +119,8 @@ public final class Planets {
         bus.addListener((AddReloadListenerEvent e) -> e.addListener(new Planet.Loader()));
         bus.addListener(Planets::onServerTick);
         bus.addListener(EventPriority.LOWEST, Planets::onDeath);
+        bus.addListener(Planets::onTarget);
+        bus.addListener(Planets::onFight);
         bus.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) payDebts(p);
         });
@@ -220,6 +222,8 @@ public final class Planets {
     static final class Landing {
         final String planet;
         int waited;
+        /** Сел и уже кого-то ударил: поблажки больше нет. */
+        boolean fought;
         long down;
         BlockPos pos = BlockPos.ZERO;
 
@@ -261,6 +265,24 @@ public final class Planets {
             } else if (now - l.down < VivaConfig.planetsLandingSafeSeconds() * 20L && l.pos.distSqr(pos) < r * r) return true;
         }
         return false;
+    }
+
+    /** Игрок только что сел и сам ещё никого не тронул: заражённые его не выбирают целью. */
+    static boolean landingTruce(ServerPlayer p) {
+        Landing l = LANDINGS.get(p.getUUID());
+        return l != null && !l.fought && (l.down == 0 || p.serverLevel().getGameTime() - l.down < VivaConfig.planetsLandingSafeSeconds() * 20L);
+    }
+
+    private static void onTarget(net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent e) {
+        if (!LANDINGS.isEmpty() && e.getNewAboutToBeSetTarget() instanceof ServerPlayer p && landingTruce(p)
+                && dev.rezus.vivacore.protection.SporeGuard.isSporeType(e.getEntity().getType())) e.setCanceled(true);
+    }
+
+    private static void onFight(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post e) {
+        if (!LANDINGS.isEmpty() && e.getSource().getEntity() instanceof ServerPlayer p && e.getEntity() != p) {
+            Landing l = LANDINGS.get(p.getUUID());
+            if (l != null) l.fought = true;
+        }
     }
 
     private static void forget(ServerPlayer p) {

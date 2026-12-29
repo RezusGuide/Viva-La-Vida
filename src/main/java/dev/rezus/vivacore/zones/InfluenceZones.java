@@ -64,21 +64,23 @@ public final class InfluenceZones {
         Structures.Cache c = Structures.cache(server);
         double dLab = c.labCore() != null && Army.isActive(server) ? dist(c.labCore(), x, z) : Double.POSITIVE_INFINITY;
         int stage = ServerStage.get(server);
-        Share inf = infectionAt(server, x, z);
         double skip = dLab == Double.POSITIVE_INFINITY ? 0 : skipChance(dLab, stage);
+        Share inf = infectionAt(server, x, z, skip > 0);
         if (skip <= 0) return inf;
         Share lab = new Share(Side.LAB, dLab, skip, factionShare(dLab, stage));
         return inf.faction() > lab.faction() ? inf : lab;
     }
 
     /** Сторона заражения (Н2): до открытия Spore — только у самого Нексуса, потом — внутри фронта ({@link Front}). */
-    private static Share infectionAt(MinecraftServer server, double x, double z) {
+    private static Share infectionAt(MinecraftServer server, double x, double z, boolean lab) {
         double d = Front.distance(server, x, z);
         if (d == Double.POSITIVE_INFINITY) return Share.NONE;
         if (dev.rezus.vivacore.protection.SporeGuard.locked(server)) {
             return d <= VivaConfig.frontRest() ? new Share(Side.INFECTION, d, 1, VivaConfig.zonesGuardChance()) : Share.NONE;
         }
-        double share = Front.mobShare(d, Front.radius(server), Front.nearSpawn(server.overworld(), BlockPos.containing(x, 0, z)));
+        boolean near = Front.nearSpawn(server.overworld(), BlockPos.containing(x, 0, z));
+        // в круге лаборатории ОРИОНа farShare не действует: у края его доля меньше 20 %, и машины бы пропали (решение Мыслителя 30.12)
+        double share = lab ? Front.share(d, Front.radius(server), near) : Front.mobShare(d, Front.radius(server), near);
         return share > 0 ? new Share(Side.INFECTION, d, share, share) : Share.NONE;
     }
 

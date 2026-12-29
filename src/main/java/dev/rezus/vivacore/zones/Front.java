@@ -54,7 +54,7 @@ public final class Front {
     private Front() {}
 
     /** Мобы, поставленные фронтом: далеко от игроков убираются, как обычные (Spore Inquisition делает заражённых вечными). */
-    public static final String TAG = "vivacore_front";
+    public static final String TAG = "vivacore_front", DWELLER = "vivacore_dweller";
     /** Очаг фронта: его уничтожение отодвигает фронт. */
     public static final String HEARTH = "vivacore_hearth";
     private static final double DAY = 24000;
@@ -219,21 +219,32 @@ public final class Front {
         mobs++;
     }
 
+    /** Поставленный моб — обитатель постройки: в общий предел не идёт. */
+    static void dweller(Mob m) {
+        m.addTag(DWELLER);
+        mobs--;
+    }
+
     /**
      * Пересчёт мобов; поставленные фронтом и далёкие от всех игроков исчезают, как обычные мобы. Далёкие, но вечные (их такими
-     * делает Spore Inquisition) в предел не идут: на живом мире 34 таких стояли в загруженных чанках базы у спавна и занимали
-     * весь предел, а рядом с игроком в шести тысячах блоков не вставал никто (30.12).
+     * делает Spore Inquisition) в предел не идут: на копии живого мира 29 загруженных заражённых вдали от постройки занимали
+     * весь предел, и рядом с игроком за минуту не встал никто (30.12).
      */
     private static void sweep(ServerLevel level) {
-        int n = 0;
         List<Entity> far = new ArrayList<>();
+        mobs = count(level, Factions::isSporeMob, far);
+        far.forEach(Entity::discard);
+    }
+
+    /** Сколько мобов рядом с игроками; в far — далёкие, которых пора убрать. */
+    static int count(ServerLevel level, java.util.function.Predicate<Entity> infected, List<Entity> far) {
+        int n = 0;
         for (Entity e : level.getAllEntities()) {
-            if (!(e instanceof Mob) || !Factions.isSporeMob(e)) continue;
-            if (near(level, e)) n++;
+            if (!(e instanceof Mob) || !infected.test(e)) continue;
+            if (near(level, e)) n += e.getTags().contains(DWELLER) ? 0 : 1; // у обитателей построек свой предел
             else if (e.getTags().contains(TAG) && !e.hasCustomName()) far.add(e);
         }
-        far.forEach(Entity::discard);
-        mobs = n;
+        return n;
     }
 
     /** Ближе 128 блоков к игроку. Не getNearestPlayer: тот не видит наблюдателей, а их мобы иначе исчезали бы на глазах. */
