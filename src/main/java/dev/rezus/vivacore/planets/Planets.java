@@ -150,11 +150,16 @@ public final class Planets {
 
     private static final String AWAY = "vivacore_planet_away";
 
-    /** Вернулся на Землю: кот встречает, как только окажется рядом. */
+    /** Запоминаем, где был; вернулся на Землю — кот встречает, как только окажется рядом. Смерть там тоже считается дорогой домой. */
     private static void home(ServerPlayer p) {
-        if (p.level().dimension() != Level.OVERWORLD || p.server.getTickCount() % 100 >= 20) return;
+        if (p.server.getTickCount() % 100 >= 20) return;
         var kept = p.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG);
-        if (kept.getBoolean(AWAY) && dev.rezus.vivacore.companion.CatReactions.space(p, "back")) kept.remove(AWAY);
+        for (Planet planet : all) {
+            if (planet.dimension() != p.level().dimension() || kept.getString(AWAY).equals(planet.id())) continue;
+            kept.putString(AWAY, planet.id());
+            p.getPersistentData().put(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG, kept);
+        }
+        if (p.level().dimension() == Level.OVERWORLD && kept.contains(AWAY) && dev.rezus.vivacore.companion.CatReactions.home(p, kept.getString(AWAY))) kept.remove(AWAY);
     }
 
     /** Что Живе пора сказать о планетах: очищена, вернулся с неё; null — нечего. */
@@ -228,9 +233,6 @@ public final class Planets {
     static void landed(ServerPlayer p, Planet planet) {
         State s = state(p.server, planet);
         if (!s.clean) Hearths.first(p.serverLevel(), planet, s, p.blockPosition());
-        var kept = p.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG);
-        kept.putBoolean(AWAY, true);
-        p.getPersistentData().put(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG, kept);
         if (!ZhivaStory.first(p, "planet." + planet.id())) return;
         ZhivaStory.landed(p, planet.id());
         p.sendSystemMessage(Component.translatable("vivacore.planets." + planet.id() + ".arrive"));

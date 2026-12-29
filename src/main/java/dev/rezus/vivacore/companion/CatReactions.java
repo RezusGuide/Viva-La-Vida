@@ -55,7 +55,7 @@ public final class CatReactions {
             Map.entry("event.newyear", 2), Map.entry("newyear.midnight", 2), // «Новый снег» — агент деревни
             Map.entry("village.lead", 3), Map.entry("village.arrive", 3), Map.entry("village.elder", 3),
             Map.entry("orion_cancelled", 2), Map.entry("nexus_destroyed", 2), Map.entry("finale", 2),
-            Map.entry("space.leave", 3), Map.entry("space.back", 3), Map.entry("project.phase", 4), Map.entry("project.start", 2),
+            Map.entry("space.leave", 3), Map.entry("space.back", 3), Map.entry("aether.back", 2), Map.entry("project.phase", 4), Map.entry("project.start", 2),
             Map.entry("event.won", 3), Map.entry("event.over", 2));
 
     /** Что было при прошлой проверке у игрока. */
@@ -163,9 +163,14 @@ public final class CatReactions {
         if (enabled()) react(p, "newyear.midnight", true);
     }
 
-    /** Хозяин улетает на планету (leave) или вернулся (back). true — кот рядом и сказал. */
-    public static boolean space(ServerPlayer p, String key) {
-        return enabled() && react(p, "space." + key, true);
+    /** Хозяин улетает с Земли: ракета начала отсчёт. */
+    public static void leave(ServerPlayer p) {
+        if (enabled()) react(p, "space.leave", true);
+    }
+
+    /** Хозяин вернулся с планеты: своя реплика про неё, если есть. true — кот рядом и сказал. */
+    public static boolean home(ServerPlayer p, String planet) {
+        return enabled() && react(p, LINES.containsKey(planet + ".back") ? planet + ".back" : "space.back", true);
     }
 
     /** Деревня (задача 24): lead — повёл, arrive — дошли, elder — первый разговор со старостой. */

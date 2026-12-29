@@ -37,7 +37,7 @@ public final class RocketCheck {
         try {
             // кот остаётся внизу: прощается, пока хозяин ещё рядом
             if (level.dimension() == Level.OVERWORLD) for (Entity e : rocket.getPassengers()) {
-                if (e instanceof ServerPlayer p) dev.rezus.vivacore.companion.CatReactions.space(p, "leave");
+                if (e instanceof ServerPlayer p) dev.rezus.vivacore.companion.CatReactions.leave(p);
             }
             for (Component line : warnings(level, rocket)) {
                 for (Entity e : rocket.getPassengers()) if (e instanceof ServerPlayer p) p.sendSystemMessage(line);

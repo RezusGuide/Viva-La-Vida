@@ -3942,5 +3942,7 @@
   "vivacore.planets.return.seat": "Get up first: it does not work from a seat.",
   "vivacore.planets.return.later": "Too soon. You can try again in about %s min.",
   "vivacore.planets.rocket.fuel": "There is no fuel for the way back. You can still stop the countdown.",
-  "vivacore.planets.rocket.suit": "Spacesuit incomplete or low on oxygen: %s"
+  "vivacore.planets.rocket.suit": "Spacesuit incomplete or low on oxygen: %s",
+  "vivacore.companion.react.aether.back.1": "You smell of wind and grass. Is there grass up there too?",
+  "vivacore.companion.react.aether.back.2": "There's fluff on your shoulder. Whose? Just asking."
 }
