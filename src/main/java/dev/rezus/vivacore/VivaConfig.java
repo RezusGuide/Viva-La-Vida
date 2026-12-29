@@ -2053,10 +2053,25 @@ public final class VivaConfig {
 
     // --- cyberCapacity: вместимость Chromeware от знаний и стадий (задача 19, п. 13) ---
     public static final ModConfigSpec.BooleanValue CYBER_ENABLED;
+    public static final ModConfigSpec.BooleanValue MOB_CHROME_ENABLED, MOB_CHROME_STRIP_OLD;
+    public static final ModConfigSpec.DoubleValue MOB_CHROME_MAX_SHARE;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> MOB_CHROME_SETTINGS;
     public static final ModConfigSpec.IntValue CYBER_START, CYBER_KNOWLEDGE_TENTHS, CYBER_ENCOUNTER_TENTHS, CYBER_FEAT_TENTHS, CYBER_CREATE_PERCENT, CYBER_SYNC_SECONDS;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Integer>> CYBER_STAGE_BONUS;
 
     static {
+        BUILDER.comment("Мобы с имплантами Chromeware: не убивают игрока одним ударом").push("mobChrome");
+        MOB_CHROME_ENABLED = BUILDER.comment("Выкл — мобами с имплантами управляет только сам Chromeware").define("enabled", true);
+        MOB_CHROME_MAX_SHARE = BUILDER.comment("Один такой моб снимает с игрока за секунду не больше этой доли полного здоровья, уже после брони")
+                .defineInRange("maxSharePerSecond", 0.35, 0.0, 1.0);
+        MOB_CHROME_STRIP_OLD = BUILDER.comment("Снимать импланты с враждебных мобов без имени, сохранённых в мире до этой правки").define("stripOld", true);
+        MOB_CHROME_SETTINGS = BUILDER.comment("Настройки Chromeware, которые Viva Core ставит при запуске сервера: «раздел.ключ=число». Файл Chromeware не меняется")
+                .defineListAllowEmpty("settings", java.util.List.of(
+                        "chromed_mobs.tier_3_chance=0", "chromed_mobs.tier_4_chance=0", "chromed_mobs.tier_5_chance=0",
+                        "chromed_mobs.world_level.tier_3_chance=0", "chromed_mobs.world_level.tier_4_chance=0", "chromed_mobs.world_level.tier_5_chance=0",
+                        "chromed_mobs.sandevistan_chance=0", "chromed_mobs.cyberpsycho_chance=0", "chromed_mobs.boss_spawn_multiplier=0"), () -> "",
+                        o -> o instanceof String t && t.matches("[a-z0-9_.]+\\s*=\\s*[0-9]*\\.?[0-9]+"));
+        BUILDER.pop();
         BUILDER.comment("Вместимость имплантов Chromeware: Viva Core сам ставит игроку базу и бонус.",
                 "База = start + (умения × knowledgeTenths + встречи × encounterTenths + подвиги × featTenths) / 10 (вниз до целого) + stageBonus[стадия сервера − 1].",
                 "Бонус = задачи Create × 5 (так считает Chromeware) × createPercent / 100.",
@@ -2880,6 +2895,10 @@ public final class VivaConfig {
     public static java.util.List<String> shopEntries() { return (java.util.List<String>) (java.util.List<?>) c(SHOP_ENTRIES); }
     public static int shopSyncSeconds() { return i(SHOP_SYNC_SECONDS); }
     public static boolean cyberEnabled() { return c(CYBER_ENABLED); }
+    public static boolean mobChromeEnabled() { return SPEC.isLoaded() ? MOB_CHROME_ENABLED.get() : MOB_CHROME_ENABLED.getDefault(); }
+    public static boolean mobChromeStripOld() { return SPEC.isLoaded() ? MOB_CHROME_STRIP_OLD.get() : MOB_CHROME_STRIP_OLD.getDefault(); }
+    public static double mobChromeMaxShare() { return SPEC.isLoaded() ? MOB_CHROME_MAX_SHARE.get() : MOB_CHROME_MAX_SHARE.getDefault(); }
+    public static java.util.List<? extends String> mobChromeSettings() { return SPEC.isLoaded() ? MOB_CHROME_SETTINGS.get() : MOB_CHROME_SETTINGS.getDefault(); }
     public static int cyberStart() { return i(CYBER_START); }
     public static int cyberKnowledgeTenths() { return i(CYBER_KNOWLEDGE_TENTHS); }
     public static int cyberEncounterTenths() { return i(CYBER_ENCOUNTER_TENTHS); }
