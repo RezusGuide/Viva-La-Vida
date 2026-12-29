@@ -316,6 +316,18 @@ public final class NewYear {
         };
     }
 
+    /** Для тестов: здание деревни в этих границах; block — вместо здания один блок, поставленный игроком. Возвращает «убрать». */
+    public static Runnable claim(MinecraftServer server, BoundingBox box, boolean block) {
+        ReputationData rd = ReputationData.get(server);
+        long at = box.getCenter().asLong();
+        if (block) rd.placed.put(at, net.minecraft.Util.NIL_UUID);
+        else rd.buildings.put("test_newyear", List.of(box));
+        return () -> {
+            rd.placed.remove(at);
+            rd.buildings.remove("test_newyear");
+        };
+    }
+
     // ---------------------------------------------------------------- староста
 
     /** Кнопка у старосты, пока идёт праздник. */

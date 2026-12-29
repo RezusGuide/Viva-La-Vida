@@ -53,6 +53,10 @@ public final class SnowfallGameTests {
         }
     }
 
+    /** На этих блоках снега быть не должно: с содержимым, двигаются, звучат, светят или под ними растёт. */
+    private static final List<Block> NONE = List.of(Blocks.CHEST, Blocks.BARREL, Blocks.HOPPER, Blocks.SHULKER_BOX, Blocks.PISTON, Blocks.OBSERVER, Blocks.NOTE_BLOCK,
+            Blocks.OAK_TRAPDOOR, Blocks.REDSTONE_LAMP, Blocks.FARMLAND, Blocks.RAIL, Blocks.TORCH, Blocks.OAK_PRESSURE_PLATE, Blocks.CACTUS);
+
     /** Двор игрока: всё, что меняется, — воздух на снег; потом — блок в блок как было. Снег игрока, лёд и содержимое сундука целы. */
     @GameTest(template = "empty", batch = "snowfall", timeoutTicks = 100)
     public static void snowTouchesNothing(GameTestHelper h) {
@@ -82,7 +86,7 @@ public final class SnowfallGameTests {
             if (!air) return;
             fell[0]++;
             BlockState ground = level.getBlockState(p.below());
-            h.assertTrue(Snowfall.holds(ground) && !ground.is(Blocks.FARMLAND), "снег лёг на " + ground);
+            h.assertTrue(NONE.stream().noneMatch(ground::is), "снег лёг на " + ground);
         });
         h.assertTrue(fell[0] > 100, "снег лёг: " + fell[0]);
         h.assertTrue(level.getBlockState(grass.above()).is(Blocks.SNOW) && level.getBlockState(grass).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.SNOWY), "дёрн под снегом белый");

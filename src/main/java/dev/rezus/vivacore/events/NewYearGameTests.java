@@ -258,6 +258,17 @@ public final class NewYearGameTests {
             h.assertTrue(!free.equals(NewYear.spot(level)), "на стойку не встаёт");
             stand.discard();
             h.assertTrue(free.equals(NewYear.spot(level)), "ушла — место снова годится");
+            // пустой двор здания и блок, поставленный игроком: по самим блокам их не отличить
+            for (boolean block : new boolean[]{false, true}) {
+                var box = block ? new net.minecraft.world.level.levelgen.structure.BoundingBox(free) : net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(free.above(2), free.above(3));
+                Runnable undo = NewYear.claim(server, box, block);
+                try {
+                    h.assertTrue(!free.equals(NewYear.spot(level)), block ? "на блок игрока не встаёт" : "в границах здания не встаёт");
+                } finally {
+                    undo.run();
+                }
+                h.assertTrue(free.equals(NewYear.spot(level)), "убрали — место снова годится");
+            }
             // рамка с игрушкой из прошлого праздника в мир не возвращается
             EventManager.stop(server, EventKind.NEWYEAR);
             var frame = new net.minecraft.world.entity.decoration.ItemFrame(level, free.above(), Direction.UP);
