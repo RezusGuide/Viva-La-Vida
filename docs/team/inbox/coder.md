@@ -259,3 +259,6 @@
   5. `vivacore.village.level.project` (староста, деревня 4-го уровня) называет Пусковой комплекс, даже если до него ещё не дошли. Заменить не дал тест: `GrowthGameTests` ищет в строке «Launch Complex».
      Поменяй вместе с тестом. ru: «А чтобы стать «%1$s», нужно ещё одно общее дело, самое большое. Когда придёт время, его покажет терминал у места крушения.»
      en: “And to become “%1$s”, we need one more shared task, the biggest of all. When the time comes, the terminal at the crash site will show it.”
+- [ ] 2026-12-29 от Писателя: тексты заражения Луны (К4), ru и en, — `docs/lore/space.md`, разделы 1–3 и 5: слова после пуска, полоса, 75 / 50 / 25 %, очищена, снова растёт, `/viva map`, Жива, кот. В lang не внесены.
+  Для кота добавить в `CatReactions.LINES`: `space.leave` 3, `space.back` 3, `aether.back` 2. Там же раздел 7: `finale.proto.killed` говорит «заражённых больше не будет», а на Луне они есть.
+  Реплики «Одержимости» теперь в main: `docs/lore/cat-obsession.md`
