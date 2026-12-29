@@ -299,11 +299,23 @@ final class Hearths {
             for (int x = b.minX() >> 4; x <= b.maxX() >> 4; x++) for (int z = b.minZ() >> 4; z <= b.maxZ() >> 4; z++) {
                 if (!level.isPositionEntityTicking(new BlockPos(x << 4, b.minY(), z << 4))) return null;
             }
-            for (BlockPos p : BlockPos.betweenClosed(b.minX() + 1, b.minY() + 1, b.minZ() + 1, b.maxX() - 1, b.maxY() - 1, b.maxZ() - 1)) {
-                if (PlanetMobs.floor(level, p)) out.add(p.immutable());
-            }
+            floors(level, b, out);
         }
         return out;
+    }
+
+    /**
+     * Полы внутри короба, не считая стен. Обычные циклы, а не BlockPos.betweenClosed: тот меняет края местами, и у вывернутого
+     * короба обходит полпланеты, загружая её прямо в тике (зависание на лунной базе, 30.12).
+     */
+    static void floors(ServerLevel level, BoundingBox b, List<BlockPos> out) {
+        for (int x = b.minX() + 1; x < b.maxX(); x++) for (int z = b.minZ() + 1; z < b.maxZ(); z++) {
+            if (!level.hasChunk(x >> 4, z >> 4)) continue;
+            for (int y = b.minY() + 1; y < b.maxY(); y++) {
+                BlockPos p = new BlockPos(x, y, z);
+                if (PlanetMobs.floor(level, p)) out.add(p);
+            }
+        }
     }
 
     /** Полы на поверхности вокруг точки; null — ещё не загружено. */

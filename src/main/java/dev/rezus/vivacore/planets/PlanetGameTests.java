@@ -305,6 +305,25 @@ public final class PlanetGameTests {
         });
     }
 
+    /** Поиск пола в постройке не выходит за её короб: вывернутый и тонкий короб — ничего, а не полпланеты. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void baseFloorsStayInside(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos o = h.absolutePos(new BlockPos(1, 1, 1));
+        for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) level.setBlockAndUpdate(o.offset(x, 1, z), Blocks.STONE.defaultBlockState());
+        List<BlockPos> out = new java.util.ArrayList<>();
+        Hearths.floors(level, new net.minecraft.world.level.levelgen.structure.BoundingBox(o.getX(), o.getY(), o.getZ(), o.getX() + 2, o.getY() + 5, o.getZ() + 2), out);
+        h.assertTrue(out.equals(List.of(o.offset(1, 2, 1))), "обычный короб: " + out);
+        out.clear();
+        int chunks = level.getChunkSource().getLoadedChunksCount();
+        var turned = new net.minecraft.world.level.levelgen.structure.BoundingBox(o);
+        // конструктор вывернутый короб чинит сам, а encapsulate и мод могут оставить любой — проверяем и далёкий незагруженный
+        Hearths.floors(level, turned, out);
+        Hearths.floors(level, new net.minecraft.world.level.levelgen.structure.BoundingBox(o.getX() + 100000, 0, o.getZ(), o.getX() + 100064, 40, o.getZ() + 64), out);
+        h.assertTrue(out.isEmpty() && level.getChunkSource().getLoadedChunksCount() == chunks, "лишнее не грузим: " + out.size());
+        h.succeed();
+    }
+
     /** Выключатель: планет нет ни для карты, ни для правил Spore, сигнал молчит. */
     @GameTest(template = "empty", batch = "planets_off")
     public static void planetsSwitchedOff(GameTestHelper h) {
