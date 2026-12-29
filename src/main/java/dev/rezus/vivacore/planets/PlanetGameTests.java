@@ -191,10 +191,11 @@ public final class PlanetGameTests {
     }
 
     /** Очаг встаёт, выжигается с очками; станция ждёт воздуха подряд, потом рядом с ней тихо. */
-    @GameTest(template = "empty", batch = "planets", setupTicks = 20) // участку нужно время стать живым, иначе очаг не встаёт
+    @GameTest(template = "empty", batch = "planets")
     public static void hearthBurnsAndStationBreathes(GameTestHelper h) {
         ServerLevel level = h.getLevel();
-        BlockPos at = h.absolutePos(new BlockPos(2, 1, 2));
+        // середина чанка, который держит тест: в соседнем существа не тикают, и очаг не встаёт (так тест изредка и падал)
+        BlockPos at = new ChunkPos(h.absolutePos(BlockPos.ZERO)).getMiddleBlockPosition(h.absolutePos(new BlockPos(2, 1, 2)).getY());
         Map<BlockPos, BlockState> was = new HashMap<>();
         // ровная площадка высоко над местом теста: соседние тесты не задеты
         BlockPos up = at.above(40);

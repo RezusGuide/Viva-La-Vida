@@ -34,7 +34,9 @@ public final class DwellersGameTests {
         VivaConfig.PROTECTION_SPORE_NAMESPACES.set(List.of("minecraft"));
         ServerLevel level = h.getLevel();
         try {
-            FrontGameTests.world(h, 500, stage, at -> {
+            FrontGameTests.world(h, 500, stage, ignored -> {
+                // середина чанка, который держит тест, и повыше соседей: в соседнем чанке существа не тикают
+                BlockPos at = new net.minecraft.world.level.ChunkPos(h.absolutePos(BlockPos.ZERO)).getMiddleBlockPosition(h.absolutePos(BlockPos.ZERO).getY() + 30);
                 Front.set(level.getServer(), 3000);
                 Front.reset();
                 BoundingBox box = new BoundingBox(at.getX() - 2, at.getY(), at.getZ() - 2, at.getX() + 2, at.getY() + 2, at.getZ() + 2);
@@ -47,6 +49,7 @@ public final class DwellersGameTests {
                     body.accept(site);
                 } finally {
                     clear(level, box);
+                    for (BlockPos p : BlockPos.betweenClosed(at.offset(-2, -1, -2), at.offset(2, 3, 2))) level.setBlockAndUpdate(p, Blocks.AIR.defaultBlockState());
                     Dwellers.Data.get(level.getServer()).left.remove(site.key());
                     Front.reset();
                 }
@@ -83,7 +86,7 @@ public final class DwellersGameTests {
     }
 
     /** Стадия 3 — пусто; стадия 4 — заселилась один раз; после сохранения и загрузки — не повторилась. */
-    @GameTest(template = "empty", batch = "front", setupTicks = 20)
+    @GameTest(template = "empty", batch = "front")
     public static void dwellersMoveInOnce(GameTestHelper h) {
         room(h, 3, false, s -> {
             ServerLevel level = h.getLevel();
@@ -103,7 +106,7 @@ public final class DwellersGameTests {
     }
 
     /** Кто уже есть — засчитан; нет места под общим пределом — встанут позже. */
-    @GameTest(template = "empty", batch = "front", setupTicks = 20)
+    @GameTest(template = "empty", batch = "front")
     public static void dwellersWaitForRoom(GameTestHelper h) {
         int limit = VivaConfig.frontMobsPerPlayer();
         try {
@@ -123,7 +126,7 @@ public final class DwellersGameTests {
     }
 
     /** Лаборатория понемногу пополняется, но не раньше срока и не больше положенного. */
-    @GameTest(template = "empty", batch = "front", setupTicks = 20)
+    @GameTest(template = "empty", batch = "front")
     public static void labsRefill(GameTestHelper h) {
         room(h, 4, true, s -> {
             ServerLevel level = h.getLevel();
@@ -146,7 +149,7 @@ public final class DwellersGameTests {
     }
 
     /** Где кровать игрока — не заселяем и не отмечаем; Нексуса нет — тоже. */
-    @GameTest(template = "empty", batch = "front", setupTicks = 20)
+    @GameTest(template = "empty", batch = "front")
     public static void dwellersRespectHomes(GameTestHelper h) {
         room(h, 4, false, s -> {
             ServerLevel level = h.getLevel();
@@ -163,7 +166,7 @@ public final class DwellersGameTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "front", setupTicks = 20)
+    @GameTest(template = "empty", batch = "front")
     public static void dwellersListsAreValid(GameTestHelper h) {
         h.assertTrue(Dwellers.ours("spore:lab") && Dwellers.ours("inqui:moss_lab") && !Dwellers.ours("inqui:arena") && !Dwellers.ours("minecraft:village_plains"), "какие постройки");
         h.assertTrue(Dwellers.pick(List.of(), RandomSource.create(1)) == null, "пустой список");

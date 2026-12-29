@@ -219,17 +219,27 @@ public final class Front {
         mobs++;
     }
 
-    /** Пересчёт мобов; поставленные фронтом и далёкие от всех игроков исчезают, как обычные мобы. */
+    /**
+     * Пересчёт мобов; поставленные фронтом и далёкие от всех игроков исчезают, как обычные мобы. Далёкие, но вечные (их такими
+     * делает Spore Inquisition) в предел не идут: на живом мире 34 таких стояли в загруженных чанках базы у спавна и занимали
+     * весь предел, а рядом с игроком в шести тысячах блоков не вставал никто (30.12).
+     */
     private static void sweep(ServerLevel level) {
         int n = 0;
         List<Entity> far = new ArrayList<>();
         for (Entity e : level.getAllEntities()) {
             if (!(e instanceof Mob) || !Factions.isSporeMob(e)) continue;
-            if (e.getTags().contains(TAG) && !e.hasCustomName() && level.getNearestPlayer(e, 128) == null) far.add(e);
-            else n++;
+            if (near(level, e)) n++;
+            else if (e.getTags().contains(TAG) && !e.hasCustomName()) far.add(e);
         }
         far.forEach(Entity::discard);
         mobs = n;
+    }
+
+    /** Ближе 128 блоков к игроку. Не getNearestPlayer: тот не видит наблюдателей, а их мобы иначе исчезали бы на глазах. */
+    static boolean near(ServerLevel level, Entity e) {
+        for (ServerPlayer p : level.players()) if (p.distanceToSqr(e) < 128 * 128) return true;
+        return false;
     }
 
     /** Моб Spore из строк «до расстояния=тип|тип» в точке. null — Spore нет, список кривой или не влез. */
