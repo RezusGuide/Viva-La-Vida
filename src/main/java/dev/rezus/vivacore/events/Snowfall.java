@@ -11,7 +11,9 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
@@ -25,7 +27,9 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
@@ -77,9 +81,16 @@ public final class Snowfall {
 
     public static void register(IEventBus modBus, IEventBus bus) {
         TYPES.register(modBus);
+        bus.addListener((ServerStartedEvent e) -> WeatherEvent.hush(e.getServer()));
         // игрок положил снег сам — клетка его, не убираем
         bus.addListener((BlockEvent.EntityPlaceEvent e) -> {
             if (e.getLevel() instanceof ServerLevel level && e.getPlacedBlock().is(Blocks.SNOW)) forget(level, e.getPos());
+        });
+        // снег старой версии, который ещё падал с деревьев, когда сервер остановили: иначе он ляжет уже после уборки чанка
+        bus.addListener((EntityJoinLevelEvent e) -> {
+            if (e.loadedFromDisk() && e.getEntity() instanceof FallingBlockEntity f && e.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD
+                    && (f.getBlockState().is(Blocks.SNOW) || BuiltInRegistries.BLOCK.getKey(f.getBlockState().getBlock()).getNamespace().equals("snowrealmagic"))
+                    && EventData.get(level.getServer()).oldSnow >= 0) e.setCanceled(true);
         });
     }
 

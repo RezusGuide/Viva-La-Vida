@@ -32,6 +32,7 @@ public final class WeatherEvent extends EventLogic {
     @Override
     void tick(MinecraftServer server, ActiveEvent e) {
         boolean snow = e.data().getBoolean(SNOW);
+        if (snow && !Snowfall.on) SnowRealMagicCompat.quiet(); // до первой снежинки: упавший у SRM слой подменяет чужие плиты и толкает соседей
         snowEverywhere = Snowfall.on = snow;
         ServerLevel level = server.overworld();
         if (server.getTickCount() % 20 == 0 || !level.isRaining()) level.setWeatherParameters(0, 1200, true, snow && storm());
@@ -49,9 +50,14 @@ public final class WeatherEvent extends EventLogic {
     /** Раз в тик (EventManager). Пока наш снег лежит или тает, SRM его не роняет и не растит сам; флаги — в памяти, потому и после перезапуска. */
     static void tickSnow(MinecraftServer server) {
         Snowfall.serverThread(server.getRunningThread());
-        if (server.getTickCount() % 20 != 0) return;
+        if (server.getTickCount() % 20 == 0) hush(server);
+    }
+
+    /** Ещё и при запуске сервера, до первого тика: иначе целую секунду слои, лежащие на деревьях, падают и толкают соседей. */
+    static void hush(MinecraftServer server) {
         long end = EventData.get(server).snowEnd;
-        if (Snowfall.on || end > 0 && server.overworld().getGameTime() - end < 3L * EventText.DAY) SnowRealMagicCompat.quiet();
+        boolean snows = EventData.get(server).events().stream().anyMatch(e -> e.kind() == EventKind.WEATHER && e.data().getBoolean(SNOW));
+        if (snows || Snowfall.on || end > 0 && server.overworld().getGameTime() - end < 3L * EventText.DAY) SnowRealMagicCompat.quiet();
         else SnowRealMagicCompat.restore();
     }
 

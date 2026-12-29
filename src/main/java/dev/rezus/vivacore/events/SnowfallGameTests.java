@@ -180,6 +180,31 @@ public final class SnowfallGameTests {
             data.oldSnow = was;
         }
         same(h, before, "старый снег SRM:");
+        // падение снега у SRM выключено с первой снежинки и с самого запуска сервера, а не через секунду
+        MinecraftServer server = level.getServer();
+        CompoundTag snows = new CompoundTag();
+        snows.putBoolean(WeatherEvent.SNOW, true);
+        boolean cold = WeatherEvent.snowEverywhere, rain = level.isRaining();
+        long end = data.snowEnd;
+        try {
+            Snowfall.on = false;
+            data.snowEnd = 0;
+            dev.rezus.vivacore.compat.SnowRealMagicCompat.restore();
+            h.assertTrue(Boolean.TRUE.equals(dev.rezus.vivacore.compat.SnowRealMagicCompat.read("snowGravity")), "без праздника SRM — как настроен");
+            EventKind.WEATHER.logic.tick(server, new ActiveEvent(-1, EventKind.WEATHER, 100, 100, snows));
+            h.assertTrue(Boolean.FALSE.equals(dev.rezus.vivacore.compat.SnowRealMagicCompat.read("snowGravity")), "пошёл снег — слои SRM не падают сразу");
+            Snowfall.on = false;
+            dev.rezus.vivacore.compat.SnowRealMagicCompat.restore();
+            data.snowEnd = Math.max(1, level.getGameTime());
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.server.ServerStartedEvent(server));
+            h.assertTrue(Boolean.FALSE.equals(dev.rezus.vivacore.compat.SnowRealMagicCompat.read("snowGravity")), "запуск посреди таяния — слои SRM не падают");
+        } finally {
+            Snowfall.on = on;
+            WeatherEvent.snowEverywhere = cold;
+            data.snowEnd = end;
+            if (!rain) server.overworld().setWeatherParameters(12000, 0, false, false);
+            WeatherEvent.hush(server);
+        }
         VivaCore.LOGGER.info("Viva Core GameTest: снег Snow Real Magic — подменённые блоки вернулись");
         h.succeed();
     }
@@ -210,7 +235,10 @@ public final class SnowfallGameTests {
             data.oldSnow = -1;
             Snowfall.precipitation(level, top);
             h.assertTrue(level.getBlockState(top).is(Blocks.SNOW), "не искали — лежит");
+            h.assertTrue(!stopped(level, Blocks.SNOW, true), "не искали — падающий снег не трогаем");
             data.oldSnow = 0;
+            h.assertTrue(stopped(level, Blocks.SNOW, true), "падавший при остановке старый снег не приземлится после уборки");
+            h.assertTrue(!stopped(level, Blocks.SNOW, false) && !stopped(level, Blocks.GRAVEL, true), "новый снег и чужой гравий падают как обычно");
             Snowfall.precipitation(level, top);
             Snowfall.precipitation(level, roof);
             h.assertTrue(level.getBlockState(top).isAir(), "старый снег убран");
@@ -224,5 +252,15 @@ public final class SnowfallGameTests {
             data.oldSnow = was;
         }
         h.succeed();
+    }
+
+    /** Не пускаем ли мы этот падающий блок в мир. */
+    private static boolean stopped(ServerLevel level, net.minecraft.world.level.block.Block b, boolean fromDisk) {
+        var f = new net.minecraft.world.entity.item.FallingBlockEntity(net.minecraft.world.entity.EntityType.FALLING_BLOCK, level);
+        CompoundTag t = new CompoundTag();
+        t.put("BlockState", net.minecraft.nbt.NbtUtils.writeBlockState(b.defaultBlockState()));
+        t.putInt("Time", 1);
+        f.load(t);
+        return net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityJoinLevelEvent(f, level, fromDisk)).isCanceled();
     }
 }
