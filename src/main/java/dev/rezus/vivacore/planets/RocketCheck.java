@@ -61,7 +61,7 @@ public final class RocketCheck {
             Object contraption = call(rocket, "getContraption");
             boolean auto = contraption.getClass().getField("hasAutoLander").getBoolean(contraption);
             var pilot = (java.util.Optional<?>) call(rocket, "getControllingPlayer");
-            String key = advice(pilot.isPresent(), auto, braking, -velocity * 20, rocket.getY() - landing);
+            String key = advice(pilot.isPresent(), RocketPilot.waiting(rocket), auto, braking, -velocity * 20, rocket.getY() - landing);
             if (key == null) return;
             for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, rocket.getBoundingBox().inflate(2))) {
                 p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(0, 25, 5));
@@ -99,11 +99,11 @@ public final class RocketCheck {
         return ((Number) call(server.getClass().getField("landingMaxSafeSpeed").get(server), "get")).floatValue();
     }
 
-    /** Что сказать на спуске: за пульт, тормозить или ничего. Высота NaN — земли ещё не видно. */
+    /** Что сказать на спуске: за пульт, тормозить или ничего; seated — вернули за пульт, ждём пробела. Высота NaN — земли ещё не видно. */
     @javax.annotation.Nullable
-    static String advice(boolean pilot, boolean auto, boolean braking, float speed, double height) {
+    static String advice(boolean pilot, boolean seated, boolean auto, boolean braking, float speed, double height) {
         if (auto) return null;
-        if (!pilot) return "vivacore.planets.rocket.pilot";
+        if (!pilot) return seated ? "vivacore.planets.rocket.brake" : "vivacore.planets.rocket.pilot";
         return !braking && speed > FAST && !(height >= HIGH) ? "vivacore.planets.rocket.brake" : null;
     }
 

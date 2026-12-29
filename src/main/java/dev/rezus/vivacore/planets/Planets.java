@@ -130,6 +130,7 @@ public final class Planets {
         bus.addListener((ServerStoppedEvent e) -> {
             BARS.clear();
             LANDINGS.clear();
+            RocketPilot.SEATS.clear();
             PlanetMobs.reset();
             Hearths.reset();
         });

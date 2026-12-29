@@ -227,12 +227,42 @@ public final class PlanetGameTests {
     /** Спуск ракеты: без пилота зовём к пульту, быстрому и низкому — тормозить, автопосадке не мешаем. */
     @GameTest(template = "empty", batch = "planets")
     public static void descentAdvice(GameTestHelper h) {
-        h.assertTrue("vivacore.planets.rocket.pilot".equals(RocketCheck.advice(false, false, false, 100, 1000)), "за пульт");
-        h.assertTrue("vivacore.planets.rocket.brake".equals(RocketCheck.advice(true, false, false, 100, 600)), "тормози");
-        h.assertTrue("vivacore.planets.rocket.brake".equals(RocketCheck.advice(true, false, false, 100, Double.NaN)), "земли не видно — тоже тормози");
-        h.assertTrue(RocketCheck.advice(true, false, true, 100, 600) == null, "уже тормозит");
-        h.assertTrue(RocketCheck.advice(true, false, false, 100, 900) == null && RocketCheck.advice(true, false, false, 10, 50) == null, "рано или медленно");
-        h.assertTrue(RocketCheck.advice(false, true, false, 100, 100) == null, "автопосадка сама");
+        h.assertTrue("vivacore.planets.rocket.pilot".equals(RocketCheck.advice(false, false, false, false, 100, 1000)), "за пульт");
+        h.assertTrue("vivacore.planets.rocket.brake".equals(RocketCheck.advice(true, false, false, false, 100, 600)), "тормози");
+        h.assertTrue("vivacore.planets.rocket.brake".equals(RocketCheck.advice(true, false, false, false, 100, Double.NaN)), "земли не видно — тоже тормози");
+        h.assertTrue(RocketCheck.advice(true, false, false, true, 100, 600) == null, "уже тормозит");
+        h.assertTrue(RocketCheck.advice(true, false, false, false, 100, 900) == null && RocketCheck.advice(true, false, false, false, 10, 50) == null, "рано или медленно");
+        h.assertTrue(RocketCheck.advice(false, false, true, false, 100, 100) == null, "автопосадка сама");
+        h.assertTrue("vivacore.planets.rocket.brake".equals(RocketCheck.advice(false, true, false, false, 4, 600)), "вернули за пульт — держи пробел");
+        h.succeed();
+    }
+
+    /** Пилота после перехода возвращают за пульт: сервер признаёт его с первым нажатием, чужого и отпустившего пульт — нет. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void pilotReturns(GameTestHelper h) {
+        var type = com.simibubi.create.AllEntityTypes.ORIENTED_CONTRAPTION.get();
+        var from = type.create(h.getLevel());
+        var to = type.create(h.getLevel());
+        to.setUUID(from.getUUID());
+        ServerPlayer p = TestPlayers.player(h), other = TestPlayers.player(h);
+        BlockPos controls = new BlockPos(1, 2, 3);
+        try {
+            h.assertTrue(RocketPilot.leaving(from) == null, "за пультом никого");
+            from.setControllingPlayer(p.getUUID());
+            RocketPilot.control(from, controls, p);
+            Object left = RocketPilot.leaving(from);
+            RocketPilot.stop(from); // пассажиров высаживают посреди перехода
+            RocketPilot.arrived(to, left);
+            h.assertTrue(left != null && RocketPilot.waiting(to) && to.getControllingPlayer().isEmpty(), "прилетели: ждём нажатия, ракета ещё без пилота");
+            RocketPilot.control(to, controls, other);
+            h.assertTrue(to.getControllingPlayer().isEmpty(), "чужое нажатие не в счёт");
+            RocketPilot.control(to, controls, p);
+            h.assertTrue(to.getControllingPlayer().filter(p.getUUID()::equals).isPresent() && !RocketPilot.waiting(to), "первое нажатие — снова пилот");
+            RocketPilot.stop(to);
+            h.assertTrue(RocketPilot.leaving(to) == null, "отпустил пульт — не вернём");
+        } finally {
+            RocketPilot.SEATS.remove(from.getUUID());
+        }
         h.succeed();
     }
 
