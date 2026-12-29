@@ -47,6 +47,66 @@ public final class RocketCheck {
         }
     }
 
+    /** С какой скорости (блоков в секунду) и на какой высоте напоминать о торможении: с полной скорости 100 тормозной путь около 550 блоков. */
+    private static final float FAST = 15, HIGH = 700;
+
+    /**
+     * Спуск: после прилёта пульт сбрасывается, и без тормоза ракета разбивается (геймдизайнер разбился так дважды, 30.12). Своя
+     * строка Northstar об этом мелкая и занимает место над хотбаром каждый тик, поэтому подсказка — крупно посередине.
+     */
+    public static void descending(Entity rocket, float velocity, boolean braking, float landing) {
+        if (!(rocket.level() instanceof ServerLevel level) || level.getGameTime() % 20 != 0) return;
+        try {
+            if (!String.valueOf(call(rocket, "getStatus")).equalsIgnoreCase("descending")) return;
+            Object contraption = call(rocket, "getContraption");
+            boolean auto = contraption.getClass().getField("hasAutoLander").getBoolean(contraption);
+            var pilot = (java.util.Optional<?>) call(rocket, "getControllingPlayer");
+            String key = advice(pilot.isPresent(), auto, braking, -velocity * 20, rocket.getY() - landing);
+            if (key == null) return;
+            for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, rocket.getBoundingBox().inflate(2))) {
+                p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(0, 25, 5));
+                p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(Component.translatable(key).withStyle(net.minecraft.ChatFormatting.RED)));
+                p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(Component.empty()));
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            VivaCore.LOGGER.warn("Viva Core: подсказка на спуске не вышла", e);
+        }
+    }
+
+    /**
+     * Пока за пультом никого нет, ракета опускается с безопасной скоростью (решение Мыслителя 30.12): после прилёта пульт
+     * сбрасывается, и она разгонялась до 100 блоков в секунду. Топливо не тратится. Взялись за пульт — всё как в Northstar.
+     */
+    public static float unpiloted(Entity rocket, float velocity) {
+        if (velocity >= 0 || rocket.level().isClientSide) return velocity;
+        try {
+            if (!String.valueOf(call(rocket, "getStatus")).equalsIgnoreCase("descending") || ((java.util.Optional<?>) call(rocket, "getControllingPlayer")).isPresent()) return velocity;
+            Object contraption = call(rocket, "getContraption");
+            if (contraption.getClass().getField("hasAutoLander").getBoolean(contraption)) return velocity;
+            return Math.max(velocity, -safeSpeed(rocket) * 0.8f / 20); // с запасом: за тик ракета ещё немного разгонится
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            if (!warned) VivaCore.LOGGER.warn("Viva Core: ракету без пилота не придержать", e);
+            warned = true;
+            return velocity;
+        }
+    }
+
+    private static boolean warned;
+
+    /** Настройка Northstar landingMaxSafeSpeed, блоков в секунду: быстрее — взрыв при посадке. */
+    private static float safeSpeed(Entity rocket) throws ReflectiveOperationException {
+        Object server = Class.forName("com.lightning.northstar.config.NorthstarConfigs", true, rocket.getClass().getClassLoader()).getMethod("server").invoke(null);
+        return ((Number) call(server.getClass().getField("landingMaxSafeSpeed").get(server), "get")).floatValue();
+    }
+
+    /** Что сказать на спуске: за пульт, тормозить или ничего. Высота NaN — земли ещё не видно. */
+    @javax.annotation.Nullable
+    static String advice(boolean pilot, boolean auto, boolean braking, float speed, double height) {
+        if (auto) return null;
+        if (!pilot) return "vivacore.planets.rocket.pilot";
+        return !braking && speed > FAST && !(height >= HIGH) ? "vivacore.planets.rocket.brake" : null;
+    }
+
     static List<Component> warnings(ServerLevel level, Entity rocket) throws ReflectiveOperationException {
         List<Component> out = new ArrayList<>();
         Object contraption = call(rocket, "getContraption");
@@ -88,12 +148,19 @@ public final class RocketCheck {
         return type != null && stack.get(type) instanceof Integer i ? i : 0;
     }
 
+    private static final java.util.Map<String, Method> METHODS = new java.util.concurrent.ConcurrentHashMap<>();
+
     private static Object call(Object on, String name) throws ReflectiveOperationException {
         return method(on, name, 0).invoke(on);
     }
 
     private static Method method(Object on, String name, int args) throws NoSuchMethodException {
-        for (Method m : on.getClass().getMethods()) if (m.getName().equals(name) && m.getParameterCount() == args) return m;
+        Method known = METHODS.get(on.getClass().getName() + "." + name + args); // спуск спрашивает каждый тик
+        if (known != null) return known;
+        for (Method m : on.getClass().getMethods()) if (m.getName().equals(name) && m.getParameterCount() == args) {
+            METHODS.put(on.getClass().getName() + "." + name + args, m);
+            return m;
+        }
         throw new NoSuchMethodException(on.getClass().getName() + "." + name);
     }
 }

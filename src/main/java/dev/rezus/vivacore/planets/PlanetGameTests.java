@@ -47,6 +47,17 @@ public final class PlanetGameTests {
              "hearth": {"core": "minecraft:slime", "growth": ["minecraft:husk"]}}""";
 
     /** Тело — на чистой планете-тесте; после всё как было. */
+    /** По умолчанию планеты выключены, пока полёт не проверен целиком; тестам они нужны. */
+    @net.minecraft.gametest.framework.BeforeBatch(batch = "planets")
+    public static void planetsOn(ServerLevel level) {
+        dev.rezus.vivacore.VivaConfig.PLANETS_ENABLED.set(true);
+    }
+
+    @net.minecraft.gametest.framework.BeforeBatch(batch = "planets_off")
+    public static void planetsOnBeforeOff(ServerLevel level) {
+        dev.rezus.vivacore.VivaConfig.PLANETS_ENABLED.set(true);
+    }
+
     private static void planet(GameTestHelper h, BiConsumer<Planet, State> body) {
         MinecraftServer server = h.getLevel().getServer();
         List<Planet> before = Planets.all();
@@ -190,6 +201,41 @@ public final class PlanetGameTests {
         return out[0];
     }
 
+    /** Первые минуты после посадки игрока не выбирают целью, пока он сам не ударил. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void landingTruce(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.player(h);
+        h.assertTrue(!Planets.landingTruce(p), "не прилетал — обычный игрок");
+        Planets.Landing l = new Planets.Landing("moon");
+        Planets.LANDINGS.put(p.getUUID(), l);
+        try {
+            h.assertTrue(Planets.landingTruce(p), "ещё спускается");
+            long now = h.getLevel().getGameTime(), safe = dev.rezus.vivacore.VivaConfig.planetsLandingSafeSeconds() * 20L;
+            l.down = now - safe + 100;
+            h.assertTrue(Planets.landingTruce(p), "недавно сел");
+            l.fought = true;
+            h.assertTrue(!Planets.landingTruce(p), "сам напал");
+            l.fought = false;
+            l.down = now - safe - 1;
+            h.assertTrue(!Planets.landingTruce(p), "время вышло");
+        } finally {
+            Planets.LANDINGS.remove(p.getUUID());
+        }
+        h.succeed();
+    }
+
+    /** Спуск ракеты: без пилота зовём к пульту, быстрому и низкому — тормозить, автопосадке не мешаем. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void descentAdvice(GameTestHelper h) {
+        h.assertTrue("vivacore.planets.rocket.pilot".equals(RocketCheck.advice(false, false, false, 100, 1000)), "за пульт");
+        h.assertTrue("vivacore.planets.rocket.brake".equals(RocketCheck.advice(true, false, false, 100, 600)), "тормози");
+        h.assertTrue("vivacore.planets.rocket.brake".equals(RocketCheck.advice(true, false, false, 100, Double.NaN)), "земли не видно — тоже тормози");
+        h.assertTrue(RocketCheck.advice(true, false, true, 100, 600) == null, "уже тормозит");
+        h.assertTrue(RocketCheck.advice(true, false, false, 100, 900) == null && RocketCheck.advice(true, false, false, 10, 50) == null, "рано или медленно");
+        h.assertTrue(RocketCheck.advice(false, true, false, 100, 100) == null, "автопосадка сама");
+        h.succeed();
+    }
+
     /** Очаг встаёт, выжигается с очками; станция ждёт воздуха подряд, потом рядом с ней тихо. */
     @GameTest(template = "empty", batch = "planets")
     public static void hearthBurnsAndStationBreathes(GameTestHelper h) {
@@ -327,7 +373,7 @@ public final class PlanetGameTests {
     /** Выключатель: планет нет ни для карты, ни для правил Spore, сигнал молчит. */
     @GameTest(template = "empty", batch = "planets_off")
     public static void planetsSwitchedOff(GameTestHelper h) {
-        h.assertTrue(!Planets.all().isEmpty(), "по умолчанию планеты есть");
+        h.assertTrue(!Planets.all().isEmpty(), "включено — планеты есть");
         dev.rezus.vivacore.VivaConfig.PLANETS_ENABLED.set(false);
         try {
             h.assertTrue(Planets.all().isEmpty() && Planets.of(h.getLevel()) == null && Planets.byId("moon") == null, "выключено — планет нет");

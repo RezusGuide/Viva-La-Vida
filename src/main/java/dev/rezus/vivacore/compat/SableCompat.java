@@ -103,6 +103,18 @@ public final class SableCompat {
         }
     }
 
+    /** Точка входа была на одном корабле, а нашёлся другой ({@code SableLoginPointMixin}). */
+    public static boolean otherShip(Object point, Object taken) {
+        try {
+            Object was = point.getClass().getMethod("subLevelID").invoke(point), now = taken.getClass().getMethod("subLevelId").invoke(taken);
+            if (was == null || now == null || was.equals(now)) return false;
+            VivaCore.LOGGER.warn("Viva Core: корабль Sable {} пропал, на его месте {} — игрок встанет на обычное место", was, now);
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return false;
+        }
+    }
+
     private static java.lang.reflect.Field splitOwner;
     private static Method ownerRemoved;
 

@@ -233,7 +233,6 @@ public final class Dwellers {
 
     /** Один моб на свободный пол. keep — останется жить тут и без игроков рядом. */
     private static boolean place(ServerLevel level, Site s, boolean keep) {
-        if (!Front.room(level.getServer())) return false;
         String type = pick(s.pool(), level.random);
         if (type == null) type = LabZone.pick(VivaConfig.frontMobs(), Front.distance(level.getServer(), s.box().getCenter().getX(), s.box().getCenter().getZ()), level.random);
         if (type == null) return false;
@@ -242,6 +241,7 @@ public final class Dwellers {
             if (at == null || seen(level, at)) continue;
             Mob m = Front.spawn(level, type, at, MobSpawnType.STRUCTURE);
             if (m == null) continue;
+            Front.dweller(m); // сколько их, решает постройка, а не предел у игрока: иначе в лаборатории пусто, когда снаружи тесно
             if (keep) {
                 m.removeTag(Front.TAG);
                 m.setPersistenceRequired();

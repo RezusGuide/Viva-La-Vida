@@ -71,6 +71,8 @@ public final class FrontGameTests {
         try {
             bot.setPos(pos.add(100, 0, 0));
             h.assertTrue(Front.count(level, two::contains, far) == 2 && far.isEmpty(), "рядом — считаются оба");
+            two.get(0).addTag(Front.DWELLER);
+            h.assertTrue(Front.count(level, two::contains, far) == 1 && far.isEmpty(), "обитатель постройки в предел не идёт");
             bot.setPos(pos.add(140, 0, 0));
             h.assertTrue(Front.count(level, two::contains, far) == 0, "далеко — места не занимают");
             h.assertTrue(far.equals(java.util.List.of(two.get(1))), "убирать только своего: " + far.size());

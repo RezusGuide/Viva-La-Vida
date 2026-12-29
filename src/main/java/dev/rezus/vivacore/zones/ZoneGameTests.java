@@ -78,6 +78,10 @@ public final class ZoneGameTests {
                     "29 000 от Нексуса — не меньше farShare: " + inf);
             h.assertTrue(InfluenceZones.shareAt(server, 130000.5, 0.5).side() == InfluenceZones.Side.NONE, "30 000 от ядра — за кругом");
             h.assertTrue(InfluenceZones.shareAt(server, 0.5, 0.5).side() == InfluenceZones.Side.NONE, "между ядрами (спавн) — нейтрально");
+            Structures.setPlanned(server, SiteType.NEXUS, new BlockPos(163000, 0, 0));
+            InfluenceZones.Share edge = InfluenceZones.shareAt(server, 128000.5, 0.5);
+            h.assertTrue(edge.side() == InfluenceZones.Side.LAB, "у края круга лаборатории farShare не действует, машины на месте: " + edge);
+            Structures.setPlanned(server, SiteType.NEXUS, new BlockPos(-100000, 0, 0));
             Front.set(server, 20000);
             h.assertTrue(InfluenceZones.shareAt(server, -100000.5, 29000.5).side() == InfluenceZones.Side.NONE, "фронт не дошёл — заражения нет");
             Front.set(server, 40000);

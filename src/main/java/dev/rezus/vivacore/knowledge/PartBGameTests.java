@@ -159,6 +159,27 @@ public final class PartBGameTests {
         h.succeed();
     }
 
+    /** Ядерный удар уходит из таблицы один раз, в том числе из своей; остальные строки и пулы остаются. */
+    @GameTest(template = EMPTY, batch = "design_migration")
+    public static void nukeLeavesStory(GameTestHelper h) {
+        var table = VivaConfig.STORY_TABLE.get();
+        h.assertTrue(VivaConfig.STORY_TABLE.getDefault().stream().noneMatch(x -> x.contains("nuke")), "в новой таблице удара нет");
+        try {
+            VivaConfig.nukeMigrationForTests(false);
+            VivaConfig.STORY_TABLE.set(List.of("1|50|fullmoon|fullmoon", "4|44|outbreak|outbreak,nuke*0.1,weather:snow", "5|0|nuke|nuke*0.2", "5|50|nuke|raid*2, meteor"));
+            h.assertTrue(VivaConfig.migrateForTests(), "перенос сработал");
+            h.assertTrue(VivaConfig.STORY_TABLE.get().equals(List.of("1|50|fullmoon|fullmoon", "4|44|outbreak|outbreak,weather:snow", "5|50|raid|raid*2, meteor")),
+                    "таблица: " + VivaConfig.STORY_TABLE.get());
+            VivaConfig.STORY_TABLE.set(List.of("5|10|nuke|"));
+            VivaConfig.migrateForTests();
+            h.assertTrue(VivaConfig.STORY_TABLE.get().equals(List.of("5|10|nuke|")), "второй раз не трогает: оператор может вернуть");
+        } finally {
+            VivaConfig.nukeMigrationForTests(true);
+            VivaConfig.STORY_TABLE.set(table);
+        }
+        h.succeed();
+    }
+
     private static final String BREAD = ",\"items\":[\"minecraft:bread\"]", BOW = ",\"items\":[\"minecraft:bow\"]",
             APPLE = ",\"items\":[\"minecraft:apple\"]", STICK = ",\"items\":[\"minecraft:stick\"]";
 

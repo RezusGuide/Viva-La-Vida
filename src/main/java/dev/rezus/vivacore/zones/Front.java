@@ -54,7 +54,7 @@ public final class Front {
     private Front() {}
 
     /** Мобы, поставленные фронтом: далеко от игроков убираются, как обычные (Spore Inquisition делает заражённых вечными). */
-    public static final String TAG = "vivacore_front";
+    public static final String TAG = "vivacore_front", DWELLER = "vivacore_dweller";
     /** Очаг фронта: его уничтожение отодвигает фронт. */
     public static final String HEARTH = "vivacore_hearth";
     private static final double DAY = 24000;
@@ -219,6 +219,12 @@ public final class Front {
         mobs++;
     }
 
+    /** Поставленный моб — обитатель постройки: в общий предел не идёт. */
+    static void dweller(Mob m) {
+        m.addTag(DWELLER);
+        mobs--;
+    }
+
     /**
      * Пересчёт мобов; поставленные фронтом и далёкие от всех игроков исчезают, как обычные мобы. Далёкие, но вечные (их такими
      * делает Spore Inquisition) в предел не идут: на копии живого мира 29 загруженных заражённых вдали от постройки занимали
@@ -235,7 +241,7 @@ public final class Front {
         int n = 0;
         for (Entity e : level.getAllEntities()) {
             if (!(e instanceof Mob) || !infected.test(e)) continue;
-            if (near(level, e)) n++;
+            if (near(level, e)) n += e.getTags().contains(DWELLER) ? 0 : 1; // у обитателей построек свой предел
             else if (e.getTags().contains(TAG) && !e.hasCustomName()) far.add(e);
         }
         return n;
