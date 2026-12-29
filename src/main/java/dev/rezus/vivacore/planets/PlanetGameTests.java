@@ -305,7 +305,7 @@ public final class PlanetGameTests {
         });
     }
 
-    /** Поиск пола в постройке не выходит за её короб: вывернутый и тонкий короб — ничего, а не полпланеты. */
+    /** Поиск пола в постройке не выходит за её короб: у перегородки в один блок — ничего, а не полпланеты. */
     @GameTest(template = "empty", batch = "planets")
     public static void baseFloorsStayInside(GameTestHelper h) {
         ServerLevel level = h.getLevel();
@@ -316,9 +316,8 @@ public final class PlanetGameTests {
         h.assertTrue(out.equals(List.of(o.offset(1, 2, 1))), "обычный короб: " + out);
         out.clear();
         int chunks = level.getChunkSource().getLoadedChunksCount();
-        var turned = new net.minecraft.world.level.levelgen.structure.BoundingBox(o);
-        // конструктор вывернутый короб чинит сам, а encapsulate и мод могут оставить любой — проверяем и далёкий незагруженный
-        Hearths.floors(level, turned, out);
+        var thin = new net.minecraft.world.level.levelgen.structure.BoundingBox(o);
+        Hearths.floors(level, thin, out);
         Hearths.floors(level, new net.minecraft.world.level.levelgen.structure.BoundingBox(o.getX() + 100000, 0, o.getZ(), o.getX() + 100064, 40, o.getZ() + 64), out);
         h.assertTrue(out.isEmpty() && level.getChunkSource().getLoadedChunksCount() == chunks, "лишнее не грузим: " + out.size());
         h.succeed();
