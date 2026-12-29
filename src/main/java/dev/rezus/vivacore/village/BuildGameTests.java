@@ -215,6 +215,7 @@ public final class BuildGameTests {
                 h.setBlock(x, 5, z, Blocks.SPRUCE_PLANKS);
                 if (x == 9 || x == 14 || z == 1 || z == 6) for (int y = 1; y <= 4; y++) h.setBlock(x, y, z, Blocks.SPRUCE_LOG);
             }
+            h.setBlock(12, 1, 2, Blocks.CAULDRON); // пустой котёл — ещё не вода
             java.util.Map<String, Runnable> put = new java.util.LinkedHashMap<>();
             put.put("anvil", () -> h.setBlock(10, 1, 2, Blocks.CHIPPED_ANVIL));
             put.put("furnace", () -> h.setBlock(11, 1, 2, Blocks.BLAST_FURNACE));

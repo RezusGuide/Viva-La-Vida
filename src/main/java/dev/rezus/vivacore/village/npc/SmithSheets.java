@@ -122,7 +122,7 @@ public final class SmithSheets {
         } else if (!s.empty().isEmpty()) {
             p.displayClientMessage(empty(now), true);
         } else if (near(p) == null) {
-            p.displayClientMessage(Smith.say("sheet.far"), false); // дописан: кузнец возьмёт его сам при встрече
+            p.displayClientMessage(Smith.say("sheet.far"), true); // дописан: кузнец возьмёт его сам при встрече
         } else {
             speak(p, hand(p, d, s));
         }
