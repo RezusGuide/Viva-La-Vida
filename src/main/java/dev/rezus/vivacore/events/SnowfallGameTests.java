@@ -199,6 +199,8 @@ public final class SnowfallGameTests {
         BlockPos top = h.absolutePos(new BlockPos(8, 1, 8)), roof = h.absolutePos(new BlockPos(10, 1, 8));
         for (BlockPos p : List.of(top, roof)) level.setBlock(p, Blocks.SNOW.defaultBlockState(), Snowfall.FLAGS);
         level.setBlock(roof.above(2), Blocks.STONE.defaultBlockState(), 2);
+        BlockPos ice = top.offset(-1, 0, 0);
+        level.setBlock(ice, Blocks.ICE.defaultBlockState(), Snowfall.FLAGS);
         LevelChunk chunk = level.getChunkAt(top), other = level.getChunkAt(roof);
         long was = data.oldSnow;
         boolean on = Snowfall.on;
@@ -212,6 +214,7 @@ public final class SnowfallGameTests {
             Snowfall.precipitation(level, top);
             Snowfall.precipitation(level, roof);
             h.assertTrue(level.getBlockState(top).isAir(), "старый снег убран");
+            h.assertTrue(level.getBlockState(ice).is(Blocks.ICE), "лёд игрока не тает");
             h.assertTrue(level.getBlockState(roof).is(Blocks.SNOW), "под крышей — не наш, лежит");
             level.setBlock(top, Blocks.SNOW.defaultBlockState(), Snowfall.FLAGS);
             Snowfall.precipitation(level, top);

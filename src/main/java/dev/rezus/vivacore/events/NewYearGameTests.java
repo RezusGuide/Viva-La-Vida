@@ -191,7 +191,10 @@ public final class NewYearGameTests {
         h.succeed();
     }
 
-    /** Полночь: за 10 минут — зов к ёлке, в полночь — салют один раз; к концу дней — праздник кончается сам. */
+    /**
+     * Полночь: за 10 минут — зов к ёлке, в полночь — салют один раз; к концу дней — праздник кончается сам. Начинается здесь с середины, вечером
+     * 31.12: так будет там, где его выключили на старой версии и включили обратно на новой.
+     */
     @GameTest(template = "empty", batch = "newyear_midnight", timeoutTicks = 400)
     public static void newYearMidnight(GameTestHelper h) {
         long midnight = at("2027-01-01T00:00:00+06:00");
@@ -211,9 +214,16 @@ public final class NewYearGameTests {
         EventManager.stop(server, EventKind.NEWYEAR);
         boolean weather = EventManager.isActive(server, EventKind.WEATHER);
         NewYearEvent.clock = () -> now[0];
-        var started = NewYearEvent.start(server, midnight + 30 * 60_000L, midnight, 2026);
-        h.assertTrue(started.event() != null, "начался");
-        CompoundTag data = started.event().data();
+        EventData.get(server).newYearSeason = -1; // праздника в этом сезоне не было
+        boolean auto = NewYearEvent.autoInTests;
+        NewYearEvent.autoInTests = true;
+        NewYearEvent.auto(server);
+        NewYearEvent.autoInTests = auto;
+        var started = EventData.get(server).first(EventKind.NEWYEAR);
+        long end = at("2027-01-03T00:00:00+06:00");
+        h.assertTrue(started != null, "включили с середины — начался");
+        CompoundTag data = started.data();
+        h.assertTrue(data.getLong(NewYearEvent.END) == end && data.getLong(NewYearEvent.MIDNIGHT) == midnight, "конец и полночь — настоящие, а не от включения");
         if (!weather) EventManager.stop(server, EventKind.WEATHER); // снег другим тестам не нужен
         AABB around = new AABB(point).inflate(16);
         h.startSequence()
@@ -226,7 +236,7 @@ public final class NewYearGameTests {
                 .thenExecute(() -> {
                     int rockets = h.getLevel().getEntitiesOfClass(FireworkRocketEntity.class, around).size();
                     h.assertTrue(rockets > 0, "салют");
-                    now[0] = midnight + 31 * 60_000L;
+                    now[0] = end + 60_000L;
                 })
                 .thenWaitUntil(() -> h.assertTrue(!NewYearEvent.active(server), "конец сам"))
                 .thenExecute(restore)

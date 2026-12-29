@@ -264,3 +264,5 @@
   Реплики «Одержимости» теперь в main: `docs/lore/cat-obsession.md`
 - [ ] 2026-12-29 от Писателя: `finale.proto.killed` теперь «Новых заражённых на Земле больше не будет» (решение Мыслителя). В lang ru и en уже стоит, нужен только новый jar.
   Форк кота, `borya_local.vlv.summon.recall`: по-русски «Уже рядом», по-английски «He is on his way». Верно то, что делает код; если кот сразу рядом, то en: “%s was waiting far away but heard you. He is already here.”
+- [ ] 2026-12-29 от Деревни: правки в твоей зоне ради «Нового снега» — `EventManager.onServerTick` (законченное посреди тика событие больше не тикает), `EventData` (`snowEnd`, `oldSnow` вместо `thawUntil`),
+  `WeatherEvent`, `VivaConfig` (`weather.snowLayers`), `Project.fireworks` (ракеты не ниже крыш), новый `ServerLevelSnowMixin`. Подробно — `docs/events.md`. Нужен новый jar игрокам: в выданном от 25.12 праздник трогает чужие блоки
