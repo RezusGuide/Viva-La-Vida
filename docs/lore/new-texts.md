@@ -1549,7 +1549,7 @@
 
 | Ключ `vivacore.` | Когда | ru | en |
 |---|---|---|---|
-| `finale.proto.killed` | чат, всем: убит тот самый Прото-разум, код ещё не введён | Прото-разум мёртв. Новых заражённых больше не будет, а прежние долго не протянут. | The Proto-Hivemind is dead. There will be no new infected, and the old ones will not last long. |
+| `finale.proto.killed` | чат, всем: убит тот самый Прото-разум, код ещё не введён | Прото-разум мёртв. Новых заражённых на Земле больше не будет, а прежние долго не протянут. | The Proto-Hivemind is dead. There will be no new infected on Earth, and the old ones will not last long. |
 | `finale.earth.broadcast` | чат, всем: сделано и то и другое, порядок любой | Машины ОРИОНа стоят, Прото-разум мёртв. Война на Земле кончилась. Дальше только небо. | ORION’s machines stand still, the Proto-Hivemind is dead. The war on Earth is over. Only the sky is left. |
 | `zhiva.finale.earth` | окно Живы, до правды | Весь день слушаю и не нахожу, от чего тебя беречь. Дай мне минуту. Я к такому не привыкла. | I have listened all day and found nothing to protect you from. Give me a minute. I am not used to this. |
 | `zhiva.finale.earth.after` | окно Живы, после правды | Сегодня я считала твои вдохи, сбилась и не испугалась. Впервые за десять лет. | I was counting your breaths today, lost count and was not afraid. The first time in ten years. |

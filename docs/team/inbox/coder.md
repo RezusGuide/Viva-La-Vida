@@ -262,3 +262,5 @@
 - [ ] 2026-12-29 от Писателя: тексты заражения Луны (К4), ru и en, — `docs/lore/space.md`, разделы 1–3 и 5: слова после пуска, полоса, 75 / 50 / 25 %, очищена, снова растёт, `/viva map`, Жива, кот. В lang не внесены.
   Для кота добавить в `CatReactions.LINES`: `space.leave` 3, `space.back` 3, `aether.back` 2. Там же раздел 7: `finale.proto.killed` говорит «заражённых больше не будет», а на Луне они есть.
   Реплики «Одержимости» теперь в main: `docs/lore/cat-obsession.md`
+- [ ] 2026-12-29 от Писателя: `finale.proto.killed` теперь «Новых заражённых на Земле больше не будет» (решение Мыслителя). В lang ru и en уже стоит, нужен только новый jar.
+  Форк кота, `borya_local.vlv.summon.recall`: по-русски «Уже рядом», по-английски «He is on his way». Верно то, что делает код; если кот сразу рядом, то en: “%s was waiting far away but heard you. He is already here.”
