@@ -269,6 +269,14 @@ public final class Reputation {
         broken(p, e.getPos(), e.getState());
     }
 
+    /** Кто из игроков поставил блок в деревне; null — не игрок (праздник пишет пустой UUID), или деревня этого не видела. */
+    @Nullable
+    public static UUID placer(ServerLevel level, BlockPos pos) {
+        if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD) return null;
+        UUID who = ReputationData.get(level.getServer()).placed.get(pos.asLong());
+        return net.minecraft.Util.NIL_UUID.equals(who) ? null : who;
+    }
+
     /** Игрок сломал блок в деревне. */
     static void broken(ServerPlayer p, BlockPos pos, BlockState s) {
         ReputationData d = ReputationData.get(p.server);

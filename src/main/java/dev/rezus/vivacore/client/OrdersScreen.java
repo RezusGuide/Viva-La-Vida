@@ -29,6 +29,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class OrdersScreen extends Screen {
     private static final TabletTheme T = TabletTheme.WARM;
     private static final int ROW = 54, LINE = 10, BUTTON_W = 78;
+    /** Заводской заказ: выше остальных строк и всегда первый. */
+    private static final int FACTORY = 102;
 
     private OrdersNetwork.State data;
     private final List<Button> buttons = new ArrayList<>();
@@ -59,11 +61,15 @@ public final class OrdersScreen extends Screen {
     @Override
     protected void init() {
         w = Mth.clamp(width - 16, 280, 380);
-        h = Mth.clamp(data.rows().size() * (ROW + 2) + 46, 120, height - 12);
+        h = Mth.clamp(content() + 46, 120, height - 12);
         left = (width - w) / 2;
         top = (height - h) / 2 + 2;
         faces = VillagePortraits.residents(data.rows().stream().map(OrdersNetwork.Row::id).toList());
         buttons.clear();
+        for (OrdersNetwork.Factory f : data.factory()) {
+            buttons.add(addRenderableWidget(new RowButton(Component.translatable("vivacore.orders.button.give"), f.mine() > 0,
+                    b -> PacketDistributor.sendToServer(new OrdersNetwork.Press(dev.rezus.vivacore.orders.FactoryOrders.BUTTON)))));
+        }
         for (OrdersNetwork.Row r : data.rows()) {
             buttons.add(addRenderableWidget(new RowButton(label(r), active(r), b -> PacketDistributor.sendToServer(new OrdersNetwork.Press(r.id())))));
         }
@@ -87,15 +93,21 @@ public final class OrdersScreen extends Screen {
         return h - 44;
     }
 
+    /** Высота заводского заказа вместе с отступом; нет его — 0. */
+    private int head() {
+        return data.factory().size() * (FACTORY + 2);
+    }
+
     private int content() {
-        return data.rows().size() * (ROW + 2);
+        return head() + data.rows().size() * (ROW + 2);
     }
 
     private void place() {
         scroll = Mth.clamp(scroll, 0, Math.max(0, content() - viewH()));
         for (int i = 0; i < buttons.size(); i++) {
             Button b = buttons.get(i);
-            int y = viewY() + i * (ROW + 2) - (int) scroll + ROW - 22;
+            int n = i - data.factory().size(); // первая кнопка — заводского заказа
+            int y = viewY() - (int) scroll + (n < 0 ? FACTORY - 22 : head() + n * (ROW + 2) + ROW - 22);
             b.setPosition(left + w - 18 - BUTTON_W, y);
             b.visible = y >= viewY() && y + 18 <= viewY() + viewH();
         }
@@ -109,11 +121,46 @@ public final class OrdersScreen extends Screen {
         T.draw(g, "plaque", (width - pw) / 2, top - 3, pw, 21);
         g.drawCenteredString(font, title, width / 2, top + 4, T.title);
         g.enableScissor(left + 6, viewY(), left + w - 6, viewY() + viewH());
-        for (int i = 0; i < data.rows().size(); i++) row(g, data.rows().get(i), viewY() + i * (ROW + 2) - (int) scroll);
+        for (OrdersNetwork.Factory f : data.factory()) factory(g, f, viewY() - (int) scroll);
+        for (int i = 0; i < data.rows().size(); i++) row(g, data.rows().get(i), viewY() + head() + i * (ROW + 2) - (int) scroll);
         g.disableScissor();
         g.drawString(font, Component.translatable("vivacore.orders.today", data.coins(), data.cap()), left + 14, top + h - 21, T.dim);
         Component total = Component.translatable("vivacore.orders.total", data.total());
         g.drawString(font, total, left + w - 14 - font.width(total), top + h - 21, T.dim);
+    }
+
+    /** Общая партия: сколько собрано, сколько дней осталось, чем платят и кто сколько внёс. */
+    private void factory(GuiGraphics g, OrdersNetwork.Factory f, int y) {
+        int x = left + 10, wide = w - 20;
+        T.draw(g, "panel", x, y, wide, FACTORY);
+        T.draw(g, "medal_open", x + 4, y + 4, 24, 24);
+        ItemStack icon = icon(f.item());
+        g.renderFakeItem(icon, x + 8, y + 8);
+        Component days = f.days() == 0 ? Component.translatable("vivacore.orders.factory.waits") : Component.translatable("vivacore.orders.factory.days", f.days());
+        g.drawString(font, days, x + wide - 8 - font.width(days), y + 5, T.accent);
+        g.drawString(font, cut(Component.translatable("vivacore.orders.factory." + f.id()), wide - 48 - font.width(days)), x + 33, y + 5, T.title);
+        List<FormattedCharSequence> lines = font.split(Component.translatable("vivacore.orders.factory." + f.id() + ".text"), wide - 42);
+        for (int i = 0; i < Math.min(2, lines.size()); i++) g.drawString(font, lines.get(i), x + 33, y + 16 + i * LINE, T.dim);
+        int bar = wide - 42;
+        T.draw(g, "bar", x + 33, y + 38, bar, 7);
+        int fill = (int) ((bar - 4L) * f.have() / f.count());
+        if (fill > 1) T.draw(g, "bar_fill", x + 35, y + 40, fill, 3);
+        g.drawString(font, cut(Component.translatable("vivacore.orders.goal.bring", name(f.item(), icon), f.have(), f.count()), bar), x + 33, y + 48, T.text);
+        int max = wide - BUTTON_W - 46;
+        g.drawString(font, cut(Component.translatable("vivacore.orders.factory.pay", f.coins(), f.bonus()), bar), x + 33, y + 59, T.accent);
+        g.drawString(font, cut(Component.translatable("vivacore.orders.factory.belt"), bar), x + 33, y + 69, T.dim);
+        g.drawString(font, cut(givers(f), max), x + 33, y + 80, T.dim);
+        g.drawString(font, cut(Component.translatable("vivacore.orders.factory.mine", f.mine(), f.given()), max), x + 33, y + 90, f.mine() > 0 ? T.accent : T.text);
+    }
+
+    private static Component givers(OrdersNetwork.Factory f) {
+        return f.by().isEmpty() ? Component.translatable("vivacore.orders.factory.nobody")
+                : Component.translatable("vivacore.orders.factory.by", f.by().stream().map(n -> n.title().getString() + " " + n.amount()).collect(java.util.stream.Collectors.joining(", ")));
+    }
+
+    private String cut(Component text, int max) {
+        String s = text.getString();
+        return font.width(s) <= max ? s : font.plainSubstrByWidth(s, max - font.width("…")) + "…";
     }
 
     private void row(GuiGraphics g, OrdersNetwork.Row r, int y) {
@@ -151,13 +198,24 @@ public final class OrdersScreen extends Screen {
 
     /** «#мод:тег» и «мод:*» — своё имя из lang, иначе имя предмета или моба. */
     private static Component name(OrdersNetwork.Row r) {
-        String key = "vivacore.orders.group." + r.target().replace("#", "").replace(":*", "").replace(':', '.').replace('/', '.');
-        if (Language.getInstance().has(key)) return Component.translatable(key);
+        Component group = group(r.target());
+        if (group != null) return group;
         if (r.type() == Order.Type.KILL.ordinal()) {
             ResourceLocation id = ResourceLocation.tryParse(r.target());
             return id == null ? Component.literal(r.target()) : BuiltInRegistries.ENTITY_TYPE.get(id).getDescription();
         }
         return icon(r).getHoverName();
+    }
+
+    @javax.annotation.Nullable
+    private static Component group(String target) {
+        String key = "vivacore.orders.group." + target.replace("#", "").replace(":*", "").replace(':', '.').replace('/', '.');
+        return Language.getInstance().has(key) ? Component.translatable(key) : null;
+    }
+
+    private static Component name(String item, ItemStack icon) {
+        Component group = group(item);
+        return group != null ? group : icon.getHoverName();
     }
 
     private static ItemStack icon(OrdersNetwork.Row r) {
@@ -167,8 +225,14 @@ public final class OrdersScreen extends Screen {
             var egg = id == null || r.target().endsWith("*") ? null : SpawnEggItem.byId(BuiltInRegistries.ENTITY_TYPE.get(id));
             return new ItemStack(egg == null ? Items.IRON_SWORD : egg);
         }
+        return icon(r.target());
+    }
+
+    /** Предмет или по очереди всё из #тега. */
+    private static ItemStack icon(String target) {
+        ResourceLocation id = ResourceLocation.tryParse(target.replace("#", "").replace("*", ""));
         if (id == null) return ItemStack.EMPTY;
-        if (!r.target().startsWith("#")) return new ItemStack(BuiltInRegistries.ITEM.get(id));
+        if (!target.startsWith("#")) return new ItemStack(BuiltInRegistries.ITEM.get(id));
         List<Item> items = new ArrayList<>();
         BuiltInRegistries.ITEM.getTagOrEmpty(TagKey.create(Registries.ITEM, id)).forEach(i -> items.add(i.value()));
         return items.isEmpty() ? ItemStack.EMPTY : new ItemStack(items.get((int) (System.currentTimeMillis() / 1500 % items.size())));
@@ -177,8 +241,18 @@ public final class OrdersScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mx, int my, float partial) {
         super.render(g, mx, my, partial);
-        if (data.rows().isEmpty()) g.drawCenteredString(font, Component.translatable("vivacore.orders.none"), width / 2, top + h / 2 - 4, T.dim);
-        int i = (int) Math.floor((my - viewY() + scroll) / (ROW + 2));
+        if (data.rows().isEmpty() && data.factory().isEmpty()) g.drawCenteredString(font, Component.translatable("vivacore.orders.none"), width / 2, top + h / 2 - 4, T.dim);
+        double at = my - viewY() + scroll;
+        if (!data.factory().isEmpty() && at < FACTORY && at >= 0 && mx >= left + 10 && mx <= left + w - 20 - BUTTON_W && my >= viewY() && my <= viewY() + viewH()) {
+            var f = data.factory().get(0); // полный текст и весь список: в строку они не всегда помещаются
+            List<FormattedCharSequence> tip = new ArrayList<>(font.split(Component.translatable("vivacore.orders.factory." + f.id() + ".text"), 220));
+            tip.addAll(font.split(Component.translatable("vivacore.orders.factory.rule").withStyle(ChatFormatting.GRAY), 220));
+            tip.addAll(font.split(Component.translatable("vivacore.orders.factory.belt").withStyle(ChatFormatting.GRAY), 220));
+            tip.addAll(font.split(givers(f).copy().withStyle(ChatFormatting.GRAY), 220));
+            g.renderTooltip(font, tip, mx, my);
+            return;
+        }
+        int i = (int) Math.floor((at - head()) / (ROW + 2));
         if (mx < left + 10 || mx > left + w - 20 - BUTTON_W || my < viewY() || my > viewY() + viewH() || i < 0 || i >= data.rows().size()) return;
         var r = data.rows().get(i); // подсказка — только если текст не поместился в две строки или цель обрезана
         Component text = Component.translatable("vivacore.orders." + r.id() + ".text");

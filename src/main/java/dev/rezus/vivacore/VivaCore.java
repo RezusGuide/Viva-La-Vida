@@ -76,6 +76,7 @@ public final class VivaCore {
         modBus.addListener(dev.rezus.vivacore.village.VillageNetwork::register);
         modBus.addListener(dev.rezus.vivacore.builder.BuilderNetwork::register);
         modBus.addListener(dev.rezus.vivacore.project.ProjectTerminalBlock::onCapabilities);
+        modBus.addListener(dev.rezus.vivacore.orders.FactoryIntake::onCapabilities);
         modBus.addListener(dev.rezus.vivacore.schematic.SchematicNetwork::register);
         dev.rezus.vivacore.schematic.Schematics.register(NeoForge.EVENT_BUS);
         modBus.addListener(dev.rezus.vivacore.orders.OrdersNetwork::register);

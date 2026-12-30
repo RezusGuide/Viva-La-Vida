@@ -138,6 +138,7 @@ public final class ZhivaStory {
         if (s.space > 0) s.space--;
         s.due.replaceAll((k, left) -> Math.max(0, left - 1));
         if (first(p, MET)) arrived(p);
+        recheck(p);
         if (s.wait > 0) {
             s.wait--;
             return;
@@ -146,7 +147,8 @@ public final class ZhivaStory {
         String key = next(p, s);
         if (key == null) return;
         boolean again = key.equals("back") || key.equals("long_work") || key.equals("quiet");
-        boolean said = again ? ZhivaVoice.dialog(p, occasion(key), "vivacore.zhiva." + key) : once(p, occasion(key), key);
+        boolean said = again ? ZhivaVoice.dialog(p, occasion(key), "vivacore.zhiva." + key)
+                : early(p, key) ? ZhivaVoice.dialog(p, occasion(key), "vivacore.zhiva." + key + ".again") && first(p, key) : once(p, occasion(key), key);
         s.due.remove(key);
         if (key.equals("long_work")) s.awake = 0;
         if (key.startsWith("space.")) s.space = VivaConfig.zhivaSpaceGapSeconds();
@@ -156,7 +158,7 @@ public final class ZhivaStory {
 
     /** Первая секунда игрока с этим модом: прошлое — не новость, а тому, кто давно играет, не говорят «тише, не вставай». */
     private static void arrived(ServerPlayer p) {
-        ZhivaMemory m = memory(p).withQuietDay(ZhivaCloseness.day(p.server));
+        ZhivaMemory m = memory(p).withQuietDay(ZhivaCloseness.day(p.server)).with(DEFENDED);
         for (int i = 2; i <= ServerStage.get(p.server); i++) m = m.with("stage." + i);
         if (Orion.isProgramCancelled(p.server)) m = m.with("orion.cancelled");
         if (Structures.nexusDestroyed(p.server)) m = m.with("nexus.destroyed");
@@ -164,6 +166,50 @@ public final class ZhivaStory {
         for (String k : dev.rezus.vivacore.events.Defence.past(p.server)) m = m.with(k);
         if (played(p) >= VivaConfig.zhivaNameMinutes()) m = m.with("first.wake").with("first.outside");
         remember(p, m);
+    }
+
+    /** Память игрока проверена новой версией ({@link #recheck}). */
+    private static final String DEFENDED = "defence.words";
+    /** О победе сказали рано: Жива, староста, запись Летописи (её отметка живёт до настоящего конца). */
+    private static final String PEACE = "peace.early", ELDER = "elder.early", ENTRY = "finale.early";
+
+    /**
+     * До финала обороны война кончалась сразу после кода и Прото-разума. Там, где это уже объявили, она теперь идёт дальше, и слова
+     * о победе должны прозвучать ещё раз, в настоящем конце: Жива, староста и строка о записи Летописи (docs/lore/finale-return.md).
+     * Раз на игрока, в том числе
+     * для того, кто пропустил всю оборону. Полученное не трогаем: запись, веха и награда квеста остаются.
+     */
+    public static void recheck(ServerPlayer p) {
+        if (!first(p, DEFENDED)) return;
+        if (!VivaConfig.defenceEnabled() || !Orion.isProgramCancelled(p.server)) return;
+        ZhivaMemory m = memory(p);
+        boolean told = dev.rezus.vivacore.journal.Journal.has(p, dev.rezus.vivacore.journal.Journal.FINALE);
+        boolean zhiva = m.said().contains("finale.earth"), elder = m.said().contains("elder.finale");
+        if (!told && !zhiva && !elder) return;
+        m = m.without("finale.earth", "elder.finale");
+        if (told) m = m.with(ENTRY);
+        if (zhiva) m = m.with(PEACE);
+        if (elder) m = m.with(ELDER);
+        remember(p, m);
+        dev.rezus.vivacore.VivaCore.LOGGER.info("Viva Core: {} уже слышал о конце войны — в настоящем конце услышит снова", p.getScoreboardName());
+    }
+
+    /** Победа настоящая: игроку, которому запись открыли раньше срока, напомнить о ней — один раз. */
+    public static boolean earlyFinale(ServerPlayer p) {
+        ZhivaMemory m = memory(p);
+        if (!m.said().contains(ENTRY)) return false;
+        remember(p, m.without(ENTRY));
+        return true;
+    }
+
+    /** Жива уже говорила этому игроку, что всё кончилось: предчувствие и второй конец — другими словами. */
+    private static boolean early(ServerPlayer p, String key) {
+        return (key.equals("defence.omen") || key.equals("finale.earth")) && memory(p).said().contains(PEACE);
+    }
+
+    /** То же про старосту. */
+    public static boolean elderEarly(ServerPlayer p) {
+        return memory(p).said().contains(ELDER);
     }
 
     private static int played(ServerPlayer p) {

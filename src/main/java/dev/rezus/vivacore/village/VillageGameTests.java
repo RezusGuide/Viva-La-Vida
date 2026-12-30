@@ -539,4 +539,33 @@ public final class VillageGameTests {
         }
         h.succeed();
     }
+
+    /** Староста уже сказал, что бояться нечего, а машины пришли снова: признаёт раз, в настоящем конце — другими словами. */
+    @GameTest(template = "empty", batch = "elder_early_peace")
+    public static void elderTakesPeaceBack(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        ServerPlayer told = TestPlayers.player(h), calm = TestPlayers.player(h);
+        for (ServerPlayer p : List.of(told, calm)) h.assertTrue(key(Elder.hello(p)).equals("vivacore.elder.first"), "знакомство");
+        try {
+            dev.rezus.vivacore.orion.Orion.cancel(server, "test");
+            dev.rezus.vivacore.structures.Structures.setNexusDestroyed(server, true);
+            for (String k : List.of("elder.orion", "elder.nexus", "elder.finale")) dev.rezus.vivacore.zhiva.ZhivaStory.first(told, k);
+            dev.rezus.vivacore.zhiva.ZhivaStory.recheck(told);
+            for (String k : List.of("elder.orion", "elder.nexus")) dev.rezus.vivacore.zhiva.ZhivaStory.first(calm, k);
+            dev.rezus.vivacore.zhiva.ZhivaStory.recheck(calm);
+            dev.rezus.vivacore.events.Defence.setOver(server, false);
+            h.assertTrue(!key(Elder.hello(told)).equals("vivacore.elder.hello.defence"), "машин ещё нет");
+            dev.rezus.vivacore.events.Defence.setUnderway(server);
+            h.assertTrue(!key(Elder.hello(calm)).equals("vivacore.elder.hello.defence"), "кому о мире не говорил — обычное");
+            h.assertTrue(key(Elder.hello(told)).equals("vivacore.elder.hello.defence"), "поторопился — признаёт");
+            h.assertTrue(!key(Elder.hello(told)).equals("vivacore.elder.hello.defence"), "один раз");
+            dev.rezus.vivacore.events.Defence.setOver(server, true);
+            h.assertTrue(key(Elder.hello(told)).equals("vivacore.elder.hello.finale.again") && key(Elder.hello(calm)).equals("vivacore.elder.hello.finale"), "конец: каждому свои слова");
+        } finally {
+            dev.rezus.vivacore.events.Defence.setOver(server, false);
+            dev.rezus.vivacore.orion.Orion.reset(server);
+            dev.rezus.vivacore.structures.Structures.setNexusDestroyed(server, false);
+        }
+        h.succeed();
+    }
 }

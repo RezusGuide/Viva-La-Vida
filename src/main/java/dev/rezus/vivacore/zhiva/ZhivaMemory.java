@@ -29,6 +29,12 @@ public record ZhivaMemory(Set<String> said, long lastSeen, long quietDay) {
         return new ZhivaMemory(Set.copyOf(next), lastSeen, quietDay);
     }
 
+    public ZhivaMemory without(String... keys) {
+        Set<String> next = new HashSet<>(said);
+        for (String key : keys) next.remove(key);
+        return new ZhivaMemory(Set.copyOf(next), lastSeen, quietDay);
+    }
+
     public ZhivaMemory withSeen(long millis) {
         return new ZhivaMemory(said, millis, quietDay);
     }

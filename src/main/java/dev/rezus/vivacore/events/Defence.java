@@ -50,6 +50,19 @@ public final class Defence {
         return !VivaConfig.defenceEnabled() || DefenceData.get(server).step == Step.OVER;
     }
 
+    /** Первые машины уже пришли, а конца ещё нет. */
+    public static boolean underway(MinecraftServer server) {
+        DefenceData d = DefenceData.get(server);
+        return VivaConfig.defenceEnabled() && d.step != Step.NONE && d.step != Step.OVER && (d.step != Step.MECHS || d.event != 0);
+    }
+
+    /** Идёт бой обороны: машины, титан или вертолёт уже здесь, ракета пущена. Между шагами, в отсчёт до пуска и после победы — нет. */
+    public static boolean fighting(MinecraftServer server) {
+        DefenceData d = DefenceData.get(server);
+        ActiveEvent e = d.step == Step.OVER || d.event == 0 ? null : EventData.get(server).byId(d.event);
+        return e != null && (e.kind() != EventKind.NUKE || NukeEvent.phase(e) != NukeEvent.COUNTDOWN);
+    }
+
     // ---------------------------------------------------------------- ход
 
     static void tick(MinecraftServer server) {
@@ -182,6 +195,11 @@ public final class Defence {
     /** Для тестов: оборона позади или ещё не начиналась. */
     public static void setOver(MinecraftServer server, boolean over) {
         DefenceData.get(server).go(over ? Step.OVER : Step.NONE, 0);
+    }
+
+    /** Для тестов: первые машины позади, оборона идёт. */
+    public static void setUnderway(MinecraftServer server) {
+        DefenceData.get(server).go(Step.TITAN, EventText.DAY);
     }
 
     static void reset(MinecraftServer server) {

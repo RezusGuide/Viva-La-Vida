@@ -196,7 +196,11 @@ public final class Elder {
         if (dev.rezus.vivacore.zones.Nexus.saved(p.server) && ZhivaStory.first(p, "elder.finale")) {
             ZhivaStory.first(p, "elder.orion");
             ZhivaStory.first(p, "elder.nexus");
-            return Component.translatable("vivacore.elder.hello.finale", p.getDisplayName());
+            return Component.translatable(ZhivaStory.elderEarly(p) ? "vivacore.elder.hello.finale.again" : "vivacore.elder.hello.finale", p.getDisplayName());
+        }
+        // он уже сказал, что бояться нечего, а машины пришли снова
+        if (ZhivaStory.elderEarly(p) && dev.rezus.vivacore.events.Defence.underway(p.server) && ZhivaStory.first(p, "elder.defence")) {
+            return Component.translatable("vivacore.elder.hello.defence", p.getDisplayName());
         }
         // первое приветствие после конца ОРИОНа и после Нексуса: староста не знает, что это было, но заметил тишину
         if (Orion.isProgramCancelled(p.server) && ZhivaStory.first(p, "elder.orion")) return Component.translatable("vivacore.elder.hello.orion", p.getDisplayName());

@@ -3,7 +3,9 @@ package dev.rezus.vivacore.zhiva;
 import dev.rezus.vivacore.VivaConfig;
 import dev.rezus.vivacore.VivaCore;
 import dev.rezus.vivacore.VivaRegistries;
+import dev.rezus.vivacore.events.Defence;
 import dev.rezus.vivacore.gametest.TestPlayers;
+import dev.rezus.vivacore.journal.Journal;
 import dev.rezus.vivacore.orion.Orion;
 import dev.rezus.vivacore.stage.ServerStage;
 import dev.rezus.vivacore.structures.Structures;
@@ -101,6 +103,53 @@ public final class ZhivaStoryGameTests {
         });
     }
 
+    /** Мир, где конец войны объявили до финала обороны: в настоящем конце слова звучат снова, полученное остаётся. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void earlyFinaleIsToldAgain(GameTestHelper h) {
+        with(h, 4, () -> {
+            MinecraftServer server = h.getLevel().getServer();
+            Orion.cancel(server, "test");
+            Structures.setNexusDestroyed(server, true);
+            Journal.Entry entry = Journal.entries().stream().filter(e -> e.source().equals(Journal.FINALE)).findFirst().orElseThrow();
+            try {
+                // память, как её оставила прошлая версия: всё сказано, отметки новой версии нет
+                ServerPlayer p = TestPlayers.player(h), away = TestPlayers.player(h), calm = TestPlayers.player(h);
+                for (ServerPlayer o : List.of(p, away)) {
+                    old(o, "met", "first.wake", "orion.cancelled", "nexus.destroyed", "finale.earth", "elder.finale", "elder.orion", "elder.nexus");
+                    Journal.open(o, entry);
+                }
+                old(calm, "met", "first.wake", "orion.cancelled", "elder.orion"); // код введён, Прото-разум ещё жив
+                Defence.setOver(server, false);
+                seconds(p, 3);
+                seconds(calm, 3);
+                h.assertTrue(!said(p, "finale.earth") && !said(p, "elder.finale"), "о победе сказали рано — забыто");
+                h.assertTrue(said(p, "orion.cancelled") && said(p, "nexus.destroyed") && said(p, "elder.orion"), "остальное помнит");
+                h.assertTrue(Journal.opened(p).contains(entry.id()), "запись осталась");
+                h.assertTrue(ZhivaStory.elderEarly(p) && said(p, "peace.early") && !ZhivaStory.elderEarly(calm) && !said(calm, "peace.early"), "кому говорили — помнит");
+                h.assertTrue(!Defence.underway(server), "машин ещё нет — староста молчит");
+                h.assertTrue(said(calm, "orion.cancelled") && !ZhivaStory.earlyFinale(calm), "кому не объявляли, тому нечего возвращать");
+                Defence.setOver(server, true);
+                h.assertTrue(ZhivaStory.earlyFinale(p) && !ZhivaStory.earlyFinale(p), "о записи напомним один раз");
+                ZhivaStory.first(p, "finale.earth");
+                seconds(p, 3);
+                h.assertTrue(said(p, "finale.earth"), "второй раз не забывает");
+                seconds(away, 3); // пропустил всю оборону
+                h.assertTrue(!said(away, "elder.finale") && ZhivaStory.earlyFinale(away), "кого не было, тот тоже услышит");
+                ServerPlayer fresh = TestPlayers.player(h);
+                seconds(fresh, 3);
+                h.assertTrue(said(fresh, "finale.earth"), "новичку после победы это не новость");
+            } finally {
+                Defence.setOver(server, false);
+            }
+        });
+    }
+
+    private static void old(ServerPlayer p, String... said) {
+        ZhivaMemory m = ZhivaMemory.EMPTY;
+        for (String k : said) m = m.with(k);
+        p.setData(VivaRegistries.ZHIVA_MEMORY, m);
+    }
+
     /** «Тебя не было» — после трёх суток, снова и снова; усталость сбрасывают сон и еда. */
     @GameTest(template = "empty", batch = BATCH)
     public static void comesBackAndTires(GameTestHelper h) {
@@ -136,7 +185,7 @@ public final class ZhivaStoryGameTests {
         h.assertTrue(ZhivaVoice.voice(ZhivaState.REVEALED, "vivacore.zhiva.event.meteor").equals("vivacore.zhiva.event.meteor"), "нет .after — прежние слова");
         for (String k : List.of("first.wake", "first.outside", "first.name", "first.night", "first.house", "first.death", "first.friend", "first.village", "back",
                 "long_work", "quiet", "stage.2", "stage.3", "stage.4", "stage.5", "couch.silence", "terminal.last_words", "return", "gift.confession",
-                "nexus.destroyed", "finale.earth", "bond.level")) h.assertTrue(lang.has("vivacore.zhiva." + k), "нет текста " + k);
+                "nexus.destroyed", "finale.earth", "finale.earth.again", "defence.omen.again", "bond.level")) h.assertTrue(lang.has("vivacore.zhiva." + k), "нет текста " + k);
         for (int i = 1; i <= VivaConfig.BOND_LEVELS.getDefault().size(); i++) {
             h.assertTrue(ZhivaCloseness.levelWords(ZhivaState.IMPLANTED, i) != null, "нет слов уровня " + i);
         }
