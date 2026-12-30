@@ -20,7 +20,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * Предупреждения перед взлётом ракеты Northstar: пошёл отсчёт (10 секунд, его ещё можно отменить), а топлива хватает только туда
- * или на ком-то неполный скафандр. Старт не запрещаем. Мода может не быть, поэтому всё через отражение; сбой — запись в журнал.
+ * или на ком-то неполный скафандр. Запрещаем старт только к планете, до которой ещё не дошла очередь ({@link #closed}). Мода может не быть, поэтому всё через отражение; сбой — запись в журнал.
  */
 public final class RocketCheck {
     private RocketCheck() {}
@@ -47,6 +47,23 @@ public final class RocketCheck {
         }
     }
 
+    /** Из миксина, перед самым отсчётом: дорога к планете закрыта, пока не очищена предыдущая. true — не стартовать, причина уже в чате. */
+    public static boolean closed(Entity rocket, net.minecraft.world.entity.player.Player pilot) {
+        if (!Planets.enabled() || !(rocket.level() instanceof ServerLevel level)) return false;
+        try {
+            Object contraption = call(rocket, "getContraption"), destination = contraption.getClass().getField("destination").get(contraption);
+            if (destination == null) return false;
+            @SuppressWarnings("unchecked") Planet first = Planets.barrier(level.getServer(), (ResourceKey<Level>) call(destination, "dimKey"));
+            if (first == null) return false;
+            pilot.sendSystemMessage(Component.translatable("vivacore.planets.rocket.closed", first.title(), Planets.percent(Planets.infection(level.getServer(), first)))
+                    .withStyle(net.minecraft.ChatFormatting.RED));
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            VivaCore.LOGGER.warn("Viva Core: порядок планет перед взлётом проверить не вышло", e);
+            return false;
+        }
+    }
+
     /** С какой скорости (блоков в секунду) и на какой высоте напоминать о торможении: с полной скорости 100 тормозной путь около 550 блоков. */
     private static final float FAST = 15, HIGH = 700;
 
@@ -61,7 +78,7 @@ public final class RocketCheck {
             Object contraption = call(rocket, "getContraption");
             boolean auto = contraption.getClass().getField("hasAutoLander").getBoolean(contraption);
             var pilot = (java.util.Optional<?>) call(rocket, "getControllingPlayer");
-            String key = advice(pilot.isPresent(), auto, braking, -velocity * 20, rocket.getY() - landing);
+            String key = advice(pilot.isPresent(), RocketPilot.waiting(rocket), auto, braking, -velocity * 20, rocket.getY() - landing);
             if (key == null) return;
             for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, rocket.getBoundingBox().inflate(2))) {
                 p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(0, 25, 5));
@@ -99,11 +116,11 @@ public final class RocketCheck {
         return ((Number) call(server.getClass().getField("landingMaxSafeSpeed").get(server), "get")).floatValue();
     }
 
-    /** Что сказать на спуске: за пульт, тормозить или ничего. Высота NaN — земли ещё не видно. */
+    /** Что сказать на спуске: за пульт, тормозить или ничего; seated — вернули за пульт, ждём пробела. Высота NaN — земли ещё не видно. */
     @javax.annotation.Nullable
-    static String advice(boolean pilot, boolean auto, boolean braking, float speed, double height) {
+    static String advice(boolean pilot, boolean seated, boolean auto, boolean braking, float speed, double height) {
         if (auto) return null;
-        if (!pilot) return "vivacore.planets.rocket.pilot";
+        if (!pilot) return seated ? "vivacore.planets.rocket.brake" : "vivacore.planets.rocket.pilot";
         return !braking && speed > FAST && !(height >= HIGH) ? "vivacore.planets.rocket.brake" : null;
     }
 

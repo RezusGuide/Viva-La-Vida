@@ -42,7 +42,7 @@ public final class BossHuntEvent extends EventLogic {
     public enum Announce { COORDS, DIRECTION }
 
     public static final String TAG = "vivacore:event_boss";
-    private static final String TYPE = "type", X = "x", Z = "z", Y = "y", BOSS = "boss", KILLER = "killer";
+    static final String TYPE = "type", X = "x", Z = "z", Y = "y", BOSS = "boss", KILLER = "killer";
     private static final ResourceLocation HEALTH = ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "event_boss_health");
     private static final String[] SIDES = {"e", "se", "s", "sw", "w", "nw", "n", "ne"};
 
@@ -50,10 +50,13 @@ public final class BossHuntEvent extends EventLogic {
 
     /** here — поставить прямо здесь (оператор рядом, тест); null — случайная точка. */
     static EventManager.Started start(MinecraftServer server, BossType type, int ticks, @Nullable BlockPos here) {
+        return start(server, type, ticks, here, new CompoundTag());
+    }
+
+    static EventManager.Started start(MinecraftServer server, BossType type, int ticks, @Nullable BlockPos here, CompoundTag data) {
         if (server.overworld().getDifficulty() == Difficulty.PEACEFUL) {
             return EventManager.Started.fail(Component.translatable("vivacore.event.error.peaceful"));
         }
-        CompoundTag data = new CompoundTag();
         data.putString(TYPE, type.id());
         Component error = EventManager.conflict(server, EventKind.BOSS, data);
         if (error != null) return EventManager.Started.fail(error);
@@ -93,12 +96,60 @@ public final class BossHuntEvent extends EventLogic {
     void tick(MinecraftServer server, ActiveEvent e) {
         if (server.getTickCount() % 20 != 0) return;
         if (e.data().hasUUID(BOSS)) {
-            if (boss(server, e) instanceof Mob m) notice(m);
+            if (boss(server, e) instanceof Mob m) {
+                notice(m);
+                if (Defence.mine(e.data())) seen(server, e, m);
+            } else if (Defence.mine(e.data())) {
+                lost(server, e);
+            }
             return;
         }
         ServerLevel level = server.overworld();
         BlockPos at = new BlockPos(e.data().getInt(X), 64, e.data().getInt(Z));
         if (level.isPositionEntityTicking(at)) spawn(level, e, at);
+    }
+
+    private static final String LOST = "lost";
+
+    /** Босс обороны на месте: запомнить, где, — искать его будут здесь. */
+    private static void seen(MinecraftServer server, ActiveEvent e, Mob m) {
+        e.data().remove(LOST);
+        e.data().putInt(X, m.getBlockX());
+        e.data().putInt(Z, m.getBlockZ());
+        EventData.get(server).setDirty();
+    }
+
+    /**
+     * Босса обороны нет, хотя его место рядом с игроками тикает (сервер упал и не сохранил его, чужой мод или команда убрали):
+     * через полминуты ставим заново, иначе цепочка встала бы навсегда.
+     */
+    static void lost(MinecraftServer server, ActiveEvent e) {
+        ServerLevel level = server.overworld();
+        BlockPos at = announced(e);
+        if (!level.isPositionEntityTicking(at) || level.getNearestPlayer(at.getX(), at.getY(), at.getZ(), -1, false) == null) return;
+        int n = e.data().getInt(LOST) + 1;
+        e.data().putInt(LOST, n);
+        if (n < 30) return;
+        VivaCore.LOGGER.warn("Viva Core: босс обороны у {} {} пропал, ставим заново", at.getX(), at.getZ());
+        e.data().remove(LOST);
+        e.data().remove(BOSS);
+        EventData.get(server).setDirty();
+    }
+
+    /** Босс обороны не уходит: у охоты на него нет срока. */
+    @Override
+    boolean ownTimer(ActiveEvent e) {
+        return Defence.mine(e.data());
+    }
+
+    @Override
+    int hudRemaining(ActiveEvent e) {
+        return Defence.mine(e.data()) ? -1 : super.hudRemaining(e);
+    }
+
+    @Override
+    public Component remainingText(ActiveEvent e) {
+        return Defence.mine(e.data()) ? Component.translatable("vivacore.event.until_won") : super.remainingText(e);
     }
 
     /** Босс чует игрока и без прямой видимости: в лесу и за холмом он иначе стоял, пока его не ранят (docs/event-bench.md). */
@@ -135,7 +186,10 @@ public final class BossHuntEvent extends EventLogic {
         boss.getPersistentData().putInt(TAG, e.id());
         boss.getPersistentData().putBoolean(dev.rezus.vivacore.army.Reach.TAG, true); // игрока на крыше и в небе достаёт обломками
         boss.finalizeSpawn(level, level.getCurrentDifficultyAt(boss.blockPosition()), MobSpawnType.EVENT, null);
-        if (boss instanceof OrionMachine machine) machine.keepAfterCancel(); // босс ивента живёт, даже если программа отменена
+        if (boss instanceof OrionMachine machine) {
+            machine.keepAfterCancel(); // босс ивента живёт, даже если программа отменена
+            machine.setSick(Defence.mine(e.data())); // в финале обороны он болен: заражённые машины ему свои
+        }
         boss.setPersistenceRequired();
         boss.setGlowingTag(VivaConfig.bossGlowing());
         // модификатор, а не базовое значение: машина ОРИОНа при каждой загрузке ставит базу из своего конфига
@@ -262,7 +316,13 @@ public final class BossHuntEvent extends EventLogic {
 
     @Override
     Component startMessage(ActiveEvent e) {
+        if (Defence.mine(e.data())) return defence(e, "").copy().append("\n").append(Component.translatable("vivacore.event.boss.start.defence", name(e), place(e)));
         return Component.translatable("vivacore.event.boss.start", name(e), place(e), EventText.daysText(EventText.days(e.total())));
+    }
+
+    /** Слова финала обороны о титане и вертолёте. */
+    private static Component defence(ActiveEvent e, String when) {
+        return Component.translatable("vivacore.defence." + (e.data().getString(TYPE).equals("gunship") ? "gunship" : "titan") + when);
     }
 
     @Override
@@ -270,7 +330,8 @@ public final class BossHuntEvent extends EventLogic {
         if (reason == End.STOPPED) return Component.translatable("vivacore.event.boss.end.stopped", name(e));
         if (reason != End.WON) return Component.translatable("vivacore.event.boss.end.left", name(e));
         String killer = e.data().getString(KILLER);
-        return killer.isEmpty() ? Component.translatable("vivacore.event.boss.end.dead", name(e))
+        Component won = killer.isEmpty() ? Component.translatable("vivacore.event.boss.end.dead", name(e))
                 : Component.translatable("vivacore.event.boss.end.killed", name(e), killer);
+        return Defence.mine(e.data()) ? won.copy().append("\n").append(defence(e, ".done")) : won;
     }
 }

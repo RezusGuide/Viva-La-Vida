@@ -50,7 +50,7 @@ public final class CatReactions {
             Map.entry("orion", 4), Map.entry("infected_machine", 3), Map.entry("spore", 3), Map.entry("infected", 3),
             Map.entry("event.zombie", 3), Map.entry("event.raid", 2), Map.entry("event.boss", 3),
             Map.entry("event.bloodmoon", 2), Map.entry("event.spring", 2),
-            Map.entry("event.nuke", 2), Map.entry("event.outbreak", 2), Map.entry("event.noticed", 2), Map.entry("event.meteor", 2),
+            Map.entry("event.nuke", 2), Map.entry("event.defence", 2), Map.entry("event.outbreak", 2), Map.entry("event.noticed", 2), Map.entry("event.meteor", 2),
             Map.entry("event.fullmoon", 2), Map.entry("event.weather", 2), Map.entry("event.marauders", 2),
             Map.entry("event.newyear", 2), Map.entry("newyear.midnight", 2), // «Новый снег» — агент деревни
             Map.entry("village.lead", 3), Map.entry("village.arrive", 3), Map.entry("village.elder", 3),
@@ -67,7 +67,7 @@ public final class CatReactions {
     private static final RandomSource RANDOM = RandomSource.create();
     private static int lastStage;
     /** Программа ОРИОНа отменена; Нексус уничтожен — при прошлой проверке; null — ещё не смотрели. */
-    private static Boolean lastCancelled, lastNexus;
+    private static Boolean lastCancelled, lastNexus, lastSaved;
     private static Boolean present;
 
     static boolean enabled() {
@@ -86,10 +86,12 @@ public final class CatReactions {
         boolean silence = cancelled && Boolean.FALSE.equals(lastCancelled), clean = nexus && Boolean.FALSE.equals(lastNexus);
         lastCancelled = cancelled;
         lastNexus = nexus;
+        boolean saved = dev.rezus.vivacore.zones.Nexus.saved(server), home = saved && Boolean.FALSE.equals(lastSaved);
+        lastSaved = saved;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (stageUp) react(p, "stage." + stage, true);
-            // сделано и то и другое — кот говорит сразу о доме, а не о последнем шаге
-            if ((silence || clean) && cancelled && nexus) react(p, "finale", true);
+            // Земля спасена — кот говорит сразу о доме, а не о последнем шаге
+            if (home) react(p, "finale", true);
             else if (silence) react(p, "orion_cancelled", true);
             else if (clean) react(p, "nexus_destroyed", true);
             Snapshot now = snapshot(p);
@@ -199,6 +201,6 @@ public final class CatReactions {
         LAST.clear();
         SPOKE.clear();
         lastStage = 0;
-        lastCancelled = lastNexus = null;
+        lastCancelled = lastNexus = lastSaved = null;
     }
 }

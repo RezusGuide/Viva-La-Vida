@@ -53,6 +53,7 @@ public final class EventHud {
 
     /** Сколько осталось цифрами: «3д», на последнем дне — игровые часы «14ч», меньше часа — «<1ч». */
     static Component remaining(int ticks) {
+        if (ticks < 0) return Component.empty(); // срока нет: босс обороны ждёт победы
         if (ticks > DAY) return Component.translatable("vivacore.event.hud.days", (ticks + DAY - 1) / DAY);
         if (ticks >= HOUR) return Component.translatable("vivacore.event.hud.hours", (ticks + HOUR - 1) / HOUR);
         return Component.translatable("vivacore.event.hud.under_hour");
@@ -71,6 +72,7 @@ public final class EventHud {
             case "meteor" -> 0xFFE05A2A;
             case "fullmoon" -> 0xFFE8E8C8;
             case "weather" -> 0xFF8FB8E8;
+            case "defence" -> 0xFFA8494A;
             default -> 0xFFFFFFFF;
         };
     }
@@ -86,6 +88,7 @@ public final class EventHud {
                 default -> Items.TNT;
             }), x, y);
             case "outbreak" -> g.renderItem(new ItemStack(Items.ROTTEN_FLESH), x, y);
+            case "defence" -> g.renderItem(new ItemStack(Items.CRIMSON_FUNGUS), x, y);
             case "noticed" -> g.renderItem(new ItemStack(Items.OBSERVER), x, y);
             case "marauders" -> g.renderItem(new ItemStack(Items.CROSSBOW), x, y);
             case "meteor" -> g.renderItem(new ItemStack(Items.FIRE_CHARGE), x, y);
@@ -108,10 +111,11 @@ public final class EventHud {
         for (EventNetwork.Entry e : entries) {
             g.fill(x, y, x + WIDTH, y + HEIGHT, 0x90000000);
             icon(g, mc, e, x + 2, y + 1);
-            Component text = e.icon().equals("flight") ? Component.translatable("vivacore.event.hud.seconds", (e.remaining() + 19) / 20) : remaining(e.remaining());
+            Component text = e.icon().equals("flight") ? Component.translatable("vivacore.event.hud.seconds", (e.remaining() + 19) / 20) :
+                    e.kind().equals("defence") ? Component.literal(String.valueOf(e.remaining())) : remaining(e.remaining());
             g.drawString(mc.font, text, x + WIDTH - 3 - mc.font.width(text), y + 5, 0xFFFFFFFF, true);
             // полоска времени: сколько осталось от всего
-            int bar = WIDTH - 4, filled = Math.round(bar * Math.min(1f, (float) e.remaining() / Math.max(1, e.total())));
+            int bar = WIDTH - 4, filled = Math.round(bar * e.remaining() < 0 ? 1f : Math.min(1f, (float) e.remaining() / Math.max(1, e.total())));
             g.fill(x + 2, y + HEIGHT - 3, x + 2 + bar, y + HEIGHT - 2, 0x60FFFFFF);
             g.fill(x + 2, y + HEIGHT - 3, x + 2 + filled, y + HEIGHT - 2, color(e.kind()));
             y -= HEIGHT + GAP;

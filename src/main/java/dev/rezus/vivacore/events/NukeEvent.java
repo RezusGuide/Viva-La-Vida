@@ -5,7 +5,6 @@ import dev.rezus.vivacore.VivaCore;
 import dev.rezus.vivacore.missile.BallisticMissile;
 import dev.rezus.vivacore.missile.MissileRegistry;
 import dev.rezus.vivacore.missile.WarheadBlock;
-import dev.rezus.vivacore.orion.Orion;
 import dev.rezus.vivacore.shield.Shields;
 import dev.rezus.vivacore.shield.ShieldTier;
 import java.util.Comparator;
@@ -40,14 +39,16 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * «Ядерный удар» ОРИОНа по координатам игрока (задача 22, п. 3; заметка 18, «Решения Батыра (18.12, 18:51)»).
- * Отсчёт countdownDays (игровые дни, или реальные при realTime) с напоминаниями: каждый день, за минуту и за 10 секунд.
+ * Отсчёт countdownDays (игровые дни, или реальные при realTime) с напоминаниями: каждый день, за
+ * defence.soonMinutes, за минуту и за 10 секунд.
  * На нуле взлетает ракета ({@link BallisticMissile}): летит из объявленного при запуске направления, её видят радары
  * Create: Radars и сбивает снаряд-перехватчик. Сбили — падает и остаётся неразорвавшейся боеголовкой
  * ({@link WarheadBlock}), события больше нет; сигнал редстоуна на боеголовку — взрыв ({@link #detonateWarhead}).
  * Долетела: щиты у цели греются (малый и средний перегреваются и пропускают взрыв, большой держит), через 5 тиков —
  * взрыв силы power. Потом falloutDays дней радиация в radiationRadius: эффект Create Nuclear (createnuclear:radiation —
  * урон и защиту костюмом считает его мод), без него — своё отравление и слабость без полного комплекта из
- * fallbackProtection. Щит радиацию по умолчанию не держит. Отменённая программа ОРИОНа отменяет удар.
+ * fallbackProtection. Щит радиацию по умолчанию не держит. Отмена программы ОРИОНа удар не снимает:
+ * последнюю ракету досчитывает заражение ({@link Defence}).
  * Номера в «09 Тесты» нет — EventGameTests22.nuke*.
  */
 public final class NukeEvent extends EventLogic {
@@ -60,6 +61,11 @@ public final class NukeEvent extends EventLogic {
     /** Падение сбитой ракеты: место и скорость; итог — где воткнулась. */
     private static final String FX = "fx", FY = "fy", FZ = "fz", VX = "vx", VY = "vy", VZ = "vz", LANDED = "landed";
     static final int COUNTDOWN = 0, DETONATING = 1, FALLOUT = 2, FLIGHT = 3, FALLING = 4;
+    /** Прошёл ли ровно ещё один день отсчёта. Сразу после объявления — нет: о сроке только что сказали. */
+    static boolean newDay(int before, int now) {
+        return Math.ceilDiv(before, EventText.DAY) != Math.ceilDiv(now, EventText.DAY);
+    }
+
     private static final int[] REMIND = {1200, 200};
     private static final String[] SIDES = {"n", "ne", "e", "se", "s", "sw", "w", "nw"};
 
@@ -74,13 +80,13 @@ public final class NukeEvent extends EventLogic {
 
     /** @param azimuth откуда прилетит, градусы по часовой от севера; меньше нуля — случайно */
     static EventManager.Started start(MinecraftServer server, String who, BlockPos target, int days, int azimuth) {
-        if (VivaConfig.nukeOrionCancels() && Orion.isProgramCancelled(server)) {
-            return EventManager.Started.fail(Component.translatable("vivacore.event.nuke.error.orion"));
-        }
+        return start(server, who, target, days, azimuth, new CompoundTag());
+    }
+
+    static EventManager.Started start(MinecraftServer server, String who, BlockPos target, int days, int azimuth, CompoundTag data) {
         if (RaidEvent.village(server, GlobalPos.of(Level.OVERWORLD, target))) {
             return EventManager.Started.fail(Component.translatable("vivacore.event.error.village"));
         }
-        CompoundTag data = new CompoundTag();
         data.putInt(X, target.getX());
         data.putInt(Z, target.getZ());
         data.putString(WHO, who);
@@ -90,7 +96,7 @@ public final class NukeEvent extends EventLogic {
         data.putDouble(HEIGHT, VivaConfig.missileHeight());
         data.putDouble(SPEED, VivaConfig.missileSpeed());
         data.putInt(AZIMUTH, azimuth >= 0 ? azimuth % 360 : server.overworld().random.nextInt(360));
-        if (VivaConfig.nukeRealTime()) data.putLong(DEADLINE, System.currentTimeMillis() + days * 86_400_000L);
+        if (VivaConfig.nukeRealTime() && !Defence.mine(data)) data.putLong(DEADLINE, System.currentTimeMillis() + days * 86_400_000L);
         return EventManager.start(server, EventKind.NUKE, days * EventText.DAY, data);
     }
 
@@ -145,12 +151,8 @@ public final class NukeEvent extends EventLogic {
 
     @Override
     void tick(MinecraftServer server, ActiveEvent e) {
-        // сбитую ракету и воткнувшуюся боеголовку отмена программы уже не касается
-        if (VivaConfig.nukeOrionCancels() && phase(e) != FALLOUT && phase(e) != FALLING && !warhead(e.data()) && Orion.isProgramCancelled(server)) {
-            e.data().putBoolean("orion", true);
-            EventManager.end(server, e, End.STOPPED);
-            return;
-        }
+        // последняя ракета обороны без игроков не летит: отсчёт, полёт и взрыв их дожидаются
+        if (Defence.mine(e.data()) && phase(e) != FALLOUT && dev.rezus.vivacore.builder.Builder.players(server) == 0) return;
         switch (phase(e)) {
             case COUNTDOWN -> countdown(server, e);
             case FLIGHT -> flight(server, e);
@@ -173,8 +175,10 @@ public final class NukeEvent extends EventLogic {
         }
         EventData.get(server).setDirty();
         int now = e.remaining();
-        boolean remind = now > 0 && now / EventText.DAY != before / EventText.DAY;
+        boolean remind = now > 0 && newDay(before, now);
         for (int r : REMIND) remind |= before > r && now <= r;
+        int soon = VivaConfig.defenceSoonMinutes() * 1200;
+        remind |= before > soon && now <= soon;
         if (remind) {
             EventManager.broadcast(server, Component.translatable("vivacore.event.nuke.remind", e.data().getInt(X), e.data().getInt(Z),
                     EventText.span(now), side(e), e.data().getInt(AZIMUTH)).withStyle(net.minecraft.ChatFormatting.RED));
@@ -408,6 +412,7 @@ public final class NukeEvent extends EventLogic {
         }
         EventManager.broadcast(server, Component.translatable("vivacore.event.nuke.boom", t.getX(), t.getZ(),
                 (int) VivaConfig.nukeRadiationRadius()).withStyle(net.minecraft.ChatFormatting.DARK_RED));
+        if (Defence.mine(e.data())) Defence.exploded(server, e);
         int days = VivaConfig.nukeFalloutDays();
         if (days <= 0 || VivaConfig.nukeRadiationRadius() <= 0) {
             EventManager.end(server, e, End.TIME);
@@ -513,7 +518,6 @@ public final class NukeEvent extends EventLogic {
 
     @Override
     Component endMessage(ActiveEvent e, End reason) {
-        if (e.data().getBoolean("orion")) return Component.translatable("vivacore.event.nuke.end.orion");
         if (e.data().getBoolean(LANDED)) {
             return Component.translatable("vivacore.event.nuke.end.downed", e.data().getInt(X), e.data().getInt(Y), e.data().getInt(Z));
         }
