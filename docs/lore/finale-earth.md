@@ -32,10 +32,10 @@
 | `zhiva.defence.omen.after` | | У меня плохое предчувствие. Программам оно не положено, я проверила дважды. ОРИОН молчит, а на его частоте кто-то шагает. | I have a bad feeling. Programs are not supposed to, I checked twice. ORION is silent, yet something is walking on its frequency. |
 | `zhiva.defence.titan` | перед самой большой машиной | Слышите удары? Это шаги. Такие редкие, потому что ноги длинные. Поешьте и выспитесь, пока оно далеко. | Do you hear the thuds? Those are footsteps. They are far apart because the legs are long. Eat and sleep while it is still a long way off. |
 | `zhiva.defence.titan.after` | | Идёт что-то огромное и повторяет старый указ, слово в слово. Когда загорится луч, не стойте: вбок или за щит. | Something huge is coming, repeating the old order word for word. When the beam lights up, do not stand still: step aside or get behind a shield. |
-| `zhiva.defence.titan.done` | она побеждена | Земля больше не вздрагивает. Залатайте стены, пока тихо. Я скажу, когда перестанет. | The ground has stopped shaking. Patch the walls while it is quiet. I will tell you when it no longer is. |
-| `zhiva.defence.titan.done.after` | | Она упала, а указ повторяет кто-то ещё. Голос тоньше и выше. Несколько дней у нас есть. | It fell, but someone else is still repeating the order. A thinner voice, and higher up. We have a few days. |
-| `zhiva.defence.gunship` | перед вертолётом | Слышите стрёкот? Кузнечики так высоко не летают. Готовьте то, что бьёт вверх, и не стойте в поле. | Do you hear that chirring? Crickets do not fly that high. Get ready whatever shoots upwards, and stay out of the open. |
-| `zhiva.defence.gunship.after` | | Тот же указ, теперь с винтами. Зайдёт сверху и ждать не станет. Готовьте то, что бьёт вверх, и крышу покрепче. | The same order, now with rotors. It will come from above, and it will not wait. Get ready whatever shoots upwards, and a stronger roof. |
+| `zhiva.defence.titan.done` | она побеждена | Земля больше не вздрагивает. Следующее придёт сверху, у нас несколько дней. Запасите сотни пуль и вторую броню. Встретим подальше от дома. | The ground has stopped shaking. The next one comes from above, in a few days. Stock up on hundreds of bullets and spare armour. We will meet it far from home. |
+| `zhiva.defence.titan.done.after` |  | Она упала, а указ повторяет кто-то ещё, выше. Несколько дней у нас есть. Пули считайте сотнями, броню парами. Встречайте подальше от дома. | It fell, but someone else repeats the order, higher up. We have a few days. Count bullets in hundreds and armour in pairs. Meet it far from home. |
+| `zhiva.defence.gunship` | перед вертолётом | Слышите стрёкот? Кузнечики так высоко не летают. Уводите его от дома. Станет тяжело, отойдите на полторы сотни шагов, он отстанет. | Do you hear that chirring? Crickets do not fly that high. Lead it away from home. If it gets hard, fall back a hundred and fifty steps. It will not follow. |
+| `zhiva.defence.gunship.after` |  | Тот же указ, теперь с винтами. Уводите его от дома. Броня кончится, отойдите на полторы сотни шагов: туда он не полетит. Почините и вернитесь. | The same order, now with rotors. Lead it away from home. If your armour gives out, fall back a hundred and fifty steps. It will not follow. Mend it and return. |
 | `zhiva.defence.gunship.done` | он сбит | Небо снова пустое. Послушайте его со мной. Мне кажется, там кто-то считает. | The sky is empty again. Listen to it with me. I think someone out there is counting. |
 | `zhiva.defence.gunship.done.after` | | Винты встали. Я хотела выдохнуть и вспомнила, что не умею. А потом услышала счёт. Он идёт назад. | The rotors have stopped. I wanted to breathe out and remembered that I cannot. Then I heard counting. It is going backwards. |
 | `zhiva.event.nuke` | отсчёт начался, неделя; взамен нынешней | Счёт дойдёт до нуля через неделю, и с неба придёт огонь. Стройте щит, самый большой. И прячьте тех, кто вам дорог. | In a week the count will reach zero, and fire will come from the sky. Build a shield, the biggest there is. And hide those you love. |
@@ -160,3 +160,34 @@
 1. **Час.** Если дни окажутся короткими, часом до удара станут секунды, и уводить людей будет поздно. Тогда `zhiva.defence.hour` показывать раньше и начать не с «Час», а со «Скоро» / “Soon”.
 2. **Большая машина и вертолёт по замыслу больны**, но заражённого вида у них нет, выглядят здоровыми. Тексты поэтому говорят «не слышала отмены», а не «заражена». Появится вид с наростами — слова подойдут.
 3. **Кто уже побеждал большую машину** раньше, строки не заденут: «впервые» в них нет.
+
+## 7. Подготовка к вертолёту (31.12)
+
+По замеру Геймдизайнера (`docs/knowledge/defence-fight.md`, 31.12): на бой нужно около 400 пуль, алмазной брони без прочности хватает примерно на 4 минуты, взрывы роют ямы, на 150 блоков вертолёт за игроком не летит.
+Четыре реплики Живы (`zhiva.defence.titan.done`, `zhiva.defence.gunship`, обе с `.after`) в разделе 2 и в lang уже новые. Две вещи ниже требуют кода, в lang их нет.
+
+### Запись Летописи `hint_sky`
+
+Раздел `zhiva`, стадия 4. Открывается всем сразу после победы над титаном, и тем, кто зайдёт позже. Источник нужен новый, рядом с `defence` и `countdown`: `defence` откроет её слишком рано.
+
+**Четыре сотни пуль**
+
+> Следующее придёт сверху, с земли мечом до него не достать. Нужно четыре сотни пуль на всех. Сделай их заранее: посреди боя будет некогда. Лук тут слишком слаб.
+>
+> Броню возьми с прочностью или прихвати второй комплект. Первый кончится быстрее, чем хочется.
+>
+> Встречай его в поле, подальше от дома: после него остаются ямы. Станет туго, отойди на полторы сотни шагов. Он не погонится. Почини броню, поешь и возвращайся.
+
+**Four hundred bullets**
+
+> The next one will come from above, and a sword cannot reach it from the ground. You need four hundred bullets between you. Make them beforehand: there will be no time mid-fight. A bow is too weak here.
+>
+> Take armour with Unbreaking, or bring a second set. The first will give out sooner than you would like.
+>
+> Meet it in the open, far from home: it leaves craters behind. If things get rough, fall back a hundred and fifty steps. It will not chase you. Mend your armour, eat and come back.
+
+### Староста
+
+| ключ | когда | ru | en |
+|---|---|---|---|
+| `elder.hello.defence.away` | первое приветствие между титаном и вертолётом, каждому один раз; `%s` — имя | Земля наконец затихла. Об одном прошу, %s: придёт новая драка, уведи её подальше от деревни. Крыши мы чиним по одной. | The ground is quiet at last. I ask one thing, %s: if another fight comes, lead it away from the village. We mend our roofs one at a time. |
