@@ -168,4 +168,50 @@ public final class SableRamGameTests {
             h.succeed();
         });
     }
+
+    /** Сохранить и загрузить сиденье корабля с сидящим, дважды, и ещё раз с уже испорченным местом: сидящий у корабля. */
+    @GameTest(template = "wheels", batch = "sable_seat_loaded", timeoutTicks = 200)
+    public static void shipRiderStaysAfterLoad(GameTestHelper h) {
+        if (!ModList.get().isLoaded("sable")) {
+            h.succeed();
+            return;
+        }
+        for (int x = 0; x < 12; x++) for (int z = 0; z < 14; z++) h.setBlock(new BlockPos(x, 0, z), Blocks.OBSIDIAN);
+        var level = h.getLevel();
+        Vec3 at = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(5, 2, 7)));
+        var src = level.getServer().createCommandSourceStack().withPosition(at).withLevel(level).withPermission(4);
+        level.getServer().getCommands().performPrefixedCommand(src, "sable spawn platform 1 minecraft:oak_planks");
+        var pig = net.minecraft.world.entity.EntityType.PIG.create(level);
+        h.runAfterDelay(20, () -> {
+            var hit = level.clip(new net.minecraft.world.level.ClipContext(at.add(0.2, 5, 0.2), at.add(0.2, -5, 0.2),
+                    net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE,
+                    net.minecraft.world.phys.shapes.CollisionContext.empty()));
+            h.assertTrue(level.getBlockState(hit.getBlockPos()).is(Blocks.OAK_PLANKS), "корабль не найден");
+            BlockPos seat = hit.getBlockPos().above();
+            level.setBlockAndUpdate(seat, com.simibubi.create.AllBlocks.SEATS.get(net.minecraft.world.item.DyeColor.WHITE).getDefaultState());
+            pig.moveTo(at.x, at.y + 1, at.z);
+            level.addFreshEntity(pig);
+            com.simibubi.create.content.contraptions.actors.seat.SeatBlock.sitDown(level, seat, pig);
+        });
+        h.runAfterDelay(40, () -> {
+            h.assertTrue(pig.isPassenger(), "не сел");
+            var saved = new net.minecraft.nbt.CompoundTag();
+            pig.getVehicle().save(saved);
+            for (int i = 0; i < 3; i++) {
+                var seat = net.minecraft.world.entity.EntityType.loadEntityRecursive(saved, level, e -> e);
+                Vec3 p = seat.getFirstPassenger().position();
+                h.assertTrue(p.distanceTo(at) < 24, "загрузка " + i + ": место " + p + ", корабль у " + at);
+                saved = new net.minecraft.nbt.CompoundTag();
+                seat.save(saved);
+                if (i == 1) { // место, испорченное старой версией
+                    var pos = saved.getList("Passengers", 10).getCompound(0).getList("Pos", 6);
+                    pos.set(0, net.minecraft.nbt.DoubleTag.valueOf(-20475063));
+                    pos.set(2, net.minecraft.nbt.DoubleTag.valueOf(-20474985));
+                }
+            }
+            pig.discard();
+            level.getServer().getCommands().performPrefixedCommand(src, "sable remove @l");
+            h.succeed();
+        });
+    }
 }

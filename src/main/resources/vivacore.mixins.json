@@ -15,6 +15,7 @@
     "DeepAetherPlayerTickMixin",
     "DimensionTypeMoonMixin",
     "DispenserBlockMixin",
+    "EntityLoadRiderMixin",
     "EntityWorldEdgeMixin",
     "FireBlockMixin",
     "FlowingFluidMixin",
