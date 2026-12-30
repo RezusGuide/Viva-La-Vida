@@ -172,7 +172,7 @@
 
 **Четыре сотни пуль**
 
-> Следующее придёт сверху, с земли мечом до него не достать. Нужно четыре сотни пуль на всех. Сделайте их заранее: посреди боя будет некогда. Лук не выручит, он тут слишком слаб.
+> Следующее придёт сверху, с земли мечом до него не достать. Нужно четыре сотни пуль на всех. Сделай их заранее: посреди боя будет некогда. Лук тут слишком слаб.
 >
 > Броню возьми с прочностью или прихвати второй комплект. Первый кончится быстрее, чем хочется.
 >
@@ -180,7 +180,7 @@
 
 **Four hundred bullets**
 
-> The next one will come from above, and a sword cannot reach it from the ground. You need four hundred bullets between you. Make them beforehand: there will be no time mid-fight. A bow will not save you, it is too weak here.
+> The next one will come from above, and a sword cannot reach it from the ground. You need four hundred bullets between you. Make them beforehand: there will be no time mid-fight. A bow is too weak here.
 >
 > Take armour with Unbreaking, or bring a second set. The first will give out sooner than you would like.
 >
