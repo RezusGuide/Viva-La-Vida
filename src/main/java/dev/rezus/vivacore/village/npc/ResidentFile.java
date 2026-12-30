@@ -25,7 +25,8 @@ record ResidentFile(ResidentLook look, int shift, List<Chore> personal, List<Str
                     String entity, String after, boolean rare) {
     static final ResidentFile DEFAULT = new ResidentFile(ResidentLook.DEFAULT, 0, List.of(), List.of(), List.of(), false, "cat", "", "", false);
 
-    record Chore(Deed deed, int weight, double from, double to) {
+    /** @param craft своё ремесло: недавнее не мешает заняться им снова */
+    record Chore(Deed deed, int weight, double from, double to, boolean craft) {
         private static final Codec<Deed> DEED = Codec.STRING.comapFlatMap(s -> {
             Deed d = Deed.personal(s);
             return d == null ? DataResult.error(() -> "нет личного дела «" + s + "»") : DataResult.success(d);
@@ -34,7 +35,8 @@ record ResidentFile(ResidentLook look, int shift, List<Chore> personal, List<Str
                 DEED.fieldOf("do").forGetter(Chore::deed),
                 Codec.intRange(1, 100).optionalFieldOf("weight", 1).forGetter(Chore::weight),
                 Codec.doubleRange(0, 24).optionalFieldOf("from", 0.0).forGetter(Chore::from),
-                Codec.doubleRange(0, 24).optionalFieldOf("to", 24.0).forGetter(Chore::to)
+                Codec.doubleRange(0, 24).optionalFieldOf("to", 24.0).forGetter(Chore::to),
+                Codec.BOOL.optionalFieldOf("craft", false).forGetter(Chore::craft)
         ).apply(i, Chore::new));
     }
 
@@ -56,6 +58,16 @@ record ResidentFile(ResidentLook look, int shift, List<Chore> personal, List<Str
         if (entity.isEmpty()) return false;
         net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.tryParse(entity);
         return id == null || !net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(id);
+    }
+
+    /** Столько последних личных дел житель не повторяет: это примерно день. */
+    private static final int REMEMBERS = 4;
+
+    /** Запомнить дело, чтобы не повторять. Ремесло не запоминаем: кузнец куёт хоть весь день. */
+    void remember(List<Deed> last, Deed d) {
+        if (personal.stream().anyMatch(c -> c.craft && c.deed == d)) return;
+        last.add(d);
+        if (last.size() > REMEMBERS) last.remove(0);
     }
 
     /** Личное дело: по весам, для одного отрезка всегда одно; last — недавние, их не повторяем. */

@@ -45,8 +45,6 @@ import net.minecraft.world.phys.Vec3;
 final class Life {
     /** Номера дел вне распорядка. */
     private static final long NONE = Long.MIN_VALUE, HIDE = -1, WAIT = -2, CAMP = -3;
-    /** Столько последних личных дел не повторяет: это примерно день. */
-    private static final int REMEMBERS = 4;
     /** Сколько тиков стоит с собеседником, если тот не отошёл. */
     private static final int TALKS = 600;
 
@@ -299,8 +297,7 @@ final class Life {
                 }
                 Deed d = file.pick(r.who(), now.key(), now.hour(), last);
                 if (d == null) yield Deed.WALK;
-                last.add(d);
-                if (last.size() > REMEMBERS) last.remove(0);
+                file.remember(last, d);
                 yield d;
             }
         };

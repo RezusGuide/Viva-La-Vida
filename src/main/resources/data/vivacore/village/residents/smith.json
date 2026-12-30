@@ -15,7 +15,8 @@
   "personal": [
     {
       "do": "forging",
-      "weight": 8
+      "weight": 5,
+      "craft": true
     },
     {
       "do": "repair",
@@ -35,10 +36,6 @@
     },
     {
       "do": "fishing",
-      "weight": 1
-    },
-    {
-      "do": "counting",
       "weight": 1
     },
     {
