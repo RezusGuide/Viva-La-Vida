@@ -50,10 +50,11 @@ public final class Defence {
         return !VivaConfig.defenceEnabled() || DefenceData.get(server).step == Step.OVER;
     }
 
-    /** Идёт шаг обороны: машины, титан, вертолёт или ракета уже здесь. Между шагами и после победы — нет. */
+    /** Идёт бой обороны: машины, титан или вертолёт уже здесь, ракета пущена. Между шагами, в отсчёт до пуска и после победы — нет. */
     public static boolean fighting(MinecraftServer server) {
         DefenceData d = DefenceData.get(server);
-        return d.step != Step.OVER && d.event != 0 && EventData.get(server).byId(d.event) != null;
+        ActiveEvent e = d.step == Step.OVER || d.event == 0 ? null : EventData.get(server).byId(d.event);
+        return e != null && (e.kind() != EventKind.NUKE || NukeEvent.phase(e) != NukeEvent.COUNTDOWN);
     }
 
     // ---------------------------------------------------------------- ход
