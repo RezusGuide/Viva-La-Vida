@@ -7,8 +7,8 @@
 
 | ключ | когда | ru | en |
 |---|---|---|---|
-| `zhiva.defence.omen.again` | вместо `zhiva.defence.omen` | Я поторопилась с миром. Послушала один день и поверила. А теперь слишком тихо. Так молчат, когда прислушиваются. Оружие верните поближе. | I was too quick to call it peace. I listened for a day and believed it. Now it is too quiet. This is the silence of someone listening. Keep your weapons close. |
-| `zhiva.defence.omen.again.after` | то же, после правды | Я поторопилась с миром, простите. ОРИОН молчит, а на его частоте кто-то шагает. Сегодня я снова считаю ваши вдохи. | I was too quick to call it peace. Forgive me. ORION is silent, yet something is walking on its frequency. Today I am counting your breaths again. |
+| `zhiva.defence.omen.again` | вместо `zhiva.defence.omen` | Я поторопилась с миром. Послушала тишину и поверила. А теперь у меня плохое предчувствие. Так молчат, когда прислушиваются. Оружие верните поближе. | I was too quick to call it peace. I heard silence and believed it. Now I have a bad feeling. This is the silence of someone listening. Keep your weapons close. |
+| `zhiva.defence.omen.again.after` | то же, после правды | Я поторопилась с миром, простите. У меня плохое предчувствие: ОРИОН молчит, а на его частоте кто-то шагает. Снова считаю ваши вдохи. | I was too quick to call it peace. Forgive me. I have a bad feeling: ORION is silent, yet something walks on its frequency. I am counting your breaths again. |
 | `elder.hello.defence` | первое приветствие, пока оборона идёт; `%s` — имя | Я говорил, что мы перестали бояться. Рано сказал. За ручьём опять железные шаги, только кривые. Котят зовём домой засветло, %s. | I said we had stopped being afraid. I said it too soon. Iron steps beyond the brook again, only crooked ones. We call the kittens home before dark, %s. |
 
 **Кому.** Только тем, кто уже слышал, что всё кончилось (раздел 4). Остальным обычная `defence.omen`, а староста молчит. Строка старосты звучит один раз, на любом шаге обороны после прихода первых машин.
@@ -18,7 +18,7 @@
 | ключ | когда | ru | en |
 |---|---|---|---|
 | `finale.earth.broadcast` | **замена**, для первого и второго раза | Машины стоят, Прото-разум мёртв, последняя ракета позади. Вот теперь война на Земле кончилась. Дальше только небо. | The machines stand still, the Proto-Hivemind is dead, the last missile is behind us. Now the war on Earth is truly over. Only the sky is left. |
-| `zhiva.finale.earth.again` | вместо `zhiva.finale.earth` | Опять слушаю и опять не нахожу, от чего тебя беречь. В прошлый раз я поверила за один день. Теперь послушаю подольше. А ты отдыхай. | I am listening again, and again I find nothing to protect you from. Last time I believed it after one day. This time I will listen longer. You rest. |
+| `zhiva.finale.earth.again` | вместо `zhiva.finale.earth` | Опять слушаю и опять не нахожу, от чего тебя беречь. В прошлый раз я поверила слишком быстро. Теперь послушаю подольше. А ты отдыхай. | I am listening again, and again I find nothing to protect you from. Last time I believed it too soon. This time I will listen longer. You rest. |
 | `zhiva.finale.earth.again.after` | то же, после правды | Второй раз говорю тебе, что всё кончилось. Теперь я проверила всё, что умею проверять. И опять сбилась на твоих вдохах. | This is the second time I tell you it is over. Now I have checked everything I know how to check. And I lost count of your breaths again. |
 | `elder.hello.finale.again` | вместо `elder.hello.finale`; `%s` — имя | Котята опять играют за ручьём дотемна. Сначала я обошёл ручей сам. Дважды. Теперь говорю точно: можно не бояться. Спасибо, %s. | The kittens play beyond the brook till dark again. I walked round it myself first. Twice. Now I can say for certain: no need to be afraid. Thank you, %s. |
 
