@@ -3914,6 +3914,7 @@
   "vivacore.planets.rocket.brake": "Brake: hold Space!",
   "vivacore.planets.rocket.suit": "%s: the space suit is incomplete or low on oxygen.",
   "vivacore.planets.rocket.closed": "There is no road there yet. Clean the nearer planet first: %1$s, infection %2$s%%. You can always fly home.",
+  "vivacore.planets.rocket.later": "The sky is not ready for you yet. The road to the planets will open later.",
   "vivacore.planets.hearth.beacon": "The nest is out. This place needs a beacon now: put a rocket waypoint nearby and hold it for %s min in a row. Friends are not the only ones who will follow the signal.",
   "vivacore.planets.beacon.holds": "The beacon is calling: %1$s of %2$s",
   "vivacore.planets.beacon.lost": "The signal broke off, the count starts over. The beacon has to stand, and you have to stay near it.",

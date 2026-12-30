@@ -224,6 +224,31 @@ public final class PlanetGameTests {
         h.succeed();
     }
 
+    /** Планеты выключены: ракета с Земли не стартует, домой — можно; оператор запрет снимает; планеты включены — решает очередь. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void rocketStaysWhilePlanetsAreOff(GameTestHelper h) {
+        boolean on = VivaConfig.PLANETS_ENABLED.get(), launch = VivaConfig.PLANETS_LAUNCH.get();
+        var earth = net.minecraft.world.level.Level.OVERWORLD;
+        var moon = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, net.minecraft.resources.ResourceLocation.parse("northstar:moon"));
+        ServerPlayer p = TestPlayers.player(h);
+        var rocket = net.minecraft.world.entity.EntityType.ARMOR_STAND.create(h.getLevel());
+        try {
+            VivaConfig.PLANETS_ENABLED.set(false);
+            VivaConfig.PLANETS_LAUNCH.set(false);
+            h.assertTrue(RocketCheck.grounded(earth) && RocketCheck.closed(rocket, p), "с Земли — нельзя");
+            h.assertTrue(!RocketCheck.grounded(moon), "домой — можно");
+            VivaConfig.PLANETS_LAUNCH.set(true);
+            h.assertTrue(!RocketCheck.grounded(earth) && !RocketCheck.closed(rocket, p), "оператор снял запрет");
+            VivaConfig.PLANETS_LAUNCH.set(false);
+            VivaConfig.PLANETS_ENABLED.set(true);
+            h.assertTrue(!RocketCheck.grounded(earth), "планеты включены — решает очередь");
+        } finally {
+            VivaConfig.PLANETS_ENABLED.set(on);
+            VivaConfig.PLANETS_LAUNCH.set(launch);
+        }
+        h.succeed();
+    }
+
     /** Спуск ракеты: без пилота зовём к пульту, быстрому и низкому — тормозить, автопосадке не мешаем. */
     @GameTest(template = "empty", batch = "planets")
     public static void descentAdvice(GameTestHelper h) {

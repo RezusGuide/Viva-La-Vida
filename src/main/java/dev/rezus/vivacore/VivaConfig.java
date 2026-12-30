@@ -747,6 +747,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.DoubleValue NEXUS_HEALTH;
     public static final ModConfigSpec.IntValue ZHIVA_SPACE_GAP;
     public static final ModConfigSpec.BooleanValue PLANETS_ENABLED;
+    public static final ModConfigSpec.BooleanValue PLANETS_LAUNCH;
     public static final ModConfigSpec.BooleanValue FRONT_STARVE;
     public static final ModConfigSpec.IntValue PLANETS_STAGE;
     public static final ModConfigSpec.DoubleValue PLANETS_REGROW_DAYS;
@@ -2141,7 +2142,9 @@ public final class VivaConfig {
 
         BUILDER.comment("Заражение планет (заметка 04, docs/knowledge/moon-numbers.md). Цель, состав и награды каждой планеты — в данных: data/vivacore/planets").push("planets");
         PLANETS_ENABLED = BUILDER.comment("Включено ли заражение планет: карта неба, /viva return, сигнал, предупреждения перед взлётом.",
-                "Выключено, пока весь полёт на Луну не проверен в игре (30.12). Сам полёт Northstar настройка не запрещает").define("enabled", false);
+                "Выключено, пока весь полёт на Луну не проверен в игре (30.12). Ракеты с Земли тогда не стартуют, см. launchWhileDisabled").define("enabled", false);
+        PLANETS_LAUNCH = BUILDER.comment("Пускать ли ракеты из обычного мира, пока заражение планет выключено (enabled = false). false — ракета не начнёт отсчёт,",
+                "пилоту скажут, что дорога откроется позже. Домой с любой планеты лететь можно всегда. При enabled = true не действует").define("launchWhileDisabled", false);
         PLANETS_STAGE = BUILDER.comment("С какой стадии сервера открыта карта неба").defineInRange("stage", 5, 1, 5);
         PLANETS_REGROW_DAYS = BUILDER.comment("За сколько игровых дней (по 24 000 тиков сервера) болезнь пустой планеты вырастает на 1 %").defineInRange("regrowDays", 20.0, 0.01, 100000.0);
         PLANETS_REGROW_TELL = BUILDER.comment("На сколько процентов болезнь должна вырасти, чтобы об этом сказали в чате").defineInRange("regrowTell", 5.0, 0.1, 100.0);
@@ -2880,6 +2883,7 @@ public final class VivaConfig {
     public static int zhivaSpaceGapSeconds() { return i(ZHIVA_SPACE_GAP); }
     public static boolean frontStarve() { return b(FRONT_STARVE); }
     public static boolean planetsEnabled() { return b(PLANETS_ENABLED); }
+    public static boolean planetsLaunch() { return b(PLANETS_LAUNCH); }
     public static int planetsStage() { return i(PLANETS_STAGE); }
     public static double planetsRegrowDays() { return d(PLANETS_REGROW_DAYS); }
     public static double planetsRegrowTell() { return d(PLANETS_REGROW_TELL); }

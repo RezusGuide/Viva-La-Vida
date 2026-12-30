@@ -20,7 +20,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * Предупреждения перед взлётом ракеты Northstar: пошёл отсчёт (10 секунд, его ещё можно отменить), а топлива хватает только туда
- * или на ком-то неполный скафандр. Запрещаем старт только к планете, до которой ещё не дошла очередь ({@link #closed}). Мода может не быть, поэтому всё через отражение; сбой — запись в журнал.
+ * или на ком-то неполный скафандр. Запрещаем старт к планете, до которой ещё не дошла очередь, а пока планеты выключены — любой старт с Земли ({@link #closed}). Мода может не быть, поэтому всё через отражение; сбой — запись в журнал.
  */
 public final class RocketCheck {
     private RocketCheck() {}
@@ -49,7 +49,12 @@ public final class RocketCheck {
 
     /** Из миксина, перед самым отсчётом: дорога к планете закрыта, пока не очищена предыдущая. true — не стартовать, причина уже в чате. */
     public static boolean closed(Entity rocket, net.minecraft.world.entity.player.Player pilot) {
-        if (!Planets.enabled() || !(rocket.level() instanceof ServerLevel level)) return false;
+        if (!(rocket.level() instanceof ServerLevel level)) return false;
+        if (grounded(level.dimension())) {
+            pilot.sendSystemMessage(Component.translatable("vivacore.planets.rocket.later").withStyle(net.minecraft.ChatFormatting.RED));
+            return true;
+        }
+        if (!Planets.enabled()) return false;
         try {
             Object contraption = call(rocket, "getContraption"), destination = contraption.getClass().getField("destination").get(contraption);
             if (destination == null) return false;
@@ -62,6 +67,11 @@ public final class RocketCheck {
             VivaCore.LOGGER.warn("Viva Core: порядок планет перед взлётом проверить не вышло", e);
             return false;
         }
+    }
+
+    /** Планеты выключены (planets.enabled), и оператор не снял запрет: с Земли не летаем, домой — можно (Мыслитель, 31.12). */
+    static boolean grounded(ResourceKey<Level> from) {
+        return from == Level.OVERWORLD && !Planets.enabled() && !VivaConfig.planetsLaunch();
     }
 
     /** С какой скорости (блоков в секунду) и на какой высоте напоминать о торможении: с полной скорости 100 тормозной путь около 550 блоков. */
