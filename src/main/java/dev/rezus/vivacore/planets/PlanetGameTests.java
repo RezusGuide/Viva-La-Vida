@@ -396,12 +396,13 @@ public final class PlanetGameTests {
                 station.phase = Phase.DONE;
                 s.hearths.add(station);
                 BlockState young = Blocks.WHEAT.defaultBlockState(), ripe = young.setValue(net.minecraft.world.level.block.CropBlock.AGE, 7);
-                for (int i = 0; i < 4; i++) level.setBlock(up.offset(i, 0, 0), i < 2 ? ripe : young, 2);
-                level.setBlock(up.offset(0, 0, 2), Blocks.POPPY.defaultBlockState(), 2);
-                level.setBlock(up.offset(1, 0, 2), Blocks.DANDELION.defaultBlockState(), 2);
+                // 18 = без проверки соседей: на голом камне растения осыпались бы друг от друга
+                for (int i = 0; i < 4; i++) level.setBlock(up.offset(i, 0, 0), i < 2 ? ripe : young, 18);
+                level.setBlock(up.offset(0, 0, 2), Blocks.POPPY.defaultBlockState(), 18);
+                level.setBlock(up.offset(1, 0, 2), Blocks.DANDELION.defaultBlockState(), 18);
                 Hearths.grown(level, planet, s, station, List.of(p));
                 h.assertTrue(!station.garden && s.points == 0, "выросло только три");
-                level.setBlock(up.offset(2, 0, 0), ripe, 2);
+                level.setBlock(up.offset(2, 0, 0), ripe, 18);
                 Hearths.grown(level, planet, s, station, List.of(p));
                 h.assertTrue(station.garden && s.gardens == 1 && s.points == 100, "теплица: " + s.points);
             });
@@ -413,7 +414,9 @@ public final class PlanetGameTests {
         ServerLevel level = h.getLevel();
         ChunkPos c = new ChunkPos(h.absolutePos(BlockPos.ZERO));
         BlockPos up = c.getMiddleBlockPosition(h.absolutePos(new BlockPos(2, 1, 2)).getY()).above(40);
-        ChunkPos.rangeClosed(c, 1).forEach(q -> level.setChunkForced(q.x, q.z, true));
+        // билет у каждого теста свой: общий setChunkForced снял бы сосед, закончивший раньше
+        var ticket = net.minecraft.server.level.TicketType.create("vivacore_test_sky", java.util.Comparator.comparingLong(ChunkPos::toLong));
+        level.getChunkSource().addRegionTicket(ticket, c, 3, c);
         h.startSequence().thenWaitUntil(() -> ChunkPos.rangeClosed(c, 1).forEach(q ->
                 h.assertTrue(level.isPositionEntityTicking(q.getWorldPosition()), "чанк ещё не готов: " + q))).thenExecute(() -> {
             Map<BlockPos, BlockState> was = new HashMap<>();
@@ -426,7 +429,7 @@ public final class PlanetGameTests {
             } finally {
                 for (Entity e : level.getEntities((Entity) null, new net.minecraft.world.phys.AABB(up).inflate(45))) if (e.getTags().contains(PlanetMobs.TAG)) e.discard();
                 was.forEach((p, b) -> level.setBlock(p, b, 2));
-                ChunkPos.rangeClosed(c, 1).forEach(q -> level.setChunkForced(q.x, q.z, false));
+                level.getChunkSource().removeRegionTicket(ticket, c, 3, c);
             }
         });
     }
