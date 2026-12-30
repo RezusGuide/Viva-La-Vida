@@ -1,8 +1,12 @@
 package dev.rezus.vivacore.client;
 
+import dev.rezus.vivacore.project.HowMade;
 import dev.rezus.vivacore.project.ProjectNetwork;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import javax.annotation.Nullable;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -30,6 +34,9 @@ public final class ProjectScreen extends Screen {
     private int chosen;
     private int left, top, w, h, sideW, bodyX, bodyW, rowsY;
     private double scroll;
+    /** Чем делают каждую строку выбранной фазы ({@link HowMade}); считается, когда фазу открыли. */
+    private Map<String, List<Item>> how = Map.of();
+    private int howFor = -1;
 
     private ProjectScreen(ProjectNetwork.State data) {
         super(Component.translatable("vivacore.project.title"));
@@ -72,6 +79,11 @@ public final class ProjectScreen extends Screen {
         bodyX = left + 10 + sideW + 4;
         bodyW = left + w - 10 - bodyX;
         rowsY = top + 26 + textLines().size() * LINE + 8;
+        if (howFor != chosen && minecraft != null && minecraft.level != null) {
+            howFor = chosen;
+            how = start() ? Map.of() : HowMade.of(minecraft.level.getRecipeManager(), minecraft.level.registryAccess(),
+                    data.phases().get(chosen).rows().stream().map(ProjectNetwork.Row::item).toList());
+        }
         buttons.clear();
         if (start()) {
             addRenderableWidget(new TechButton(bodyX + bodyW / 2 - 50, top + h - 44, 100, 20, Component.translatable("vivacore.project.button.start"),
@@ -91,7 +103,12 @@ public final class ProjectScreen extends Screen {
     }
 
     private int viewH() {
-        return top + h - 16 - rowsY;
+        return top + h - 16 - rowsY - (belt().isEmpty() ? 0 : belt().size() * LINE + 5);
+    }
+
+    /** Про сдачу конвейером — под строками той фазы, что идёт сейчас. */
+    private List<FormattedCharSequence> belt() {
+        return data.status() == ProjectNetwork.OPEN && chosen == now() ? font.split(Component.translatable("vivacore.project.belt"), bodyW - 14) : List.of();
     }
 
     private void place() {
@@ -135,6 +152,50 @@ public final class ProjectScreen extends Screen {
             int track = viewH(), size = Math.max(14, track * track / (rows.size() * ROW));
             T.draw(g, "thumb", bodyX + bodyW - 6, rowsY + (int) ((track - size) * scroll / (rows.size() * ROW - track)), 4, size);
         }
+        int by = rowsY + viewH() + 4;
+        for (FormattedCharSequence l : belt()) {
+            g.drawString(font, l, bodyX + 7, by, T.dim);
+            by += LINE;
+        }
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mx, int my, float partial) {
+        super.render(g, mx, my, partial);
+        ProjectNetwork.Row r = rowAt(mx, my);
+        if (r != null) g.renderComponentTooltip(font, tip(r), mx, my);
+    }
+
+    /** Строка под курсором; над кнопкой «Сдать» — нет. */
+    @Nullable
+    private ProjectNetwork.Row rowAt(double mx, double my) {
+        if (start() || mx < bodyX + 5 || mx >= bodyX + bodyW - 9 - BUTTON_W || my < rowsY || my >= rowsY + viewH()) return null;
+        int i = (int) ((my - rowsY + scroll) / ROW);
+        List<ProjectNetwork.Row> rows = data.phases().get(chosen).rows();
+        return i < rows.size() ? rows.get(i) : null;
+    }
+
+    private List<Component> tip(ProjectNetwork.Row r) {
+        List<Component> out = new ArrayList<>();
+        out.add(name(r.item()));
+        out.add(r.have() >= r.need() ? Component.translatable("vivacore.project.button.full").withStyle(ChatFormatting.GREEN)
+                : Component.translatable("vivacore.project.tip.left", r.need() - r.have()).withStyle(ChatFormatting.GOLD));
+        List<Item> all = how.getOrDefault(r.item(), List.of());
+        // машину, до которой ещё не дошли, по имени не называем
+        List<Item> known = visible(r.item()).isEmpty() ? List.of() : all.stream().filter(i -> !KnowledgeClient.hidden(new ItemStack(i)) && !KnowledgeClient.secret(new ItemStack(i))).toList();
+        if (all.isEmpty()) out.add(Component.translatable("vivacore.project.tip.none").withStyle(ChatFormatting.GRAY));
+        else if (known.isEmpty()) out.add(Component.translatable("vivacore.project.tip.unknown").withStyle(ChatFormatting.GRAY));
+        else {
+            out.add(Component.translatable("vivacore.project.tip.how").withStyle(ChatFormatting.GRAY));
+            for (Item i : known.subList(0, Math.min(4, known.size()))) out.add(Component.literal(" • ").append(i.getDescription()).withStyle(ChatFormatting.WHITE));
+            if (KnowledgeClient.canShowRecipes()) out.add(Component.translatable("vivacore.project.tip.click").withStyle(ChatFormatting.DARK_AQUA));
+        }
+        return out;
+    }
+
+    /** Предметы строки, которые игроку уже понятны: у остальных рецепты закрыты. */
+    private static List<ItemStack> visible(String item) {
+        return stacks(item).stream().filter(s -> !KnowledgeClient.hidden(s) && !KnowledgeClient.secret(s)).toList();
     }
 
     private void row(GuiGraphics g, ProjectNetwork.Row r, int y) {
@@ -190,18 +251,28 @@ public final class ProjectScreen extends Screen {
         return mx >= left + 10 && mx < left + 10 + sideW && i >= 0 && i <= data.phases().size() ? i : -1;
     }
 
+    /** Название строки проекта: у тега — своё. */
+    static Component name(String item) {
+        return name(item, icon(item));
+    }
+
     private static Component name(String item, ItemStack icon) {
         String key = "vivacore.project.item." + item.replace("#", "").replace(':', '.').replace('/', '.');
         return Language.getInstance().has(key) ? Component.translatable(key) : icon.getHoverName();
     }
 
-    private static ItemStack icon(String item) {
+    private static List<ItemStack> stacks(String item) {
         ResourceLocation id = ResourceLocation.tryParse(item.replace("#", ""));
-        if (id == null) return ItemStack.EMPTY;
-        if (!item.startsWith("#")) return new ItemStack(BuiltInRegistries.ITEM.get(id));
-        List<Item> items = new ArrayList<>();
-        BuiltInRegistries.ITEM.getTagOrEmpty(TagKey.create(Registries.ITEM, id)).forEach(i -> items.add(i.value()));
-        return items.isEmpty() ? ItemStack.EMPTY : new ItemStack(items.get((int) (System.currentTimeMillis() / 1500 % items.size())));
+        if (id == null) return List.of();
+        if (!item.startsWith("#")) return List.of(new ItemStack(BuiltInRegistries.ITEM.get(id)));
+        List<ItemStack> items = new ArrayList<>();
+        BuiltInRegistries.ITEM.getTagOrEmpty(TagKey.create(Registries.ITEM, id)).forEach(i -> items.add(new ItemStack(i)));
+        return items;
+    }
+
+    private static ItemStack icon(String item) {
+        List<ItemStack> items = stacks(item);
+        return items.isEmpty() ? ItemStack.EMPTY : items.get((int) (System.currentTimeMillis() / 1500 % items.size()));
     }
 
     @Override
@@ -212,6 +283,14 @@ public final class ProjectScreen extends Screen {
             scroll = 0;
             rebuildWidgets();
             return true;
+        }
+        ProjectNetwork.Row r = button == 0 ? rowAt(mx, my) : null;
+        if (r != null && KnowledgeClient.canShowRecipes() && !how.getOrDefault(r.item(), List.of()).isEmpty()) {
+            List<ItemStack> open = visible(r.item());
+            if (!open.isEmpty()) {
+                KnowledgeClient.showRecipes(open);
+                return true;
+            }
         }
         return super.mouseClicked(mx, my, button);
     }

@@ -293,6 +293,16 @@ public final class Project {
         return new ProjectNetwork.State(status, now == null ? "" : now, list, people);
     }
 
+    /** Для Летописи: текущая фаза и только то, чего в ней не хватает. Следующие фазы не называем. */
+    public static ProjectNetwork.Phase left(MinecraftServer server) {
+        if (!open(server)) return ProjectNetwork.NONE;
+        ProjectData d = ProjectData.get(server);
+        String phase = current(d);
+        if (phase == null) return new ProjectNetwork.Phase(ProjectNetwork.START, List.of());
+        return new ProjectNetwork.Phase(phase, phases().get(phase).stream().filter(n -> d.have(n) < n.count())
+                .map(n -> new ProjectNetwork.Row(n.item(), d.have(n), n.count(), 0)).toList());
+    }
+
     private static int carried(ServerPlayer p, Need n) {
         int c = 0;
         Inventory inv = p.getInventory();

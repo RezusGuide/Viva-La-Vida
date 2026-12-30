@@ -26,13 +26,16 @@ public final class ProjectNetwork {
     }
 
     public record Phase(String id, List<Row> rows) {
-        static final StreamCodec<ByteBuf, Phase> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Phase::id,
+        public static final StreamCodec<ByteBuf, Phase> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Phase::id,
                 Row.CODEC.apply(ByteBufCodecs.list()), Phase::rows, Phase::new);
 
         public boolean done() {
             return rows.stream().allMatch(r -> r.have >= r.need);
         }
     }
+
+    /** Сбора сейчас нет. */
+    public static final Phase NONE = new Phase("", List.of());
 
     /** @param permille доля всего проекта; пустое имя — автоматика */
     public record Who(String name, int permille) {
