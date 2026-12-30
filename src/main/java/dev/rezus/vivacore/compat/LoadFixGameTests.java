@@ -109,37 +109,84 @@ public final class LoadFixGameTests {
         level.setBlock(at, block.defaultBlockState(), Block.UPDATE_CLIENTS);
     }
 
-    /** Прибавки убранного Improved Mobs снимаются при загрузке моба, чужие остаются. С самим модом проверять нечего. */
+    /** Прибавки убранного Improved Mobs снимаются при загрузке моба, остальное цело. С самим модом проверять нечего. */
     @GameTest(template = "empty")
     public static void leftoverMobBonusesAreStripped(net.minecraft.gametest.framework.GameTestHelper h) {
         if (net.neoforged.fml.ModList.get().isLoaded("improvedmobs")) {
             h.succeed();
             return;
         }
-        var multiply = net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE;
-        var health = net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH;
-        var damage = net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE;
-        var own = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("vivacore", "test_bonus");
-        var z = net.minecraft.world.entity.EntityType.ZOMBIE.create(h.getLevel());
-        z.moveTo(h.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1)).getBottomCenter());
-        double base = z.getAttributeValue(damage);
-        z.getAttribute(health).addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(MobLeftovers.MODIFIER, 2, multiply));
-        z.getAttribute(damage).addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(MobLeftovers.MODIFIER, 1, multiply));
-        z.getAttribute(health).addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(own, 1, multiply));
-        z.setHealth(z.getMaxHealth());
-        h.assertTrue(z.getHealth() == 80, "с прибавками: " + z.getHealth());
-        var tag = new net.minecraft.nbt.CompoundTag();
-        h.assertTrue(z.save(tag), "сохранился");
-        var back = net.minecraft.world.entity.EntityType.create(tag, h.getLevel()).orElseThrow();
-        // так игра добавляет мобов из сохранённого чанка: событие приходит с loadedFromDisk
-        h.getLevel().addLegacyChunkEntities(java.util.stream.Stream.of(back));
-        var m = (net.minecraft.world.entity.LivingEntity) back;
+        var made = new java.util.ArrayList<net.minecraft.world.entity.Entity>();
         try {
-            h.assertTrue(m.getMaxHealth() == 40 && m.getHealth() == 40, "осталась только чужая прибавка: " + m.getHealth() + " из " + m.getMaxHealth());
-            h.assertTrue(m.getAttributeValue(damage) == base, "урон прежний: " + m.getAttributeValue(damage));
+            // полный: 20 × (1 + 2 + 1) = 80, после загрузки остаётся чужая прибавка — 40
+            var full = reload(h, made, bonus(h, net.minecraft.world.entity.EntityType.ZOMBIE, 80));
+            double damage = net.minecraft.world.entity.EntityType.ZOMBIE.create(h.getLevel()).getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+            h.assertTrue(full.getMaxHealth() == 40 && full.getHealth() == 40, "здоровье не выше нового предела: " + full.getHealth() + " из " + full.getMaxHealth());
+            h.assertTrue(full.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) == damage, "урон прежний");
+            var again = reload(h, made, full);
+            h.assertTrue(again.getMaxHealth() == 40 && again.getHealth() == 40 && !MobLeftovers.strip(again), "второй заход ничего не меняет");
+            var hurt = reload(h, made, bonus(h, net.minecraft.world.entity.EntityType.ZOMBIE, 3));
+            h.assertTrue(hurt.isAlive() && hurt.getHealth() == 3 && hurt.getMaxHealth() == 40, "раненый жив, раны прежние: " + hurt.getHealth());
+
+            var wolf = net.minecraft.world.entity.EntityType.WOLF.create(h.getLevel());
+            wolf.setTame(true, true);
+            wolf.setOwnerUUID(java.util.UUID.randomUUID());
+            wolf.setHealth(wolf.getMaxHealth());
+            float wolfHealth = wolf.getHealth();
+            var pet = (net.minecraft.world.entity.animal.Wolf) reload(h, made, at(h, wolf));
+            h.assertTrue(pet.isTame() && pet.getHealth() == wolfHealth && pet.getMaxHealth() == wolfHealth, "питомец цел: " + pet.getHealth());
+            var boss = net.minecraft.world.entity.EntityType.WITHER.create(h.getLevel());
+            boss.setHealth(200);
+            var wither = reload(h, made, at(h, boss));
+            h.assertTrue(wither.getHealth() == 200 && wither.getMaxHealth() == boss.getMaxHealth(), "босс цел, раны прежние: " + wither.getHealth());
+
+            var p = dev.rezus.vivacore.gametest.TestPlayers.player(h);
+            var health = p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+            health.addTransientModifier(leftover());
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityJoinLevelEvent(p, h.getLevel(), true));
+            h.assertTrue(health.hasModifier(MobLeftovers.MODIFIER), "игроков не трогаем");
+            health.removeModifier(MobLeftovers.MODIFIER);
         } finally {
-            back.discard();
+            made.forEach(net.minecraft.world.entity.Entity::discard);
         }
         h.succeed();
+    }
+
+    private static net.minecraft.world.entity.ai.attributes.AttributeModifier leftover() {
+        return new net.minecraft.world.entity.ai.attributes.AttributeModifier(MobLeftovers.MODIFIER, 2,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+    }
+
+    /** Моб с прибавками Improved Mobs и с одной чужой. */
+    private static net.minecraft.world.entity.LivingEntity bonus(net.minecraft.gametest.framework.GameTestHelper h,
+            net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.LivingEntity> type, float healthNow) {
+        var m = type.create(h.getLevel());
+        var max = m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        max.addPermanentModifier(leftover());
+        max.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("vivacore", "test_bonus"), 1,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).addPermanentModifier(leftover());
+        m.setHealth(healthNow);
+        h.assertTrue(m.getHealth() == healthNow && m.getMaxHealth() == 80, "с прибавками: " + m.getHealth() + " из " + m.getMaxHealth());
+        return at(h, m);
+    }
+
+    private static <T extends net.minecraft.world.entity.LivingEntity> T at(net.minecraft.gametest.framework.GameTestHelper h, T m) {
+        m.moveTo(h.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1)).getBottomCenter());
+        return m;
+    }
+
+    /** Сохранить и добавить в мир так, как игра добавляет мобов сохранённого чанка: событие приходит с loadedFromDisk. */
+    private static net.minecraft.world.entity.LivingEntity reload(net.minecraft.gametest.framework.GameTestHelper h,
+            java.util.List<net.minecraft.world.entity.Entity> made, net.minecraft.world.entity.LivingEntity old) {
+        var tag = new net.minecraft.nbt.CompoundTag();
+        h.assertTrue(old.save(tag), "сохранился: " + old);
+        old.discard();
+        var back = net.minecraft.world.entity.EntityType.create(tag, h.getLevel()).orElseThrow();
+        h.getLevel().addLegacyChunkEntities(java.util.stream.Stream.of(back));
+        made.add(back);
+        h.assertTrue(h.getLevel().getEntity(back.getUUID()) == back, "в мире: " + back);
+        return (net.minecraft.world.entity.LivingEntity) back;
     }
 }

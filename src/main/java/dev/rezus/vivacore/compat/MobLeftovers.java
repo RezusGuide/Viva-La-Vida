@@ -4,6 +4,7 @@ import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.bus.api.EventPriority;
@@ -14,7 +15,7 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 /**
  * Improved Mobs убрали из сборки (30.12, решение Батыра), а его прибавки к здоровью, урону, скорости и росту игра хранит в самом мобе:
  * в мире игроков их нашлось у 2 637, треть из них сама не исчезает. Без мода их уже никто не снимет, поэтому снимаем при загрузке моба.
- * Стоит мод — ничего не трогаем. Вещи, которые он выдал, остаются.
+ * Стоит мод — ничего не трогаем, игроков тоже. Вещи, которые он выдал, остаются.
  */
 public final class MobLeftovers {
     private MobLeftovers() {}
@@ -26,7 +27,7 @@ public final class MobLeftovers {
     public static void init(IEventBus bus) {
         if (ModList.get().isLoaded("improvedmobs")) return;
         bus.addListener(EventPriority.HIGHEST, (EntityJoinLevelEvent e) -> {
-            if (!e.getLevel().isClientSide() && e.loadedFromDisk() && e.getEntity() instanceof LivingEntity m) strip(m);
+            if (!e.getLevel().isClientSide() && e.loadedFromDisk() && e.getEntity() instanceof Mob m) strip(m);
         });
     }
 
