@@ -125,6 +125,8 @@ public final class ZhivaStoryGameTests {
                 h.assertTrue(!said(p, "finale.earth") && !said(p, "elder.finale"), "о победе сказали рано — забыто");
                 h.assertTrue(said(p, "orion.cancelled") && said(p, "nexus.destroyed") && said(p, "elder.orion"), "остальное помнит");
                 h.assertTrue(Journal.opened(p).contains(entry.id()), "запись осталась");
+                h.assertTrue(ZhivaStory.elderEarly(p) && said(p, "peace.early") && !ZhivaStory.elderEarly(calm) && !said(calm, "peace.early"), "кому говорили — помнит");
+                h.assertTrue(!Defence.underway(server), "машин ещё нет — староста молчит");
                 h.assertTrue(said(calm, "orion.cancelled") && !ZhivaStory.earlyFinale(calm), "кому не объявляли, тому нечего возвращать");
                 Defence.setOver(server, true);
                 h.assertTrue(ZhivaStory.earlyFinale(p) && !ZhivaStory.earlyFinale(p), "о записи напомним один раз");
@@ -183,7 +185,7 @@ public final class ZhivaStoryGameTests {
         h.assertTrue(ZhivaVoice.voice(ZhivaState.REVEALED, "vivacore.zhiva.event.meteor").equals("vivacore.zhiva.event.meteor"), "нет .after — прежние слова");
         for (String k : List.of("first.wake", "first.outside", "first.name", "first.night", "first.house", "first.death", "first.friend", "first.village", "back",
                 "long_work", "quiet", "stage.2", "stage.3", "stage.4", "stage.5", "couch.silence", "terminal.last_words", "return", "gift.confession",
-                "nexus.destroyed", "finale.earth", "bond.level")) h.assertTrue(lang.has("vivacore.zhiva." + k), "нет текста " + k);
+                "nexus.destroyed", "finale.earth", "finale.earth.again", "defence.omen.again", "bond.level")) h.assertTrue(lang.has("vivacore.zhiva." + k), "нет текста " + k);
         for (int i = 1; i <= VivaConfig.BOND_LEVELS.getDefault().size(); i++) {
             h.assertTrue(ZhivaCloseness.levelWords(ZhivaState.IMPLANTED, i) != null, "нет слов уровня " + i);
         }

@@ -50,6 +50,12 @@ public final class Defence {
         return !VivaConfig.defenceEnabled() || DefenceData.get(server).step == Step.OVER;
     }
 
+    /** Первые машины уже пришли, а конца ещё нет. */
+    public static boolean underway(MinecraftServer server) {
+        DefenceData d = DefenceData.get(server);
+        return VivaConfig.defenceEnabled() && d.step != Step.NONE && d.step != Step.OVER && (d.step != Step.MECHS || d.event != 0);
+    }
+
     // ---------------------------------------------------------------- ход
 
     static void tick(MinecraftServer server) {
