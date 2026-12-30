@@ -21,6 +21,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -86,8 +87,14 @@ public final class SmithGameTests {
                 h.assertTrue(SmithCamp.scan(level, c, RandomSource.create(1)) == null, "сел рядом с чужим: " + b);
                 level.setBlock(edge, Blocks.AIR.defaultBlockState(), 2 | 16);
             }
-            level.setBlock(edge, Blocks.SHORT_GRASS.defaultBlockState(), 2 | 16);
-            h.assertTrue(SmithCamp.scan(level, c, RandomSource.create(1)) != null, "трава помешала");
+            for (Block b : List.of(Blocks.SHORT_GRASS, Blocks.MOSS_CARPET)) {
+                level.setBlock(edge, b.defaultBlockState(), 2 | 16);
+                h.assertTrue(SmithCamp.scan(level, c, RandomSource.create(1)) != null, "помешало: " + b);
+            }
+            for (String id : List.of("midgard:oak_branch", "midgard:pine_trunk", "midgard:leaf_pile", "midgard:fallen_needles", "farmersdelight:wild_onions", "rusticdelight:wild_cotton"))
+                h.assertTrue(SmithCamp.grows(ResourceLocation.parse(id)), "не природа: " + id);
+            for (String id : List.of("midgard:stripped_pine_trunk", "midgard:pine_planks", "midgard:white_sandstone", "farmersdelight:stove", "rusticdelight:potted_wild_cotton", "vinery:red_grape_bush"))
+                h.assertFalse(SmithCamp.grows(ResourceLocation.parse(id)), "рукотворное принял за природу: " + id);
             level.setBlock(edge, Blocks.AIR.defaultBlockState(), 2 | 16);
             for (Block b : List.of(Blocks.WATER, Blocks.OAK_LEAVES)) {
                 fill(level, x0, z0, y, b);

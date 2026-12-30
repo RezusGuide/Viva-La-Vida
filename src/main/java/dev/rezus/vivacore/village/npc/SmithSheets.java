@@ -106,7 +106,11 @@ public final class SmithSheets {
             speak(p, Smith.say(s.given ? "idea.locked" : "idea.closed"));
             return;
         }
-        if (s.given && (!give || now.equals(s.answers))) return; // исправления отданного листа — только по кнопке
+        if (s.given && now.equals(s.answers)) return;
+        if (s.given && !give) { // исправления отданного листа — только по кнопке
+            p.displayClientMessage(Smith.say("sheet.kept"), false);
+            return;
+        }
         if (s.given && now.stream().anyMatch(String::isBlank)) {
             p.displayClientMessage(empty(now), true);
             return;

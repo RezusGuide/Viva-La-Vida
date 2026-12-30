@@ -240,9 +240,21 @@ final class SmithCamp {
             String p = id.getPath();
             return !p.contains("fence") && !p.contains("wall") && !p.contains("stairs") && !p.contains("slab");
         }
+        if (grows(id)) return true;
         return s.is(BlockTags.LEAVES) || s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(BlockTags.FLOWERS) || s.is(BlockTags.SAPLINGS)
                 || s.is(BlockTags.SNOW) || s.is(BlockTags.ICE) || s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.REPLACEABLE_BY_TREES) || s.is(Blocks.GRAVEL)
                 || s.is(Blocks.CLAY) || s.is(Blocks.BROWN_MUSHROOM) || s.is(Blocks.RED_MUSHROOM) || s.is(Blocks.SUGAR_CANE) || s.is(Blocks.CACTUS) || s.is(Blocks.SWEET_BERRY_BUSH)
-                || s.is(Blocks.LILY_PAD) || s.is(Blocks.DEAD_BUSH);
+                || s.is(Blocks.LILY_PAD) || s.is(Blocks.DEAD_BUSH) || s.is(Blocks.MOSS_CARPET);
+    }
+
+    /** Природа модов сборки: упавшие ветки и стволы, опавшая листва, дикие культуры. Виноград и тыквы — нет: их и сажают. */
+    static boolean grows(ResourceLocation id) {
+        String p = id.getPath();
+        return switch (id.getNamespace()) {
+            case "midgard" -> p.endsWith("_branch") || p.endsWith("_trunk") && !p.startsWith("stripped_") || p.endsWith("leaf_pile") || p.endsWith("_leaves") || p.endsWith("_sapling")
+                    || p.startsWith("fallen_needle") || p.endsWith("_grass") || p.endsWith("_sand") || p.equals("shrub") || p.equals("conifer_topsoil");
+            case "farmersdelight", "rusticdelight" -> p.startsWith("wild_");
+            default -> false;
+        };
     }
 }
