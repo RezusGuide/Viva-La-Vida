@@ -73,7 +73,7 @@ public final class Journal {
     }
 
     /** Откуда запись: предмет, терминал, близость с Живой или рассказ старосты. */
-    public static final String MODULE = "module", DIARY = "diary", INFECTED = "infected", POD = "pod", LAB = "lab", BOND = "bond", ELDER = "elder", EARLY = "early", HINT = "hint", FINALE = "finale", DEFENCE = "defence", COUNTDOWN = "countdown";
+    public static final String MODULE = "module", DIARY = "diary", INFECTED = "infected", POD = "pod", LAB = "lab", BOND = "bond", ELDER = "elder", EARLY = "early", HINT = "hint", FINALE = "finale", DEFENCE = "defence", GUNSHIP = "gunship", COUNTDOWN = "countdown";
 
     /**
      * @param bond  уровень близости с Живой (0 — не нужен)

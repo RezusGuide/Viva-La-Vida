@@ -223,7 +223,11 @@ public final class DefenceGameTests {
             line(h, said, null);
             d.left = VivaConfig.defenceWarnMinutes() * 1200;
             line(h, said, "defence.titan");
+            Defence.journal(server, p);
+            h.assertTrue(!Journal.opened(p).contains("hint_sky"), "титан ещё не побеждён");
             d.go(Defence.Step.GUNSHIP, 100000);
+            Defence.journal(server, p);
+            h.assertTrue(Journal.opened(p).contains("hint_sky"), "«Четыре сотни пуль»");
             line(h, said, "defence.titan.done");
             d.left = 0;
             line(h, said, "defence.gunship");

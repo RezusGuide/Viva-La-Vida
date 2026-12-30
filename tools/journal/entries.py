@@ -7,7 +7,8 @@ E(id, раздел, источник, стадия, заголовок ru, те�
 экипажа; infected — дневник заражённого; bond — воспоминание Живы (уровень близости — bond=N); elder — рассказ старосты; early — дошёл до
 лаборатории или Нексуса раньше стадии 4 (orion/Early); hint — открывается сама, когда стадия наступила;
 finale — финал Земли: код принят, Прото-разум Нексуса убит и оборона позади (zones/Nexus);
-defence — всем с первыми больными машинами финала обороны; countdown — всем с началом его последнего отсчёта (events/Defence).
+defence — всем с первыми больными машинами финала обороны; gunship — всем после победы над титаном, пока
+идут дни до вертолёта и позже; countdown — всем с началом его последнего отсчёта (events/Defence).
 truth=True — только после правды о Живе.
 """
 ENTRIES = []
@@ -150,6 +151,12 @@ E('zhiva_4', 'zhiva', 'bond', 4,
   'How I was taught',
   'Now you know what I am, and it is easier for me to speak. And the place I could not remember has been found: your device read me whole.\n\nI was taught on letters. Thousands of letters that mothers never got to finish. I had to guess the next word.\n\nMost often the next word was “safe”.\n\nI do not know if I love you the way people do. But I guess the word right.',
   bond=4, truth=True)
+
+E('hint_sky', 'zhiva', 'gunship', 4,
+  'Четыре сотни пуль',
+  'Следующее придёт сверху, с земли мечом до него не достать. Нужно четыре сотни пуль на всех. Сделай их заранее: посреди боя будет некогда. Лук тут слишком слаб.\n\nБроню возьми с прочностью или прихвати второй комплект. Первый кончится быстрее, чем хочется.\n\nВстречай его в поле, подальше от дома: после него остаются ямы. Станет туго, отойди на полторы сотни шагов. Он не погонится. Почини броню, поешь и возвращайся.',
+  'Four hundred bullets',
+  'The next one will come from above, and a sword cannot reach it from the ground. You need four hundred bullets between you. Make them beforehand: there will be no time mid-fight. A bow is too weak here.\n\nTake armour with Unbreaking, or bring a second set. The first will give out sooner than you would like.\n\nMeet it in the open, far from home: it leaves craters behind. If things get rough, fall back a hundred and fifty steps. It will not chase you. Mend your armour, eat and come back.')
 
 E('finale_1', 'zhiva', 'finale', 4,
   'Тихий день',

@@ -56,6 +56,12 @@ public final class Defence {
         return VivaConfig.defenceEnabled() && d.step != Step.NONE && d.step != Step.OVER && (d.step != Step.MECHS || d.event != 0);
     }
 
+    /** Титан побеждён, вертолёта ещё нет: дни, чтобы подготовиться. */
+    public static boolean beforeGunship(MinecraftServer server) {
+        DefenceData d = DefenceData.get(server);
+        return VivaConfig.defenceEnabled() && d.step == Step.GUNSHIP && d.event == 0;
+    }
+
     /** Идёт бой обороны: машины, титан или вертолёт уже здесь, ракета пущена. Между шагами, в отсчёт до пуска и после победы — нет. */
     public static boolean fighting(MinecraftServer server) {
         DefenceData d = DefenceData.get(server);
@@ -197,6 +203,11 @@ public final class Defence {
         DefenceData.get(server).go(over ? Step.OVER : Step.NONE, 0);
     }
 
+    /** Для тестов: титан побеждён, до вертолёта ещё дни. */
+    public static void setBeforeGunship(MinecraftServer server) {
+        DefenceData.get(server).go(Step.GUNSHIP, EventText.DAY);
+    }
+
     /** Для тестов: первые машины позади, оборона идёт. */
     public static void setUnderway(MinecraftServer server) {
         DefenceData.get(server).go(Step.TITAN, EventText.DAY);
@@ -212,11 +223,12 @@ public final class Defence {
 
     // ---------------------------------------------------------------- слова
 
-    /** Записи «Последняя сводка» и «Досчитаем»: всем, и тем, кто войдёт позже. */
+    /** Записи «Последняя сводка», «Четыре сотни пуль» и «Досчитаем»: всем, и тем, кто войдёт позже. */
     static void journal(MinecraftServer server, ServerPlayer p) {
         if (Builder.is(p)) return;
         DefenceData d = DefenceData.get(server);
         if (d.step.compareTo(Step.MECHS) > 0 || d.step == Step.MECHS && d.event != 0) read(p, Journal.DEFENCE);
+        if (d.step.compareTo(Step.TITAN) > 0) read(p, Journal.GUNSHIP);
         if (d.step.compareTo(Step.NUKE) > 0 || d.step == Step.NUKE && d.event != 0) read(p, Journal.COUNTDOWN);
     }
 

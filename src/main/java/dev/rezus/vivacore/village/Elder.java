@@ -198,8 +198,11 @@ public final class Elder {
             ZhivaStory.first(p, "elder.nexus");
             return Component.translatable(ZhivaStory.elderEarly(p) ? "vivacore.elder.hello.finale.again" : "vivacore.elder.hello.finale", p.getDisplayName());
         }
+        // титан побеждён, до вертолёта дни: просит увести бой от деревни; «опять железные шаги» в эти дни неправда
+        boolean quiet = dev.rezus.vivacore.events.Defence.beforeGunship(p.server);
+        if (quiet && ZhivaStory.first(p, "elder.defence.away")) return Component.translatable("vivacore.elder.hello.defence.away", p.getDisplayName());
         // он уже сказал, что бояться нечего, а машины пришли снова
-        if (ZhivaStory.elderEarly(p) && dev.rezus.vivacore.events.Defence.underway(p.server) && ZhivaStory.first(p, "elder.defence")) {
+        if (!quiet && ZhivaStory.elderEarly(p) && dev.rezus.vivacore.events.Defence.underway(p.server) && ZhivaStory.first(p, "elder.defence")) {
             return Component.translatable("vivacore.elder.hello.defence", p.getDisplayName());
         }
         // первое приветствие после конца ОРИОНа и после Нексуса: староста не знает, что это было, но заметил тишину

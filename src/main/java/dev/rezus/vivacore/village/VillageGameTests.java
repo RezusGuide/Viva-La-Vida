@@ -559,6 +559,11 @@ public final class VillageGameTests {
             h.assertTrue(!key(Elder.hello(calm)).equals("vivacore.elder.hello.defence"), "кому о мире не говорил — обычное");
             h.assertTrue(key(Elder.hello(told)).equals("vivacore.elder.hello.defence"), "поторопился — признаёт");
             h.assertTrue(!key(Elder.hello(told)).equals("vivacore.elder.hello.defence"), "один раз");
+            dev.rezus.vivacore.events.Defence.setBeforeGunship(server);
+            for (ServerPlayer p : List.of(told, calm)) {
+                h.assertTrue(key(Elder.hello(p)).equals("vivacore.elder.hello.defence.away"), "между титаном и вертолётом — просит увести бой");
+                h.assertTrue(!key(Elder.hello(p)).startsWith("vivacore.elder.hello.defence"), "и это один раз");
+            }
             dev.rezus.vivacore.events.Defence.setOver(server, true);
             h.assertTrue(key(Elder.hello(told)).equals("vivacore.elder.hello.finale.again") && key(Elder.hello(calm)).equals("vivacore.elder.hello.finale"), "конец: каждому свои слова");
         } finally {
