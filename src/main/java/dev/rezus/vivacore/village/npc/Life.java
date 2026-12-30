@@ -44,7 +44,7 @@ import net.minecraft.world.phys.Vec3;
  */
 final class Life {
     /** Номера дел вне распорядка. */
-    private static final long NONE = Long.MIN_VALUE, HIDE = -1, WAIT = -2;
+    private static final long NONE = Long.MIN_VALUE, HIDE = -1, WAIT = -2, CAMP = -3;
     /** Столько последних личных дел не повторяет: это примерно день. */
     private static final int REMEMBERS = 4;
     /** Сколько тиков стоит с собеседником, если тот не отошёл. */
@@ -231,6 +231,11 @@ final class Life {
         r.getNavigation().stop();
     }
 
+    /** Сейчас с ним говорят. */
+    boolean talking() {
+        return r.level() instanceof ServerLevel level && talking(level);
+    }
+
     private boolean talking(ServerLevel level) {
         if (guest != null && (level.getGameTime() > talkUntil || guest.isRemoved() || guest.distanceToSqr(r) > 36 || Population.alarm(level))) guest = null;
         return guest != null;
@@ -247,7 +252,8 @@ final class Life {
         long time = level.getDayTime();
         Schedule.Now now = Schedule.now(time, file.shift(), ResidentConfig.get(ResidentConfig.SCHEDULE), ResidentConfig.get(ResidentConfig.PERSONAL_MINUTES));
         long want;
-        if (Elder.isElder(r) && (!ResidentConfig.get(ResidentConfig.ELDER_WALKS) || Elder.awaited(level.getServer()))) want = WAIT;
+        if (Smith.camps(level.getServer(), r.who())) want = CAMP;
+        else if (Elder.isElder(r) && (!ResidentConfig.get(ResidentConfig.ELDER_WALKS) || Elder.awaited(level.getServer()))) want = WAIT;
         else if (now.slot() != Schedule.Slot.SLEEP && (Population.alarm(level) || time < e.home)) want = HIDE;
         else want = now.key();
         if (visit != null) { // визит не прерывают ни следующее дело, ни час — только тревога, ночь или хозяин ушёл
@@ -264,7 +270,7 @@ final class Life {
 
     private void begin(ServerLevel level, long want, Schedule.Now now, ResidentFile file) {
         key = want;
-        Deed next = want == WAIT ? Deed.WAIT : want == HIDE ? Deed.REST : choose(level, now, file);
+        Deed next = want == WAIT ? Deed.WAIT : want == CAMP ? Deed.CAMP : want == HIDE ? Deed.REST : choose(level, now, file);
         start(next, find(level, next, RandomSource.create(r.who().hashCode() * 31L + want)));
         hurry = want == HIDE || want >= 0 && now.late() > 250; // опоздал больше чем на 15 игровых минут
         boolean snap = (fresh || Population.justCalmed(level)) && level.getNearestPlayer(r, ResidentConfig.get(ResidentConfig.SNAP_RADIUS)) == null;
@@ -392,7 +398,7 @@ final class Life {
                     yield bed == null ? null : new Spots.Spot(Population.home(level, r.who()), bed);
                 }
                 case OWN -> {
-                    BlockPos own = Elder.home(level.getServer());
+                    BlockPos own = d == Deed.CAMP ? Smith.camp(level.getServer()) : Elder.home(level.getServer());
                     yield own == null ? null : new Spots.Spot(own, null);
                 }
                 case SQUARE -> new Spots.Spot(Population.square(level, r.who()), Village.point(level.getServer()));
@@ -583,7 +589,7 @@ final class Life {
         VivaCore.LOGGER.debug("Viva Core: житель {} не дошёл ({}): стоит {}, шёл в {}, {}", r.who(), deed.id(), r.blockPosition().toShortString(), spot.stand().toShortString(),
                 route != null ? "по маршруту" : straight ? "напрямик после маршрута" : search != null && search.done ? "пути нет" : "без маршрута");
         if (visit != null) endVisit(true);
-        Deed next = deed == Deed.SLEEP || deed == Deed.WAIT ? deed : Deed.REST;
+        Deed next = deed == Deed.SLEEP || deed == Deed.WAIT || deed == Deed.CAMP ? deed : Deed.REST;
         puff(level);
         start(next, find(level, next, r.getRandom()));
         put(spot == null ? Population.home(level, r.who()) : spot.stand());

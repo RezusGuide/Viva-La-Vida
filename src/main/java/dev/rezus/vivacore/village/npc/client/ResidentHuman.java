@@ -84,6 +84,8 @@ final class ResidentHuman extends HumanoidMobRenderer<Resident, ResidentHuman.Mo
                     .addBox(-0.5f, -1, -0.5f, 1, 1, 1), PartPose.offset(0, -3, 0));
             head.addOrReplaceChild(side + "_rabbit_ear", CubeListBuilder.create().texOffs(0, 0).addBox(-1, -6, -0.5f, 2, 6, 1),
                     PartPose.offsetAndRotation(1.8f * s, -8, 0, -0.12f, 0, 0.1f * s));
+            head.addOrReplaceChild(side + "_raccoon_ear", CubeListBuilder.create().texOffs(0, 0).addBox(-1.5f, -2, -0.5f, 3, 2, 1) // енот: короткие, широко расставлены
+                    .texOffs(0, 4).addBox(-0.5f, -2.5f, -0.5f, 1, 1, 1), PartPose.offsetAndRotation(3 * s, -7.7f, -0.5f, 0, 0, 0.3f * s));
         }
         head.addOrReplaceChild("fox_snout", CubeListBuilder.create().texOffs(24, 0).addBox(-1.5f, -2, -2, 3, 2, 2), PartPose.offset(0, 0, -4));
         head.addOrReplaceChild("rabbit_snout", CubeListBuilder.create().texOffs(24, 0).addBox(-1.5f, -2, -1, 3, 2, 1), PartPose.offset(0, -0.5f, -4));
@@ -98,9 +100,9 @@ final class ResidentHuman extends HumanoidMobRenderer<Resident, ResidentHuman.Mo
 
     /** Тело игрока: сидит — ноги вперёд, присел — как игрок; у демона рога и хвост, хвост покачивается. */
     static final class Model extends PlayerModel<Resident> {
-        private final ModelPart[] horns, tail = new ModelPart[3], whites, irises, lids, foxEars, rabbitEars;
+        private final ModelPart[] horns, tail = new ModelPart[3], whites, irises, lids, foxEars, rabbitEars, raccoonEars;
         private final ModelPart foxSnout, rabbitSnout;
-        /** Тело из файла жителя: human, demon, fox, rabbit. */
+        /** Тело из файла жителя: human, demon, fox, rabbit, raccoon. */
         String kind = "human";
 
         Model(ModelPart root, boolean slim) {
@@ -111,6 +113,7 @@ final class ResidentHuman extends HumanoidMobRenderer<Resident, ResidentHuman.Mo
             lids = new ModelPart[]{head.getChild("right_lid"), head.getChild("left_lid")};
             foxEars = new ModelPart[]{head.getChild("right_fox_ear"), head.getChild("left_fox_ear")};
             rabbitEars = new ModelPart[]{head.getChild("right_rabbit_ear"), head.getChild("left_rabbit_ear")};
+            raccoonEars = new ModelPart[]{head.getChild("right_raccoon_ear"), head.getChild("left_raccoon_ear")};
             foxSnout = head.getChild("fox_snout");
             rabbitSnout = head.getChild("rabbit_snout");
             ModelPart p = body;
@@ -122,7 +125,7 @@ final class ResidentHuman extends HumanoidMobRenderer<Resident, ResidentHuman.Mo
             riding = r.isInSittingPose() || r.isPassenger();
             crouching = r.hasPose(net.minecraft.world.entity.Pose.CROUCHING);
             super.setupAnim(r, walk, speed, age, yaw, pitch);
-            boolean demon = kind.equals("demon"), fox = kind.equals("fox"), rabbit = kind.equals("rabbit");
+            boolean demon = kind.equals("demon"), fox = kind.equals("fox"), rabbit = kind.equals("rabbit"), raccoon = kind.equals("raccoon");
             for (ModelPart h : horns) h.visible = demon;
             eyes(r, age);
             float t = age + r.getId() * 17;
@@ -135,11 +138,15 @@ final class ResidentHuman extends HumanoidMobRenderer<Resident, ResidentHuman.Mo
                 foxEars[i].visible = fox;
                 foxEars[i].xRot = -flat * 0.8f;
                 foxEars[i].zRot = (0.22f + flat * 0.6f) * s;
+                raccoonEars[i].visible = raccoon;
+                raccoonEars[i].xRot = -flat * 0.6f + (twitch && i == 1 ? -0.2f : 0);
+                raccoonEars[i].zRot = (0.3f + flat * 0.5f) * s;
                 rabbitEars[i].visible = rabbit;
                 rabbitEars[i].xRot = -0.12f + (feel == Emotion.TIRED || feel == Emotion.REST || feel == Emotion.SCARED ? 0.9f : 0) + (twitch && i == 0 ? -0.25f : 0);
                 rabbitEars[i].zRot = 0.1f * s + (feel == Emotion.TIRED ? 0.35f * s : 0);
             }
-            foxSnout.visible = fox;
+            foxSnout.visible = fox || raccoon;
+            fox |= raccoon; // хвост у енота такой же пушистый, а полосы — в скине
             rabbitSnout.visible = rabbit;
             tail[0].visible = demon || fox || rabbit;
             tail[1].visible = !rabbit;

@@ -24,7 +24,7 @@ public final class Newcomers {
     static List<String> candidates(MinecraftServer server) {
         ResidentData d = ResidentData.get(server);
         List<? extends String> off = ResidentConfig.get(ResidentConfig.DISABLED);
-        return Residents.ids().stream().filter(w -> Residents.file(w).invited() && !d.came.contains(w) && !off.contains(w) && ready(server, w)).sorted().toList();
+        return Residents.ids().stream().filter(w -> !w.equals(Smith.ID) && Residents.file(w).invited() && !d.came.contains(w) && !off.contains(w) && ready(server, w)).sorted().toList();
     }
 
     /** Условие прихода из файла: {@code nether} — кто-то из игроков уже был в Незере (запомнено или видно по достижению у тех, кто в сети). */
@@ -61,6 +61,7 @@ public final class Newcomers {
 
     /** Житель в деревне: местный — всегда, новый — когда пришёл. */
     public static boolean here(MinecraftServer server, String who) {
+        if (who.equals(Smith.ID)) return Smith.joined(server); // пришёл не по утру, а после разговора
         return !Residents.file(who).invited() || ResidentData.get(server).came.contains(who);
     }
 

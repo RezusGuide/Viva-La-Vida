@@ -1,0 +1,59 @@
+{
+  "look": {
+    "coat": "skin:smith",
+    "body": "raccoon",
+    "slim": false,
+    "iris": "#b9772a",
+    "size": 0.94,
+    "hand": "minecraft:mace",
+    "eyes": 4
+  },
+  "invited": true,
+  "race": "raccoon",
+  "after": "smith",
+  "shift": 5,
+  "personal": [
+    {
+      "do": "forging",
+      "weight": 8
+    },
+    {
+      "do": "repair",
+      "weight": 3
+    },
+    {
+      "do": "sweeping",
+      "weight": 2
+    },
+    {
+      "do": "chatting",
+      "weight": 2
+    },
+    {
+      "do": "board",
+      "weight": 1
+    },
+    {
+      "do": "fishing",
+      "weight": 1
+    },
+    {
+      "do": "counting",
+      "weight": 1
+    },
+    {
+      "do": "nap",
+      "weight": 1,
+      "from": 13,
+      "to": 16
+    },
+    {
+      "do": "stargazing",
+      "weight": 1,
+      "from": 15,
+      "to": 20
+    }
+  ],
+  "orders": [],
+  "gifts": []
+}

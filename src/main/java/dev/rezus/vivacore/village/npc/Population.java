@@ -114,6 +114,7 @@ public final class Population {
             e.getRelevantPlayers().forEach(p -> dev.rezus.vivacore.village.VillageNetwork.authors(p, authors));
         });
         Theft.register(bus);
+        Smith.register(bus);
         Lodging.register();
         dev.rezus.vivacore.village.Builds.register(mod.getEventBus(), bus);
     }
@@ -154,6 +155,7 @@ public final class Population {
         quiet = false;
         Theft.reset();
         Speech.reset();
+        Smith.reset();
         PlayerHomes.LOOKED.clear();
         MISSING.clear();
         lastDay = calmAt = alarmUntil = NEVER;
@@ -324,7 +326,7 @@ public final class Population {
         ResidentData data = ResidentData.get(level.getServer());
         List<? extends String> off = ResidentConfig.get(ResidentConfig.DISABLED);
         data.all.forEach((who, e) -> {
-            boolean gone = !Residents.ids().contains(who) || off.contains(who) || !Newcomers.here(level.getServer(), who);
+            boolean gone = !Residents.ids().contains(who) || off.contains(who) || !Newcomers.here(level.getServer(), who) && !Smith.camps(level.getServer(), who); // кузнец за деревней — на своём месте
             if (gone && e.uuid != null) {
                 Entity live = level.getEntity(e.uuid);
                 if (live != null) live.discard();
@@ -345,6 +347,7 @@ public final class Population {
         PlayerHomes.refresh(level);
         List<String> order = new ArrayList<>(Residents.ids().stream().filter(i -> !off.contains(i) && !i.equals("elder") && Newcomers.here(level.getServer(), i)).sorted().toList());
         BlockPos elder = Elder.home(level.getServer());
+        if (order.remove(Smith.ID)) order.add(0, Smith.ID); // раньше новичков: кровать у кузни — ему
         if (elder != null) order.add(0, "elder"); // первым: ему — ближняя к его месту
         List<String> lodgers = order.stream().filter(w -> data.entry(w).lodge != 0).toList();
         order.removeAll(lodgers); // жильцы домов игроков: кровать дал хозяин, деревня её не трогает
@@ -379,6 +382,7 @@ public final class Population {
 
     /** Дом с жильцами — только для них. */
     private static boolean allowed(ServerLevel level, String who, BlockPos bed) {
+        if (who.equals(Smith.ID)) return Smith.mayTake(level, bed); // до кузни — гость без кровати
         return !Marks.taken(level.getServer(), bed) || Marks.inside(Marks.home(level.getServer(), who), bed);
     }
 
@@ -397,7 +401,7 @@ public final class Population {
             MISSING.remove(who);
             return;
         }
-        if (e.uuid == null && e.bed == null) return;
+        if (e.uuid == null && e.bed == null && !who.equals(Smith.ID)) return; // кузнец живёт у костра и без кровати
         if (e.uuid != null && MISSING.merge(who, 1, Integer::sum) < 4) return; // мог быть в чанке, который ещё грузится
         BlockPos home = home(level, who);
         if (!level.isPositionEntityTicking(home)) return;
@@ -429,6 +433,7 @@ public final class Population {
 
     /** Где житель дома: место у своей кровати; кровати нет — у старосты его место, у остальных круг у точки. */
     static BlockPos home(ServerLevel level, String who) {
+        if (Smith.camps(level.getServer(), who)) return Smith.camp(level.getServer());
         BlockPos bed = ResidentData.get(level.getServer()).entry(who).bed;
         if (bed != null && level.isLoaded(bed)) {
             PlayerHomes.Home lodge = lodging(level, who);

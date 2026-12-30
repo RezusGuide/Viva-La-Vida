@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Разговор с жителем (Р3): то же окно, что у старосты ({@link ElderScreen}), портрет — свой у каждого, в заголовке — имя и сердца дружбы.
- * Вопросы — {@code vivacore.resident.ask.<id>}, ответ шлётся с номером жителя: окно могли оставить открытым, а он ушёл.
+ * Вопросы — {@code vivacore.resident.ask.<id>} (у кузнеца свои: {@code vivacore.smith.opt.*}), ответ шлётся с номером жителя: окно могли оставить открытым, а он ушёл.
  */
 public final class ResidentScreen extends Screen {
     private static final int FRAME = 0xFF8FB85C, BUTTON_H = 18;
@@ -52,9 +52,9 @@ public final class ResidentScreen extends Screen {
         size = Math.min(VivaClientConfig.dialogPortraitSize(), height / 3);
         buttons.clear();
         for (String option : talk.options()) {
-            add(Component.translatable("vivacore.resident.ask." + option), () -> PacketDistributor.sendToServer(new VillageNetwork.ResidentAsk(talk.entity(), option)));
+            add(Component.translatable(option.startsWith("smith.") ? "vivacore." + option : "vivacore.resident.ask." + option), () -> PacketDistributor.sendToServer(new VillageNetwork.ResidentAsk(talk.entity(), option)));
         }
-        add(Component.translatable("vivacore.resident.ask.bye"), this::onClose);
+        add(Component.translatable(talk.who().equals("smith") ? "vivacore.smith.opt.bye" : "vivacore.resident.ask.bye"), this::onClose);
     }
 
     private void add(Component text, Runnable press) {

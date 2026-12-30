@@ -223,3 +223,10 @@ E('tale_5', 'village', 'elder', 4,
   'Раньше фелины любили звёзды. У каждой было имя, и по ним водили лодки. Моя бабушка знала их все.\n\nПотом звёзды начали падать. Одна, другая, ещё. Из первой вышли вы, из остальных выходит только огонь и железо.\n\nТеперь имена помню я один. Если однажды ты окажешься там, наверху, посмотри, целы ли они. Я назову тебе их по порядку.',
   'Why we do not look up',
   'Felynes used to love the stars. Each one had a name, and we steered our boats by them. My grandmother knew them all.\n\nThen the stars began to fall. One, another, and more. You came out of the first. From the others comes only fire and iron.\n\nNow I am the only one who remembers the names. If one day you find yourself up there, see whether they are still whole. I will tell them to you in order.')
+
+# ------------------------------------------------------------------ рассказ кузнеца (открывается вместе с его правилом)
+E('smith_1', 'village', 'smith', 1,
+  'Топор, который мог всё',
+  'Рассказал кузнец, пока остывал горн.\n\n«Жил у нас на ручье лесоруб. Попросил топор, который рубит всё. Я был молодой, мне стало интересно. Сковал.\n\nДерево падало с одного удара. Потом и камень. Потом он перестал смотреть, что рубит. Потом перестал смотреть по сторонам.\n\nТопор нашли весной. Целый, ни зазубрины. С тех пор я оставляю хозяину работу. Немного, но чтобы была».',
+  'The axe that could do anything',
+  'The smith told this while the forge was cooling.\n\n“A woodcutter lived by our brook. He asked for an axe that cuts anything. I was young, and I got curious. I made it.\n\nTrees fell at one blow. Then stones did. Then he stopped looking at what he was cutting. Then he stopped looking around.\n\nThey found the axe in spring. Whole, not a single nick. Since then I leave the owner some work to do. Not much, but some.”')
