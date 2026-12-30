@@ -109,4 +109,40 @@ public final class SableRamGameTests {
         pig.discard();
         h.succeed();
     }
+
+    /** Корабль убирают вместе с сиденьем: кто сидел, остаётся у места корабля, а не улетает за миллионы блоков. Нужен Sable. */
+    @GameTest(template = "wheels", batch = "sable_seat_removed", timeoutTicks = 200)
+    public static void riderStaysWhenShipIsRemoved(GameTestHelper h) {
+        if (!ModList.get().isLoaded("sable")) {
+            h.succeed();
+            return;
+        }
+        for (int x = 0; x < 12; x++) for (int z = 0; z < 14; z++) h.setBlock(new BlockPos(x, 0, z), Blocks.OBSIDIAN);
+        var level = h.getLevel();
+        Vec3 at = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(5, 2, 7)));
+        var src = level.getServer().createCommandSourceStack().withPosition(at).withLevel(level).withPermission(4);
+        level.getServer().getCommands().performPrefixedCommand(src, "sable spawn platform 1 minecraft:oak_planks");
+        var pig = net.minecraft.world.entity.EntityType.PIG.create(level);
+        h.runAfterDelay(20, () -> {
+            var hit = level.clip(new net.minecraft.world.level.ClipContext(at.add(0.2, 5, 0.2), at.add(0.2, -5, 0.2),
+                    net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE,
+                    net.minecraft.world.phys.shapes.CollisionContext.empty()));
+            BlockPos seat = hit.getBlockPos().above();
+            h.assertTrue(level.getBlockState(hit.getBlockPos()).is(Blocks.OAK_PLANKS), "корабль не найден");
+            level.setBlockAndUpdate(seat, com.simibubi.create.AllBlocks.SEATS.get(net.minecraft.world.item.DyeColor.WHITE).getDefaultState());
+            pig.moveTo(at.x, at.y + 1, at.z);
+            level.addFreshEntity(pig);
+            com.simibubi.create.content.contraptions.actors.seat.SeatBlock.sitDown(level, seat, pig);
+        });
+        h.runAfterDelay(40, () -> {
+            h.assertTrue(pig.isPassenger(), "свинья не села");
+            level.getServer().getCommands().performPrefixedCommand(src, "sable remove @l");
+        });
+        h.runAfterDelay(50, () -> {
+            VivaCore.LOGGER.info("Viva Core Sable: корабль убран, сидевший у {} (корабль был у {})", pig.position(), at);
+            h.assertTrue(!pig.isPassenger() && pig.position().distanceTo(at) < 24, "сидевшего унесло: " + pig.position());
+            pig.discard();
+            h.succeed();
+        });
+    }
 }
