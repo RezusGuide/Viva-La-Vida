@@ -154,9 +154,9 @@ E('zhiva_4', 'zhiva', 'bond', 4,
 
 E('hint_sky', 'zhiva', 'gunship', 4,
   'Четыре сотни пуль',
-  'Следующее придёт сверху, с земли мечом до него не достать. Нужно четыре сотни пуль на всех. Сделай их заранее: посреди боя будет некогда. Лук тут слишком слаб.\n\nБроню возьми с прочностью или прихвати второй комплект. Первый кончится быстрее, чем хочется.\n\nВстречай его в поле, подальше от дома: после него остаются ямы. Станет туго, отойди на полторы сотни шагов. Он не погонится. Почини броню, поешь и возвращайся.',
+  'Следующее придёт сверху, с земли мечом до него не достать. Нужно четыре сотни пуль на всех. Сделай их заранее: посреди боя будет некогда. Лук тут слишком слаб.\n\nБроню возьми с прочностью или прихвати второй комплект. Первый кончится быстрее, чем хочется.\n\nВстречай его в поле, подальше от дома: после него остаются ямы. Бегом от него не уйти, так что еду и запасную броню держи при себе: переодеваться придётся прямо в бою. Гонится он за одним. Остальные пусть в это время стреляют.',
   'Four hundred bullets',
-  'The next one will come from above, and a sword cannot reach it from the ground. You need four hundred bullets between you. Make them beforehand: there will be no time mid-fight. A bow is too weak here.\n\nTake armour with Unbreaking, or bring a second set. The first will give out sooner than you would like.\n\nMeet it in the open, far from home: it leaves craters behind. If things get rough, fall back a hundred and fifty steps. It will not chase you. Mend your armour, eat and come back.')
+  'The next one will come from above, and a sword cannot reach it from the ground. You need four hundred bullets between you. Make them beforehand: there will be no time mid-fight. A bow is too weak here.\n\nTake armour with Unbreaking, or bring a second set. The first will give out sooner than you would like.\n\nMeet it in the open, far from home: it leaves craters behind. You cannot outrun it, so keep food and spare armour on you: you will have to change right in the fight. It chases only one of you. Let the others shoot meanwhile.')
 
 E('finale_1', 'zhiva', 'finale', 4,
   'Тихий день',
