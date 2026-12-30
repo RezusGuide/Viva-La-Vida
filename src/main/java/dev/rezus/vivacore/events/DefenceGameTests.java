@@ -97,7 +97,9 @@ public final class DefenceGameTests {
             wait(server);
             h.assertTrue(d.left == 0 && d.event == 0, "срок вышел");
 
+            h.assertTrue(!Defence.fighting(server), "до первых машин боя нет");
             ActiveEvent e = mechs(server, 2);
+            h.assertTrue(Defence.fighting(server), "машины здесь — бой");
             h.assertTrue(e.kind().logic.hudRemaining(e) == 2, "на плашке — сколько машин осталось");
             EventManager.advance(server, 50 * EventText.DAY);
             h.assertTrue(current(server) == e, "машины сами не уходят");
@@ -109,10 +111,12 @@ public final class DefenceGameTests {
                 m.discard();
             }
             h.assertTrue(d.step == Defence.Step.TITAN && d.left == VivaConfig.defenceTitanMinutes() * 1200, "машины разбиты — отсчёт до титана");
+            h.assertTrue(!Defence.fighting(server), "между шагами боя нет");
             wait(server);
             Defence.begin(server, d);
             ActiveEvent titan = current(server);
             h.assertTrue(titan != null && titan.data().getString(BossHuntEvent.TYPE).equals("mech_titan"), "титан пришёл");
+            h.assertTrue(Defence.fighting(server), "титан здесь — бой");
             h.assertTrue(titan.kind().logic.hudRemaining(titan) < 0, "срока на плашке нет");
             EventManager.advance(server, 50 * EventText.DAY);
             h.assertTrue(current(server) == titan, "титан сам не уходит");
@@ -131,6 +135,10 @@ public final class DefenceGameTests {
             h.assertTrue(d.event == 0, "цели нет — ракета ждёт игроков");
             ActiveEvent rocket = nuke(h);
             h.assertTrue(rocket.remaining() == VivaConfig.defenceNukeDays() * EventText.DAY && !Nexus.saved(server), "отсчёт идёт — мира ещё нет");
+            h.assertTrue(!Defence.fighting(server), "неделя отсчёта — ещё не бой: заказы деревни не стоят");
+            rocket.data().putInt(NukeEvent.PHASE, NukeEvent.FLIGHT);
+            h.assertTrue(Defence.fighting(server), "ракета летит — бой");
+            rocket.data().putInt(NukeEvent.PHASE, NukeEvent.COUNTDOWN);
             int week = 7 * EventText.DAY;
             h.assertTrue(!NukeEvent.newDay(week, week - 1) && NukeEvent.newDay(week - EventText.DAY + 1, week - EventText.DAY),
                     "напоминание — через день после объявления, а не сразу за ним");

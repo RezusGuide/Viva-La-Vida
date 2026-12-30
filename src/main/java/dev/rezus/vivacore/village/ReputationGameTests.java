@@ -249,4 +249,11 @@ public final class ReputationGameTests {
             h.assertTrue(Reputation.get(p) == VivaConfig.REPUTATION_MAX.get(), "потолок");
         });
     }
+
+    /** Для тестов других частей: блок в деревне поставил этот игрок; null — забыть. */
+    public static void placedBy(net.minecraft.server.level.ServerLevel level, BlockPos pos, @javax.annotation.Nullable java.util.UUID who) {
+        var placed = ReputationData.get(level.getServer()).placed;
+        if (who == null) placed.remove(pos.asLong());
+        else placed.put(pos.asLong(), who);
+    }
 }

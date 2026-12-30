@@ -56,6 +56,13 @@ public final class Defence {
         return VivaConfig.defenceEnabled() && d.step != Step.NONE && d.step != Step.OVER && (d.step != Step.MECHS || d.event != 0);
     }
 
+    /** Идёт бой обороны: машины, титан или вертолёт уже здесь, ракета пущена. Между шагами, в отсчёт до пуска и после победы — нет. */
+    public static boolean fighting(MinecraftServer server) {
+        DefenceData d = DefenceData.get(server);
+        ActiveEvent e = d.step == Step.OVER || d.event == 0 ? null : EventData.get(server).byId(d.event);
+        return e != null && (e.kind() != EventKind.NUKE || NukeEvent.phase(e) != NukeEvent.COUNTDOWN);
+    }
+
     // ---------------------------------------------------------------- ход
 
     static void tick(MinecraftServer server) {
