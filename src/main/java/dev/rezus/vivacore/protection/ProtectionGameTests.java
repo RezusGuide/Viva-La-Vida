@@ -75,6 +75,11 @@ public final class ProtectionGameTests {
             BlockPos crate = h.absolutePos(new BlockPos(5, 1, 3));
             h.getLevel().setBlock(crate, OrionBlocks.SUPPLY_CRATE.get().defaultBlockState(), 3);
             h.assertTrue(p.gameMode.destroyBlock(crate) && h.getLevel().getBlockState(crate).isAir(), "ящик припасов ломается");
+            // сейсмодатчик: машины его в коробке не ставят, а поставленный раньше — ломается
+            BlockPos floor = h.absolutePos(new BlockPos(7, 1, 5));
+            h.assertTrue(dev.rezus.vivacore.army.Seismic.place(h.getLevel(), floor) == null, "датчик в постройке");
+            h.getLevel().setBlock(crate, OrionBlocks.SEISMIC_SENSOR.get().defaultBlockState(), 3);
+            h.assertTrue(p.gameMode.destroyBlock(crate) && h.getLevel().getBlockState(crate).isAir(), "сейсмодатчик ломается");
             // установка
             ItemStack stone = new ItemStack(Items.STONE);
             p.setItemInHand(InteractionHand.MAIN_HAND, stone);

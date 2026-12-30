@@ -1,5 +1,6 @@
 {
   "values": [
-    "vivacore:supply_crate"
+    "vivacore:supply_crate",
+    "vivacore:seismic_sensor"
   ]
 }

@@ -121,7 +121,8 @@ public final class Seismic {
 
     /**
      * Поставить датчик у ног машины (или в точке): только в воздух над твёрдым блоком и не в зоне включённого щита
-     * (решение Батыра 16.12 — щит не пускает чужие постройки ОРИОНа). @return место или null
+     * (решение Батыра 16.12 — щит не пускает чужие постройки ОРИОНа). В постройке, где игрок ничего не ломает, — тоже нет:
+     * датчик просят сломать. @return место или null
      */
     @Nullable
     public static BlockPos place(ServerLevel level, BlockPos at) {
@@ -133,6 +134,7 @@ public final class Seismic {
             if (dev.rezus.vivacore.shield.Shields.covers(level, p)) continue;
             for (int dy = 1; dy >= -2; dy--) {
                 BlockPos q = p.above(dy);
+                if (dev.rezus.vivacore.protection.SiteProtection.blocksPlayer(level, q)) continue;
                 if (level.getBlockState(q).canBeReplaced() && level.getFluidState(q).isEmpty()
                         && level.getBlockState(q.below()).isFaceSturdy(level, q.below(), net.minecraft.core.Direction.UP)) {
                     level.setBlockAndUpdate(q, OrionBlocks.SEISMIC_SENSOR.get().defaultBlockState());
