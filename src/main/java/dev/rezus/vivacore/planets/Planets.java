@@ -29,6 +29,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestServer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
@@ -111,6 +112,20 @@ public final class Planets {
 
     public static boolean clean(MinecraftServer server, Planet planet) {
         return planet.goal() <= 0 || state(server, planet).clean;
+    }
+
+    /**
+     * Какая планета закрывает дорогу к этой: первая неочищенная раньше неё; null — лететь можно. Домой — всегда. Планеты, о которой в
+     * данных ещё ничего нет, ждать дольше всех: пока не очищены все известные. Измерения не из космоса нас не касаются.
+     */
+    @Nullable
+    static Planet barrier(MinecraftServer server, ResourceKey<Level> to) {
+        if (to == Level.OVERWORLD || !to.location().getNamespace().equals("northstar") && all().stream().noneMatch(p -> p.dimension() == to)) return null;
+        for (Planet p : all()) {
+            if (p.dimension() == to) return null;
+            if (level(server, p) != null && !clean(server, p)) return p;
+        }
+        return null;
     }
 
     // ---------------------------------------------------------------- подключение

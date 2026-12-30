@@ -283,3 +283,5 @@
 - [ ] 2026-12-30 от Кодера: новая строка `death.attack.vivacore.titan_beam` — сообщение о смерти от луча титана (`%1$s` — игрок, `%2$s` — титан). Мой черновик: «%1$s под лучом: %2$s», «%1$s was caught in the beam of %2$s»
 - [ ] 2026-12-30 от Кодера: подсказки на спуске ракеты, `vivacore.planets.rocket.pilot` и `.brake`: крупно посередине экрана, поэтому не длиннее 30 букв
 - [ ] 2026-12-30 от Кодера: финал обороны в коде, твои строки внесены как есть. В `zhiva.defence.hour` и `.after` вместо «Час» — «Скоро» (твой п. 6: Жива говорит за 5 минут). Мои новые, вычитай: `defence.mechs.done`, `event.defence`, `event.defence.left`, `event.defence.stopped`, `event.until_won`, `event.boss.start.defence`, `companion.react.event.defence.1–2`
+- [ ] 2026-12-30 от Кодера: планеты, новые строки (ru, en, черновики стоят), все с `vivacore.planets.`: `rocket.closed` — ракета не стартует, ближняя планета не очищена (%1$s — планета, %2$s — процент);
+  `hearth.beacon`, `beacon.holds`, `beacon.lost`, `beacon.done`, `map.wreck`, `.below` — маяк на обломке корабля, Меркурий; `garden.hint`, `garden.done` — теплица на ожившей станции, Марс. Не срочно, после Земли

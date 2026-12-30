@@ -22,7 +22,7 @@ public final class PlanetData extends SavedData {
     static final String ID = "vivacore_planets";
     private static final Factory<PlanetData> FACTORY = new Factory<>(PlanetData::new, PlanetData::load, null);
 
-    /** NONE — постройки тут не оказалось; SEEN — место есть, очага ещё нет; ALIVE — растёт; BURNT — выжжен, ждёт воздуха; DONE — всё. */
+    /** NONE — постройки тут не оказалось; SEEN — место есть, очага ещё нет; ALIVE — растёт; BURNT — выжжен, ждёт дела планеты (воздуха, маяка); DONE — всё. */
     public enum Phase { NONE, SEEN, ALIVE, BURNT, DONE }
 
     public static final class Hearth {
@@ -37,6 +37,11 @@ public final class PlanetData extends SavedData {
         int air;
         /** Сколько секунд подряд никого из alive не нашлось, хотя место загружено; не сохраняется. */
         int missing;
+        /** Теплица этой станции уже выросла. */
+        boolean garden;
+        /** Где стоит маяк; не сохраняется, находим заново. */
+        @Nullable
+        BlockPos beacon;
 
         Hearth(long key, boolean base, BlockPos pos) {
             this.key = key;
@@ -65,8 +70,10 @@ public final class PlanetData extends SavedData {
         /** Кому какие пороги ещё не выданы (не в сети). */
         final Map<UUID, List<Integer>> owed = new HashMap<>();
         final List<Hearth> hearths = new ArrayList<>();
-        /** Сколько станций вернули воздух. */
+        /** Сколько построек ожило: вернули воздух или удержали маяк. */
         int stations;
+        /** Сколько теплиц выросло. */
+        int gardens;
         /** Пороги Бедствий, которые ещё не убиты. */
         final List<Integer> calamities = new ArrayList<>();
 
@@ -112,6 +119,7 @@ public final class PlanetData extends SavedData {
             for (int i : t.getIntArray("passed")) s.passed.add(i);
             for (int i : t.getIntArray("calamities")) s.calamities.add(i);
             s.stations = t.getInt("stations");
+            s.gardens = t.getInt("gardens");
             for (Tag u : t.getList("earned", Tag.TAG_INT_ARRAY)) s.earned.add(NbtUtils.loadUUID(u));
             CompoundTag owed = t.getCompound("owed");
             for (String u : owed.getAllKeys()) {
@@ -122,6 +130,7 @@ public final class PlanetData extends SavedData {
             for (Tag x : t.getList("hearths", Tag.TAG_COMPOUND)) {
                 CompoundTag h = (CompoundTag) x;
                 Hearth hearth = new Hearth(h.getLong("key"), h.getBoolean("base"), BlockPos.of(h.getLong("pos")));
+                hearth.garden = h.getBoolean("garden");
                 hearth.phase = Phase.values()[Math.floorMod(h.getInt("phase"), Phase.values().length)];
                 for (Tag u : h.getList("alive", Tag.TAG_INT_ARRAY)) hearth.alive.add(NbtUtils.loadUUID(u));
                 s.hearths.add(hearth);
@@ -141,6 +150,7 @@ public final class PlanetData extends SavedData {
             t.putIntArray("passed", List.copyOf(s.passed));
             t.putIntArray("calamities", List.copyOf(s.calamities));
             t.putInt("stations", s.stations);
+            t.putInt("gardens", s.gardens);
             t.put("earned", uuids(s.earned));
             CompoundTag owed = new CompoundTag();
             s.owed.forEach((u, list) -> owed.putIntArray(u.toString(), list));
@@ -152,6 +162,7 @@ public final class PlanetData extends SavedData {
                 x.putBoolean("base", h.base);
                 x.putLong("pos", h.pos.asLong());
                 x.putInt("phase", h.phase.ordinal());
+                x.putBoolean("garden", h.garden);
                 x.put("alive", uuids(h.alive));
                 hearths.add(x);
             }
