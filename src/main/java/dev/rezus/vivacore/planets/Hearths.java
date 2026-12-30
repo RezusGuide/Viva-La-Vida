@@ -29,6 +29,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -40,8 +41,8 @@ import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStruct
 /**
  * Очаги планеты: курган Spore и растущее рядом. Стоят в постройках планеты ({@code hearth.structure}, на Луне — лунные базы) и один
  * — недалеко от первой посадки. Где стоит база, считаем по правилу генерации, не загружая чанков; очаг встаёт, когда игрок
- * подошёл. Выжгли всё растущее — очки; базе потом возвращают воздух: он держится airSeconds подряд — станция жива, заражённых
- * рядом больше не бывает. На месте убитого новый очаг не встаёт.
+ * подошёл. Выжгли всё растущее — очки; с постройкой потом делают дело планеты ({@link Planet.Deed}): возвращают воздух
+ * или ставят маяк, — и заражённых рядом больше не бывает. На ожившей станции растят теплицу. На месте убитого новый очаг не встаёт.
  */
 final class Hearths {
     private Hearths() {}
@@ -137,11 +138,11 @@ final class Hearths {
         return at == null ? null : point(p, at, key);
     }
 
-    /** Ближайшая выжженная станция, которой ещё не вернули воздух. */
+    /** Ближайшая выжженная постройка, где дело ещё не сделано. */
     @Nullable
     static Component station(ServerPlayer p, Planet planet) {
         return Planets.state(p.server, planet).hearths.stream().filter(h -> h.phase == Phase.BURNT).map(h -> h.pos)
-                .min(java.util.Comparator.comparingDouble(at -> flat(at, p.blockPosition()))).map(at -> point(p, at, "vivacore.planets.map.station")).orElse(null);
+                .min(java.util.Comparator.comparingDouble(at -> flat(at, p.blockPosition()))).map(at -> point(p, at, Planet.BEACON.equals(planet.site()) ? "vivacore.planets.map.wreck" : "vivacore.planets.map.station")).orElse(null);
     }
 
     private static Component point(ServerPlayer p, BlockPos at, String key) {
@@ -165,7 +166,11 @@ final class Hearths {
                     if (near(here, h.pos, WAKE)) plant(level, planet, s, h);
                 }
                 case ALIVE -> alive(level, h);
-                case BURNT -> air(level, planet, s, h, here);
+                case BURNT -> {
+                    if (Planet.BEACON.equals(planet.site())) beacon(level, planet, s, h, here);
+                    else if (Planet.AIR.equals(planet.site())) air(level, planet, s, h, here);
+                }
+                case DONE -> garden(level, planet, s, h, here);
                 default -> { }
             }
         }
@@ -358,10 +363,11 @@ final class Hearths {
                 h.phase = Phase.SEEN;
                 return;
             }
-            boolean station = h.base && s.stations < VivaConfig.planetsAirMax();
+            String site = planet.site();
+            boolean station = h.base && site != null && s.stations < planet.deeds().get(site).times();
             h.phase = station ? Phase.BURNT : Phase.DONE;
-            for (ServerPlayer p : near) p.sendSystemMessage(Component.translatable(station ? "vivacore.planets.hearth.station" : "vivacore.planets.hearth.burnt",
-                    VivaConfig.planetsAirSeconds() / 60));
+            for (ServerPlayer p : near) p.sendSystemMessage(Component.translatable(!station ? "vivacore.planets.hearth.burnt" : site.equals(Planet.BEACON) ? "vivacore.planets.hearth.beacon"
+                    : "vivacore.planets.hearth.station", station ? Math.max(1, planet.deeds().get(site).hold() / 60) : 0));
             Planets.score(level.getServer(), planet, VivaConfig.planetsHearthPoints(), near);
             return;
         }
@@ -369,7 +375,7 @@ final class Hearths {
 
     // ---------------------------------------------------------------- вернуть воздух
 
-    /** Выжженная станция: воздух держится airSeconds подряд — она снова живая. */
+    /** Выжженная станция: воздух держится сколько надо подряд — она снова живая. */
     static void air(ServerLevel level, Planet planet, State s, Hearth h, List<ServerPlayer> here) {
         List<ServerPlayer> near = here.stream().filter(p -> p.blockPosition().distSqr(h.pos) <= 48 * 48).toList();
         if (near.isEmpty() || !level.isPositionEntityTicking(h.pos)) return;
@@ -378,8 +384,9 @@ final class Hearths {
             h.air = 0;
             return;
         }
-        if (++h.air < VivaConfig.planetsAirSeconds()) {
-            int all = VivaConfig.planetsAirSeconds();
+        Planet.Deed deed = planet.deeds().get(Planet.AIR);
+        int all = deed.hold();
+        if (++h.air < all) {
             for (ServerPlayer p : near) p.displayClientMessage(Component.translatable("vivacore.planets.air.holds", clock(h.air), clock(all)), true);
             return;
         }
@@ -387,7 +394,90 @@ final class Hearths {
         s.stations++;
         PlanetData.get(level.getServer()).setDirty();
         for (ServerPlayer p : here) p.sendSystemMessage(Component.translatable("vivacore.planets.air.done", s.stations));
-        Planets.score(level.getServer(), planet, VivaConfig.planetsAirPoints(), near);
+        Planet.Deed garden = planet.deeds().get(Planet.GARDEN);
+        if (garden != null && s.gardens < garden.times()) for (ServerPlayer p : near) p.sendSystemMessage(Component.translatable("vivacore.planets.garden.hint", garden.need()));
+        Planets.score(level.getServer(), planet, deed.score(), near);
+    }
+
+    // ---------------------------------------------------------------- маяк
+
+    /** Маяк ищем не дальше стольких блоков от выжженного очага; держать его — стоя не дальше HOLD. */
+    private static final int BEACON_REACH = 16, HOLD = 24;
+
+    /** Выжженный обломок: у маяка держатся hold секунд подряд, а заражённые идут на него волнами. Маяк сломали или все отошли — сначала. */
+    static void beacon(ServerLevel level, Planet planet, State s, Hearth h, List<ServerPlayer> here) {
+        Planet.Deed deed = planet.deeds().get(Planet.BEACON);
+        boolean stands = level.isPositionEntityTicking(h.pos) && near(here, h.pos, 48) && standing(level, h, deed);
+        List<ServerPlayer> near = !stands ? List.of() : here.stream().filter(p -> p.blockPosition().distSqr(h.beacon) <= HOLD * HOLD).toList();
+        if (near.isEmpty()) {
+            if (h.air > 0) for (ServerPlayer p : here) if (flat(p.blockPosition(), h.pos) <= 96) p.displayClientMessage(Component.translatable("vivacore.planets.beacon.lost"), true);
+            h.air = 0;
+            return;
+        }
+        if (++h.air < deed.hold()) {
+            for (ServerPlayer p : near) p.displayClientMessage(Component.translatable("vivacore.planets.beacon.holds", clock(h.air), clock(deed.hold())), true);
+            if (h.air % deed.every() == 1 || deed.every() == 1) wave(level, planet, s, h.beacon, deed.wave(), near);
+            return;
+        }
+        h.phase = Phase.DONE;
+        s.stations++;
+        PlanetData.get(level.getServer()).setDirty();
+        for (ServerPlayer p : here) p.sendSystemMessage(Component.translatable("vivacore.planets.beacon.done", s.stations));
+        Planets.score(level.getServer(), planet, deed.score(), near);
+    }
+
+    /** Маяк на месте; место помним, чтобы не искать каждую секунду. */
+    private static boolean standing(ServerLevel level, Hearth h, Planet.Deed deed) {
+        if (h.beacon != null && deed.blocks().contains(level.getBlockState(h.beacon).getBlock())) return true;
+        h.beacon = null;
+        for (BlockPos p : BlockPos.betweenClosed(h.pos.offset(-BEACON_REACH, -8, -BEACON_REACH), h.pos.offset(BEACON_REACH, 12, BEACON_REACH))) {
+            if (level.hasChunk(p.getX() >> 4, p.getZ() >> 4) && deed.blocks().contains(level.getBlockState(p).getBlock())) {
+                h.beacon = p.immutable();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void wave(ServerLevel level, Planet planet, State s, BlockPos at, int count, List<ServerPlayer> near) {
+        for (int i = 0; i < count && !PlanetMobs.full(planet); i++) {
+            BlockPos from = PlanetMobs.spot(level, s, at, 20, 36, 6, level.random);
+            String id = PlanetMobs.pick(planet, Planets.infection(level.getServer(), planet), level.random);
+            Mob m = from == null || id == null ? null : PlanetMobs.spawn(level, planet, id, from, MobSpawnType.EVENT, PlanetMobs.TAG);
+            if (m != null) m.setTarget(near.get(level.random.nextInt(near.size())));
+        }
+    }
+
+    // ---------------------------------------------------------------- теплица
+
+    /** На ожившей станции выросло need растений — очки, один раз на станцию. Смотрим раз в десять секунд и только рядом с игроком. */
+    private static void garden(ServerLevel level, Planet planet, State s, Hearth h, List<ServerPlayer> here) {
+        Planet.Deed deed = planet.deeds().get(Planet.GARDEN);
+        if (deed == null || !h.base || h.garden || s.gardens >= deed.times() || level.getServer().getTickCount() % 200 >= 20 || !near(here, h.pos, 32)) return;
+        grown(level, planet, s, h, here.stream().filter(p -> p.blockPosition().distSqr(h.pos) <= 48 * 48).toList());
+    }
+
+    static void grown(ServerLevel level, Planet planet, State s, Hearth h, List<ServerPlayer> near) {
+        Planet.Deed deed = planet.deeds().get(Planet.GARDEN);
+        int n = 0;
+        for (BlockPos p : BlockPos.betweenClosed(h.pos.offset(-24, -8, -24), h.pos.offset(24, 8, 24))) {
+            if (level.hasChunk(p.getX() >> 4, p.getZ() >> 4) && ripe(level.getBlockState(p), deed) && PlanetAir.has(level, p)) n++;
+        }
+        if (n < deed.need()) return;
+        h.garden = true;
+        s.gardens++;
+        PlanetData.get(level.getServer()).setDirty();
+        for (ServerPlayer p : near) p.sendSystemMessage(Component.translatable("vivacore.planets.garden.done", s.gardens));
+        Planets.score(level.getServer(), planet, deed.score(), near);
+    }
+
+    /** Растение из списка и выросло до конца; у кого возраста нет — уже выросло. */
+    private static boolean ripe(BlockState state, Planet.Deed deed) {
+        if (!deed.blocks().contains(state.getBlock())) return false;
+        for (var property : state.getProperties()) {
+            if (property instanceof IntegerProperty age && age.getName().equals("age")) return state.getValue(age).equals(java.util.Collections.max(age.getPossibleValues()));
+        }
+        return true;
     }
 
     private static String clock(int seconds) {

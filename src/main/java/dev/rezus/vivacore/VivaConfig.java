@@ -1401,7 +1401,9 @@ public final class VivaConfig {
     private static ModConfigSpec.DoubleValue missileDistance, missileHeight, missileSpeed, interceptRadius;
     private static ModConfigSpec.IntValue interceptHits;
     private static ModConfigSpec.ConfigValue<java.util.List<? extends String>> interceptorTypes;
-    private static ModConfigSpec.BooleanValue zombieDoors, nukeRealTime, nukeFire, nukeShieldBlocks, nukeOrionCancels, storyOn;
+    private static ModConfigSpec.BooleanValue zombieDoors, nukeRealTime, nukeFire, nukeShieldBlocks, storyOn, defenceOn;
+    private static ModConfigSpec.IntValue defenceStart, defenceKills, defenceGroup, defenceInterval, defenceNear, defenceTitan, defenceGunship, defenceNuke, defenceWarn, defenceSoon;
+    private static ModConfigSpec.ConfigValue<java.util.List<? extends String>> defenceMachines;
     private static ModConfigSpec.DoubleValue zombieGrowth, nukePower, nukeRadius, nukeShieldHeat, meteorPower, meteorChance,
             moonHealth, moonDamage, moonSpeed, moonExtra, storyChance;
     private static ModConfigSpec.IntValue nukeDays, nukeFallout, outbreakDays, outbreakInterval, outbreakCount, outbreakMin, outbreakMax,
@@ -1443,7 +1445,6 @@ public final class VivaConfig {
         nukeShieldHeat = BUILDER.comment("Нагрев щитов у цели перед взрывом (× нагрев уровня: малый 1, средний 0,25, большой 0).",
                 "1000 — малый и средний перегреваются и пропускают взрыв, большой держит").defineInRange("shieldHeat", 1000.0, 0.0, 100000.0);
         nukeShieldBlocks = BUILDER.comment("Щит не пускает радиацию в свою зону").define("shieldBlocksRadiation", false);
-        nukeOrionCancels = BUILDER.comment("Отменённая программа ОРИОНа отменяет удар (код в лаборатории)").define("orionCancelStops", true);
         // ракета (задача 22, продолжение, п. A): летит из объявленного направления, сбивают перехватчиками
         missileDistance = BUILDER.comment("С какого расстояния от цели летит ракета, блоки").defineInRange("missileDistance", 900.0, 100.0, 4000.0);
         missileHeight = BUILDER.comment("Высота полёта над целью, блоки; за столько же блоков до цели ракета пикирует под 45°.",
@@ -1457,6 +1458,23 @@ public final class VivaConfig {
                 .defineListAllowEmpty("interceptorTypes", List.of(), () -> "createbigcannons:flak_autocannon", o -> o instanceof String);
         warheadBreakable = BUILDER.comment("Неразорвавшуюся боеголовку можно сломать киркой и забрать. false — только взорвать сигналом редстоуна")
                 .define("warheadBreakable", false);
+        BUILDER.pop();
+
+        BUILDER.comment("Финал обороны Земли: код ОРИОНа введён → заражённые машины → титан → вертолёт → последняя ракета.",
+                "Каждый шаг ждёт победы в прошлом. Время идёт только с игроками в сети, день — 20 минут, сон его не двигает").push("defence");
+        defenceOn = BUILDER.comment("false — цепочки нет, Земля спасена сразу после кода и Нексуса").define("enabled", true);
+        defenceStart = BUILDER.comment("Через сколько минут после кода выходят первые машины").defineInRange("startMinutes", 3, 0, 1440);
+        defenceKills = BUILDER.comment("Сколько машин разбить на каждого игрока, бывшего в сети в начале").defineInRange("killsPerPlayer", 8, 1, 200);
+        defenceGroup = BUILDER.comment("Сколько машин выходит к игроку за раз").defineInRange("group", 3, 1, 20);
+        defenceInterval = BUILDER.comment("Раз в сколько секунд").defineInRange("intervalSeconds", 60, 5, 3600);
+        defenceNear = BUILDER.comment("Больше стольких машин обороны рядом с игроком не бывает").defineInRange("maxNear", 6, 1, 50);
+        defenceMachines = BUILDER.comment("Какие машины: случайная из списка, повтор — чаще").defineListAllowEmpty("machines", List.of("infantry_light_infected",
+                "infantry_light_infected", "infantry_heavy_infected", "scout_drone_infected", "mech_walker_infected"), () -> "infantry_light_infected", o -> o instanceof String);
+        defenceTitan = BUILDER.comment("Сколько минут от победы над машинами до титана").defineInRange("titanMinutes", 40, 0, 10080);
+        defenceGunship = BUILDER.comment("Сколько дней от победы над титаном до вертолёта").defineInRange("gunshipDays", 3, 0, 365);
+        defenceNuke = BUILDER.comment("Отсчёт последней ракеты после победы над вертолётом, дни. Слова Живы говорят о неделе").defineInRange("nukeDays", 7, 1, 30);
+        defenceWarn = BUILDER.comment("За сколько минут до титана и вертолёта предупреждает Жива").defineInRange("warnMinutes", 10, 0, 1440);
+        defenceSoon = BUILDER.comment("За сколько минут до пуска ракеты Жива зовёт в укрытие").defineInRange("soonMinutes", 5, 1, 1440);
         BUILDER.pop();
 
         BUILDER.comment("Вспышка заражения рядом с игроками: мобы Spore (стадия sporeOpenStage) или, раньше, заражённые машины").push("outbreak");
@@ -3050,7 +3068,18 @@ public final class VivaConfig {
     public static java.util.List<? extends String> nukeFallbackProtection() { return c(nukeProtection); }
     public static double nukeShieldHeat() { return d(nukeShieldHeat); }
     public static boolean nukeShieldBlocksRadiation() { return b(nukeShieldBlocks); }
-    public static boolean nukeOrionCancels() { return b(nukeOrionCancels); }
+    public static boolean defenceEnabled() { return b(defenceOn); }
+    public static int defenceStartMinutes() { return i(defenceStart); }
+    public static int defenceKills() { return i(defenceKills); }
+    public static int defenceGroup() { return i(defenceGroup); }
+    public static int defenceInterval() { return i(defenceInterval); }
+    public static int defenceNear() { return i(defenceNear); }
+    public static java.util.List<? extends String> defenceMachines() { return c(defenceMachines); }
+    public static int defenceTitanMinutes() { return i(defenceTitan); }
+    public static int defenceGunshipDays() { return i(defenceGunship); }
+    public static int defenceNukeDays() { return i(defenceNuke); }
+    public static int defenceWarnMinutes() { return i(defenceWarn); }
+    public static int defenceSoonMinutes() { return i(defenceSoon); }
     public static int marauderDays() { return i(marauderDays); }
     public static int marauderLevel() { return i(marauderLevel); }
     public static int marauderShipCount() { return i(marauderShipCount); }

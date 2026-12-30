@@ -27,6 +27,20 @@ public abstract class EventLogic {
         return false;
     }
 
+    /** То же для одного ивента: у босса из обороны времени нет. */
+    boolean ownTimer(ActiveEvent e) {
+        return ownTimer();
+    }
+
+    /** Число на плашке; меньше нуля — без числа. */
+    int hudRemaining(ActiveEvent e) {
+        return e.remaining();
+    }
+
+    int hudTotal(ActiveEvent e) {
+        return e.total();
+    }
+
     /** Где идёт ивент; null — на всём сервере. Подвигам: кто был рядом с победой. */
     @Nullable
     net.minecraft.core.GlobalPos where(ActiveEvent e) {

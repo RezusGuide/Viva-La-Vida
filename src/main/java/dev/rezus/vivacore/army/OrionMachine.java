@@ -79,6 +79,11 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
             net.minecraft.network.syncher.SynchedEntityData.defineId(OrionMachine.class,
                     net.minecraft.network.syncher.EntityDataSerializers.INT);
 
+    /** Больна, хотя тип здоровый: титан и вертолёт финала обороны ({@link dev.rezus.vivacore.events.Defence}). Клиенту — вид с наростами. */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> SICK =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(OrionMachine.class,
+                    net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+
     public OrionMachine(EntityType<? extends OrionMachine> type, Level level, MachineType machine) {
         super(type, level);
         this.machine = machine;
@@ -91,6 +96,20 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
 
     public MachineType machine() {
         return machine;
+    }
+
+    /** На стороне заражения: заражённый тип или больной босс. Здоровые машины и ОРИОН ей враги, мобы Spore — свои. */
+    public boolean infected() {
+        return machine.infected || sick();
+    }
+
+    /** Больной босс: рисуется моделью и текстурой «id_infected». */
+    public boolean sick() {
+        return entityData.get(SICK);
+    }
+
+    public void setSick(boolean sick) {
+        entityData.set(SICK, sick);
     }
 
     /** Базовые атрибуты. Числа конфига ставятся при появлении ({@link #applyConfig}) — конфиг сервера ещё не загружен. */
@@ -221,7 +240,7 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
                               net.minecraft.world.entity.LivingEntity target, int ticks, boolean infected) {
         int n = 0;
         for (OrionMachine m : level.getEntitiesOfClass(OrionMachine.class, new net.minecraft.world.phys.AABB(center, center).inflate(r),
-                a -> a.isAlive() && !a.isNoAi() && a.machine.infected == infected)) {
+                a -> a.isAlive() && !a.isNoAi() && a.infected() == infected)) {
             if (!Factions.canBeTarget(m, target)) continue;
             m.mark(target, ticks);
             n++;
@@ -254,6 +273,7 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
     protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(LASER_TARGET, -1);
+        builder.define(SICK, false);
     }
 
     public int laserTarget() {
@@ -298,9 +318,9 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
                 int ticks = VivaConfig.armyGrudgeTicks();
                 mark(attacker, ticks);
                 if (distanceTo(attacker) > detectRange() || !hasLineOfSight(attacker)) {
-                    markAll(server, position(), VivaConfig.tacticsFarAggroRange(), attacker, ticks, machine.infected);
+                    markAll(server, position(), VivaConfig.tacticsFarAggroRange(), attacker, ticks, infected());
                     // заражённые машины поднимают и мобов заражения (Spore) — та же система
-                    if (machine.infected) Infection.alertSpore(server, position(), attacker);
+                    if (infected()) Infection.alertSpore(server, position(), attacker);
                 }
             }
         }
@@ -445,7 +465,7 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
      * этого момента отменяет отключение.
      */
     protected void updateSleep() {
-        if (machine.infected || keepAfterCancel || !(level() instanceof ServerLevel server) || !isAlive()) return;
+        if (infected() || keepAfterCancel || !(level() instanceof ServerLevel server) || !isAlive()) return;
         if (sleptByOrion) {
             sleptByOrion = false; // машина из старого сохранения, усыплённая NoAI
             setNoAi(false);
@@ -559,6 +579,7 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
         if (home != null) tag.put("vivacore:home", NbtUtils.writeBlockPos(home));
         tag.putBoolean("vivacore:slept_by_orion", sleptByOrion);
         tag.putBoolean("vivacore:keep_after_cancel", keepAfterCancel);
+        if (sick()) tag.putBoolean("vivacore:sick", true);
     }
 
     @Override
@@ -567,6 +588,7 @@ public class OrionMachine extends PathfinderMob implements GeoEntity {
         NbtUtils.readBlockPos(tag, "vivacore:home").ifPresent(p -> home = p);
         sleptByOrion = tag.getBoolean("vivacore:slept_by_orion");
         keepAfterCancel = tag.getBoolean("vivacore:keep_after_cancel");
+        setSick(tag.getBoolean("vivacore:sick"));
     }
 
     @Nullable

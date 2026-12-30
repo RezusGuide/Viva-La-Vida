@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Northstar: ракета начала отсчёт — предупредить о топливе и скафандрах; на спуске — подсказать про пульт и тормоз ({@link RocketCheck}). Мода может не быть. */
+/** Northstar: ракета начала отсчёт — предупредить о топливе и скафандрах, к закрытой планете не пустить; на спуске — подсказать про пульт и тормоз ({@link RocketCheck}). Мода может не быть. */
 @Pseudo
 @Mixin(targets = "com.lightning.northstar.contraption.rocket.RocketContraptionEntity", remap = false)
 public abstract class RocketStatusMixin {
@@ -42,6 +42,18 @@ public abstract class RocketStatusMixin {
     @Inject(method = "control", at = @At("HEAD"), require = 0)
     private void vivacore$pilot(BlockPos controls, Collection<Integer> held, Player player, CallbackInfoReturnable<Boolean> cir) {
         RocketPilot.control((Entity) (Object) this, controls, player);
+    }
+
+    @Shadow
+    private boolean hadSpaceDown;
+
+    /** Northstar уже решил стартовать, но ещё никого не посадил. Пробел отмечаем нажатым, иначе причина повторялась бы, пока его держат. */
+    @Inject(method = "control", at = @At(value = "INVOKE",
+            target = "Lcom/lightning/northstar/contraption/rocket/RocketContraptionEntity;mountPassengers()V"), cancellable = true, require = 0)
+    private void vivacore$closed(BlockPos controls, Collection<Integer> held, Player player, CallbackInfoReturnable<Boolean> cir) {
+        if (!RocketCheck.closed((Entity) (Object) this, player)) return;
+        hadSpaceDown = true;
+        cir.setReturnValue(true);
     }
 
     @Inject(method = "stopControlling", at = @At("HEAD"), require = 0)
