@@ -5,6 +5,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import dev.rezus.vivacore.VivaConfig;
 import dev.rezus.vivacore.VivaCore;
+import dev.rezus.vivacore.events.Defence;
 import dev.rezus.vivacore.shop.Coins;
 import dev.rezus.vivacore.stage.ServerStage;
 import dev.rezus.vivacore.village.Reputation;
@@ -24,6 +25,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
@@ -49,13 +51,17 @@ public final class FactoryOrders {
     static boolean auto = !net.neoforged.neoforge.gametest.GameTestHooks.isGametestServer();
 
     /** Кто и сколько внёс. */
-    public record Name(String name, int amount) {}
+    public record Name(String name, int amount) {
+        public Component title() {
+            return name.isEmpty() ? Component.translatable("vivacore.project.people.auto") : Component.literal(name);
+        }
+    }
 
     static void register(IEventBus bus) {
         bus.addListener((AddReloadListenerEvent e) -> e.addListener(new FactoryOrder.Loader()));
         bus.addListener((ServerTickEvent.Post e) -> {
             MinecraftServer s = e.getServer();
-            if (auto && s.getTickCount() % 20 == 0 && VivaConfig.ordersEnabled() && Village.point(s) != null) tick(s, !s.getPlayerList().getPlayers().isEmpty(), 20);
+            if (auto && s.getTickCount() % 20 == 0 && VivaConfig.ordersEnabled() && Village.point(s) != null) tick(s, s.getPlayerList().getPlayers().stream().map(Entity::getUUID).toList(), Defence.fighting(s), 20);
         });
         bus.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) pay(p);
@@ -64,10 +70,15 @@ public final class FactoryOrders {
 
     // ---------------------------------------------------------------- ход
 
-    /** Время идёт, только пока кто-то играет: ночью пустой сервер срок не съедает. */
-    static void tick(MinecraftServer server, boolean someone, int ticks) {
+    /**
+     * Время идёт, только пока кто-то играет: ночью пустой сервер срок не съедает. Идёт оборона — срок стоит, и новый заказ не появляется.
+     * @param here кто сейчас на сервере
+     */
+    static void tick(MinecraftServer server, List<UUID> here, boolean fight, int ticks) {
         FactoryData d = FactoryData.get(server);
-        if (!someone || d.off) return;
+        if (here.isEmpty() || d.off) return;
+        if (d.order != null && d.played.addAll(here)) d.setDirty();
+        if (fight) return;
         if (d.order != null) {
             d.left -= ticks;
             if (d.left <= 0) close(server, false);
@@ -102,6 +113,8 @@ public final class FactoryOrders {
         d.left = (long) o.days() * DAY;
         d.rest = 0;
         d.givers.clear();
+        d.machines = 0;
+        d.played.clear();
         d.setDirty();
         tell(server, Component.translatable("vivacore.orders.factory.started", title(id), o.days()));
         VivaCore.LOGGER.info("Viva Core: заводской заказ {} — {} × {}", id, o.item(), o.count());
@@ -109,17 +122,22 @@ public final class FactoryOrders {
 
     /**
      * Принять до {@code amount} штук в общий счёт. Лишнего не берёт: сверх партии — ноль. Последняя штука закрывает заказ.
+     * @param who чей это вклад; null — сдала машина, а чья, неизвестно
      * @return сколько принято
      */
-    static int take(MinecraftServer server, int amount, UUID who, String name) {
+    static int take(MinecraftServer server, int amount, @Nullable UUID who, String name) {
         FactoryData d = FactoryData.get(server);
         if (d.order == null || d.off) return 0;
         int n = Math.min(amount, d.order.count() - d.have);
         if (n <= 0) return 0;
         d.have += n;
-        FactoryData.Giver g = d.givers.computeIfAbsent(who, k -> new FactoryData.Giver(name, 0));
-        g.name = name;
-        g.amount += n;
+        if (who == null) {
+            d.machines += n;
+        } else {
+            FactoryData.Giver g = d.givers.computeIfAbsent(who, k -> new FactoryData.Giver(name, 0));
+            g.name = name;
+            g.amount += n;
+        }
         d.setDirty();
         if (d.have >= d.order.count()) close(server, true);
         return n;
@@ -147,6 +165,12 @@ public final class FactoryOrders {
         VivaCore.LOGGER.info("Viva Core: заводской заказ {} — {} сдал {}", id, p.getGameProfile().getName(), n);
     }
 
+    /** Возьмёт ли доска такое сейчас: сколько из стопки. */
+    static int room(MinecraftServer server, ItemStack s) {
+        FactoryData d = FactoryData.get(server);
+        return d.order == null || d.off || !d.order.wants(s) ? 0 : Math.min(s.getCount(), d.order.count() - d.have);
+    }
+
     private static int mine(ServerPlayer p, FactoryOrder o) {
         int n = 0;
         Inventory inv = p.getInventory();
@@ -161,14 +185,23 @@ public final class FactoryOrders {
 
     // ---------------------------------------------------------------- конец и плата
 
-    /** Партия собрана или срок вышел: вклад каждого становится платой, доска отдыхает. */
+    /**
+     * Партия собрана или срок вышел: вклад каждого становится платой, доска отдыхает. Сданное неизвестно чьими машинами оплачено тоже:
+     * его доля расходится между вкладчиками, а нет их — поровну между всеми, кто играл, пока шёл заказ.
+     */
     static void close(MinecraftServer server, boolean full) {
         FactoryData d = FactoryData.get(server);
         FactoryOrder o = d.order;
         if (o == null) return;
         String id = d.id;
         int have = d.have;
-        Map<UUID, Integer> coins = shares(d.givers, (int) ((long) o.coins() * have / o.count()) + (full ? o.bonus() : 0));
+        int all = (int) ((long) o.coins() * have / o.count()) + (full ? o.bonus() : 0);
+        Map<UUID, Integer> coins = shares(d.givers, all);
+        if (d.givers.isEmpty() && have > 0) {
+            Map<UUID, FactoryData.Giver> even = new LinkedHashMap<>();
+            for (UUID who : d.played) even.put(who, new FactoryData.Giver("", 1));
+            shares(even, all).forEach((who, n) -> d.debts.computeIfAbsent(who, k -> new ArrayList<>()).add(new FactoryData.Debt(id, 0, n, false, full)));
+        }
         d.givers.forEach((who, g) -> d.debts.computeIfAbsent(who, k -> new ArrayList<>())
                 .add(new FactoryData.Debt(id, g.amount, coins.get(who), (long) g.amount * 100 >= (long) have * DEED, full)));
         d.id = "";
@@ -178,6 +211,8 @@ public final class FactoryOrders {
         d.left = 0;
         d.rest = (long) o.rest() * DAY;
         d.givers.clear();
+        d.machines = 0;
+        d.played.clear();
         d.setDirty();
         tell(server, full ? Component.translatable("vivacore.orders.factory.finished", title(id))
                 : have > 0 ? Component.translatable("vivacore.orders.factory.late", title(id), have, o.count())
@@ -211,6 +246,10 @@ public final class FactoryOrders {
         d.setDirty();
         for (FactoryData.Debt x : list) {
             boolean coins = x.coins() > 0 && Coins.give(p, x.coins());
+            if (x.amount() == 0) {
+                if (coins) p.sendSystemMessage(Component.translatable("vivacore.orders.factory.paid.machines", title(x.order()), x.coins()));
+                continue;
+            }
             p.sendSystemMessage(coins ? Component.translatable("vivacore.orders.factory.paid", title(x.order()), x.amount(), x.coins())
                     : Component.translatable("vivacore.orders.factory.thanks", title(x.order()), x.amount()));
             if (!x.deed()) continue;
@@ -246,9 +285,13 @@ public final class FactoryOrders {
         return (int) Math.max(1, (d.left + DAY - 1) / DAY);
     }
 
-    /** Кто сколько внёс, больший вклад — первым. */
+    /** Кто сколько внёс, больший вклад — первым. Пустое имя — машины, чьи — неизвестно. */
     private static List<Name> top(FactoryData d) {
-        return d.givers.values().stream().sorted(Comparator.comparingInt((FactoryData.Giver g) -> -g.amount)).map(g -> new Name(g.name, g.amount)).toList();
+        List<Name> out = new ArrayList<>();
+        d.givers.values().forEach(g -> out.add(new Name(g.name, g.amount)));
+        if (d.machines > 0) out.add(new Name("", d.machines));
+        out.sort(Comparator.comparingInt(n -> -n.amount()));
+        return out;
     }
 
     // ---------------------------------------------------------------- оператор
@@ -289,7 +332,7 @@ public final class FactoryOrders {
         ctx.getSource().sendSuccess(() -> o == null ? Component.translatable("vivacore.orders.factory.command.none", (d.rest + DAY - 1) / DAY)
                 : Component.translatable("vivacore.orders.factory.command.row", title(d.id), o.item(), d.have, o.count(), days(d)), false);
         if (d.off) ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.orders.factory.command.off"), false);
-        for (Name n : top(d)) ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.orders.factory.command.giver", n.name(), n.amount()), false);
+        for (Name n : top(d)) ctx.getSource().sendSuccess(() -> Component.translatable("vivacore.orders.factory.command.giver", n.title(), n.amount()), false);
         return d.have;
     }
 }

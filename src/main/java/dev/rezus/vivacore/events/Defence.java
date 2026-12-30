@@ -50,6 +50,12 @@ public final class Defence {
         return !VivaConfig.defenceEnabled() || DefenceData.get(server).step == Step.OVER;
     }
 
+    /** Идёт шаг обороны: машины, титан, вертолёт или ракета уже здесь. Между шагами и после победы — нет. */
+    public static boolean fighting(MinecraftServer server) {
+        DefenceData d = DefenceData.get(server);
+        return d.step != Step.OVER && d.event != 0 && EventData.get(server).byId(d.event) != null;
+    }
+
     // ---------------------------------------------------------------- ход
 
     static void tick(MinecraftServer server) {

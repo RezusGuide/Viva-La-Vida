@@ -279,4 +279,5 @@
   В сохранённом конфиге живого сервера останется 30: поменять там руками или при запуске
 - [ ] 2026-12-30 от Деревни: заводской заказ (задача Мыслителя) трогает твою зону `orders/`: новые `FactoryOrder`, `FactoryOrders`, `FactoryData`, `FactoryGameTests`;
   по нескольку строк в `Orders`, `OrdersCommands`, `OrdersNetwork` (в `State` новое поле, клиент и сервер обновлять вместе) и `OrdersScreen`. `VivaConfig` не тронут.
+  Ещё: новый `FactoryIntake` (приём с воронки), строка в `VivaCore`, `Defence.fighting` (только чтение) и `Reputation.placer`.
   Ветка `village-factory-orders`, не прогнана и не отправлена. Скажу, когда можно смотреть.

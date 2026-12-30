@@ -30,7 +30,7 @@ public final class OrdersScreen extends Screen {
     private static final TabletTheme T = TabletTheme.WARM;
     private static final int ROW = 54, LINE = 10, BUTTON_W = 78;
     /** Заводской заказ: выше остальных строк и всегда первый. */
-    private static final int FACTORY = 92;
+    private static final int FACTORY = 102;
 
     private OrdersNetwork.State data;
     private final List<Button> buttons = new ArrayList<>();
@@ -148,13 +148,14 @@ public final class OrdersScreen extends Screen {
         g.drawString(font, cut(Component.translatable("vivacore.orders.goal.bring", name(f.item(), icon), f.have(), f.count()), bar), x + 33, y + 48, T.text);
         int max = wide - BUTTON_W - 46;
         g.drawString(font, cut(Component.translatable("vivacore.orders.factory.pay", f.coins(), f.bonus()), bar), x + 33, y + 59, T.accent);
-        g.drawString(font, cut(givers(f), max), x + 33, y + 70, T.dim);
-        g.drawString(font, cut(Component.translatable("vivacore.orders.factory.mine", f.mine(), f.given()), max), x + 33, y + 80, f.mine() > 0 ? T.accent : T.text);
+        g.drawString(font, cut(Component.translatable("vivacore.orders.factory.belt"), bar), x + 33, y + 69, T.dim);
+        g.drawString(font, cut(givers(f), max), x + 33, y + 80, T.dim);
+        g.drawString(font, cut(Component.translatable("vivacore.orders.factory.mine", f.mine(), f.given()), max), x + 33, y + 90, f.mine() > 0 ? T.accent : T.text);
     }
 
     private static Component givers(OrdersNetwork.Factory f) {
         return f.by().isEmpty() ? Component.translatable("vivacore.orders.factory.nobody")
-                : Component.translatable("vivacore.orders.factory.by", f.by().stream().map(n -> n.name() + " " + n.amount()).collect(java.util.stream.Collectors.joining(", ")));
+                : Component.translatable("vivacore.orders.factory.by", f.by().stream().map(n -> n.title().getString() + " " + n.amount()).collect(java.util.stream.Collectors.joining(", ")));
     }
 
     private String cut(Component text, int max) {
@@ -246,6 +247,7 @@ public final class OrdersScreen extends Screen {
             var f = data.factory().get(0); // полный текст и весь список: в строку они не всегда помещаются
             List<FormattedCharSequence> tip = new ArrayList<>(font.split(Component.translatable("vivacore.orders.factory." + f.id() + ".text"), 220));
             tip.addAll(font.split(Component.translatable("vivacore.orders.factory.rule").withStyle(ChatFormatting.GRAY), 220));
+            tip.addAll(font.split(Component.translatable("vivacore.orders.factory.belt").withStyle(ChatFormatting.GRAY), 220));
             tip.addAll(font.split(givers(f).copy().withStyle(ChatFormatting.GRAY), 220));
             g.renderTooltip(font, tip, mx, my);
             return;

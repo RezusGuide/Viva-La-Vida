@@ -2,8 +2,12 @@ package dev.rezus.vivacore.orders;
 
 import dev.rezus.vivacore.VivaCore;
 import dev.rezus.vivacore.gametest.TestPlayers;
+import dev.rezus.vivacore.village.ReputationGameTests;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -15,8 +19,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.items.IItemHandler;
 
 /** Заводской заказ деревни (заметка 37, п. 5): общий счёт, сдача частями, плата по вкладу, срок и перезапуск. */
 @GameTestHolder(VivaCore.MOD_ID)
@@ -51,6 +57,9 @@ public final class FactoryGameTests {
         to.rest = from.rest;
         to.last = from.last;
         to.off = from.off;
+        to.machines = from.machines;
+        to.played.clear();
+        to.played.addAll(from.played);
         to.givers.clear();
         to.givers.putAll(from.givers);
         to.debts.clear();
@@ -131,22 +140,22 @@ public final class FactoryGameTests {
             UUID who = UUID.randomUUID();
             FactoryOrders.start(server, "iron");
             FactoryOrders.take(server, 50, who, "Кто-то");
-            FactoryOrders.tick(server, false, 10 * FactoryOrders.DAY);
+            FactoryOrders.tick(server, List.of(), false, 10 * FactoryOrders.DAY);
             h.assertTrue(d.order != null && FactoryOrders.days(d) == 3, "на пустом сервере время шло");
-            FactoryOrders.tick(server, true, FactoryOrders.DAY + 20);
+            FactoryOrders.tick(server, List.of(who), false, FactoryOrders.DAY + 20);
             h.assertTrue(FactoryOrders.days(d) == 2, "дней " + FactoryOrders.days(d));
             d.off = true;
-            FactoryOrders.tick(server, true, 10 * FactoryOrders.DAY);
+            FactoryOrders.tick(server, List.of(who), false, 10 * FactoryOrders.DAY);
             h.assertTrue(d.order != null && FactoryOrders.take(server, 5, who, "Кто-то") == 0, "остановлен, а живёт");
             d.off = false;
-            FactoryOrders.tick(server, true, 2 * FactoryOrders.DAY);
+            FactoryOrders.tick(server, List.of(who), false, 2 * FactoryOrders.DAY);
             h.assertTrue(d.order == null && owed(d, who) == 50, "за половину партии — половина без премии");
-            FactoryOrders.tick(server, true, FactoryOrders.DAY);
+            FactoryOrders.tick(server, List.of(who), false, FactoryOrders.DAY);
             h.assertTrue(d.order == null, "отдых не выдержан");
-            FactoryOrders.tick(server, true, FactoryOrders.DAY);
-            FactoryOrders.tick(server, true, 20);
+            FactoryOrders.tick(server, List.of(who), false, FactoryOrders.DAY);
+            FactoryOrders.tick(server, List.of(who), false, 20);
             h.assertTrue(d.id.equals("logs") && d.have == 0 && d.givers.isEmpty(), "следующий — другой заказ, а не " + d.id);
-            FactoryOrders.tick(server, true, FactoryOrders.DAY);
+            FactoryOrders.tick(server, List.of(who), false, FactoryOrders.DAY);
             h.assertTrue(d.order == null && d.debts.size() == 1, "никто не принёс — платить некому");
         });
     }
@@ -175,12 +184,78 @@ public final class FactoryGameTests {
             FactoryOrders.take(server, 100, who, "Кто-то");
             FactoryOrders.start(server, "iron");
             FactoryOrders.take(server, 40, who, "Кто-то");
+            FactoryOrders.take(server, 7, null, "");
+            FactoryOrders.tick(server, List.of(who), false, 20);
             d.left -= 100;
             FactoryOrder.test(Map.of());
             FactoryData back = FactoryData.load(d.save(new CompoundTag(), server.registryAccess()), server.registryAccess());
-            h.assertTrue(back.id.equals("iron") && IRON.equals(back.order) && back.have == 40 && back.left == d.left && back.last.equals("iron"), "заказ не тот: " + back.id + " " + back.order);
+            h.assertTrue(back.id.equals("iron") && IRON.equals(back.order) && back.have == 47 && back.machines == 7 && back.played.equals(java.util.Set.of(who)) && back.left == d.left && back.last.equals("iron"), "заказ не тот: " + back.id + " " + back.order);
             h.assertTrue(back.givers.get(who).amount == 40 && back.givers.get(who).name.equals("Кто-то"), "вклад не тот");
             h.assertTrue(back.debts.equals(d.debts) && owed(back, who) == 150, "долг не тот: " + back.debts);
+        });
+    }
+
+    /** Воронка у доски: берёт только нужное и не больше остатка, проба ничего не меняет, назад не отдаёт; вклад — тому, кто поставил воронку. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void factoryIntake(GameTestHelper h) {
+        with(h, Map.of("iron", IRON), d -> {
+            ServerPlayer p = TestPlayers.player(h);
+            BlockPos at = h.absolutePos(new BlockPos(1, 1, 1)), hopper = at.above();
+            h.getLevel().setBlockAndUpdate(at, OrdersRegistry.BOARD.get().defaultBlockState());
+            IItemHandler in = h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, at, Direction.UP);
+            h.assertTrue(in != null, "доска не принимает с конвейера");
+            h.assertTrue(in.insertItem(0, new ItemStack(Items.IRON_INGOT, 64), false).getCount() == 64, "заказа нет, а взяла");
+            FactoryOrders.start(p.server, "iron");
+            h.assertTrue(in.insertItem(0, new ItemStack(Items.IRON_INGOT, 64), true).isEmpty() && d.have == 0, "проба изменила счёт");
+            h.assertTrue(in.insertItem(0, new ItemStack(Items.IRON_INGOT, 64), false).isEmpty() && d.have == 64 && d.machines == 64 && d.givers.isEmpty(), "ничья воронка: " + d.have);
+            h.assertTrue(in.insertItem(0, new ItemStack(Items.GOLD_INGOT, 5), false).getCount() == 5 && !in.isItemValid(0, new ItemStack(Items.GOLD_INGOT)), "взяла чужое");
+            h.assertTrue(in.extractItem(0, 64, false).isEmpty() && in.getStackInSlot(0).isEmpty(), "отдала назад");
+            ReputationGameTests.placedBy(h.getLevel(), hopper, p.getUUID());
+            try {
+                h.assertTrue(in.insertItem(0, new ItemStack(Items.IRON_INGOT, 6), false).isEmpty() && d.givers.get(p.getUUID()).amount == 6, "вклад не хозяину воронки");
+                h.assertTrue(FactoryOrders.view(p).getFirst().by().getFirst().name().isEmpty(), "машин на доске не видно");
+                h.assertTrue(in.insertItem(0, new ItemStack(Items.IRON_INGOT, 64), false).getCount() == 34, "взяла сверх партии");
+            } finally {
+                ReputationGameTests.placedBy(h.getLevel(), hopper, null);
+            }
+            h.assertTrue(d.order == null && in.insertItem(0, new ItemStack(Items.IRON_INGOT, 64), false).getCount() == 64, "партия собрана, а доска ещё берёт");
+        });
+    }
+
+    /** Чьи машины — неизвестно: их долю получают вкладчики, а нет их — поровну все, кто играл. Ни шпоры не пропало. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void factoryNobodysMachines(GameTestHelper h) {
+        with(h, Map.of("iron", IRON), d -> {
+            MinecraftServer server = h.getLevel().getServer();
+            UUID a = UUID.randomUUID(), b = UUID.randomUUID();
+            FactoryOrders.start(server, "iron");
+            FactoryOrders.tick(server, List.of(a, b), false, 20);
+            FactoryOrders.take(server, 60, null, "");
+            FactoryOrders.take(server, 30, a, "А");
+            FactoryOrders.take(server, 10, b, "Б");
+            h.assertTrue(owed(d, a) + owed(d, b) == 150 && owed(d, a) >= 112 && owed(d, a) <= 113, "по долям: " + d.debts);
+            d.debts.clear();
+            FactoryOrders.start(server, "iron");
+            FactoryOrders.tick(server, List.of(a), false, 20);
+            FactoryOrders.tick(server, List.of(b), false, 20);
+            FactoryOrders.take(server, 100, null, "");
+            h.assertTrue(owed(d, a) == 75 && owed(d, b) == 75, "поровну: " + d.debts);
+        });
+    }
+
+    /** Оборона: срок стоит и новый заказ не появляется, но сдавать можно. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void factoryWaitsForDefence(GameTestHelper h) {
+        with(h, Map.of("iron", IRON), d -> {
+            MinecraftServer server = h.getLevel().getServer();
+            List<UUID> here = List.of(UUID.randomUUID());
+            FactoryOrders.tick(server, here, true, 20);
+            h.assertTrue(d.order == null, "заказ начался посреди боя");
+            FactoryOrders.tick(server, here, false, 20);
+            h.assertTrue(d.order != null, "заказ не начался после боя");
+            long left = d.left;
+            FactoryOrders.tick(server, here, true, 10 * FactoryOrders.DAY);
+            h.assertTrue(d.left == left && FactoryOrders.take(server, 5, null, "") == 5, "срок шёл или доска закрылась в бою");
         });
     }
 }

@@ -913,6 +913,8 @@
   "vivacore.orders.factory.command.off": "Остановлено оператором: счёт и срок замерли",
   "vivacore.orders.factory.command.busy": "Одна партия уже идёт. Закрыть её: /viva admin board factory end",
   "vivacore.orders.factory.command.unknown": "Такой партии нет, или её предмета нет в игре",
+  "vivacore.orders.factory.paid.machines": "«%s»: партию сдали машины, шпоры поделены поровну. Тебе для лавки: %s.",
+  "vivacore.orders.factory.belt": "Можно и с конвейера. Берёт только нужное, ставь фильтр.",
   "vivacore.orders.title": "Доска заказов",
   "vivacore.orders.title.elder": "Просьбы деревни",
   "vivacore.orders.closed": "Сегодня на доске пусто.",

@@ -913,6 +913,8 @@
   "vivacore.orders.factory.command.off": "Paused by the operator: the count and the time are frozen",
   "vivacore.orders.factory.command.busy": "A batch is already running. To close it: /viva admin board factory end",
   "vivacore.orders.factory.command.unknown": "No such batch, or its item is not in the game",
+  "vivacore.orders.factory.paid.machines": "“%s”: machines brought the batch, so the spurs are split evenly. Yours for the shop: %s.",
+  "vivacore.orders.factory.belt": "Belts work too. It takes only what it needs, so add a filter.",
   "vivacore.orders.title": "Order Board",
   "vivacore.orders.title.elder": "What the Village Asks",
   "vivacore.orders.closed": "The board is empty today.",

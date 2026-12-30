@@ -3,14 +3,17 @@ package dev.rezus.vivacore.orders;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -31,7 +34,7 @@ final class FactoryData extends SavedData {
         }
     }
 
-    /** Плата за закрытый заказ, которую игрок ещё не забрал: его не было на сервере. {@code deed} — вклад заметный, это ещё и доброе дело. */
+    /** Плата за закрытый заказ, которую игрок ещё не забрал: его не было на сервере. Вклад 0 — делили поровну. {@code deed} — вклад заметный, это ещё и доброе дело. */
     record Debt(String order, int amount, int coins, boolean deed, boolean full) {}
 
     /** Идущий заказ; пусто — доска отдыхает. */
@@ -47,6 +50,10 @@ final class FactoryData extends SavedData {
     /** Оператор остановил. */
     boolean off;
     final Map<UUID, Giver> givers = new LinkedHashMap<>();
+    /** Сдали машины, а чьи — неизвестно. */
+    int machines;
+    /** Кто играл, пока идёт этот заказ: если вкладчиков нет, плата за сданное машинами — им, поровну. */
+    final Set<UUID> played = new LinkedHashSet<>();
     final Map<UUID, List<Debt>> debts = new HashMap<>();
 
     static FactoryData get(MinecraftServer server) {
@@ -64,6 +71,10 @@ final class FactoryData extends SavedData {
         tag.putLong("rest", rest);
         tag.putString("last", last);
         tag.putBoolean("off", off);
+        tag.putInt("machines", machines);
+        ListTag here = new ListTag();
+        played.forEach(who -> here.add(NbtUtils.createUUID(who)));
+        tag.put("played", here);
         ListTag g = new ListTag();
         givers.forEach((who, x) -> {
             CompoundTag t = new CompoundTag();
@@ -99,6 +110,8 @@ final class FactoryData extends SavedData {
         d.rest = tag.getLong("rest");
         d.last = tag.getString("last");
         d.off = tag.getBoolean("off");
+        d.machines = tag.getInt("machines");
+        for (Tag x : tag.getList("played", Tag.TAG_INT_ARRAY)) d.played.add(NbtUtils.loadUUID(x));
         for (Tag x : tag.getList("givers", Tag.TAG_COMPOUND)) {
             CompoundTag t = (CompoundTag) x;
             if (t.hasUUID("who")) d.givers.put(t.getUUID("who"), new Giver(t.getString("name"), t.getInt("amount")));

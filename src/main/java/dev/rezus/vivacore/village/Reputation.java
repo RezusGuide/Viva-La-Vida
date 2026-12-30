@@ -269,6 +269,12 @@ public final class Reputation {
         broken(p, e.getPos(), e.getState());
     }
 
+    /** Кто из игроков поставил блок в деревне; null — не игрок, или деревня этого не видела. */
+    @Nullable
+    public static UUID placer(ServerLevel level, BlockPos pos) {
+        return level.dimension() == net.minecraft.world.level.Level.OVERWORLD ? ReputationData.get(level.getServer()).placed.get(pos.asLong()) : null;
+    }
+
     /** Игрок сломал блок в деревне. */
     static void broken(ServerPlayer p, BlockPos pos, BlockState s) {
         ReputationData d = ReputationData.get(p.server);
