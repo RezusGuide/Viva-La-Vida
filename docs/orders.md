@@ -48,7 +48,7 @@
 Код — `orders/FactoryOrder` (условия), `FactoryOrders` (ход), `FactoryData` (`data/vivacore_factory.dat`).
 
 - **Список** — `data/vivacore/village/factory/<id>.json`: `stage`, `item` (предмет или `#тег`), `count`, `days`, `coins`, `bonus`, `rest`.
-  Слова — lang `vivacore.orders.factory.<id>` и `.text`. Числа черновые, их назначит Геймдизайнер.
+  Слова — lang `vivacore.orders.factory.<id>` и `.text`. Числа Геймдизайнера: `docs/knowledge/factory-orders.md`.
 - **Сдача** частями, кнопкой «Отдать»: всё подходящее из сумки, не больше остатка. Повреждённое, именное, зачарованное не берём.
 - **Плата** в конце, каждому по вкладу: `coins` за всю партию и `bonus` за то, что она собрана целиком. Дневной лимит шпор сюда не входит.
   Кого не было на сервере, тот получит своё при входе. Вклад от 10 % — ещё и репутация, и «выполнено всего».

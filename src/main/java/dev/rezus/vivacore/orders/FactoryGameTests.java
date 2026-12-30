@@ -80,7 +80,7 @@ public final class FactoryGameTests {
                 h.assertTrue(Language.getInstance().has("vivacore.orders.factory." + id) && Language.getInstance().has("vivacore.orders.factory." + id + ".text"), "нет слов: " + id);
                 h.assertTrue(o.possible() || !ModList.get().isLoaded("create"), "нет такого предмета: " + o.item());
                 Orders.pool().values().stream().filter(x -> x.target().equals(o.item()))
-                        .forEach(x -> h.assertTrue(o.count() >= x.count() * 8 && (long) o.coins() * x.count() < (long) x.spurs() * o.count(), id + ": за штуку платит не меньше обычного заказа или партия мала, " + x));
+                        .forEach(x -> h.assertTrue(o.count() >= x.count() * 8 && (long) (o.coins() + o.bonus()) * x.count() < (long) x.spurs() * o.count(), id + ": за штуку платит не меньше обычного заказа или партия мала, " + x));
             });
         });
     }
