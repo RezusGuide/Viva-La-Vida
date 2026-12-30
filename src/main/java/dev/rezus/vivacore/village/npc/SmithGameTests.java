@@ -152,6 +152,11 @@ public final class SmithGameTests {
         BlockPos camp = h.absolutePos(new BlockPos(13, 1, 13));
         t.start(2).thenExecute(() -> {
             h.assertTrue(!Smith.sought(server) && smiths(h).isEmpty(), "кузнец взялся без стоянки");
+            SmithCamp.tries = 1_000_000; // обошли всё, места нет
+            SmithCamp.search(level, d);
+            h.assertTrue(d.camp == null && Smith.sought(server) && key(Smith.rumour(server)).equals("vivacore.smith.rumour.far"), "места нет, а староста молчит");
+            SmithCamp.reset();
+            h.assertFalse(Smith.sought(server), "ищем заново, а слух остался");
             d.camp = camp;
         }).thenWaitUntil(() -> {
             SmithCamp.stay(level, d);

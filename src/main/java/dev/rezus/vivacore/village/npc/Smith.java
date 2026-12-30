@@ -130,13 +130,14 @@ public final class Smith {
     /** Кузнеца ещё не нашли, и известно, где он сидит. */
     public static boolean sought(MinecraftServer server) {
         SmithData d = SmithData.get(server);
-        return enabled() && !d.joined && d.camp != null;
+        return enabled() && !d.joined && (d.camp != null || SmithCamp.nowhere);
     }
 
-    /** Слова старосты: слух и в какую сторону идти. */
+    /** Слова старосты: слух и в какую сторону идти; места не нашлось — стучат, а где, не разобрать. */
     public static Component rumour(MinecraftServer server) {
         BlockPos camp = SmithData.get(server).camp, from = Elder.home(server) != null ? Elder.home(server) : Village.point(server);
-        if (camp == null || from == null) return Component.translatable(KEY + "rumour");
+        if (camp == null) return Component.translatable(KEY + "rumour.far");
+        if (from == null) return Component.translatable(KEY + "rumour");
         double dx = camp.getX() - from.getX(), dz = camp.getZ() - from.getZ();
         int steps = Math.max(50, Mth.floor((Math.hypot(dx, dz) + 25) / 50) * 50);
         return Component.translatable(KEY + "rumour").append(" ").append(Component.translatable(KEY + "rumour.where", Component.translatable(KEY + "side." + side(dx, dz)), steps));

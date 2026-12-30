@@ -51,7 +51,10 @@ final class SmithCamp {
     /** Есть ли на диске все девять чанков места; null — уже знаем, что есть. */
     @Nullable
     private static CompletableFuture<Boolean> exists;
-    private static int tries, age, rest, missing;
+    private static int age, rest, missing;
+    static int tries;
+    /** Обошли всё и места не нашли: староста говорит, что стучат где-то далеко. До первой удачи. */
+    static boolean nowhere;
     /** Искать само. На сервере тестов — нет: тест зовёт поиск сам. */
     static boolean auto = !net.neoforged.neoforge.gametest.GameTestHooks.isGametestServer();
 
@@ -59,6 +62,7 @@ final class SmithCamp {
         looking = null;
         exists = null;
         tries = age = rest = missing = 0;
+        nowhere = false;
     }
 
     /** Раз в секунду, пока кузнеца не нашли. */
@@ -112,6 +116,7 @@ final class SmithCamp {
             if (++tries > TRIES) {
                 tries = 0;
                 rest = REST;
+                nowhere = true;
                 VivaCore.LOGGER.info("Viva Core: места для кузнеца не нашлось, ещё раз через {} мин; поставить руками — /viva admin smith camp", REST / 60);
                 return;
             }
