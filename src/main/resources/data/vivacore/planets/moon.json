@@ -25,6 +25,7 @@
     "plants": ["spore:growths_small", "spore:growths_big"],
     "structure": "northstar:lunar_base"
   },
+  "deeds": { "air": {} },
   "rewards": {
     "75": ["northstar:liquid_oxygen_bucket 2", "northstar:titanium_ingot 8"],
     "50": ["spurs 32", "northstar:circuit 4"],

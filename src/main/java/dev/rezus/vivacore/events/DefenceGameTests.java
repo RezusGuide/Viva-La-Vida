@@ -116,6 +116,9 @@ public final class DefenceGameTests {
             h.assertTrue(titan.kind().logic.hudRemaining(titan) < 0, "срока на плашке нет");
             EventManager.advance(server, 50 * EventText.DAY);
             h.assertTrue(current(server) == titan, "титан сам не уходит");
+            d.go(Defence.Step.TITAN, 0);
+            Defence.begin(server, d);
+            h.assertTrue(current(server) == titan, "номер потерян после сбоя — идущий титан снова наш, второй не пришёл");
             EventManager.end(server, titan, EventLogic.End.WON);
             h.assertTrue(d.step == Defence.Step.GUNSHIP && d.left == VivaConfig.defenceGunshipDays() * EventText.DAY, "вертолёт — через " + VivaConfig.defenceGunshipDays() + " дня");
             d.left = 0;
@@ -128,6 +131,9 @@ public final class DefenceGameTests {
             h.assertTrue(d.event == 0, "цели нет — ракета ждёт игроков");
             ActiveEvent rocket = nuke(h);
             h.assertTrue(rocket.remaining() == VivaConfig.defenceNukeDays() * EventText.DAY && !Nexus.saved(server), "отсчёт идёт — мира ещё нет");
+            int week = 7 * EventText.DAY;
+            h.assertTrue(!NukeEvent.newDay(week, week - 1) && NukeEvent.newDay(week - EventText.DAY + 1, week - EventText.DAY),
+                    "напоминание — через день после объявления, а не сразу за ним");
             rocket.kind().logic.tick(server, rocket);
             h.assertTrue(rocket.remaining() == rocket.total(), "без игроков отсчёт стоит");
             Defence.exploded(server, rocket);

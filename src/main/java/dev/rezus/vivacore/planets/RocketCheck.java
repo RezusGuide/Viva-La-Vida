@@ -20,7 +20,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * Предупреждения перед взлётом ракеты Northstar: пошёл отсчёт (10 секунд, его ещё можно отменить), а топлива хватает только туда
- * или на ком-то неполный скафандр. Старт не запрещаем. Мода может не быть, поэтому всё через отражение; сбой — запись в журнал.
+ * или на ком-то неполный скафандр. Запрещаем старт только к планете, до которой ещё не дошла очередь ({@link #closed}). Мода может не быть, поэтому всё через отражение; сбой — запись в журнал.
  */
 public final class RocketCheck {
     private RocketCheck() {}
@@ -44,6 +44,23 @@ public final class RocketCheck {
             }
         } catch (ReflectiveOperationException | RuntimeException e) {
             VivaCore.LOGGER.warn("Viva Core: ракету перед взлётом проверить не вышло", e);
+        }
+    }
+
+    /** Из миксина, перед самым отсчётом: дорога к планете закрыта, пока не очищена предыдущая. true — не стартовать, причина уже в чате. */
+    public static boolean closed(Entity rocket, net.minecraft.world.entity.player.Player pilot) {
+        if (!Planets.enabled() || !(rocket.level() instanceof ServerLevel level)) return false;
+        try {
+            Object contraption = call(rocket, "getContraption"), destination = contraption.getClass().getField("destination").get(contraption);
+            if (destination == null) return false;
+            @SuppressWarnings("unchecked") Planet first = Planets.barrier(level.getServer(), (ResourceKey<Level>) call(destination, "dimKey"));
+            if (first == null) return false;
+            pilot.sendSystemMessage(Component.translatable("vivacore.planets.rocket.closed", first.title(), Planets.percent(Planets.infection(level.getServer(), first)))
+                    .withStyle(net.minecraft.ChatFormatting.RED));
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            VivaCore.LOGGER.warn("Viva Core: порядок планет перед взлётом проверить не вышло", e);
+            return false;
         }
     }
 

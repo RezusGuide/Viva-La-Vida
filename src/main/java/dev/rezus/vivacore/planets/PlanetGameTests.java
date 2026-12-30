@@ -269,57 +269,169 @@ public final class PlanetGameTests {
     /** Очаг встаёт, выжигается с очками; станция ждёт воздуха подряд, потом рядом с ней тихо. */
     @GameTest(template = "empty", batch = "planets", timeoutTicks = 600)
     public static void hearthBurnsAndStationBreathes(GameTestHelper h) {
-        ServerLevel level = h.getLevel();
-        ChunkPos c = new ChunkPos(h.absolutePos(BlockPos.ZERO));
-        BlockPos at = c.getMiddleBlockPosition(h.absolutePos(new BlockPos(2, 1, 2)).getY());
         // растущее встаёт и в соседних чанках: пока их существа не загружены, getEntity их не находит (так тест изредка и падал)
-        ChunkPos.rangeClosed(c, 1).forEach(q -> level.setChunkForced(q.x, q.z, true));
-        h.startSequence().thenWaitUntil(() -> ChunkPos.rangeClosed(c, 1).forEach(q ->
-                h.assertTrue(level.isPositionEntityTicking(q.getWorldPosition()), "чанк ещё не готов: " + q))).thenExecute(() -> {
+        inTheSky(h, (level, up) -> {
             try {
-                burnAndBreathe(h, level, at);
+                planet(h, (planet, s) -> {
+                    ServerPlayer p = TestPlayers.player(h);
+                    p.setPos(up.getCenter());
+                    Hearth hearth = new Hearth(ChunkPos.asLong(up), false, up);
+                    s.hearths.add(hearth);
+                    h.assertTrue(Hearths.plant(level, planet, s, hearth) && hearth.phase == Phase.ALIVE, "очаг встал: " + hearth.phase);
+                    h.assertTrue(hearth.alive.size() >= 2 && hearth.alive.size() <= 4, "курган и растущее: " + hearth.alive.size());
+                    for (UUID u : List.copyOf(hearth.alive)) {
+                        h.assertTrue(hearth.phase == Phase.ALIVE, "ещё жив");
+                        LivingEntity e = (LivingEntity) level.getEntity(u);
+                        Planets.died(level, planet, e, level.damageSources().playerAttack(p), List.of(p));
+                    }
+                    h.assertTrue(hearth.phase == Phase.DONE && s.points == VivaConfig.planetsHearthPoints(), "выжжен: " + s.points);
+                    Hearth station = new Hearth(5, true, up);
+                    station.phase = Phase.BURNT;
+                    s.hearths.add(station);
+                    h.assertTrue(!Hearths.quiet(s, up), "воздуха ещё нет");
+                    for (int i = 1; i < VivaConfig.planetsAirSeconds(); i++) Hearths.air(level, planet, s, station, List.of(p));
+                    h.assertTrue(station.phase == Phase.BURNT, "секунды не хватает");
+                    Hearths.air(level, planet, s, station, List.of(p));
+                    h.assertTrue(station.phase == Phase.DONE && s.stations == 1 && Hearths.quiet(s, up.offset(20, 0, 0)) && !Hearths.quiet(s, up.offset(40, 0, 0)), "станция живая");
+                    h.assertTrue(s.points == VivaConfig.planetsHearthPoints() + VivaConfig.planetsAirPoints(), "очки " + s.points);
+                });
             } finally {
-                ChunkPos.rangeClosed(c, 1).forEach(q -> level.setChunkForced(q.x, q.z, false));
+                for (Entity e : level.getEntities((Entity) null, new net.minecraft.world.phys.AABB(up).inflate(20))) if (!(e instanceof ServerPlayer)) e.discard();
             }
         });
     }
 
-    private static void burnAndBreathe(GameTestHelper h, ServerLevel level, BlockPos at) {
-        Map<BlockPos, BlockState> was = new HashMap<>();
-        // ровная площадка высоко над местом теста: соседние тесты не задеты
-        BlockPos up = at.above(40);
-        for (BlockPos p : BlockPos.betweenClosed(up.offset(-14, -1, -14), up.offset(14, -1, 14))) {
-            was.put(p.immutable(), level.getBlockState(p));
-            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
-        }
+    /** Дорога к планете закрыта, пока не очищена предыдущая; домой и к чужим измерениям — всегда открыта. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void planetsOpenInOrder(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        var before = Planets.all();
+        var one = net.minecraft.world.level.Level.NETHER;
+        var two = net.minecraft.world.level.Level.END;
+        var mars = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, net.minecraft.resources.ResourceLocation.parse("northstar:mars"));
         try {
-            planet(h, (planet, s) -> {
+            Planet a = other("test_a", "minecraft:the_nether", ""), b = other("test_b", "minecraft:the_end", "");
+            Planets.setAll(List.of(a, b));
+            h.assertTrue(Planets.level(server, a) != null && Planets.level(server, b) != null, "измерения есть");
+            h.assertTrue(Planets.barrier(server, one) == null && Planets.barrier(server, two) == a && Planets.barrier(server, mars) == a, "первая больна: дальше неё нельзя");
+            h.assertTrue(Planets.barrier(server, net.minecraft.world.level.Level.OVERWORLD) == null, "домой можно всегда");
+            var paradise = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, net.minecraft.resources.ResourceLocation.parse("aether:the_aether"));
+            h.assertTrue(Planets.barrier(server, paradise) == null, "не космос — не наше дело");
+            Planets.score(server, a, 1000, List.of());
+            h.assertTrue(Planets.barrier(server, two) == null && Planets.barrier(server, mars) == b, "первая чистая: открылась вторая");
+            Planets.score(server, b, 1000, List.of());
+            h.assertTrue(Planets.barrier(server, mars) == null, "все известные чистые");
+        } finally {
+            Planets.setAll(before);
+            PlanetData.get(server).forget("test_a");
+            PlanetData.get(server).forget("test_b");
+        }
+        h.succeed();
+    }
+
+    private static Planet other(String id, String dimension, String more) {
+        return Planet.parse(id, JsonParser.parseString("{\"dimension\": \"" + dimension + "\", \"goal\": 1000" + more + "}").getAsJsonObject());
+    }
+
+    /** Дело планеты — из данных: без записи воздух с числами конфига, своё — своими; ошибка в записи видна сразу. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void deedsAreInData(GameTestHelper h) {
+        Planet plain = other("test_a", "minecraft:the_nether", "");
+        h.assertTrue(Planet.AIR.equals(plain.site()) && plain.deeds().get(Planet.AIR).score() == VivaConfig.planetsAirPoints()
+                && plain.deeds().get(Planet.AIR).times() == VivaConfig.planetsAirMax() && plain.deeds().get(Planet.AIR).hold() == VivaConfig.planetsAirSeconds(), "воздух из конфига");
+        Planet mars = other("test_a", "minecraft:the_nether", ", \"deeds\": {\"air\": {\"max\": 16}, \"garden\": {\"points\": 100, \"blocks\": [\"minecraft:wheat\", \"no:such\"]}}");
+        h.assertTrue(mars.deeds().get(Planet.AIR).times() == 16 && mars.deeds().get(Planet.AIR).score() == VivaConfig.planetsAirPoints(), "своё только число раз");
+        h.assertTrue(mars.deeds().get(Planet.GARDEN).need() == 16 && mars.deeds().get(Planet.GARDEN).blocks().equals(java.util.Set.of(Blocks.WHEAT)), "чего нет в сборке — мимо");
+        h.assertTrue(other("test_a", "minecraft:the_nether", ", \"deeds\": {}").site() == null, "дел нет");
+        for (String bad : List.of("{\"sing\": {}}", "{\"air\": {}, \"beacon\": {}}")) {
+            try {
+                other("test_a", "minecraft:the_nether", ", \"deeds\": " + bad);
+            } catch (IllegalArgumentException e) {
+                continue;
+            }
+            h.fail("прочиталось: " + bad);
+        }
+        h.succeed();
+    }
+
+    /** Маяк: стоит и рядом люди — отсчёт идёт и приходят волны; сломали — сначала; удержали — очки и тишина вокруг. */
+    @GameTest(template = "empty", batch = "planets", timeoutTicks = 600)
+    public static void beaconHolds(GameTestHelper h) {
+        inTheSky(h, (level, up) -> {
+            planet(h, (old, s) -> {
+                Planet planet = other("moon", "minecraft:overworld", ", \"mobs\": {\"1\": [\"minecraft:zombie\"]}, \"deeds\": {\"beacon\": {\"points\": 150, \"seconds\": 5, \"wave\": 2, \"every\": 2, \"blocks\": [\"minecraft:gold_block\"]}}");
                 ServerPlayer p = TestPlayers.player(h);
                 p.setPos(up.getCenter());
-                Hearth hearth = new Hearth(ChunkPos.asLong(up), false, up);
-                s.hearths.add(hearth);
-                h.assertTrue(Hearths.plant(level, planet, s, hearth) && hearth.phase == Phase.ALIVE, "очаг встал: " + hearth.phase);
-                h.assertTrue(hearth.alive.size() >= 2 && hearth.alive.size() <= 4, "курган и растущее: " + hearth.alive.size());
-                for (UUID u : List.copyOf(hearth.alive)) {
-                    h.assertTrue(hearth.phase == Phase.ALIVE, "ещё жив");
-                    LivingEntity e = (LivingEntity) level.getEntity(u);
-                    Planets.died(level, planet, e, level.damageSources().playerAttack(p), List.of(p));
-                }
-                h.assertTrue(hearth.phase == Phase.DONE && s.points == VivaConfig.planetsHearthPoints(), "выжжен: " + s.points);
-                Hearth station = new Hearth(5, true, up);
-                station.phase = Phase.BURNT;
-                s.hearths.add(station);
-                h.assertTrue(!Hearths.quiet(s, up), "воздуха ещё нет");
-                for (int i = 1; i < VivaConfig.planetsAirSeconds(); i++) Hearths.air(level, planet, s, station, List.of(p));
-                h.assertTrue(station.phase == Phase.BURNT, "секунды не хватает");
-                Hearths.air(level, planet, s, station, List.of(p));
-                h.assertTrue(station.phase == Phase.DONE && s.stations == 1 && Hearths.quiet(s, up.offset(20, 0, 0)) && !Hearths.quiet(s, up.offset(40, 0, 0)), "станция живая");
-                h.assertTrue(s.points == VivaConfig.planetsHearthPoints() + VivaConfig.planetsAirPoints(), "очки " + s.points);
+                Hearth wreck = new Hearth(5, true, up);
+                wreck.phase = Phase.BURNT;
+                s.hearths.add(wreck);
+                Hearths.beacon(level, planet, s, wreck, List.of(p));
+                h.assertTrue(wreck.air == 0, "маяка нет");
+                level.setBlock(up.offset(3, 0, 3), Blocks.GOLD_BLOCK.defaultBlockState(), 2);
+                for (int i = 0; i < 4; i++) Hearths.beacon(level, planet, s, wreck, List.of(p));
+                h.assertTrue(wreck.air == 4 && wreck.phase == Phase.BURNT, "считает: " + wreck.air);
+                level.setBlock(up.offset(3, 0, 3), Blocks.AIR.defaultBlockState(), 2);
+                Hearths.beacon(level, planet, s, wreck, List.of(p));
+                h.assertTrue(wreck.air == 0, "сломали — сначала");
+                level.setBlock(up.offset(3, 0, 3), Blocks.GOLD_BLOCK.defaultBlockState(), 2);
+                for (int i = 0; i < 3; i++) Hearths.beacon(level, planet, s, wreck, List.of(p));
+                p.setPos(up.getCenter().add(40, 0, 0));
+                Hearths.beacon(level, planet, s, wreck, List.of(p));
+                h.assertTrue(wreck.air == 0, "отошли — сначала");
+                p.setPos(up.getCenter());
+                for (int i = 0; i < 5; i++) Hearths.beacon(level, planet, s, wreck, List.of(p));
+                h.assertTrue(wreck.phase == Phase.DONE && s.stations == 1 && s.points == 150 && Hearths.quiet(s, up), "удержали: " + s.points);
             });
-        } finally {
-            for (Entity e : level.getEntities((Entity) null, new net.minecraft.world.phys.AABB(up).inflate(20))) if (!(e instanceof ServerPlayer)) e.discard();
-            was.forEach((p, b) -> level.setBlock(p, b, 2));
-        }
+        });
+    }
+
+    /** Теплица: считаются только выросшие растения из списка и только один раз на станцию. */
+    @GameTest(template = "empty", batch = "planets", timeoutTicks = 600)
+    public static void gardenGrows(GameTestHelper h) {
+        inTheSky(h, (level, up) -> {
+            planet(h, (old, s) -> {
+                Planet planet = other("moon", "minecraft:overworld", ", \"deeds\": {\"air\": {}, \"garden\": {\"points\": 100, \"max\": 10, \"need\": 4, \"blocks\": [\"minecraft:wheat\", \"minecraft:poppy\"]}}");
+                ServerPlayer p = TestPlayers.player(h);
+                Hearth station = new Hearth(5, true, up);
+                station.phase = Phase.DONE;
+                s.hearths.add(station);
+                BlockState young = Blocks.WHEAT.defaultBlockState(), ripe = young.setValue(net.minecraft.world.level.block.CropBlock.AGE, 7);
+                // 18 = без проверки соседей: на голом камне растения осыпались бы друг от друга
+                for (int i = 0; i < 4; i++) level.setBlock(up.offset(i, 0, 0), i < 2 ? ripe : young, 18);
+                level.setBlock(up.offset(0, 0, 2), Blocks.POPPY.defaultBlockState(), 18);
+                level.setBlock(up.offset(1, 0, 2), Blocks.DANDELION.defaultBlockState(), 18);
+                Hearths.grown(level, planet, s, station, List.of(p));
+                h.assertTrue(!station.garden && s.points == 0, "выросло только три");
+                level.setBlock(up.offset(2, 0, 0), ripe, 18);
+                Hearths.grown(level, planet, s, station, List.of(p));
+                h.assertTrue(station.garden && s.gardens == 1 && s.points == 100, "теплица: " + s.points);
+            });
+        });
+    }
+
+    /** Каменная площадка высоко над местом теста: соседние тесты не задеты; ждём, пока чанки вокруг оживут. */
+    private static void inTheSky(GameTestHelper h, BiConsumer<ServerLevel, BlockPos> body) {
+        ServerLevel level = h.getLevel();
+        ChunkPos c = new ChunkPos(h.absolutePos(BlockPos.ZERO));
+        BlockPos up = c.getMiddleBlockPosition(h.absolutePos(new BlockPos(2, 1, 2)).getY()).above(40);
+        // билет у каждого теста свой: общий setChunkForced снял бы сосед, закончивший раньше
+        var ticket = net.minecraft.server.level.TicketType.create("vivacore_test_sky", java.util.Comparator.comparingLong(ChunkPos::toLong));
+        level.getChunkSource().addRegionTicket(ticket, c, 3, c);
+        h.startSequence().thenWaitUntil(() -> ChunkPos.rangeClosed(c, 1).forEach(q ->
+                h.assertTrue(level.isPositionEntityTicking(q.getWorldPosition()), "чанк ещё не готов: " + q))).thenExecute(() -> {
+            Map<BlockPos, BlockState> was = new HashMap<>();
+            for (BlockPos p : BlockPos.betweenClosed(up.offset(-14, -1, -14), up.offset(14, 1, 14))) {
+                was.put(p.immutable(), level.getBlockState(p));
+                level.setBlock(p, (p.getY() < up.getY() ? Blocks.STONE : Blocks.AIR).defaultBlockState(), 2);
+            }
+            try {
+                body.accept(level, up);
+            } finally {
+                for (Entity e : level.getEntities((Entity) null, new net.minecraft.world.phys.AABB(up).inflate(45))) if (e.getTags().contains(PlanetMobs.TAG)) e.discard();
+                was.forEach((p, b) -> level.setBlock(p, b, 2));
+                level.getChunkSource().removeRegionTicket(ticket, c, 3, c);
+            }
+        });
     }
 
     /** Погибло без игроков — очаг не засчитан и встанет снова. */
@@ -362,6 +474,7 @@ public final class PlanetGameTests {
         s.earned.add(who);
         s.owed.put(who, new java.util.ArrayList<>(List.of(75, 50)));
         s.stations = 2;
+        s.gardens = 3;
         Hearth hearth = new Hearth(77, true, new BlockPos(1, -20, 3));
         hearth.phase = Phase.BURNT;
         hearth.alive.add(who);
@@ -370,7 +483,7 @@ public final class PlanetGameTests {
         PlanetData back = PlanetData.load(d.save(new CompoundTag(), registries), registries);
         State b = back.state("moon");
         Hearth bh = b.hearth(77, true);
-        h.assertTrue(back.signal && b.points == 1234.5 && b.passed.contains(75) && b.calamities.contains(75) && b.earned.contains(who) && b.stations == 2, "числа");
+        h.assertTrue(back.signal && b.points == 1234.5 && b.passed.contains(75) && b.calamities.contains(75) && b.earned.contains(who) && b.stations == 2 && b.gardens == 3, "числа");
         h.assertTrue(b.owed.get(who).equals(List.of(75, 50)) && bh != null && bh.phase == Phase.BURNT && bh.pos.getY() == -20 && bh.alive.contains(who), "долги и очаг");
         h.succeed();
     }
