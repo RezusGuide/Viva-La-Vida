@@ -28,6 +28,7 @@
     "GlyphWallMixin",
     "AetherPortalBlockMixin",
     "AetherPortalShapeMixin",
+    "HostileSkiesDespawnMixin",
     "HostileSkiesPlaceMixin",
     "HostileSkiesRaidSpawnMixin",
     "ImprovedMobsPathMixin",

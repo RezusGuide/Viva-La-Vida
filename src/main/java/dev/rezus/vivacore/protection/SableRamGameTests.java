@@ -2,6 +2,7 @@ package dev.rezus.vivacore.protection;
 
 import dev.rezus.vivacore.VivaConfig;
 import dev.rezus.vivacore.VivaCore;
+import dev.rezus.vivacore.compat.RaidDeparture;
 import dev.rezus.vivacore.compat.SableCompat;
 import dev.rezus.vivacore.orion.block.OrionBlocks;
 import dev.rezus.vivacore.structures.SiteType;
@@ -95,24 +96,34 @@ public final class SableRamGameTests {
         });
     }
 
-    /** За край мира никого не переносим: такой чанк не создаётся, и сервер ждёт его вечно (30.12). Обычный перенос — как был. */
+    /** Уборка корабля набега: за край мира никого, экипаж исчезает, остальные у корабля. Иначе сервер вечно ждёт такой чанк (30.12). */
     @GameTest(template = "empty", batch = "world_edge")
-    public static void noTeleportBeyondWorld(GameTestHelper h) {
+    public static void raidDepartureKeepsInsideWorld(GameTestHelper h) {
         var pig = h.spawn(net.minecraft.world.entity.EntityType.PIG, new BlockPos(1, 1, 1));
-        Vec3 at = pig.position();
-        pig.teleportTo(-18_527_200, 100, 42_523_440);
-        h.assertTrue(pig.position().equals(at), "унесло за край мира: " + pig.position());
-        pig.teleportTo(Double.NaN, 100, 0);
-        h.assertTrue(pig.position().equals(at), "унесло в никуда: " + pig.position());
-        pig.teleportTo(at.x + 1, at.y, at.z);
-        h.assertTrue(pig.position().distanceTo(at.add(1, 0, 0)) < 0.01, "обычный перенос сломан: " + pig.position());
+        var crew = h.spawn(net.minecraft.world.entity.EntityType.PILLAGER, new BlockPos(3, 1, 3));
+        crew.addTag("hostile_skies_raid_" + java.util.UUID.randomUUID());
+        Vec3 at = pig.position(), ship = at.add(2, 0, 0);
+        RaidDeparture.begin(ship);
+        try {
+            pig.teleportTo(-18_527_200, 100, 42_523_440);
+            h.assertTrue(pig.position().distanceTo(ship) < 0.01 && !pig.isRemoved(), "зверь не у корабля: " + pig.position());
+            pig.teleportTo(Double.NaN, 100, 0);
+            h.assertTrue(pig.position().distanceTo(ship) < 0.01, "унесло в никуда: " + pig.position());
+            pig.teleportTo(at.x, at.y, at.z);
+            h.assertTrue(pig.position().distanceTo(at) < 0.01, "обычный перенос сломан: " + pig.position());
+            crew.teleportTo(-18_527_200, 100, 42_523_440);
+            h.assertTrue(crew.isRemoved(), "экипаж остался");
+        } finally {
+            RaidDeparture.end();
+        }
+        h.assertTrue(!RaidDeparture.running(), "уборка не закончилась");
         pig.discard();
         h.succeed();
     }
 
-    /** Корабль убирают вместе с сиденьем: кто сидел, остаётся у места корабля, а не улетает за миллионы блоков. Нужен Sable. */
+    /** Корабль набега убирают вместе с сиденьями: экипаж исчезает, зверь остаётся у места корабля. Нужен Sable. */
     @GameTest(template = "wheels", batch = "sable_seat_removed", timeoutTicks = 200)
-    public static void riderStaysWhenShipIsRemoved(GameTestHelper h) {
+    public static void raidShipRemovedWithRiders(GameTestHelper h) {
         if (!ModList.get().isLoaded("sable")) {
             h.succeed();
             return;
@@ -123,24 +134,36 @@ public final class SableRamGameTests {
         var src = level.getServer().createCommandSourceStack().withPosition(at).withLevel(level).withPermission(4);
         level.getServer().getCommands().performPrefixedCommand(src, "sable spawn platform 1 minecraft:oak_planks");
         var pig = net.minecraft.world.entity.EntityType.PIG.create(level);
+        var crew = net.minecraft.world.entity.EntityType.PILLAGER.create(level);
+        crew.addTag("hostile_skies_raid_" + java.util.UUID.randomUUID());
         h.runAfterDelay(20, () -> {
             var hit = level.clip(new net.minecraft.world.level.ClipContext(at.add(0.2, 5, 0.2), at.add(0.2, -5, 0.2),
                     net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE,
                     net.minecraft.world.phys.shapes.CollisionContext.empty()));
-            BlockPos seat = hit.getBlockPos().above();
             h.assertTrue(level.getBlockState(hit.getBlockPos()).is(Blocks.OAK_PLANKS), "корабль не найден");
-            level.setBlockAndUpdate(seat, com.simibubi.create.AllBlocks.SEATS.get(net.minecraft.world.item.DyeColor.WHITE).getDefaultState());
-            pig.moveTo(at.x, at.y + 1, at.z);
-            level.addFreshEntity(pig);
-            com.simibubi.create.content.contraptions.actors.seat.SeatBlock.sitDown(level, seat, pig);
+            BlockPos seat = hit.getBlockPos().above();
+            int i = 0;
+            for (var mob : new net.minecraft.world.entity.Mob[]{pig, crew}) {
+                BlockPos p = seat.east(i++);
+                level.setBlockAndUpdate(p, com.simibubi.create.AllBlocks.SEATS.get(net.minecraft.world.item.DyeColor.WHITE).getDefaultState());
+                mob.moveTo(at.x, at.y + 1, at.z);
+                level.addFreshEntity(mob);
+                com.simibubi.create.content.contraptions.actors.seat.SeatBlock.sitDown(level, p, mob);
+            }
         });
         h.runAfterDelay(40, () -> {
-            h.assertTrue(pig.isPassenger(), "свинья не села");
-            level.getServer().getCommands().performPrefixedCommand(src, "sable remove @l");
+            h.assertTrue(pig.isPassenger() && crew.isPassenger(), "не сели");
+            RaidDeparture.begin(at);
+            try {
+                level.getServer().getCommands().performPrefixedCommand(src, "sable remove @l");
+            } finally {
+                RaidDeparture.end();
+            }
         });
         h.runAfterDelay(50, () -> {
-            VivaCore.LOGGER.info("Viva Core Sable: корабль убран, сидевший у {} (корабль был у {})", pig.position(), at);
-            h.assertTrue(!pig.isPassenger() && pig.position().distanceTo(at) < 24, "сидевшего унесло: " + pig.position());
+            VivaCore.LOGGER.info("Viva Core Sable: корабль убран, зверь у {} (корабль был у {}), экипаж убран {}", pig.position(), at, crew.isRemoved());
+            h.assertTrue(!pig.isPassenger() && !pig.isRemoved() && pig.position().distanceTo(at) < 24, "зверя унесло: " + pig.position());
+            h.assertTrue(crew.isRemoved(), "экипаж остался: " + crew.position());
             pig.discard();
             h.succeed();
         });
