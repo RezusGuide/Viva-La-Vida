@@ -138,6 +138,7 @@ public final class ZhivaStory {
         if (s.space > 0) s.space--;
         s.due.replaceAll((k, left) -> Math.max(0, left - 1));
         if (first(p, MET)) arrived(p);
+        recheck(p);
         if (s.wait > 0) {
             s.wait--;
             return;
@@ -156,7 +157,7 @@ public final class ZhivaStory {
 
     /** Первая секунда игрока с этим модом: прошлое — не новость, а тому, кто давно играет, не говорят «тише, не вставай». */
     private static void arrived(ServerPlayer p) {
-        ZhivaMemory m = memory(p).withQuietDay(ZhivaCloseness.day(p.server));
+        ZhivaMemory m = memory(p).withQuietDay(ZhivaCloseness.day(p.server)).with(DEFENDED);
         for (int i = 2; i <= ServerStage.get(p.server); i++) m = m.with("stage." + i);
         if (Orion.isProgramCancelled(p.server)) m = m.with("orion.cancelled");
         if (Structures.nexusDestroyed(p.server)) m = m.with("nexus.destroyed");
@@ -164,6 +165,33 @@ public final class ZhivaStory {
         for (String k : dev.rezus.vivacore.events.Defence.past(p.server)) m = m.with(k);
         if (played(p) >= VivaConfig.zhivaNameMinutes()) m = m.with("first.wake").with("first.outside");
         remember(p, m);
+    }
+
+    /** Память игрока проверена новой версией ({@link #recheck}); и «о победе сказали рано» — до самого конца. */
+    private static final String DEFENDED = "defence.words", EARLY = "finale.early";
+
+    /**
+     * До финала обороны война кончалась сразу после кода и Прото-разума. Там, где это уже объявили, она теперь идёт дальше, и слова
+     * о победе должны прозвучать ещё раз, в настоящем конце: Жива, староста и строка о записи Летописи. Раз на игрока, в том числе
+     * для того, кто пропустил всю оборону. Полученное не трогаем: запись, веха и награда квеста остаются.
+     */
+    public static void recheck(ServerPlayer p) {
+        if (!first(p, DEFENDED)) return;
+        if (!VivaConfig.defenceEnabled() || !Orion.isProgramCancelled(p.server)) return;
+        ZhivaMemory m = memory(p);
+        boolean told = dev.rezus.vivacore.journal.Journal.has(p, dev.rezus.vivacore.journal.Journal.FINALE);
+        if (!told && !m.said().contains("finale.earth") && !m.said().contains("elder.finale")) return;
+        m = m.without("finale.earth", "elder.finale");
+        remember(p, told ? m.with(EARLY) : m);
+        dev.rezus.vivacore.VivaCore.LOGGER.info("Viva Core: {} уже слышал о конце войны — в настоящем конце услышит снова", p.getScoreboardName());
+    }
+
+    /** Победа настоящая: игроку, которому запись открыли раньше срока, напомнить о ней — один раз. */
+    public static boolean earlyFinale(ServerPlayer p) {
+        ZhivaMemory m = memory(p);
+        if (!m.said().contains(EARLY)) return false;
+        remember(p, m.without(EARLY));
+        return true;
     }
 
     private static int played(ServerPlayer p) {

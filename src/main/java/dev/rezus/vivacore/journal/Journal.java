@@ -146,17 +146,33 @@ public final class Journal {
         return null;
     }
 
+    /** Открыта ли у игрока хоть одна запись этого источника. */
+    public static boolean has(ServerPlayer p, String source) {
+        Set<String> have = opened(p);
+        return entries.stream().anyMatch(e -> e.source().equals(source) && have.contains(e.id()));
+    }
+
+    /** Ещё раз сказать о записях источника, которые уже открыты. */
+    public static void remind(ServerPlayer p, String source) {
+        Set<String> have = opened(p);
+        for (Entry e : entries) if (e.source().equals(source) && have.contains(e.id())) tell(p, e);
+    }
+
     /** Открыть запись и сказать об этом. false — уже открыта. */
     public static boolean open(ServerPlayer p, Entry e) {
         JournalData d = p.getData(VivaRegistries.JOURNAL);
         if (d.ids().contains(e.id())) return false;
         p.setData(VivaRegistries.JOURNAL, d.with(e.id()));
+        tell(p, e);
+        return true;
+    }
+
+    private static void tell(ServerPlayer p, Entry e) {
         Component link = Component.literal("[").append(e.title()).append("]").withStyle(s -> s.withColor(ChatFormatting.AQUA)
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("vivacore.journal.new.hover")))
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/viva journal open " + e.id())));
         p.sendSystemMessage(Component.translatable("vivacore.journal.new", link));
         p.playNotifySound(SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1f, 0.9f);
-        return true;
     }
 
     /** Прочесть предмет или экран: следующая запись источника. false — сейчас читать нечего (сообщение сказано). */

@@ -275,7 +275,9 @@ public final class Nexus {
 
     /** Запись в Летописи — каждому, кто в сети или войдёт позже. Слова Живы, кота и старосты — у них самих. */
     static void praise(ServerPlayer p) {
+        dev.rezus.vivacore.zhiva.ZhivaStory.recheck(p); // раньше, чем откроется запись: иначе её примут за старую
         Journal.Entry entry = Journal.next(p, Journal.FINALE);
         if (entry != null) Journal.open(p, entry);
+        if (dev.rezus.vivacore.zhiva.ZhivaStory.earlyFinale(p)) Journal.remind(p, Journal.FINALE);
     }
 }

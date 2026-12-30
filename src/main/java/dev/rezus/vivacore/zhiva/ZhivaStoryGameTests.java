@@ -3,7 +3,9 @@ package dev.rezus.vivacore.zhiva;
 import dev.rezus.vivacore.VivaConfig;
 import dev.rezus.vivacore.VivaCore;
 import dev.rezus.vivacore.VivaRegistries;
+import dev.rezus.vivacore.events.Defence;
 import dev.rezus.vivacore.gametest.TestPlayers;
+import dev.rezus.vivacore.journal.Journal;
 import dev.rezus.vivacore.orion.Orion;
 import dev.rezus.vivacore.stage.ServerStage;
 import dev.rezus.vivacore.structures.Structures;
@@ -99,6 +101,51 @@ public final class ZhivaStoryGameTests {
             seconds(late, 2);
             h.assertTrue(said(late, "orion.cancelled") && said(late, "nexus.destroyed"), "кто пришёл позже, тому это не новость");
         });
+    }
+
+    /** Мир, где конец войны объявили до финала обороны: в настоящем конце слова звучат снова, полученное остаётся. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void earlyFinaleIsToldAgain(GameTestHelper h) {
+        with(h, 4, () -> {
+            MinecraftServer server = h.getLevel().getServer();
+            Orion.cancel(server, "test");
+            Structures.setNexusDestroyed(server, true);
+            Journal.Entry entry = Journal.entries().stream().filter(e -> e.source().equals(Journal.FINALE)).findFirst().orElseThrow();
+            try {
+                // память, как её оставила прошлая версия: всё сказано, отметки новой версии нет
+                ServerPlayer p = TestPlayers.player(h), away = TestPlayers.player(h), calm = TestPlayers.player(h);
+                for (ServerPlayer o : List.of(p, away)) {
+                    old(o, "met", "first.wake", "orion.cancelled", "nexus.destroyed", "finale.earth", "elder.finale", "elder.orion", "elder.nexus");
+                    Journal.open(o, entry);
+                }
+                old(calm, "met", "first.wake", "orion.cancelled", "elder.orion"); // код введён, Прото-разум ещё жив
+                Defence.setOver(server, false);
+                seconds(p, 3);
+                seconds(calm, 3);
+                h.assertTrue(!said(p, "finale.earth") && !said(p, "elder.finale"), "о победе сказали рано — забыто");
+                h.assertTrue(said(p, "orion.cancelled") && said(p, "nexus.destroyed") && said(p, "elder.orion"), "остальное помнит");
+                h.assertTrue(Journal.opened(p).contains(entry.id()), "запись осталась");
+                h.assertTrue(said(calm, "orion.cancelled") && !ZhivaStory.earlyFinale(calm), "кому не объявляли, тому нечего возвращать");
+                Defence.setOver(server, true);
+                h.assertTrue(ZhivaStory.earlyFinale(p) && !ZhivaStory.earlyFinale(p), "о записи напомним один раз");
+                ZhivaStory.first(p, "finale.earth");
+                seconds(p, 3);
+                h.assertTrue(said(p, "finale.earth"), "второй раз не забывает");
+                seconds(away, 3); // пропустил всю оборону
+                h.assertTrue(!said(away, "elder.finale") && ZhivaStory.earlyFinale(away), "кого не было, тот тоже услышит");
+                ServerPlayer fresh = TestPlayers.player(h);
+                seconds(fresh, 3);
+                h.assertTrue(said(fresh, "finale.earth"), "новичку после победы это не новость");
+            } finally {
+                Defence.setOver(server, false);
+            }
+        });
+    }
+
+    private static void old(ServerPlayer p, String... said) {
+        ZhivaMemory m = ZhivaMemory.EMPTY;
+        for (String k : said) m = m.with(k);
+        p.setData(VivaRegistries.ZHIVA_MEMORY, m);
     }
 
     /** «Тебя не было» — после трёх суток, снова и снова; усталость сбрасывают сон и еда. */
