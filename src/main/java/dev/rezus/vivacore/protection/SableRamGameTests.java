@@ -94,4 +94,19 @@ public final class SableRamGameTests {
             h.succeed();
         });
     }
+
+    /** За край мира никого не переносим: такой чанк не создаётся, и сервер ждёт его вечно (30.12). Обычный перенос — как был. */
+    @GameTest(template = "empty", batch = "world_edge")
+    public static void noTeleportBeyondWorld(GameTestHelper h) {
+        var pig = h.spawn(net.minecraft.world.entity.EntityType.PIG, new BlockPos(1, 1, 1));
+        Vec3 at = pig.position();
+        pig.teleportTo(-18_527_200, 100, 42_523_440);
+        h.assertTrue(pig.position().equals(at), "унесло за край мира: " + pig.position());
+        pig.teleportTo(Double.NaN, 100, 0);
+        h.assertTrue(pig.position().equals(at), "унесло в никуда: " + pig.position());
+        pig.teleportTo(at.x + 1, at.y, at.z);
+        h.assertTrue(pig.position().distanceTo(at.add(1, 0, 0)) < 0.01, "обычный перенос сломан: " + pig.position());
+        pig.discard();
+        h.succeed();
+    }
 }
