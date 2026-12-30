@@ -23,11 +23,11 @@ public final class Factions {
     public static final String SPORE_NAMESPACE = "spore";
 
     public static boolean isOrion(@Nullable Entity e) {
-        return e instanceof OrionMachine m && !m.machine().infected;
+        return e instanceof OrionMachine m && !m.infected();
     }
 
     public static boolean isInfected(@Nullable Entity e) {
-        return e instanceof OrionMachine m && m.machine().infected;
+        return e instanceof OrionMachine m && m.infected();
     }
 
     public static boolean isSporeMob(@Nullable Entity e) {
@@ -43,7 +43,7 @@ public final class Factions {
     public static boolean isTarget(OrionMachine shooter, Entity e) {
         if (!canBeTarget(shooter, e)) return false;
         if (shooter.hasGrudge(e)) return true;
-        List<? extends String> rules = VivaConfig.armyTargets(shooter.machine().infected);
+        List<? extends String> rules = VivaConfig.armyTargets(shooter.infected());
         for (String rule : rules) {
             if (matches(rule.trim(), e)) return true;
         }
