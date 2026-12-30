@@ -293,10 +293,32 @@ public final class VillageLifeGameTests {
                 h.assertTrue(d != null && !last.contains(d), who + ": повтор или пусто — " + d);
                 h.assertTrue(d != Deed.STARGAZING && d != Deed.NAP, who + ": в 9 утра " + d);
                 h.assertTrue(d == f.pick(who, i, 9, last), who + ": один отрезок — одно дело");
-                last.add(d);
-                if (last.size() > 4) last.remove(0);
+                f.remember(last, d);
             }
         }
+        h.succeed();
+    }
+
+    /** Кузнец куёт: в среднем не меньше полутора раз в день и ни разу два дня подряд без наковальни; считать в чужой дом не ходит. */
+    @GameTest(template = "empty", batch = "residents")
+    public static void smithForges(GameTestHelper h) {
+        ResidentFile f = Residents.file(Smith.ID);
+        List<Deed> last = new ArrayList<>();
+        int forged = 0, idle = 0;
+        for (long day = 0; day < 200; day++) {
+            int before = forged;
+            for (int hour = 0; hour < 24; hour++) for (int half = 0; half < 1000; half += 500) {
+                Schedule.Now now = now(day * 24000 + hour * 1000 + half, f.shift());
+                if (now.slot() != Schedule.Slot.PERSONAL || now.late() >= 500) continue; // начало каждого отрезка
+                Deed d = f.pick(Smith.ID, now.key(), now.hour(), last);
+                h.assertTrue(d != Deed.COUNTING, "кузнец ушёл считать");
+                f.remember(last, d);
+                if (d == Deed.FORGING) forged++;
+            }
+            idle = forged == before ? idle + 1 : 0;
+            h.assertTrue(idle < 2, "день " + day + ": второй день не куёт");
+        }
+        h.assertTrue(forged >= 300, "за 200 дней ковал раз: " + forged);
         h.succeed();
     }
 
