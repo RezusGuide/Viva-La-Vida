@@ -116,6 +116,9 @@ public final class DefenceGameTests {
             h.assertTrue(titan.kind().logic.hudRemaining(titan) < 0, "срока на плашке нет");
             EventManager.advance(server, 50 * EventText.DAY);
             h.assertTrue(current(server) == titan, "титан сам не уходит");
+            d.go(Defence.Step.TITAN, 0);
+            Defence.begin(server, d);
+            h.assertTrue(current(server) == titan, "номер потерян после сбоя — идущий титан снова наш, второй не пришёл");
             EventManager.end(server, titan, EventLogic.End.WON);
             h.assertTrue(d.step == Defence.Step.GUNSHIP && d.left == VivaConfig.defenceGunshipDays() * EventText.DAY, "вертолёт — через " + VivaConfig.defenceGunshipDays() + " дня");
             d.left = 0;
