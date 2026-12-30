@@ -311,6 +311,18 @@ public final class Structures {
         return building;
     }
 
+    /** Сколько миллисекунд ушло на каждый шаг постройки — одной строкой в журнал. */
+    private static final class Timing {
+        final StringBuilder text = new StringBuilder();
+        long from = System.nanoTime();
+
+        void step(String name) {
+            long now = System.nanoTime();
+            text.append(' ').append(name).append(' ').append((now - from) / 1_000_000);
+            from = now;
+        }
+    }
+
     @Nullable
     private static Placed build(ServerLevel level, SiteType type, BlockPos center, Rotation rotation) {
         StructureTemplate template = level.getStructureManager().get(type.template()).orElse(null);
@@ -328,25 +340,34 @@ public final class Structures {
         int ox = center.getX() - (b0.minX() + b0.maxX()) / 2;
         int oz = center.getZ() - (b0.minZ() + b0.maxZ()) / 2;
         BoundingBox foot = b0.moved(ox, 0, oz);
+        Timing time = new Timing();
         loadChunks(level, foot);
+        time.step("чанки");
         int surface = surface(level, foot);
         BlockPos origin = new BlockPos(ox, surface - groundY, oz);
         BoundingBox box = template.getBoundingBox(settings, origin);
 
         java.util.List<BlockPos> terrainFluids = fluidsIn(level, box);
+        time.step("жидкости");
         clearTrees(level, box);
+        time.step("деревья");
         building = true; // огонь шаблона (огонь душ Нексуса) не убирается защитой
         try {
             template.placeInWorld(level, origin, origin, settings, level.random, Block.UPDATE_CLIENTS);
         } finally {
             building = false;
         }
+        time.step("шаблон");
         removeLeftoverMarkers(level, box);
         drainTerrainFluids(level, terrainFluids, surface);
         sealFluidRing(level, box);
+        time.step("осушение");
         foundation(level, box);
+        time.step("фундамент");
         clearAbove(level, box);
+        time.step("сверху");
         blendEdges(level, box, surface);
+        time.step("края");
 
         BlockPos core = null;
         BlockPos spawn = null;
@@ -372,6 +393,8 @@ public final class Structures {
             }
         }
         if (core == null && type.hasCore()) core = box.getCenter();
+        time.step("метки");
+        VivaCore.LOGGER.info("Viva Core: постройка {} по шагам, мс:{}", type.id, time.text);
         return new Placed(box, core, spawn);
     }
 
