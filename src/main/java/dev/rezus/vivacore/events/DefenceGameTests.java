@@ -131,6 +131,9 @@ public final class DefenceGameTests {
             h.assertTrue(d.event == 0, "цели нет — ракета ждёт игроков");
             ActiveEvent rocket = nuke(h);
             h.assertTrue(rocket.remaining() == VivaConfig.defenceNukeDays() * EventText.DAY && !Nexus.saved(server), "отсчёт идёт — мира ещё нет");
+            int week = 7 * EventText.DAY;
+            h.assertTrue(!NukeEvent.newDay(week, week - 1) && NukeEvent.newDay(week - EventText.DAY + 1, week - EventText.DAY),
+                    "напоминание — через день после объявления, а не сразу за ним");
             rocket.kind().logic.tick(server, rocket);
             h.assertTrue(rocket.remaining() == rocket.total(), "без игроков отсчёт стоит");
             Defence.exploded(server, rocket);
