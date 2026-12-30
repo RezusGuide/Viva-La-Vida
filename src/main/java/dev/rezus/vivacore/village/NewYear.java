@@ -152,11 +152,11 @@ public final class NewYear {
         List<int[]> out = new ArrayList<>();
         for (int y = 1; y <= 6; y++) out.add(new int[]{0, y, 0, 0});
         for (int y = 2; y <= 6; y++) {
-            int r = y <= 3 ? 2 : y <= 5 ? 1 : 0;
+            int r = y <= 3 ? 2 : 1;
             for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) {
                 if (x == 0 && z == 0) continue;
                 if (r == 2 && Math.abs(x) == 2 && Math.abs(z) == 2) continue; // углы — круглее
-                if (y == 6 && x != 0 && z != 0) continue;
+                if (y == 6 && x != 0 && z != 0) continue; // верхушка — крестом вокруг ствола
                 int kind = 1;
                 if ((y == 2 || y == 4) && (x + z + y) % 3 == 0) kind = 2 + Math.floorMod(x * 3 + z + y, 3); // гирлянда
                 out.add(new int[]{x, y, z, kind});

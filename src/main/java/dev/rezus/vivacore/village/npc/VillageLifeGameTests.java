@@ -52,6 +52,7 @@ public final class VillageLifeGameTests {
         private final VillageData was;
         private final ResidentData wasResidents;
         private final ReputationData wasMarks;
+        private final SmithData wasSmith;
         private final dev.rezus.vivacore.home.HomeData wasHomes;
         private final long time;
         private boolean closed;
@@ -64,6 +65,7 @@ public final class VillageLifeGameTests {
             was = VillageData.get(level.getServer());
             wasResidents = ResidentData.get(level.getServer());
             wasMarks = ReputationData.get(level.getServer());
+            wasSmith = SmithData.get(level.getServer());
             wasHomes = dev.rezus.vivacore.home.HomeData.get(level.getServer());
             time = level.getDayTime();
             chunks(true);
@@ -77,6 +79,7 @@ public final class VillageLifeGameTests {
             level.getDataStorage().set(VillageData.ID, new VillageData());
             level.getDataStorage().set(ResidentData.ID, new ResidentData());
             level.getDataStorage().set(ReputationData.ID, new ReputationData());
+            level.getDataStorage().set(SmithData.ID, new SmithData());
             level.getDataStorage().set(dev.rezus.vivacore.home.HomeData.ID, new dev.rezus.vivacore.home.HomeData());
             Population.reset();
             level.setDayTime(dayTime);
@@ -143,6 +146,7 @@ public final class VillageLifeGameTests {
             level.getDataStorage().set(VillageData.ID, was);
             level.getDataStorage().set(ResidentData.ID, wasResidents);
             level.getDataStorage().set(ReputationData.ID, wasMarks);
+            level.getDataStorage().set(SmithData.ID, wasSmith);
             level.getDataStorage().set(dev.rezus.vivacore.home.HomeData.ID, wasHomes);
             Population.reset();
             Life.visitSeconds = 0;

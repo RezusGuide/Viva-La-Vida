@@ -52,13 +52,23 @@ public final class Talks {
 
     /** ПКМ по жителю. Старосте — своё окно ({@code Elder}). */
     static void open(ServerPlayer p, Resident r) {
+        if (r.who().equals(Smith.ID)) { // у кузнеца свой разговор
+            Smith.open(p, r);
+            return;
+        }
         VillageNetwork.residentTalk(p, r.getId(), r.who(), title(p, r), hello(p, r), options(p, r));
     }
 
     /** Выбор в окне. */
     public static void ask(ServerPlayer p, int entity, String option) {
         Entity e = p.serverLevel().getEntity(entity);
-        if (!(e instanceof Resident r) || r.distanceTo(p) > REACH || !Population.owns(r) || silent(p)) return;
+        if (!(e instanceof Resident r) || r.distanceTo(p) > REACH || !Population.owns(r)) return;
+        if (r.who().equals(Smith.ID)) {
+            r.life().talk(p);
+            Smith.ask(p, r, option);
+            return;
+        }
+        if (silent(p)) return;
         r.life().talk(p);
         Component line = switch (option) {
             case "doing" -> doing(p, r);
@@ -105,6 +115,7 @@ public final class Talks {
         }
         Component trouble = Builds.voice(p.server, who);
         if (trouble != null) return trouble;
+        if (Builds.smithyWorks(p.server) && has(who, "smith") && p.getRandom().nextInt(3) == 0) return say(p, who, "smith"); // о кузнеце
         if (b.hearts() >= 3 && has(who, "hello.friend")) return say(p, who, "hello.friend");
         if (Reputation.level(p) == Reputation.Level.COLD && has(who, "hello.cold")) return say(p, who, "hello.cold");
         if (dev.rezus.vivacore.village.NewYear.active(p.server) && has(who, "newyear")) return say(p, who, "newyear");
