@@ -125,6 +125,10 @@ public final class ResidentConfig {
             .defineInRange("newcomersPerMorning", 1, 0, 10);
     public static final ModConfigSpec.IntValue NEWCOMER_SUNRISE = B.comment("Р5: новичок приходит на восходе — в первые столько тиков суток (с запасом на ускоренную ночь)")
             .defineInRange("newcomerSunrise", 2400, 20, 12000);
+    public static final ModConfigSpec.BooleanValue SMITH = B.comment("Кузнец: ждёт за деревней, просит кузню и собирает листы с идеями оружия. Нет — его в мире нет, листы сохраняются")
+            .define("smith", true);
+    static final ModConfigSpec.IntValue SMITH_NEAR = B.comment("Кузнец сидит не ближе стольких блоков от границы деревни").defineInRange("smithNear", 100, 16, 1000);
+    static final ModConfigSpec.IntValue SMITH_FAR = B.comment("И не дальше стольких").defineInRange("smithFar", 200, 32, 2000);
     static final ModConfigSpec SPEC = B.build();
 
     /** В тестах и до загрузки мира файла ещё нет — тогда значение по умолчанию. */

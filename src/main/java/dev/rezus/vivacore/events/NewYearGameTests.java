@@ -169,6 +169,8 @@ public final class NewYearGameTests {
             BlockPos ground = BlockPos.of(data.getLong(NewYear.AT));
             h.assertTrue(Math.abs(ground.getX() - mine.getX()) > 4 || Math.abs(ground.getZ() - mine.getZ()) > 4, "вокруг ёлки проход: сундук не ближе трёх блоков");
             h.assertTrue(level.getBlockState(ground.above()).is(Blocks.SPRUCE_LOG) && level.getBlockState(ground.above(7)).is(Blocks.GLOWSTONE), "ствол и звезда");
+            for (int y = 2; y <= 6; y++) for (Direction d : Direction.Plane.HORIZONTAL)
+                h.assertTrue(!level.getBlockState(ground.above(y).relative(d)).isAir(), "ствол голый на высоте " + y + ", сторона " + d);
             long garland = java.util.Arrays.stream(data.getLongArray(NewYear.TREE)).filter(l -> level.getBlockState(BlockPos.of(l)).getBlock().toString().contains("froglight")).count();
             h.assertTrue(garland >= 3, "гирлянды: " + garland);
             h.assertTrue(level.getBlockState(ground.offset(2, 1, 0)).is(Blocks.BELL), "бубенчик под веткой");
@@ -187,6 +189,44 @@ public final class NewYearGameTests {
             h.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, new AABB(ground).inflate(4, 10, 4)).isEmpty(), "рамки убраны");
             level.setBlock(leaf, before.get(leaf), 2);
             SnowfallGameTests.same(h, before, "после праздника");
+        });
+        h.succeed();
+    }
+
+    /**
+     * Ёлка прошлой версии (без хвои у верхушки) стоит, а jar обновили посреди праздника: убирается целиком по своему списку, а ветка, которую
+     * игрок сам приставил к голой верхушке, остаётся.
+     */
+    @GameTest(template = "empty", batch = "newyear", timeoutTicks = 200)
+    public static void newYearTreeOfOldVersion(GameTestHelper h) {
+        with(h, at("2026-12-31T10:00:00+06:00"), () -> {
+            ServerLevel level = h.getLevel();
+            var before = SnowfallGameTests.snapshot(h);
+            CompoundTag data = NewYearEvent.start(level.getServer(), at("2026-12-31T11:00:00+06:00"), at("2027-01-01T00:00:00+06:00"), 2026).event().data();
+            h.assertTrue(data.contains(NewYear.AT), "место под ёлку нашлось");
+            BlockPos ground = BlockPos.of(data.getLong(NewYear.AT));
+            long[] at = data.getLongArray(NewYear.TREE);
+            byte[] kinds = data.getByteArray(NewYear.KINDS);
+            var cells = new java.util.ArrayList<Long>();
+            var old = new java.io.ByteArrayOutputStream();
+            for (int i = 0; i < at.length; i++) {
+                BlockPos p = BlockPos.of(at[i]);
+                if (p.getY() == ground.getY() + 6 && kinds[i] != 0) {
+                    level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+                    continue;
+                }
+                cells.add(at[i]);
+                old.write(kinds[i]);
+            }
+            h.assertTrue(at.length - cells.size() == 4, "у верхушки четыре ветки: " + (at.length - cells.size()));
+            data.putLongArray(NewYear.TREE, cells);
+            data.putByteArray(NewYear.KINDS, old.toByteArray());
+            BlockPos own = ground.offset(1, 6, 0);
+            level.setBlock(own, Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), 2);
+            NewYear.finish(level.getServer(), data);
+            h.assertTrue(level.getBlockState(own).is(Blocks.SPRUCE_LEAVES), "ветка игрока осталась");
+            level.setBlock(own, before.get(own), 2);
+            SnowfallGameTests.same(h, before, "после праздника от старой ёлки ничего не осталось");
         });
         h.succeed();
     }

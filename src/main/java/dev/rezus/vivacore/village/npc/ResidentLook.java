@@ -18,7 +18,7 @@ import net.minecraft.nbt.Tag;
  * @param clothes одежда: {@code вещь} или {@code вещь#rrggbb}, вещи — в {@code client/ResidentClothes}
  * @param hand    предмет в правой лапе; пусто — ничего
  * @param body    тело (Р5): {@code cat} — кот (рисует мод кота или свой кот); {@code human} — тело игрока со скином
- *                {@code textures/entity/resident/<coat>.png}; {@code demon} — то же с рогами и хвостом. Не кот — {@code coat} вида {@code skin:<имя>}
+ *                {@code textures/entity/resident/<coat>.png}; {@code demon} — то же с рогами и хвостом; {@code fox}, {@code rabbit}, {@code raccoon} — с ушами, мордочкой и хвостом. Не кот — {@code coat} вида {@code skin:<имя>}
  * @param slim    тонкие руки (как у Алекс)
  * @param eyes    не кот: в какой строке лица (0–7, сверху) живые глаза
  */

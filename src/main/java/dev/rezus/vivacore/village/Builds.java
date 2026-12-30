@@ -64,6 +64,8 @@ public final class Builds {
     public static final DeferredItem<Item> STAKE = ITEMS.registerSimpleItem("stake", new Item.Properties().stacksTo(16));
     /** Вещь на память от жителя (Р3, дружба 3 и 5): имя и надпись — компоненты стека, сам предмет один на всех. */
     public static final DeferredItem<Item> KEEPSAKE = ITEMS.registerSimpleItem("keepsake", new Item.Properties().stacksTo(1));
+    /** Лист для кузнеца: семь вопросов о своей вещи. Ответы хранит мир ({@code npc.SmithData}), сам лист — только чтобы их открыть. */
+    public static final DeferredItem<Item> SHEET = ITEMS.registerItem("smith_sheet", dev.rezus.vivacore.village.npc.SmithSheets.Blank::new, new Item.Properties().stacksTo(1));
 
     /**
      * Р5: домик для нового жителя. Не из списка строек: просит игрок с репутацией «Друг», строить можно сколько угодно раз, по одному. Беды
@@ -71,6 +73,12 @@ public final class Builds {
      */
     public static final String COTTAGE = "cottage";
     static final Building HUT = new Building(COTTAGE, Marks.Kind.HOUSE, 1, List.of(), List.of(), List.of("graybed"));
+    /**
+     * Кузня: просит не староста, а сам кузнец ({@link dev.rezus.vivacore.village.npc.Smith}), колышки его, с меткой. Общей очереди не ждёт: идёт рядом с
+     * любой другой стройкой, беды и срочных заказов у неё нет. Одна на деревню.
+     */
+    public static final String SMITHY = "smithy";
+    static final Building FORGE = new Building(SMITHY, Marks.Kind.SMITHY, 1, List.of(), List.of(), List.of("anvil", "furnace", "water", "chest", "light", "smithbed"));
     /** Вопрос старосте «перестроим …»: дальше id здания. */
     static final String REBUILD = "rebuild_";
     /** Метка в самом колышке: он ставит домик или перестройку (id здания), а не стройку из списка. Переживает перезапуск и передачу другому. */
@@ -156,6 +164,7 @@ public final class Builds {
     @Nullable
     public static Building building(String id) {
         if (id.equals(COTTAGE)) return HUT;
+        if (id.equals(SMITHY)) return FORGE;
         for (Building b : buildings()) if (b.id().equals(id)) return b;
         return null;
     }
@@ -169,31 +178,50 @@ public final class Builds {
         return b == null ? Component.literal(p.building) : b.title();
     }
 
-    /** Стройка, которая идёт, а нет её — последняя, что ждёт печати; null — никакой. Для команд оператора и подсказок. */
+    /** Стройка, которая идёт, а нет её — последняя, что ждёт печати; null — никакой. Для команд оператора и подсказок. Кузня — после остальных. */
     @Nullable
     public static Plot active(MinecraftServer server) {
         Plot open = null;
         for (Plot p : VillageData.get(server).plots) {
+            if (forge(p)) continue;
             if (p.state == Plot.State.BUILDING) return p;
             if (p.active()) open = p;
         }
-        return open;
+        Plot forge = open != null ? null : smithy(server);
+        return forge != null && forge.active() ? forge : open;
+    }
+
+    private static boolean forge(Plot p) {
+        return SMITHY.equals(p.building);
+    }
+
+    /** Кузня: строится, ждёт печати или принята; null — участка нет (или колышки убрали). */
+    @Nullable
+    public static Plot smithy(MinecraftServer server) {
+        for (Plot p : VillageData.get(server).plots) if (forge(p) && p.state != Plot.State.RETURNED) return p;
+        return null;
+    }
+
+    /** Кузня открыта: кузнец работает (печати ждать не надо — как и в других зданиях). */
+    public static boolean smithyWorks(MinecraftServer server) {
+        Plot p = smithy(server);
+        return p != null && p.state != Plot.State.BUILDING;
     }
 
     /**
      * Стройка, которая ещё строится; null — нет. Одна за раз — только она: здание, открытое и ждущее печати строителя, очередь не держит
-     * (Мыслитель 23.12: Батыр бывает в игре не всегда). Участки, ждущие печати, накрывать по-прежнему нельзя.
+     * (Мыслитель 23.12: Батыр бывает в игре не всегда). Участки, ждущие печати, накрывать по-прежнему нельзя. Кузня идёт мимо очереди: {@link #smithy}.
      */
     @Nullable
     public static Plot underway(MinecraftServer server) {
-        for (Plot p : VillageData.get(server).plots) if (p.state == Plot.State.BUILDING) return p;
+        for (Plot p : VillageData.get(server).plots) if (p.state == Plot.State.BUILDING && !forge(p)) return p;
         return null;
     }
 
     /** Ждут печати, а строителя к ним сейчас не звали (он вернул «почти» или заявки не было): по ним «Готово! Зови строителя» сработает. */
     static List<Plot> uncalled(MinecraftServer server) {
         List<Plot> out = new ArrayList<>();
-        for (Plot p : VillageData.get(server).plots) if (p.state == Plot.State.OPEN && !Requests.workWaiting(server, p.key())) out.add(p);
+        for (Plot p : VillageData.get(server).plots) if (p.state == Plot.State.OPEN && !forge(p) && !Requests.workWaiting(server, p.key())) out.add(p);
         return out;
     }
 
@@ -303,7 +331,7 @@ public final class Builds {
         List<Plot> plots = VillageData.get(server).plots;
         for (int i = plots.size() - 1; i >= 0; i--) {
             Plot p = plots.get(i);
-            if (p.again) continue;
+            if (p.again || forge(p)) continue;
             if (p.state == Plot.State.BUILDING) return p;
             if (p.state != Plot.State.RETURNED && p.open >= 0 && p.last > 0 && day(server) <= p.open + 1) return p;
         }
@@ -489,7 +517,10 @@ public final class Builds {
     static Component ready(ServerPlayer p) {
         Plot plot = underway(p.server);
         if (plot == null) plot = uncalled(p.server).stream().findFirst().orElse(null); // ждёт печати, строитель вернул «почти» — позвать снова
-        if (plot == null) return Component.translatable("vivacore.build.none");
+        return plot == null ? Component.translatable("vivacore.build.none") : ready(p, plot);
+    }
+
+    private static Component ready(ServerPlayer p, Plot plot) {
         List<Component> missing = missing(p.serverLevel(), plot); // и у открытого: после «почти» его могли разобрать
         if (!missing.isEmpty()) {
             Component line = Component.translatable("vivacore.build.check", title(plot));
@@ -499,6 +530,44 @@ public final class Builds {
         if (plot.state == Plot.State.BUILDING) open(p.server, plot);
         Requests.work(p.server, p, plot.key(), title(plot), GlobalPos.of(Level.OVERWORLD, plot.box.getCenter()));
         return Component.translatable("vivacore.build.ready", title(plot));
+    }
+
+    // ---------------------------------------------------------------- кузня
+
+    /** Кузнец даёт два колышка с меткой; уже есть — не даёт. */
+    public static void smithyStakes(ServerPlayer p) {
+        stakes(p, SMITHY);
+    }
+
+    /** «Кузня готова»: тот же осмотр и тот же зов строителя, что у старосты. null — звать не к чему: участка нет, строителя уже позвали, принята. */
+    @Nullable
+    public static Component smithyReady(ServerPlayer p) {
+        return smithyCallable(p.server) ? ready(p, smithy(p.server)) : null;
+    }
+
+    public static boolean smithyCallable(MinecraftServer server) {
+        Plot plot = smithy(server);
+        return plot != null && plot.active() && !Requests.workWaiting(server, plot.key());
+    }
+
+    /** «Уберём колышки» кузни: на тех же условиях, что у старосты. null — нельзя. */
+    @Nullable
+    public static Component smithyCancel(ServerPlayer p) {
+        if (!smithyCancellable(p)) return null;
+        Plot plot = smithy(p.server);
+        restore(p.server, plot);
+        return Component.translatable("vivacore.build.cancel", title(plot));
+    }
+
+    public static boolean smithyCancellable(ServerPlayer p) {
+        Plot plot = smithy(p.server);
+        return plot != null && cancellable(p, plot);
+    }
+
+    /** Кузня строится, но блоков давно не ставили. */
+    public static boolean smithyStands(MinecraftServer server) {
+        Plot plot = smithy(server);
+        return plot != null && stands(server, plot);
     }
 
     // ---------------------------------------------------------------- колышки
@@ -511,22 +580,23 @@ public final class Builds {
         stake(p, e.getPos(), e.getItemStack());
     }
 
-    /** Колышек в землю: первый — угол, второй — участок и начало стройки. */
+    /** Колышек в землю: первый — угол, второй — участок и начало стройки. Присев — снова первый: иначе с неудачного угла не уйти до перезахода. */
     public static void stake(ServerPlayer p, BlockPos at, ItemStack stack) {
         String tag = tag(stack);
-        Building again = tag.isEmpty() || tag.equals(COTTAGE) ? null : building(tag);
+        boolean forge = tag.equals(SMITHY);
+        Building again = tag.isEmpty() || tag.equals(COTTAGE) || forge ? null : building(tag);
         if (again != null && !again(p.server).contains(again)) again = null;
-        Building b = underway(p.server) != null ? null : tag.equals(COTTAGE) ? HUT : again != null ? again : offer(p.server);
+        Building b = forge ? smithy(p.server) == null ? FORGE : null : underway(p.server) != null ? null : tag.equals(COTTAGE) ? HUT : again != null ? again : offer(p.server);
         if (b == HUT && !friend(p)) {
             p.displayClientMessage(Component.translatable("vivacore.build.cottage.friend"), true);
             return;
         }
         if (b == null) {
-            p.displayClientMessage(Component.translatable(underway(p.server) != null ? "vivacore.build.stake.busy" : "vivacore.build.none"), true);
+            p.displayClientMessage(Component.translatable(forge ? "vivacore.build.stake.smithy" : underway(p.server) != null ? "vivacore.build.stake.busy" : "vivacore.build.none"), true);
             return;
         }
         BlockPos first = CORNER.remove(p.getUUID());
-        if (first == null || first.equals(at) || p.level().dimension() != Level.OVERWORLD) {
+        if (first == null || first.equals(at) || p.isShiftKeyDown() || p.level().dimension() != Level.OVERWORLD) {
             CORNER.put(p.getUUID(), at.immutable());
             p.displayClientMessage(Component.translatable("vivacore.build.stake.first", at.getX(), at.getZ()), true);
             p.playNotifySound(SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 0.8f, 1.2f);
@@ -539,7 +609,7 @@ public final class Builds {
             return;
         }
         stack.shrink(Math.min(2, stack.getCount()));
-        Component more = Perks.stall(p, underway(p.server), false);
+        Component more = forge ? null : Perks.stall(p, underway(p.server), false);
         if (more != null) p.sendSystemMessage(more);
     }
 
@@ -568,7 +638,7 @@ public final class Builds {
     @Nullable
     static Refusal start(ServerLevel level, @Nullable ServerPlayer by, Building b, BlockPos a, BlockPos c, boolean again) {
         MinecraftServer server = level.getServer();
-        if (underway(server) != null) return no("busy");
+        if (b == FORGE ? smithy(server) != null : underway(server) != null) return no(b == FORGE ? "smithy" : "busy");
         int size = ResidentConfig.get(ResidentConfig.BUILD_SIZE), near = ResidentConfig.get(ResidentConfig.BUILD_NEAR);
         int dx = Math.abs(a.getX() - c.getX()) + 1, dz = Math.abs(a.getZ() - c.getZ()) + 1;
         if (dx > size || dz > size) return no("big", size);
@@ -652,7 +722,7 @@ public final class Builds {
     static void open(MinecraftServer server, Plot plot) {
         if (plot.state != Plot.State.BUILDING) return;
         Building b = building(plot.building);
-        plot.last = Math.max(0, trouble(server));
+        plot.last = b == FORGE ? 0 : Math.max(0, trouble(server)); // беда — у другой стройки
         plot.open = day(server);
         plot.state = Plot.State.OPEN;
         ReputationData d = ReputationData.get(server);
@@ -668,6 +738,7 @@ public final class Builds {
             if (plot.old != null && d.buildings.containsKey(plot.old)) d.kinds.put(plot.old, Marks.Kind.OTHER); // стоит, но жителям туда не нужно
         }
         d.buildings.put(plot.mark, new ArrayList<>(List.of(plot.box)));
+        if (b == FORGE) Marks.home(server, plot.mark, List.of(dev.rezus.vivacore.village.npc.Smith.ID)); // кровать в кузне — кузнецу, а не новичку
         d.setDirty();
         bd.setDirty();
         VillageData.get(server).setDirty();
@@ -839,6 +910,7 @@ public final class Builds {
         if (air != null && built < want) out.add(Component.translatable("vivacore.build.check.blocks", built, want));
         if (air != null && covered < roof) out.add(Component.translatable("vivacore.build.check.roof"));
         Building b = building(plot.building);
+        if (b == FORGE && dev.rezus.vivacore.village.npc.Smith.bed(level, box) != null) have.add("smithbed"); // внутри или рядом
         if (b != null) for (String n : b.needs()) if (!have.contains(n)) out.add(Component.translatable("vivacore.build.check." + n));
         return out;
     }
@@ -857,6 +929,9 @@ public final class Builds {
         if (id.contains("bookshelf") || id.contains("bookcase")) have.add("books");
         if (b == dev.rezus.vivacore.shop.Stall.BLOCK.get()) have.add("stall"); // только настоящий: по имени подходили и столешницы
         if (b instanceof net.minecraft.world.level.block.HayBlock) have.add("hay");
+        if (b instanceof net.minecraft.world.level.block.AnvilBlock || id.endsWith("anvil")) have.add("anvil");
+        if (b instanceof net.minecraft.world.level.block.AbstractFurnaceBlock || id.endsWith("furnace")) have.add("furnace");
+        if (s.is(net.minecraft.world.level.block.Blocks.WATER_CAULDRON)) have.add("water");
         if (s.getLightEmission(level, at) > 0) have.add("light");
     }
 
@@ -878,8 +953,9 @@ public final class Builds {
             boolean fits = show.getXSpan() <= size && show.getZSpan() <= size;
             color = new net.minecraft.core.particles.DustParticleOptions(fits ? new org.joml.Vector3f(1f, 0.85f, 0.2f) : new org.joml.Vector3f(1f, 0.25f, 0.2f), 1.2f);
         } else {
-            Plot a = underway(p.server);
-            if (a == null) return;
+            ItemStack held = p.getMainHandItem().is(STAKE.get()) ? p.getMainHandItem() : p.getOffhandItem();
+            Plot a = tag(held).equals(SMITHY) ? smithy(p.server) : underway(p.server);
+            if (a == null || a.state != Plot.State.BUILDING) return;
             show = a.box;
             y = a.box.minY() + 4;
             color = new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.3f, 0.9f, 0.35f), 1.2f);
