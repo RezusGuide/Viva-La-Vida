@@ -267,11 +267,24 @@ public final class PlanetGameTests {
     }
 
     /** Очаг встаёт, выжигается с очками; станция ждёт воздуха подряд, потом рядом с ней тихо. */
-    @GameTest(template = "empty", batch = "planets")
+    @GameTest(template = "empty", batch = "planets", timeoutTicks = 600)
     public static void hearthBurnsAndStationBreathes(GameTestHelper h) {
         ServerLevel level = h.getLevel();
-        // середина чанка, который держит тест: в соседнем существа не тикают, и очаг не встаёт (так тест изредка и падал)
-        BlockPos at = new ChunkPos(h.absolutePos(BlockPos.ZERO)).getMiddleBlockPosition(h.absolutePos(new BlockPos(2, 1, 2)).getY());
+        ChunkPos c = new ChunkPos(h.absolutePos(BlockPos.ZERO));
+        BlockPos at = c.getMiddleBlockPosition(h.absolutePos(new BlockPos(2, 1, 2)).getY());
+        // растущее встаёт и в соседних чанках: пока их существа не загружены, getEntity их не находит (так тест изредка и падал)
+        ChunkPos.rangeClosed(c, 1).forEach(q -> level.setChunkForced(q.x, q.z, true));
+        h.startSequence().thenWaitUntil(() -> ChunkPos.rangeClosed(c, 1).forEach(q ->
+                h.assertTrue(level.isPositionEntityTicking(q.getWorldPosition()), "чанк ещё не готов: " + q))).thenExecute(() -> {
+            try {
+                burnAndBreathe(h, level, at);
+            } finally {
+                ChunkPos.rangeClosed(c, 1).forEach(q -> level.setChunkForced(q.x, q.z, false));
+            }
+        });
+    }
+
+    private static void burnAndBreathe(GameTestHelper h, ServerLevel level, BlockPos at) {
         Map<BlockPos, BlockState> was = new HashMap<>();
         // ровная площадка высоко над местом теста: соседние тесты не задеты
         BlockPos up = at.above(40);

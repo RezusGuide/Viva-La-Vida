@@ -61,6 +61,11 @@ public final class NukeEvent extends EventLogic {
     /** Падение сбитой ракеты: место и скорость; итог — где воткнулась. */
     private static final String FX = "fx", FY = "fy", FZ = "fz", VX = "vx", VY = "vy", VZ = "vz", LANDED = "landed";
     static final int COUNTDOWN = 0, DETONATING = 1, FALLOUT = 2, FLIGHT = 3, FALLING = 4;
+    /** Прошёл ли ровно ещё один день отсчёта. Сразу после объявления — нет: о сроке только что сказали. */
+    static boolean newDay(int before, int now) {
+        return Math.ceilDiv(before, EventText.DAY) != Math.ceilDiv(now, EventText.DAY);
+    }
+
     private static final int[] REMIND = {1200, 200};
     private static final String[] SIDES = {"n", "ne", "e", "se", "s", "sw", "w", "nw"};
 
@@ -170,7 +175,7 @@ public final class NukeEvent extends EventLogic {
         }
         EventData.get(server).setDirty();
         int now = e.remaining();
-        boolean remind = now > 0 && now / EventText.DAY != before / EventText.DAY;
+        boolean remind = now > 0 && newDay(before, now);
         for (int r : REMIND) remind |= before > r && now <= r;
         int soon = VivaConfig.defenceSoonMinutes() * 1200;
         remind |= before > soon && now <= soon;
