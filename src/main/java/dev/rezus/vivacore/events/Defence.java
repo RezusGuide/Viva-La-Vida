@@ -82,8 +82,34 @@ public final class Defence {
         }
     }
 
+    /**
+     * Ивент этого шага уже идёт, а номера его нет: шаг и ивенты лежат в разных файлах, и после сбоя один бывает старше другого.
+     * Новый начать нельзя — занят, а босс обороны сам не уходит, и цепочка встала бы навсегда. Берём этот ивент своим.
+     */
+    private static boolean adopt(MinecraftServer server, DefenceData d) {
+        for (ActiveEvent e : EventData.get(server).events()) {
+            if (!mine(e.data()) || !fits(d.step, e)) continue;
+            d.event = e.id();
+            d.setDirty();
+            VivaCore.LOGGER.warn("Viva Core: финал обороны — шаг {} уже идёт, ивент №{} снова наш", d.step, e.id());
+            return true;
+        }
+        return false;
+    }
+
+    private static boolean fits(Step step, ActiveEvent e) {
+        return switch (step) {
+            case MECHS -> e.kind() == EventKind.DEFENCE;
+            case TITAN -> e.kind() == EventKind.BOSS && TITAN.equals(e.data().getString(BossHuntEvent.TYPE));
+            case GUNSHIP -> e.kind() == EventKind.BOSS && GUNSHIP.equals(e.data().getString(BossHuntEvent.TYPE));
+            case NUKE -> e.kind() == EventKind.NUKE;
+            default -> false;
+        };
+    }
+
     /** Начать шаг. Не вышло (мирная сложность, такой ивент уже идёт, цели нет) — ещё раз через 5 секунд. */
     static void begin(MinecraftServer server, DefenceData d) {
+        if (adopt(server, d)) return;
         if (d.step == Step.TITAN || d.step == Step.GUNSHIP) {
             BossType type = BossType.byId(d.step == Step.TITAN ? TITAN : GUNSHIP);
             if (type == null) {
