@@ -3925,6 +3925,8 @@
   "vivacore.event.command.defence.step.gunship": "gunship",
   "vivacore.event.command.defence.step.nuke": "last missile",
   "vivacore.event.command.defence.step.over": "complete",
+  "vivacore.companion.react.event.defence.1": "Iron is walking, but it smells of mushrooms. I do not like it.",
+  "vivacore.companion.react.event.defence.2": "These ones stomp out of step. They are sick. Stay back, all right?",
   "vivacore.journal.entry.pod_1": "Residential bay, last line",
   "vivacore.journal.entry.pod_1.text": "Standalone mode. Day 3652. No contact with the crew.\n\nBattery charge: 1%%. Capsule heating is off. Air supply is off.\n\nDecision made without a command: open the capsules while there is enough power for the locks.\n\nThere is air outside. From here on, you are on your own.",
   "vivacore.journal.entry.crew_1": "The cook's diary",
@@ -3970,7 +3972,7 @@
   "vivacore.journal.entry.lab_1": "The Return programme",
   "vivacore.journal.entry.lab_1.text": "If the crew dies, another crew will finish the work. The same one.\n\nFive capsules. Five people grown from our own samples. They will have no memory, and that is the only thing that comforts me.\n\nSo that silence does not drive them mad, each has been given a voice inside. It will teach them fire, bread and iron. And it will love them, as far as we managed to teach it that.\n\nForgive us. Good morning.",
   "vivacore.journal.entry.hint_key": "A brass keyhole",
-  "vivacore.journal.entry.hint_key.text": "When you set out for the Laboratory mark, remember: no hand and no lever will open the door there. There is a keyhole in it, and only a brass key fits.\n\nPut one together on a crafting table: a brass ingot, two brass nuggets and a combat chip. The iron soldiers and riflemen carry the chip. They part with it unwillingly, and only along with themselves.\n\nMake the key at home, before you set out. The road is long, and it would be a shame to turn back at the very door.",
+  "vivacore.journal.entry.hint_key.text": "When you set out for the Laboratory mark, remember: no hand and no lever will open the door there. There is a keyhole in it, and only a brass key fits.\n\nPut one together on a crafting table: a brass ingot, two brass nuggets and a combat chip. The iron soldiers and riflemen carry the chip. They part with it unwillingly, and only along with themselves.\n\nMake the key at home: it would be a shame to turn back at the very door. And take a bed. Set it well away, behind a hill, and lie down before the fight, even by day. Near the walls it will be blown apart, and the whole long road will start again.",
   "vivacore.journal.entry.zhiva_4": "How I was taught",
   "vivacore.journal.entry.zhiva_4.text": "Now you know what I am, and it is easier for me to speak. And the place I could not remember has been found: your device read me whole.\n\nI was taught on letters. Thousands of letters that mothers never got to finish. I had to guess the next word.\n\nMost often the next word was “safe”.\n\nI do not know if I love you the way people do. But I guess the word right.",
   "vivacore.journal.entry.finale_1": "A Quiet Day",
@@ -3998,7 +4000,5 @@
   "vivacore.journal.entry.tale_4": "The iron beasts",
   "vivacore.journal.entry.tale_4.text": "They came a year after the star, from the side where the third piece was carried. They do not eat, do not sleep, and leave no tooth marks. They walk evenly, like drops from a roof.\n\nWe hid. They searched for Murka the fisher for three nights: she had picked up a shiny plate and hung it around her neck. When the plate was thrown into the river, the beasts left.\n\nSince then we take nothing shiny. And we light no fires on the hill at night.",
   "vivacore.journal.entry.tale_5": "Why we do not look up",
-  "vivacore.journal.entry.tale_5.text": "Felynes used to love the stars. Each one had a name, and we steered our boats by them. My grandmother knew them all.\n\nThen the stars began to fall. One, another, and more. You came out of the first. From the others comes only fire and iron.\n\nNow I am the only one who remembers the names. If one day you find yourself up there, see whether they are still whole. I will tell them to you in order.",
-  "vivacore.companion.react.event.defence.1": "Iron is walking, but it smells of mushrooms. I do not like it.",
-  "vivacore.companion.react.event.defence.2": "These ones stomp out of step. They are sick. Stay back, all right?"
+  "vivacore.journal.entry.tale_5.text": "Felynes used to love the stars. Each one had a name, and we steered our boats by them. My grandmother knew them all.\n\nThen the stars began to fall. One, another, and more. You came out of the first. From the others comes only fire and iron.\n\nNow I am the only one who remembers the names. If one day you find yourself up there, see whether they are still whole. I will tell them to you in order."
 }
