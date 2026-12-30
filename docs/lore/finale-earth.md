@@ -34,8 +34,8 @@
 | `zhiva.defence.titan.after` | | Идёт что-то огромное и повторяет старый указ, слово в слово. Когда загорится луч, не стойте: вбок или за щит. | Something huge is coming, repeating the old order word for word. When the beam lights up, do not stand still: step aside or get behind a shield. |
 | `zhiva.defence.titan.done` | она побеждена | Земля больше не вздрагивает. Следующее придёт сверху, у нас несколько дней. Запасите сотни пуль и вторую броню. Встретим подальше от дома. | The ground has stopped shaking. The next one comes from above, in a few days. Stock up on hundreds of bullets and spare armour. We will meet it far from home. |
 | `zhiva.defence.titan.done.after` |  | Она упала, а указ повторяет кто-то ещё, выше. Несколько дней у нас есть. Пули считайте сотнями, броню парами. Встречайте подальше от дома. | It fell, but someone else repeats the order, higher up. We have a few days. Count bullets in hundreds and armour in pairs. Meet it far from home. |
-| `zhiva.defence.gunship` | перед вертолётом | Слышите стрёкот? Кузнечики так высоко не летают. Уводите его от дома. Станет тяжело, отойдите на полторы сотни шагов, он отстанет. | Do you hear that chirring? Crickets do not fly that high. Lead it away from home. If it gets hard, fall back a hundred and fifty steps. It will not follow. |
-| `zhiva.defence.gunship.after` |  | Тот же указ, теперь с винтами. Уводите его от дома. Броня кончится, отойдите на полторы сотни шагов: туда он не полетит. Почините и вернитесь. | The same order, now with rotors. Lead it away from home. If your armour gives out, fall back a hundred and fifty steps. It will not follow. Mend it and return. |
+| `zhiva.defence.gunship` | перед вертолётом | Слышите стрёкот? Кузнечики так высоко не летают. Уводите его от дома. Бегом не уйти, но гонится он за одним. Остальные, стреляйте. | Do you hear that chirring? Crickets do not fly that high. Lead it away from home. You cannot outrun it, but it chases only one. The rest of you, shoot. |
+| `zhiva.defence.gunship.after` |  | Тот же указ, теперь с винтами. Уводите его от дома. Бегом не уйти, вторую броню и еду держите при себе. Пока он занят одним, стреляют остальные. | The same order, now with rotors. Lead it away from home. You cannot outrun it, so keep spare armour and food on you. While it is busy with one, the others shoot. |
 | `zhiva.defence.gunship.done` | он сбит | Небо снова пустое. Послушайте его со мной. Мне кажется, там кто-то считает. | The sky is empty again. Listen to it with me. I think someone out there is counting. |
 | `zhiva.defence.gunship.done.after` | | Винты встали. Я хотела выдохнуть и вспомнила, что не умею. А потом услышала счёт. Он идёт назад. | The rotors have stopped. I wanted to breathe out and remembered that I cannot. Then I heard counting. It is going backwards. |
 | `zhiva.event.nuke` | отсчёт начался, неделя; взамен нынешней | Счёт дойдёт до нуля через неделю, и с неба придёт огонь. Стройте щит, самый большой. И прячьте тех, кто вам дорог. | In a week the count will reach zero, and fire will come from the sky. Build a shield, the biggest there is. And hide those you love. |
@@ -163,7 +163,7 @@
 
 ## 7. Подготовка к вертолёту (31.12)
 
-По замеру Геймдизайнера (`docs/knowledge/defence-fight.md`, 31.12): на бой нужно около 400 пуль, алмазной брони без прочности хватает примерно на 4 минуты, взрывы роют ямы, на 150 блоков вертолёт за игроком не летит.
+По замеру Геймдизайнера (`docs/knowledge/defence-fight.md`, 31.12): на бой нужно около 400 пуль, алмазной брони без прочности хватает примерно на 4 минуты, взрывы роют ямы. По коду (Кодер, 31.12) вертолёт держит одну цель до 120 блоков и летит быстрее бегущего игрока, пешком от него не уйти.
 Четыре реплики Живы (`zhiva.defence.titan.done`, `zhiva.defence.gunship`, обе с `.after`) в разделе 2 и в lang уже новые. Две вещи ниже требуют кода, в lang их нет.
 
 ### Запись Летописи `hint_sky`
@@ -176,7 +176,7 @@
 >
 > Броню возьми с прочностью или прихвати второй комплект. Первый кончится быстрее, чем хочется.
 >
-> Встречай его в поле, подальше от дома: после него остаются ямы. Станет туго, отойди на полторы сотни шагов. Он не погонится. Почини броню, поешь и возвращайся.
+> Встречай его в поле, подальше от дома: после него остаются ямы. Бегом от него не уйти, так что еду и запасную броню держи при себе: переодеваться придётся прямо в бою. Гонится он за одним. Остальные пусть в это время стреляют.
 
 **Four hundred bullets**
 
@@ -184,7 +184,7 @@
 >
 > Take armour with Unbreaking, or bring a second set. The first will give out sooner than you would like.
 >
-> Meet it in the open, far from home: it leaves craters behind. If things get rough, fall back a hundred and fifty steps. It will not chase you. Mend your armour, eat and come back.
+> Meet it in the open, far from home: it leaves craters behind. You cannot outrun it, so keep food and spare armour on you: you will have to change right in the fight. It chases only one of you. Let the others shoot meanwhile.
 
 ### Староста
 
