@@ -698,6 +698,16 @@ public final class TabletScreen extends Screen {
             y = text(g, Component.translatable(data.homes() >= data.homesNeed() ? "vivacore.tablet.trial.homes_done" : "vivacore.tablet.trial.homes_hint",
                     Math.max(0, data.required() - found)), x + 8, y, inner, t.dim) + 5;
         }
+        var project = data.project();
+        if (!project.id().isEmpty()) { // стадия 4: «Пусковой комплекс», только текущая фаза
+            boolean ready = project.id().equals(dev.rezus.vivacore.project.ProjectNetwork.START);
+            y = text(g, ready ? Component.translatable("vivacore.project.ready") : Component.translatable("vivacore.tablet.trial.project",
+                    Component.translatable("vivacore.project.phase." + project.id())), x + 8, y, inner, t.accent) + 3;
+            for (var r : project.rows()) {
+                y = text(g, Component.translatable("vivacore.tablet.trial.project_row", ProjectScreen.name(r.item()), r.need() - r.have()), x + 14, y, inner - 6, t.text) + 1;
+            }
+            y = ready ? y + 2 : text(g, Component.translatable("vivacore.tablet.trial.project_hint"), x + 8, y + 2, inner, t.dim) + 5;
+        }
         y = text(g, Component.translatable("vivacore.tablet.trial." + key, data.required()), x + 8, y, inner, t.text) + 5;
         for (String id : data.missing()) {
             Knowledge k = ClientKnowledge.index().get(id);

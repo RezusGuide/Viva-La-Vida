@@ -72,7 +72,8 @@ public final class Tablet {
                 homes == null ? -1 : homes.have(), homes == null ? 0 : homes.need(),
                 homes == null ? List.of() : dev.rezus.vivacore.builder.HomeTrial.homeless(p.server),
                 java.util.Optional.ofNullable(dev.rezus.vivacore.stage.Milestones.mark(p, dev.rezus.vivacore.structures.SiteType.LAB)),
-                java.util.Optional.ofNullable(dev.rezus.vivacore.stage.Milestones.mark(p, dev.rezus.vivacore.structures.SiteType.NEXUS)));
+                java.util.Optional.ofNullable(dev.rezus.vivacore.stage.Milestones.mark(p, dev.rezus.vivacore.structures.SiteType.NEXUS)),
+                dev.rezus.vivacore.project.Project.left(p.server));
     }
 
     /** Личная заметка — только к изученному. Вернёт, что сохранено, или null, если нельзя. */

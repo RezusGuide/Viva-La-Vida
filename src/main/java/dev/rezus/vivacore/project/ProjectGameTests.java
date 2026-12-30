@@ -268,4 +268,49 @@ public final class ProjectGameTests {
         }
         h.succeed();
     }
+
+    /** Подсказка терминала — из рецептов: цепочка называет свои машины, слиток из блока способом не считается, без рецепта — пусто. */
+    @GameTest(template = "empty", batch = "project_how")
+    public static void howMadeComesFromRecipes(GameTestHelper h) {
+        var how = HowMade.of(h.getLevel().getRecipeManager(), h.getLevel().registryAccess(),
+                List.of("create:precision_mechanism", "create:brass_ingot", "create:iron_sheet", "create:sturdy_sheet", "minecraft:furnace", "minecraft:dragon_egg"));
+        h.assertTrue(ids(how, "create:precision_mechanism").contains("create:deployer"), "точный механизм — автономный активатор: " + how);
+        h.assertTrue(ids(how, "create:brass_ingot").contains("create:mechanical_mixer") && !ids(how, "create:brass_ingot").contains("minecraft:crafting_table"),
+                "латунь — смеситель, а не верстак из блока: " + how);
+        h.assertTrue(ids(how, "create:iron_sheet").contains("create:mechanical_press"), "лист — пресс: " + how);
+        h.assertTrue(ids(how, "create:sturdy_sheet").containsAll(List.of("create:spout", "create:mechanical_press")), "прочный лист — носик и пресс: " + how);
+        h.assertTrue(ids(how, "minecraft:furnace").equals(List.of("minecraft:crafting_table")), "печь — верстак: " + how);
+        h.assertTrue(ids(how, "minecraft:dragon_egg").isEmpty(), "у яйца рецепта нет: " + how);
+        h.succeed();
+    }
+
+    private static List<String> ids(java.util.Map<String, List<net.minecraft.world.item.Item>> how, String item) {
+        return how.getOrDefault(item, List.of()).stream().map(i -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i).toString()).toList();
+    }
+
+    /** Летописи — только текущая фаза и только недостающее; до стадии 4 и после пуска — ничего. */
+    @GameTest(template = "empty", batch = "project_left")
+    public static void journalShowsCurrentPhase(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        Runnable undo = setup(h, 3, Project.Mode.NONE);
+        try {
+            h.assertTrue(Project.left(server).id().isEmpty(), "стадия 3 — рано");
+            ServerStage.set(server, 4);
+            List<Project.Need> first = Project.phases().get("foundation");
+            Project.give(server, first.get(0), 40, null);
+            var left = Project.left(server);
+            h.assertTrue(left.id().equals("foundation") && left.rows().size() == 2 && left.rows().get(0).need() - left.rows().get(0).have() == 60, "фундамент, железа 60: " + left);
+            Project.give(server, first.get(0), 60, null);
+            h.assertTrue(Project.left(server).rows().size() == 1, "собранная строка ушла");
+            Project.give(server, first.get(1), 10, null);
+            h.assertTrue(Project.left(server).id().equals("engine"), "следующая фаза — когда началась");
+            Project.give(server, Project.phases().get("engine").get(0), 2, null);
+            h.assertTrue(Project.left(server).id().equals(ProjectNetwork.START) && Project.left(server).rows().isEmpty(), "собрано — осталось нажать");
+            Project.launch(server, null);
+            h.assertTrue(Project.left(server).id().isEmpty(), "после пуска — ничего");
+        } finally {
+            undo.run();
+        }
+        h.succeed();
+    }
 }
