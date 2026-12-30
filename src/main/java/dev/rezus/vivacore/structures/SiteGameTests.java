@@ -185,6 +185,10 @@ public final class SiteGameTests {
                 for (int y = y0 + 11; y <= y0 + 35; y++) level.setBlock(new BlockPos(x, y, z), Blocks.STONE.defaultBlockState(), 2);
             }
         }
+        // деревья под обрывом, у стены и на краю полосы: оставшийся ствол оставил бы на своём месте яму
+        for (int x = c.getX() - 32 - VivaConfig.structuresEdgeBlend() - 1; x <= c.getX() - 32 - 1 && type == SiteType.LAB; x += 2) {
+            for (int y = y0 + 1; y <= y0 + 6; y++) level.setBlock(new BlockPos(x, y, c.getZ()), y == y0 + 6 ? Blocks.SPRUCE_LEAVES.defaultBlockState() : Blocks.SPRUCE_LOG.defaultBlockState(), 2);
+        }
         BoundingBox box = Structures.placeAt(level, type, c, Rotation.NONE);
         h.assertTrue(box != null, type.id + " поставлен");
         // нависаний (твёрдое над воздухом над землёй) в полосе вокруг коробки нет — сквозь землю не видно неба
@@ -395,10 +399,16 @@ public final class SiteGameTests {
         h.assertTrue(Structures.tickPlacement(server) == 0 && !Structures.isPlaced(server, SiteType.NEXUS), "без чанка — не ставится");
         h.assertTrue(!level.getChunkSource().hasChunk(center.getX() >> 4, center.getZ() >> 4), "проверка не грузит чанк");
         level.getChunk(center.getX() >> 4, center.getZ() >> 4); // «игрок подлетел»
-        h.assertTrue(Structures.tickPlacement(server) == 1 && Structures.isPlaced(server, SiteType.NEXUS), "чанк загрузился — поставлена");
-        h.assertTrue(Structures.tickPlacement(server) == 0, "второй раз — не ставится");
-        Structures.resetForTests(server);
-        h.succeed();
+        h.assertTrue(Structures.tickPlacement(server) == 0 && !Structures.isPlaced(server, SiteType.NEXUS), "чанки вокруг ещё не готовы — ждёт их, а не создаёт сама");
+        int[] placed = {0};
+        h.startSequence().thenWaitUntil(() -> {
+            placed[0] += Structures.tickPlacement(server);
+            h.assertTrue(Structures.isPlaced(server, SiteType.NEXUS), "ещё грузится");
+        }).thenExecute(() -> {
+            placed[0] += Structures.tickPlacement(server);
+            Structures.resetForTests(server);
+            h.assertTrue(placed[0] == 1, "поставлена один раз: " + placed[0]);
+        }).thenSucceed();
     }
 
     static boolean noMarkers(ServerLevel level, BoundingBox box) {

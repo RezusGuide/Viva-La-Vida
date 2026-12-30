@@ -17,10 +17,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -41,8 +43,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * Как не генерировать далёкие чанки: при первом запуске считается только план — угол из сида и проверка суши по шуму
  * биомов генератора (чанки не грузятся). Жилой отсек ставится сразу у спавна (чанки спавна и так загружены).
  * Лаборатория и Нексус ждут: раз в секунду проверяем, загружен ли чанк центра постройки (а он грузится, только когда
- * игрок подлетел на дальность прорисовки). Как только загружен — догружаем недостающие чанки коробки (обычно они уже
- * загружены: коробка 64 блока, это 4×4 чанка рядом с игроком) и ставим постройку. Флаг «поставлена» в SavedData —
+ * игрок подлетел на дальность прорисовки). Остальные чанки заказываются в фоне заранее (structures.prepareDistance), и когда
+ * готовы все, ставим постройку. Флаг «поставлена» в SavedData —
  * второй раз не ставится.
  * <p>
  * Шаблон и метки: код знает только имя файла ({@link SiteType#file}) и метки — structure_block в режиме DATA с именем
@@ -235,7 +237,8 @@ public final class Structures {
     }
 
     /**
-     * Проверка «область загрузилась»: по одной проверке hasChunk на постройку (чанк центра). Чанки не грузит.
+     * Раз в секунду. Игрок ближе structures.prepareDistance — чанки под постройкой заказываются в фоне ({@link #AHEAD}), чтобы
+     * она не создавала местность сама в одном тике. Ставится, когда загружен чанк центра и готовы все заказанные.
      * @return сколько построек поставлено
      */
     public static int tickPlacement(MinecraftServer server) {
@@ -245,12 +248,29 @@ public final class Structures {
         for (SiteType t : new SiteType[] {SiteType.LAB, SiteType.NEXUS}) {
             SiteData.Entry e = d.entry(t);
             if (e.placed() || e.planned() == null) continue;
-            if (level.getChunkSource().hasChunk(e.planned().getX() >> 4, e.planned().getZ() >> 4)) {
-                VivaCore.LOGGER.info("Viva Core: область постройки {} загрузилась — ставлю", t.id);
-                if (place(server, t) != null) placed++;
+            BlockPos at = e.planned();
+            boolean here = level.getChunkSource().hasChunk(at.getX() >> 4, at.getZ() >> 4);
+            if (!here && !someoneNear(level, at)) continue;
+            // билет сам кончается, если игрок улетел; пока он рядом — продлевается каждую секунду
+            int r = (templateHalf(level, t) + treeMargin() + 2 >> 4) + 1;
+            boolean ready = true;
+            for (ChunkPos c : (Iterable<ChunkPos>) ChunkPos.rangeClosed(new ChunkPos(at), r)::iterator) {
+                level.getChunkSource().addRegionTicket(AHEAD, c, 0, c);
+                ready &= level.getChunkSource().getChunkNow(c.x, c.z) != null;
             }
+            if (!here || !ready) continue;
+            VivaCore.LOGGER.info("Viva Core: область постройки {} загрузилась — ставлю", t.id);
+            if (place(server, t) != null) placed++;
         }
         return placed;
+    }
+
+    /** Чанки под будущей постройкой: без тиков, на 5 секунд. */
+    private static final TicketType<ChunkPos> AHEAD = TicketType.create("vivacore_site", java.util.Comparator.comparingLong(ChunkPos::toLong), 100);
+
+    private static boolean someoneNear(ServerLevel level, BlockPos at) {
+        double r = VivaConfig.structuresPrepareDistance();
+        return level.players().stream().anyMatch(p -> Mth.square(p.getX() - at.getX()) + Mth.square(p.getZ() - at.getZ()) < r * r);
     }
 
     /** Поставить постройку в её плановой точке (если плана нет — у спавна). @return коробка или null */
@@ -673,17 +693,32 @@ public final class Structures {
      * трогаются. Тест 31: на сидах 1–3 с Tectonic ели и большие грибы росли сквозь корпус отсека и над крышей.
      */
     static void clearTrees(ServerLevel level, BoundingBox box) {
-        int m = VivaConfig.structuresTreeMargin();
+        int m = treeMargin();
         if (m <= 0) return;
         int top = box.maxY() + VivaConfig.structuresTreeHeight();
-        for (BlockPos p : BlockPos.betweenClosed(box.minX() - m, box.minY(), box.minZ() - m, box.maxX() + m, top, box.maxZ() + m)) {
-            BlockState s = level.getBlockState(p);
-            if (s.isAir()) continue;
-            if (s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES) || s.is(Blocks.MUSHROOM_STEM) || s.is(Blocks.RED_MUSHROOM_BLOCK)
-                    || s.is(Blocks.BROWN_MUSHROOM_BLOCK) || s.is(Blocks.VINE) || s.is(Blocks.BEE_NEST) || s.is(Blocks.COCOA)) {
-                level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        int floor = Math.max(box.minY() - VivaConfig.structuresFoundationDepth(), level.getMinBuildHeight());
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int x = box.minX() - m; x <= box.maxX() + m; x++) {
+            for (int z = box.minZ() - m; z <= box.maxZ() + m; z++) {
+                for (int y = top; y >= floor; y--) {
+                    BlockState s = level.getBlockState(p.set(x, y, z));
+                    // склон уходит ниже постройки: столбец с оставшимся стволом края пропустили бы, и на месте дерева была бы яма
+                    if (y < box.minY() && solidGround(s)) break;
+                    if (tree(s)) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
             }
         }
+    }
+
+    /** На сколько блоков вокруг убирать деревья: не уже полосы краёв — в ней каждый столбец должен быть землёй. */
+    private static int treeMargin() {
+        int m = VivaConfig.structuresTreeMargin();
+        return m <= 0 ? 0 : Math.max(m, VivaConfig.structuresEdgeBlend() + 1);
+    }
+
+    private static boolean tree(BlockState s) {
+        return !s.isAir() && (s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES) || s.is(Blocks.MUSHROOM_STEM) || s.is(Blocks.RED_MUSHROOM_BLOCK)
+                || s.is(Blocks.BROWN_MUSHROOM_BLOCK) || s.is(Blocks.VINE) || s.is(Blocks.BEE_NEST) || s.is(Blocks.COCOA));
     }
 
     private static BlockState foundationBlock() {

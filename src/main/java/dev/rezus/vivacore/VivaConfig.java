@@ -726,6 +726,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.IntValue STRUCTURES_FOUNDATION_DEPTH;
     public static final ModConfigSpec.ConfigValue<String> STRUCTURES_FOUNDATION_BLOCK;
     public static final ModConfigSpec.IntValue STRUCTURES_CLEAR_ABOVE;
+    public static final ModConfigSpec.IntValue STRUCTURES_PREPARE_DISTANCE;
     public static final ModConfigSpec.BooleanValue STRUCTURES_CRASH_SPAWN_RADIUS_ZERO;
     public static final ModConfigSpec.ConfigValue<String> STRUCTURES_GUARDIAN;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> STRUCTURES_GUARDS;
@@ -844,6 +845,8 @@ public final class VivaConfig {
                 .defineInRange("edgeInner", 2, 0, 8);
         STRUCTURES_FOUNDATION_BLOCK = BUILDER.comment("Чем засыпать пустоты под постройкой").define("foundationBlock", "minecraft:stone");
         STRUCTURES_CLEAR_ABOVE = BUILDER.comment("Над постройкой (где её верх — воздух) убрать нависающий грунт на столько блоков вверх").defineInRange("clearAboveDepth", 48, 0, 256);
+        STRUCTURES_PREPARE_DISTANCE = BUILDER.comment("Лаборатория и Нексус: за сколько блоков до игрока начать грузить место в фоне.",
+                "0 — только когда загрузится сам чанк постройки").defineInRange("prepareDistance", 600, 0, 4096);
         STRUCTURES_CRASH_SPAWN_RADIUS_ZERO = BUILDER.comment("После жилого отсека поставить правило spawnRadius = 0 (иначе новичок появляется",
                 "в случайной точке в 10 блоках — на крыше или снаружи отсека)").define("crashSpawnRadiusZero", true);
         STRUCTURES_GUARDIAN = BUILDER.comment("Машина на метке vivacore:guardian (страж ядра)").define("guardianType", "core_guardian");
@@ -2846,6 +2849,7 @@ public final class VivaConfig {
     public static int structuresEdgeInner() { return i(STRUCTURES_EDGE_INNER); }
     public static String structuresFoundationBlock() { return c(STRUCTURES_FOUNDATION_BLOCK); }
     public static int structuresClearAbove() { return i(STRUCTURES_CLEAR_ABOVE); }
+    public static int structuresPrepareDistance() { return i(STRUCTURES_PREPARE_DISTANCE); }
     public static boolean structuresCrashSpawnRadiusZero() { return b(STRUCTURES_CRASH_SPAWN_RADIUS_ZERO); }
     public static boolean garrisonEnabled() { return b(GARRISON_ENABLED); }
     public static java.util.List<? extends String> garrisonRoster() { return c(GARRISON_ROSTER); }
