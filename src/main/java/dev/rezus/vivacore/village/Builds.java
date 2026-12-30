@@ -580,7 +580,7 @@ public final class Builds {
         stake(p, e.getPos(), e.getItemStack());
     }
 
-    /** Колышек в землю: первый — угол, второй — участок и начало стройки. */
+    /** Колышек в землю: первый — угол, второй — участок и начало стройки. Присев — снова первый: иначе с неудачного угла не уйти до перезахода. */
     public static void stake(ServerPlayer p, BlockPos at, ItemStack stack) {
         String tag = tag(stack);
         boolean forge = tag.equals(SMITHY);
@@ -596,7 +596,7 @@ public final class Builds {
             return;
         }
         BlockPos first = CORNER.remove(p.getUUID());
-        if (first == null || first.equals(at) || p.level().dimension() != Level.OVERWORLD) {
+        if (first == null || first.equals(at) || p.isShiftKeyDown() || p.level().dimension() != Level.OVERWORLD) {
             CORNER.put(p.getUUID(), at.immutable());
             p.displayClientMessage(Component.translatable("vivacore.build.stake.first", at.getX(), at.getZ()), true);
             p.playNotifySound(SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 0.8f, 1.2f);

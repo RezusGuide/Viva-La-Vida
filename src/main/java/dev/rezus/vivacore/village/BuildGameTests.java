@@ -204,7 +204,12 @@ public final class BuildGameTests {
             Builds.smithyStakes(p);
             h.assertTrue(p.getInventory().countItem(Builds.STAKE.get()) == 2, "колышков от кузнеца не два: " + p.getInventory().countItem(Builds.STAKE.get()));
             ItemStack stakes = p.getInventory().items.stream().filter(s -> s.is(Builds.STAKE.get())).findFirst().orElseThrow();
+            Builds.stake(p, h.absolutePos(new BlockPos(9, 1, 200)), stakes); // первый угол неудачный
             Builds.stake(p, h.absolutePos(new BlockPos(9, 1, 1)), stakes);
+            h.assertTrue(Builds.smithy(server) == null, "участок в 200 блоков приняли");
+            p.setShiftKeyDown(true); // присев — угол заново
+            Builds.stake(p, h.absolutePos(new BlockPos(9, 1, 1)), stakes);
+            p.setShiftKeyDown(false);
             Builds.stake(p, h.absolutePos(new BlockPos(14, 1, 6)), stakes);
             Plot plot = Builds.smithy(server);
             h.assertTrue(plot != null && plot.state == Plot.State.BUILDING && stakes.isEmpty(), "кузня не началась рядом с таверной");

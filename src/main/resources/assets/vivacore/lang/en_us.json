@@ -2295,7 +2295,7 @@
   "vivacore.build.started": "%s drives in the stakes. The village is building: %s.",
   "vivacore.build.opened": "%s: no stamp yet, but the residents are already inside.",
   "vivacore.build.returned": "%s: the build was called off, and the plot is as it was.",
-  "vivacore.build.stake.first": "First stake: %s, %s. Drive the second into the opposite corner.",
+  "vivacore.build.stake.first": "First stake: %s, %s. Second: opposite corner. To redo, sneak and stake.",
   "vivacore.build.stake.busy": "One build is already under way. Let's finish it first.",
   "vivacore.build.stake.big": "The plot is too big. No side may be longer than %s blocks.",
   "vivacore.build.stake.small": "The plot is too small. It needs to be at least 3 by 3 blocks.",
