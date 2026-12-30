@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -187,7 +188,7 @@ public final class FactoryOrders {
 
     /**
      * Партия собрана или срок вышел: вклад каждого становится платой, доска отдыхает. Сданное неизвестно чьими машинами оплачено тоже:
-     * его доля расходится между вкладчиками, а нет их — поровну между всеми, кто играл, пока шёл заказ.
+     * его доля — поровну всем, кто играл, пока шёл заказ.
      */
     static void close(MinecraftServer server, boolean full) {
         FactoryData d = FactoryData.get(server);
@@ -196,14 +197,17 @@ public final class FactoryOrders {
         String id = d.id;
         int have = d.have;
         int all = (int) ((long) o.coins() * have / o.count()) + (full ? o.bonus() : 0);
-        Map<UUID, Integer> coins = shares(d.givers, all);
-        if (d.givers.isEmpty() && have > 0) {
-            Map<UUID, FactoryData.Giver> even = new LinkedHashMap<>();
-            for (UUID who : d.played) even.put(who, new FactoryData.Giver("", 1));
-            shares(even, all).forEach((who, n) -> d.debts.computeIfAbsent(who, k -> new ArrayList<>()).add(new FactoryData.Debt(id, 0, n, false, full)));
-        }
-        d.givers.forEach((who, g) -> d.debts.computeIfAbsent(who, k -> new ArrayList<>())
-                .add(new FactoryData.Debt(id, g.amount, coins.get(who), (long) g.amount * 100 >= (long) have * DEED, full)));
+        Map<UUID, FactoryData.Giver> parts = new LinkedHashMap<>(d.givers), even = new LinkedHashMap<>();
+        for (UUID who : d.played) even.put(who, new FactoryData.Giver("", 1));
+        if (d.machines > 0 && !even.isEmpty()) parts.put(Util.NIL_UUID, new FactoryData.Giver("", d.machines));
+        Map<UUID, Integer> coins = shares(parts, all);
+        Integer common = coins.remove(Util.NIL_UUID);
+        if (common != null) shares(even, common).forEach((who, n) -> coins.merge(who, n, Integer::sum));
+        coins.forEach((who, n) -> {
+            FactoryData.Giver g = d.givers.get(who);
+            int gave = g == null ? 0 : g.amount;
+            d.debts.computeIfAbsent(who, k -> new ArrayList<>()).add(new FactoryData.Debt(id, gave, n, gave > 0 && (long) gave * 100 >= (long) have * DEED, full));
+        });
         d.id = "";
         d.order = null;
         d.last = id;
@@ -276,7 +280,7 @@ public final class FactoryOrders {
         FactoryOrder o = d.order;
         if (o == null || d.off || !sees(p)) return List.of();
         FactoryData.Giver own = d.givers.get(p.getUUID());
-        return List.of(new OrdersNetwork.Factory(d.id, o.item(), o.count(), d.have, days(d), o.coins(), o.bonus(), Math.min(mine(p, o), o.count() - d.have),
+        return List.of(new OrdersNetwork.Factory(d.id, o.item(), o.count(), d.have, Defence.fighting(p.server) ? 0 : days(d), o.coins(), o.bonus(), Math.min(mine(p, o), o.count() - d.have),
                 own == null ? 0 : own.amount, top(d)));
     }
 

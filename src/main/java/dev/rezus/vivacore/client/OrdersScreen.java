@@ -136,7 +136,7 @@ public final class OrdersScreen extends Screen {
         T.draw(g, "medal_open", x + 4, y + 4, 24, 24);
         ItemStack icon = icon(f.item());
         g.renderFakeItem(icon, x + 8, y + 8);
-        Component days = Component.translatable("vivacore.orders.factory.days", f.days());
+        Component days = f.days() == 0 ? Component.translatable("vivacore.orders.factory.waits") : Component.translatable("vivacore.orders.factory.days", f.days());
         g.drawString(font, days, x + wide - 8 - font.width(days), y + 5, T.accent);
         g.drawString(font, cut(Component.translatable("vivacore.orders.factory." + f.id()), wide - 48 - font.width(days)), x + 33, y + 5, T.title);
         List<FormattedCharSequence> lines = font.split(Component.translatable("vivacore.orders.factory." + f.id() + ".text"), wide - 42);

@@ -52,7 +52,7 @@ final class FactoryData extends SavedData {
     final Map<UUID, Giver> givers = new LinkedHashMap<>();
     /** Сдали машины, а чьи — неизвестно. */
     int machines;
-    /** Кто играл, пока идёт этот заказ: если вкладчиков нет, плата за сданное машинами — им, поровну. */
+    /** Кто играл, пока идёт этот заказ: плата за сданное ничьими машинами — им, поровну. */
     final Set<UUID> played = new LinkedHashSet<>();
     final Map<UUID, List<Debt>> debts = new HashMap<>();
 

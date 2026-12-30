@@ -225,7 +225,7 @@ public final class FactoryGameTests {
         });
     }
 
-    /** Чьи машины — неизвестно: их долю получают вкладчики, а нет их — поровну все, кто играл. Ни шпоры не пропало. */
+    /** Чьи машины — неизвестно: их долю получают поровну все, кто играл, остальное — вкладчикам. Ни шпоры не пропало. */
     @GameTest(template = "empty", batch = BATCH)
     public static void factoryNobodysMachines(GameTestHelper h) {
         with(h, Map.of("iron", IRON), d -> {
@@ -236,13 +236,17 @@ public final class FactoryGameTests {
             FactoryOrders.take(server, 60, null, "");
             FactoryOrders.take(server, 30, a, "А");
             FactoryOrders.take(server, 10, b, "Б");
-            h.assertTrue(owed(d, a) + owed(d, b) == 150 && owed(d, a) >= 112 && owed(d, a) <= 113, "по долям: " + d.debts);
+            h.assertTrue(owed(d, a) == 90 && owed(d, b) == 60, "своё и поровну за машины: " + d.debts); // 45 + 45 и 15 + 45
             d.debts.clear();
             FactoryOrders.start(server, "iron");
             FactoryOrders.tick(server, List.of(a), false, 20);
             FactoryOrders.tick(server, List.of(b), false, 20);
             FactoryOrders.take(server, 100, null, "");
             h.assertTrue(owed(d, a) == 75 && owed(d, b) == 75, "поровну: " + d.debts);
+            d.debts.clear();
+            FactoryOrders.start(server, "iron");
+            FactoryOrders.take(server, 100, null, "");
+            h.assertTrue(d.order == null && d.debts.isEmpty(), "никто не играл, а должны: " + d.debts);
         });
     }
 
