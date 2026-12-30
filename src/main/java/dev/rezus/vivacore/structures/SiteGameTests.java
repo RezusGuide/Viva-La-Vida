@@ -186,7 +186,7 @@ public final class SiteGameTests {
             }
         }
         // деревья под обрывом, у стены и на краю полосы: оставшийся ствол оставил бы на своём месте яму
-        for (int x = c.getX() - 32 - VivaConfig.structuresEdgeBlend() - 1; x <= c.getX() - 32 - 1 && type == SiteType.LAB; x += 2) {
+        for (int x = c.getX() - 31 - VivaConfig.structuresEdgeBlend() - 1; x <= c.getX() - 31 - 1 && type == SiteType.LAB; x += 2) {
             for (int y = y0 + 1; y <= y0 + 6; y++) level.setBlock(new BlockPos(x, y, c.getZ()), y == y0 + 6 ? Blocks.SPRUCE_LEAVES.defaultBlockState() : Blocks.SPRUCE_LOG.defaultBlockState(), 2);
         }
         BoundingBox box = Structures.placeAt(level, type, c, Rotation.NONE);
@@ -388,7 +388,7 @@ public final class SiteGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty", batch = "sites_autoplace", timeoutTicks = 200)
+    @GameTest(template = "empty", batch = "sites_autoplace", timeoutTicks = 12000) // чанки создаются в фоне, а тестовый сервер крутит тики без пауз
     public static void placedWhenChunkLoads(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
         ServerLevel level = server.overworld();

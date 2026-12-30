@@ -65,6 +65,12 @@ public final class BuildGameTests {
         d.homes.clear();
         d.placed.clear();
         d.gifts.clear();
+        // тесты стоят в нескольких блоках друг от друга, а деревня занимает 15×15: блоки соседа, что уже отработал, убираем,
+        // и светящий маяк, который GameTest ставит под каждым тестом, — тоже
+        for (BlockPos p : BlockPos.betweenClosed(h.absolutePos(new BlockPos(-1, -3, -1)), h.absolutePos(new BlockPos(15, 12, 15)))) {
+            net.minecraft.world.Clearable.tryClear(h.getLevel().getBlockEntity(p));
+            h.getLevel().setBlock(p, (p.getY() < h.absolutePos(BlockPos.ZERO).getY() ? Blocks.DIRT : Blocks.AIR).defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
+        }
         for (int x = 0; x < 15; x++) for (int z = 0; z < 15; z++) h.setBlock(x, 0, z, Blocks.GRASS_BLOCK);
         for (int x = 2; x <= 4; x++) for (int z = 2; z <= 4; z++) for (int y = 1; y <= 3; y++) h.setBlock(x, y, z, Blocks.OAK_PLANKS);
         Reputation.building(server, "tavern", BoundingBox.fromCorners(h.absolutePos(new BlockPos(2, 1, 2)), h.absolutePos(new BlockPos(4, 3, 4))));

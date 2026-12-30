@@ -263,7 +263,7 @@ public final class PapersGameTests {
         same(h, BuilderNetwork.Go.CODEC, new BuilderNetwork.Go(12));
         same(h, dev.rezus.vivacore.knowledge.net.TabletNetwork.State.CODEC, new dev.rezus.vivacore.knowledge.net.TabletNetwork.State("main", false, false, 2, java.util.Map.of(),
                 List.of(), List.of("x"), 3, List.of(), java.util.Optional.empty(), -1, 0, List.of("y"), 1, 2, List.of("A", "Б"),
-                java.util.Optional.of(new BlockPos(-17731, 0, 24160)), java.util.Optional.empty()));
+                java.util.Optional.of(new BlockPos(-17731, 0, 24160)), java.util.Optional.empty(), new dev.rezus.vivacore.project.ProjectNetwork.Phase("fuel", List.of(new dev.rezus.vivacore.project.ProjectNetwork.Row("minecraft:coal", 1, 64, 5)))));
         h.succeed();
     }
 
