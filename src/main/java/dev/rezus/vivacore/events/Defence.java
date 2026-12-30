@@ -197,6 +197,11 @@ public final class Defence {
         DefenceData.get(server).go(over ? Step.OVER : Step.NONE, 0);
     }
 
+    /** Для тестов: первые машины позади, оборона идёт. */
+    public static void setUnderway(MinecraftServer server) {
+        DefenceData.get(server).go(Step.TITAN, EventText.DAY);
+    }
+
     static void reset(MinecraftServer server) {
         DefenceData d = DefenceData.get(server);
         ActiveEvent e = d.event == 0 ? null : EventData.get(server).byId(d.event);
