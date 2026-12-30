@@ -79,7 +79,7 @@ public final class OrdersNetwork {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        var r = event.registrar("1");
+        var r = event.registrar("2");
         r.playToClient(State.TYPE, State.CODEC, (s, ctx) -> ctx.enqueueWork(() -> OrdersScreen.show(s)));
         r.playToServer(Press.TYPE, Press.CODEC, (s, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer p) Orders.act(p, s.id());

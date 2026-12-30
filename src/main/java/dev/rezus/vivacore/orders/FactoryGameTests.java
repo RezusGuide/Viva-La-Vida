@@ -210,11 +210,14 @@ public final class FactoryGameTests {
             h.assertTrue(in.insertItem(0, new ItemStack(Items.IRON_INGOT, 64), false).isEmpty() && d.have == 64 && d.machines == 64 && d.givers.isEmpty(), "ничья воронка: " + d.have);
             h.assertTrue(in.insertItem(0, new ItemStack(Items.GOLD_INGOT, 5), false).getCount() == 5 && !in.isItemValid(0, new ItemStack(Items.GOLD_INGOT)), "взяла чужое");
             h.assertTrue(in.extractItem(0, 64, false).isEmpty() && in.getStackInSlot(0).isEmpty(), "отдала назад");
-            ReputationGameTests.placedBy(h.getLevel(), hopper, p.getUUID());
             try {
+                ReputationGameTests.placedBy(h.getLevel(), hopper, net.minecraft.Util.NIL_UUID); // поставил праздник, а не игрок
+                in.insertItem(0, new ItemStack(Items.IRON_INGOT), false);
+                h.assertTrue(d.have == 65 && d.machines == 65 && d.givers.isEmpty(), "пустой хозяин стал вкладчиком");
+                ReputationGameTests.placedBy(h.getLevel(), hopper, p.getUUID());
                 h.assertTrue(in.insertItem(0, new ItemStack(Items.IRON_INGOT, 6), false).isEmpty() && d.givers.get(p.getUUID()).amount == 6, "вклад не хозяину воронки");
                 h.assertTrue(FactoryOrders.view(p).getFirst().by().getFirst().name().isEmpty(), "машин на доске не видно");
-                h.assertTrue(in.insertItem(0, new ItemStack(Items.IRON_INGOT, 64), false).getCount() == 34, "взяла сверх партии");
+                h.assertTrue(in.insertItem(0, new ItemStack(Items.IRON_INGOT, 64), false).getCount() == 35, "взяла сверх партии");
             } finally {
                 ReputationGameTests.placedBy(h.getLevel(), hopper, null);
             }
