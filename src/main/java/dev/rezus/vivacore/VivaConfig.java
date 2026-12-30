@@ -1470,7 +1470,7 @@ public final class VivaConfig {
         defenceNear = BUILDER.comment("Больше стольких машин обороны рядом с игроком не бывает").defineInRange("maxNear", 6, 1, 50);
         defenceMachines = BUILDER.comment("Какие машины: случайная из списка, повтор — чаще").defineListAllowEmpty("machines", List.of("infantry_light_infected",
                 "infantry_light_infected", "infantry_heavy_infected", "scout_drone_infected", "mech_walker_infected"), () -> "infantry_light_infected", o -> o instanceof String);
-        defenceTitan = BUILDER.comment("Сколько минут от победы над машинами до титана").defineInRange("titanMinutes", 20, 0, 10080);
+        defenceTitan = BUILDER.comment("Сколько минут от победы над машинами до титана").defineInRange("titanMinutes", 40, 0, 10080);
         defenceGunship = BUILDER.comment("Сколько дней от победы над титаном до вертолёта").defineInRange("gunshipDays", 3, 0, 365);
         defenceNuke = BUILDER.comment("Отсчёт последней ракеты после победы над вертолётом, дни. Слова Живы говорят о неделе").defineInRange("nukeDays", 7, 1, 30);
         defenceWarn = BUILDER.comment("За сколько минут до титана и вертолёта предупреждает Жива").defineInRange("warnMinutes", 10, 0, 1440);
