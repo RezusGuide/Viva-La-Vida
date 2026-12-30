@@ -216,6 +216,7 @@ public final class Elder {
         Builds.options(p, out);
         dev.rezus.vivacore.village.npc.Newcomers.options(p, out);
         if (Perks.any(p.server)) out.add("uses");
+        if (dev.rezus.vivacore.village.npc.Smith.sought(p.server)) out.add("smith");
         out.add("news");
         return out;
     }
@@ -254,8 +255,10 @@ public final class Elder {
         if (option.equals("uses")) return Perks.any(p.server) ? Perks.list(p.server) : null;
         if (option.equals("news")) { // уровень деревни (Р6), сколько осталось, и граница огоньками
             Growth.show(p);
-            return Growth.tell(p.server).append("\n").append(Component.translatable("vivacore.village.level.border"));
+            var news = Growth.tell(p.server).append("\n").append(Component.translatable("vivacore.village.level.border"));
+            return Builds.smithyWorks(p.server) ? news.append("\n\n").append(Component.translatable("vivacore.elder.smith")) : news;
         }
+        if (option.equals("smith")) return dev.rezus.vivacore.village.npc.Smith.sought(p.server) ? dev.rezus.vivacore.village.npc.Smith.rumour(p.server) : null;
         if (option.equals("build_ready")) return Builds.ready(p);
         if (option.equals("build_cancel")) return Builds.cancel(p);
         if (option.equals("rebuild")) return Builds.again(p.server).isEmpty() ? null : Component.translatable("vivacore.build.rebuild.which");

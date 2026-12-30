@@ -21,6 +21,8 @@ enum Deed {
     REST(Pose.SIT, null, null, false, Place.HOME),
     SLEEP(Pose.STAND, null, null, false, Place.BED, Place.HOME),
     WAIT(Pose.STAND, null, null, false, Place.OWN),
+    /** Кузнец за деревней: сидит и ждёт, кто подойдёт. */
+    CAMP(Pose.SIT, null, null, false, Place.OWN),
     /** В гости к игроку: место — у его двери, дальше ведёт {@link Life}. */
     VISIT(Pose.STAND, null, null, true, Place.HOME),
     // личные: id — в файле жителя
@@ -37,15 +39,16 @@ enum Deed {
     SWEEPING(Pose.STAND, "minecraft:stick", SoundEvents.BRUSH_GENERIC, true, Place.PATH, Place.HOME),
     REPAIR(Pose.CROUCH, "minecraft:stone_axe", SoundEvents.WOOD_HIT, true, Place.HOME),
     NAP(Pose.LIE, null, SoundEvents.CAT_PURR, false, Place.FLOWERS, Place.HOME),
+    FORGING(Pose.STAND, "minecraft:mace", SoundEvents.ANVIL_PLACE, true, Place.ANVIL, Place.FIRE, Place.SQUARE),
     STARGAZING(Pose.SIT, "minecraft:spyglass", null, false, Place.PATH, Place.HOME),
     CHATTING(Pose.STAND, null, SoundEvents.CAT_AMBIENT, true, Place.SQUARE),
     GRUMBLING(Pose.STAND, null, SoundEvents.CAT_HISS, false, Place.BOARD, Place.SQUARE);
 
     enum Pose { STAND, SIT, CROUCH, LIE, HOP }
 
-    /** HOME — у своей кровати, OWN — место старосты, SQUARE — круг у точки деревни, остальное находит {@link Spots}. */
+    /** HOME — у своей кровати, OWN — место старосты или стоянка кузнеца, SQUARE — круг у точки деревни, остальное находит {@link Spots}. */
     /** SEAT — сиденье Create: сесть на него. */
-    enum Place { HOME, BED, OWN, SQUARE, ANIMALS, PATH, FIRE, SHOP, BOARD, WATER, CROPS, FLOWERS, BOOKS, STORAGE, SEAT }
+    enum Place { HOME, BED, OWN, SQUARE, ANIMALS, PATH, FIRE, SHOP, BOARD, WATER, CROPS, FLOWERS, BOOKS, STORAGE, SEAT, ANVIL }
 
     final Pose pose;
     @Nullable
@@ -74,6 +77,7 @@ enum Deed {
             case MEAL, COOKING -> Marks.Kind.TAVERN;
             case SHOPPING, TRADING -> Marks.Kind.SHOP;
             case COUNTING -> Marks.Kind.BANK;
+            case FORGING -> Marks.Kind.SMITHY;
             case READING -> Marks.Kind.LIBRARY;
             case GARDENING -> Marks.Kind.BARN;
             case WALK, PAINTING, STARGAZING -> Marks.Kind.SIGHT;
