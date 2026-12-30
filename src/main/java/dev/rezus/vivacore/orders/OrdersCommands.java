@@ -18,7 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** /viva admin board place | remove | list | reroll | point set|remove &lt;имя&gt; | total &lt;игрок&gt; &lt;число&gt;. */
+/** /viva admin board place | remove | list | reroll | factory | point set|remove &lt;имя&gt; | total &lt;игрок&gt; &lt;число&gt;. */
 public final class OrdersCommands {
     private OrdersCommands() {}
 
@@ -28,6 +28,7 @@ public final class OrdersCommands {
                 .then(Commands.literal("place").executes(OrdersCommands::place))
                 .then(Commands.literal("remove").executes(OrdersCommands::remove))
                 .then(Commands.literal("list").executes(OrdersCommands::list))
+                .then(FactoryOrders.command())
                 .then(Commands.literal("reroll").executes(ctx -> {
                     Orders.reroll(ctx.getSource().getServer());
                     return list(ctx);

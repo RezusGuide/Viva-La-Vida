@@ -33,12 +33,34 @@ public final class OrdersNetwork {
         }, b -> new Row(b.readUtf(), b.readVarInt(), b.readUtf(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readBlockPos(), b.readUtf(), b.readVarInt()));
     }
 
-    /** @param elder заказы открыл староста, а не доска */
-    public record State(boolean elder, List<Row> rows, int coins, int cap, int total) implements CustomPacketPayload {
+    /**
+     * Заводской заказ, общий на сервер.
+     *
+     * @param days  сколько дней его ещё ждут
+     * @param mine  сколько подходящего у игрока в сумке (не больше остатка)
+     * @param given сколько он уже внёс
+     * @param by    кто сколько внёс, больший вклад — первым
+     */
+    public record Factory(String id, String item, int count, int have, int days, int coins, int bonus, int mine, int given, List<FactoryOrders.Name> by) {
+        static final StreamCodec<FriendlyByteBuf, Factory> CODEC = StreamCodec.of((b, f) -> {
+            b.writeUtf(f.id);
+            b.writeUtf(f.item);
+            for (int n : new int[] {f.count, f.have, f.days, f.coins, f.bonus, f.mine, f.given}) b.writeVarInt(n);
+            b.writeCollection(f.by, (x, n) -> {
+                x.writeUtf(n.name());
+                x.writeVarInt(n.amount());
+            });
+        }, b -> new Factory(b.readUtf(), b.readUtf(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(),
+                b.readList(x -> new FactoryOrders.Name(x.readUtf(), x.readVarInt()))));
+    }
+
+    /** @param elder заказы открыл староста, а не доска
+     *  @param factory заводской заказ: ни одного или один */
+    public record State(boolean elder, List<Row> rows, int coins, int cap, int total, List<Factory> factory) implements CustomPacketPayload {
         public static final Type<State> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(VivaCore.MOD_ID, "orders"));
         static final StreamCodec<FriendlyByteBuf, State> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, State::elder,
                 Row.CODEC.apply(ByteBufCodecs.list()), State::rows, ByteBufCodecs.VAR_INT, State::coins, ByteBufCodecs.VAR_INT, State::cap,
-                ByteBufCodecs.VAR_INT, State::total, State::new);
+                ByteBufCodecs.VAR_INT, State::total, Factory.CODEC.apply(ByteBufCodecs.list()), State::factory, State::new);
 
         @Override
         public Type<State> type() {

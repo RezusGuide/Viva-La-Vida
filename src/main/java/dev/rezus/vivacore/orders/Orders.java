@@ -62,6 +62,7 @@ public final class Orders {
 
     public static void register(IEventBus bus) {
         bus.addListener(Orders::onDeath);
+        FactoryOrders.register(bus);
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> DESKS.remove(e.getEntity().getUUID()));
     }
 
@@ -261,7 +262,7 @@ public final class Orders {
             rows.add(new OrdersNetwork.Row(o.id(), o.type().ordinal(), o.target(), o.count(), o.spurs(), have(p, o, pr), done,
                     to == null ? BlockPos.ZERO : to, by == null ? "" : by, done ? 0 : daysLeft(p.server, o)));
         }
-        return new OrdersNetwork.State(elder, rows, pr.coins(), cap(p.server), pr.total());
+        return new OrdersNetwork.State(elder, rows, pr.coins(), cap(p.server), pr.total(), FactoryOrders.view(p));
     }
 
     private static int have(ServerPlayer p, Order o, OrderProgress pr) {
@@ -297,7 +298,9 @@ public final class Orders {
     static void act(ServerPlayer p, String id) {
         Desk desk = DESKS.get(p.getUUID());
         if (desk == null || p.position().distanceTo(desk.at()) > REACH) return;
-        if (press(p, id)) PacketDistributor.sendToPlayer(p, state(p, desk.elder()));
+        if (id.equals(FactoryOrders.BUTTON)) FactoryOrders.hand(p); // заводской заказ: сдать часть партии
+        else if (!press(p, id)) return;
+        PacketDistributor.sendToPlayer(p, state(p, desk.elder()));
     }
 
     /** Что игрок уже сдал сегодня. */
