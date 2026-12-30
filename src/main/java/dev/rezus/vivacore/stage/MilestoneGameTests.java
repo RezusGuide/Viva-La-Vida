@@ -64,12 +64,16 @@ public final class MilestoneGameTests {
             h.assertTrue(done(p, "orion") && !done(p, "earth"), "ОРИОН отменён, Земля ещё нет");
             Structures.setNexusDestroyed(server, true);
             Milestones.check(p);
-            h.assertTrue(done(p, "nexus") && done(p, "earth"), "финал Земли");
+            h.assertTrue(done(p, "nexus") && !done(p, "earth"), "оборона ещё впереди");
+            dev.rezus.vivacore.events.Defence.setOver(server, true);
+            Milestones.check(p);
+            h.assertTrue(done(p, "earth"), "финал Земли");
             h.assertTrue(Milestones.site(server, SiteType.NEXUS) == null && Milestones.site(server, SiteType.LAB) != null, "метки Третьего трюма больше нет");
             h.assertTrue(List.copyOf(Milestones.ALL.keySet()).containsAll(List.of("elder", "bed", "order", "home", "cottage", "neighbour", "iron", "nether", "building", "night", "cogs", "press", "rod", "launch")), "список вех");
         } finally {
             Structures.resetForTests(server);
             Orion.reset(server);
+            dev.rezus.vivacore.events.Defence.setOver(server, false);
             ServerStage.set(server, was);
         }
         h.succeed();

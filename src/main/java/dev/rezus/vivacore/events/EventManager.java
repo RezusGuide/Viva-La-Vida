@@ -78,6 +78,7 @@ public final class EventManager {
         dev.rezus.vivacore.companion.CatReactions.eventEnded(server, reason);
         if (reason == EventLogic.End.WON) dev.rezus.vivacore.knowledge.Feats.eventWon(server, e, e.kind().logic.where(e));
         VivaCore.LOGGER.info("Viva Core: ивент {} №{} закончен: {}", e.kind().id, e.id(), reason);
+        Defence.ended(server, e, reason);
     }
 
     /** Остановить все ивенты вида (null — вообще все). Сколько остановлено. */
@@ -95,7 +96,7 @@ public final class EventManager {
     static void advance(MinecraftServer server, int ticks) {
         EventData data = EventData.get(server);
         for (ActiveEvent e : data.events()) {
-            if (e.kind().logic.ownTimer()) continue;
+            if (e.kind().logic.ownTimer(e)) continue;
             e.setRemaining(e.remaining() - ticks);
             data.setDirty();
             if (e.remaining() <= 0) end(server, e, EventLogic.End.TIME);
@@ -112,7 +113,7 @@ public final class EventManager {
     static EventNetwork.Hud hud(MinecraftServer server) {
         List<EventNetwork.Entry> list = new ArrayList<>();
         for (ActiveEvent e : EventData.get(server).events()) {
-            list.add(new EventNetwork.Entry(e.kind().id, e.kind().logic.icon(e), e.remaining(), e.total()));
+            list.add(new EventNetwork.Entry(e.kind().id, e.kind().logic.icon(e), e.kind().logic.hudRemaining(e), e.kind().logic.hudTotal(e)));
         }
         return new EventNetwork.Hud(list);
     }
@@ -138,6 +139,7 @@ public final class EventManager {
         WeatherEvent.tickSnow(server);
         if (server.getTickCount() % 1200 == 0) NewYearEvent.auto(server);
         StoryEvents.tick(server);
+        Defence.tick(server);
         if (data.isEmpty()) return;
         // список — копия: событие, которое только что закончило другое («Новый снег» — свой снегопад), в этом тике уже не идёт
         for (ActiveEvent e : data.events()) if (data.byId(e.id()) != null) e.kind().logic.tick(server, e);

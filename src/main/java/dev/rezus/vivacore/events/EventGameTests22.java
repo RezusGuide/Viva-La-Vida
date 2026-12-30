@@ -147,13 +147,12 @@ public final class EventGameTests22 {
             }
             h.assertTrue(NukeEvent.glob("createnuclear:*anti_radiation_*", "createnuclear:white_anti_radiation_helmet")
                     && !NukeEvent.glob("alexscaves:hazmat_*", "minecraft:iron_helmet"), "шаблоны защиты");
-            // отмена программы ОРИОНа отменяет удар (до взрыва) и новый не даёт
+            // отмена программы ОРИОНа удар не снимает: последнюю ракету досчитывает заражение
             EventManager.stop(server, null);
             ActiveEvent next = NukeEvent.start(server, "viva_test", target, 1).event();
             Orion.cancel(server, "test");
-            h.assertTrue(NukeEvent.start(server, "x", target.offset(500, 0, 0), 1).error() != null, "после отмены новый удар — отказ");
             h.runAfterDelay(2, () -> {
-                h.assertTrue(!EventManager.isActive(server, EventKind.NUKE) && next.data().getBoolean("orion"), "программа отменена — удар отменён");
+                h.assertTrue(EventData.get(server).byId(next.id()) == next && NukeEvent.phase(next) == NukeEvent.COUNTDOWN, "программа отменена — отсчёт идёт");
                 Orion.reset(server);
                 clean(h);
                 h.succeed();

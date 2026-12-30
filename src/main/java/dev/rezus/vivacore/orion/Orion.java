@@ -78,6 +78,7 @@ public final class Orion {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             p.sendSystemMessage(message);
             if (dev.rezus.vivacore.zones.Nexus.saved(server)) p.sendSystemMessage(Component.translatable("vivacore.finale.earth.broadcast"));
+            else if (dev.rezus.vivacore.structures.Structures.nexusDestroyed(server)) p.sendSystemMessage(Component.translatable("vivacore.finale.earth.almost"));
         }
         return Status.ACCEPTED;
     }

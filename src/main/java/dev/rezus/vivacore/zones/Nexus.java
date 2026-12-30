@@ -246,7 +246,8 @@ public final class Nexus {
         Entity by = event.getSource().getEntity();
         VivaCore.LOGGER.info("Viva Core: Прото-разум Нексуса убит ({}), заражение кончилось", by == null ? event.getSource().getMsgId() : by.getScoreboardName());
         Structures.setNexusDestroyed(server, true);
-        server.getPlayerList().broadcastSystemMessage(Component.translatable(saved(server) ? "vivacore.finale.earth.broadcast" : "vivacore.finale.proto.killed"), false);
+        server.getPlayerList().broadcastSystemMessage(Component.translatable(saved(server) ? "vivacore.finale.earth.broadcast"
+                : Orion.isProgramCancelled(server) ? "vivacore.finale.earth.almost" : "vivacore.finale.proto.killed"), false);
     }
 
     /** Старые мобы без Нексуса вымирают: раз в 5 секунд теряют седьмую часть здоровья. */
@@ -267,9 +268,9 @@ public final class Nexus {
 
     // ---------------------------------------------------------------- финал Земли
 
-    /** Код принят и Прото-разум убит. */
+    /** Код принят, Прото-разум убит и оборона после кода позади ({@link dev.rezus.vivacore.events.Defence}). */
     public static boolean saved(MinecraftServer server) {
-        return Orion.isProgramCancelled(server) && Structures.nexusDestroyed(server);
+        return Orion.isProgramCancelled(server) && Structures.nexusDestroyed(server) && dev.rezus.vivacore.events.Defence.over(server);
     }
 
     /** Запись в Летописи — каждому, кто в сети или войдёт позже. Слова Живы, кота и старосты — у них самих. */

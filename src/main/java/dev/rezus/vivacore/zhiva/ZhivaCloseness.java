@@ -220,8 +220,8 @@ public final class ZhivaCloseness {
         return n;
     }
 
-    /** События задачи 22, о которых Жива говорит при начале (lang vivacore.zhiva.event.&lt;вид&gt;). */
-    private static final java.util.Set<String> EVENT_LINES = java.util.Set.of("nuke", "outbreak", "noticed", "meteor", "fullmoon", "weather", "marauders", "army");
+    /** События задачи 22, о которых Жива говорит при начале; о ракете — в финале обороны ({@code events.Defence}) (lang vivacore.zhiva.event.&lt;вид&gt;). */
+    private static final java.util.Set<String> EVENT_LINES = java.util.Set.of("outbreak", "noticed", "meteor", "fullmoon", "weather", "marauders", "army");
 
     /** Событие началось: близким Живе игрокам — её слово (тот же уровень, что для предупреждений). @return скольким */
     public static int eventStarted(MinecraftServer server, String kind) {
