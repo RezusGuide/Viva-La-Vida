@@ -114,6 +114,7 @@ public final class VivaCore {
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.zhiva.ZhivaCloseness::onServerTick);
         dev.rezus.vivacore.compat.CyberCapacity.init(NeoForge.EVENT_BUS);
         dev.rezus.vivacore.compat.MobChrome.init(NeoForge.EVENT_BUS);
+        dev.rezus.vivacore.compat.MobLeftovers.init(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.shop.Shop::onServerTick);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.shop.Shop::onRightClick);
         NeoForge.EVENT_BUS.addListener(dev.rezus.vivacore.shield.Shields::onExplosion);

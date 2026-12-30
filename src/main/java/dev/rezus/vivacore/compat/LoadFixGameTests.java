@@ -108,4 +108,38 @@ public final class LoadFixGameTests {
     private static void set(ServerLevel level, BlockPos at, Block block) {
         level.setBlock(at, block.defaultBlockState(), Block.UPDATE_CLIENTS);
     }
+
+    /** Прибавки убранного Improved Mobs снимаются при загрузке моба, чужие остаются. С самим модом проверять нечего. */
+    @GameTest(template = "empty")
+    public static void leftoverMobBonusesAreStripped(net.minecraft.gametest.framework.GameTestHelper h) {
+        if (net.neoforged.fml.ModList.get().isLoaded("improvedmobs")) {
+            h.succeed();
+            return;
+        }
+        var multiply = net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE;
+        var health = net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH;
+        var damage = net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE;
+        var own = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("vivacore", "test_bonus");
+        var z = net.minecraft.world.entity.EntityType.ZOMBIE.create(h.getLevel());
+        z.moveTo(h.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1)).getBottomCenter());
+        double base = z.getAttributeValue(damage);
+        z.getAttribute(health).addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(MobLeftovers.MODIFIER, 2, multiply));
+        z.getAttribute(damage).addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(MobLeftovers.MODIFIER, 1, multiply));
+        z.getAttribute(health).addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(own, 1, multiply));
+        z.setHealth(z.getMaxHealth());
+        h.assertTrue(z.getHealth() == 80, "с прибавками: " + z.getHealth());
+        var tag = new net.minecraft.nbt.CompoundTag();
+        h.assertTrue(z.save(tag), "сохранился");
+        var back = net.minecraft.world.entity.EntityType.create(tag, h.getLevel()).orElseThrow();
+        // так игра добавляет мобов из сохранённого чанка: событие приходит с loadedFromDisk
+        h.getLevel().addLegacyChunkEntities(java.util.stream.Stream.of(back));
+        var m = (net.minecraft.world.entity.LivingEntity) back;
+        try {
+            h.assertTrue(m.getMaxHealth() == 40 && m.getHealth() == 40, "осталась только чужая прибавка: " + m.getHealth() + " из " + m.getMaxHealth());
+            h.assertTrue(m.getAttributeValue(damage) == base, "урон прежний: " + m.getAttributeValue(damage));
+        } finally {
+            back.discard();
+        }
+        h.succeed();
+    }
 }
