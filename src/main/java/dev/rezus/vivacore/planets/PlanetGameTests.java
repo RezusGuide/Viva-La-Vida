@@ -267,9 +267,10 @@ public final class PlanetGameTests {
     public static void descentAdvice(GameTestHelper h) {
         h.assertTrue("vivacore.planets.rocket.pilot".equals(RocketCheck.advice(false, false, false, false, 100, 1000)), "за пульт");
         h.assertTrue("vivacore.planets.rocket.brake".equals(RocketCheck.advice(true, false, false, false, 100, 600)), "тормози");
+        h.assertTrue("vivacore.planets.rocket.brake".equals(RocketCheck.advice(true, false, false, false, 100, 1050)), "за пять секунд до предела");
         h.assertTrue("vivacore.planets.rocket.brake".equals(RocketCheck.advice(true, false, false, false, 100, Double.NaN)), "земли не видно — тоже тормози");
         h.assertTrue(RocketCheck.advice(true, false, false, true, 100, 600) == null, "уже тормозит");
-        h.assertTrue(RocketCheck.advice(true, false, false, false, 100, 900) == null && RocketCheck.advice(true, false, false, false, 10, 50) == null, "рано или медленно");
+        h.assertTrue(RocketCheck.advice(true, false, false, false, 100, 1150) == null && RocketCheck.advice(true, false, false, false, 10, 50) == null, "рано или медленно");
         h.assertTrue(RocketCheck.advice(false, false, true, false, 100, 100) == null, "автопосадка сама");
         h.assertTrue("vivacore.planets.rocket.brake".equals(RocketCheck.advice(false, true, false, false, 4, 600)), "вернули за пульт — держи пробел");
         h.succeed();
@@ -337,6 +338,25 @@ public final class PlanetGameTests {
                 for (Entity e : level.getEntities((Entity) null, new net.minecraft.world.phys.AABB(up).inflate(20))) if (!(e instanceof ServerPlayer)) e.discard();
             }
         });
+    }
+
+    /** «Дома» Жива говорит, когда игрок вышел из ракеты и стоит на земле, а не пока та падает. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void homeWordsWaitForGround(GameTestHelper h) {
+        var before = Planets.all();
+        ServerPlayer p = TestPlayers.player(h);
+        try {
+            Planets.setAll(List.of(other("test_a", "minecraft:the_nether", "")));
+            var said = java.util.Set.of("test_a.arrive");
+            p.setOnGround(false);
+            h.assertTrue(Planets.zhivaLine(p, said) == null, "ещё летит");
+            p.setOnGround(true);
+            h.assertTrue("test_a.home".equals(Planets.zhivaLine(p, said)), "встал на землю");
+        } finally {
+            Planets.setAll(before);
+            PlanetData.get(p.server).forget("test_a");
+        }
+        h.succeed();
     }
 
     /** Дорога к планете закрыта, пока не очищена предыдущая; домой и к чужим измерениям — всегда открыта. */

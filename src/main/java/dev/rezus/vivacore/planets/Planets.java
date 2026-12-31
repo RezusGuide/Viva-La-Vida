@@ -196,7 +196,8 @@ public final class Planets {
         for (Planet planet : all()) {
             if (planet.goal() <= 0 || level(p.server, planet) == null) continue;
             if (!said.contains(planet.id() + ".clean") && clean(p.server, planet)) return planet.id() + ".clean";
-            if (p.level().dimension() == Level.OVERWORLD && said.contains(planet.id() + ".arrive") && !said.contains(planet.id() + ".home")) return planet.id() + ".home";
+            // ракета ещё падает — о посадке говорить рано
+            if (p.level().dimension() == Level.OVERWORLD && p.onGround() && !p.isPassenger() && said.contains(planet.id() + ".arrive") && !said.contains(planet.id() + ".home")) return planet.id() + ".home";
         }
         return null;
     }
