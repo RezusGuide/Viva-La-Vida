@@ -61,7 +61,7 @@ public final class RocketCheck {
             Object contraption = call(rocket, "getContraption"), destination = contraption.getClass().getField("destination").get(contraption);
             if (destination == null) return false;
             @SuppressWarnings("unchecked") ResourceKey<Level> to = (ResourceKey<Level>) call(destination, "dimKey");
-            if (!Planets.reachable(to)) {
+            if (!Planets.reachable(to) || early(level.getServer(), to)) {
                 pilot.sendSystemMessage(Component.translatable("vivacore.planets.rocket.later").withStyle(net.minecraft.ChatFormatting.RED));
                 return true;
             }
@@ -75,6 +75,11 @@ public final class RocketCheck {
             VivaCore.LOGGER.warn("Viva Core: порядок планет перед взлётом проверить не вышло", e);
             return false;
         }
+    }
+
+    /** Измерение ещё закрыто стадией: игрока туда не пустят, и ракета улетела бы без него, а он остался бы в небе (геймдизайнер, 1.01). */
+    static boolean early(net.minecraft.server.MinecraftServer server, ResourceKey<Level> to) {
+        return to != Level.OVERWORLD && dev.rezus.vivacore.knowledge.KnowledgeEvents.dimensionStage(to.location()) > dev.rezus.vivacore.stage.ServerStage.get(server);
     }
 
     /** К другой планете без навигатора Northstar не пускает, но причину не называет (геймдизайнер, 1.01). true — сказали сами. */

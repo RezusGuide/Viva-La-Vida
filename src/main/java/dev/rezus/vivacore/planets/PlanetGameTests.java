@@ -548,6 +548,17 @@ public final class PlanetGameTests {
             for (String d : List.of("mars", "mercury", "venus", "earth_orbit")) h.assertTrue(!Planets.reachable(dim.apply("northstar:" + d)), "закрыто: " + d);
             dev.rezus.vivacore.VivaConfig.PLANETS_OPEN.set(List.of("northstar:moon", "northstar:mars"));
             h.assertTrue(Planets.reachable(dim.apply("northstar:mars")) && !Planets.reachable(dim.apply("northstar:venus")), "Марс открыли");
+            // стадия держит измерение: игрока не пустят, значит, и ракету
+            MinecraftServer server = h.getLevel().getServer();
+            int stage = ServerStage.get(server);
+            try {
+                ServerStage.set(server, 4);
+                h.assertTrue(RocketCheck.early(server, dim.apply("northstar:moon")) && !RocketCheck.early(server, dim.apply("minecraft:overworld")), "стадия 4: Луна рано, домой можно");
+                ServerStage.set(server, 5);
+                h.assertTrue(!RocketCheck.early(server, dim.apply("northstar:moon")), "стадия 5: Луна открыта");
+            } finally {
+                ServerStage.set(server, stage);
+            }
         } finally {
             dev.rezus.vivacore.VivaConfig.PLANETS_OPEN.set(before);
         }
@@ -706,9 +717,13 @@ public final class PlanetGameTests {
             named.setCustomName(net.minecraft.network.chat.Component.literal("свой"));
             named.setPos(p.position());
             level.addFreshEntity(named);
+            Entity pet = EntityType.HUSK.create(level);
+            pet.setCustomName(net.minecraft.network.chat.Component.literal("свой"));
+            pet.setPos(p.position());
+            level.addFreshEntity(pet);
             Planets.score(level.getServer(), planet, 1000, here);
-            h.assertTrue(m.isRemoved() && !named.isRemoved(), "чистая: наши ушли, именной остался");
-            named.discard();
+            h.assertTrue(m.isRemoved() && named.isRemoved() && !pet.isRemoved(), "чистая: наши ушли и с именем, чужой именной остался");
+            pet.discard();
         });
     }
 

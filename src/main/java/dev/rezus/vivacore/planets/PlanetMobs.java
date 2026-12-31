@@ -69,7 +69,7 @@ final class PlanetMobs {
         return COUNT.getOrDefault(planet.id(), 0) >= planet.mobsMax();
     }
 
-    /** Планета чистая: заражённые, охрана и очаги исчезают сразу. Именные остаются. */
+    /** Планета чистая: заражённые, охрана и очаги исчезают сразу. Именные остаются, если это не наши: Spore сам даёт защитнику имя. */
     static void clean(@Nullable ServerLevel level, Planet planet) {
         CALAMITIES.remove(planet.id());
         if (level != null) sweep(level);
@@ -80,7 +80,7 @@ final class PlanetMobs {
         List<Entity> ours = new ArrayList<>();
         for (Entity e : level.getAllEntities()) {
             // умирающий последним ещё должен оставить добычу
-            if (e instanceof Mob m && m.isAlive() && !e.hasCustomName() && (Factions.isSporeMob(e) || e.getTags().contains(TAG) || e.getTags().contains(Hearths.TAG))) ours.add(e);
+            if (e instanceof Mob m && m.isAlive() && (e.getTags().contains(TAG) || e.getTags().contains(Hearths.TAG) || Factions.isSporeMob(e) && !e.hasCustomName())) ours.add(e);
         }
         ours.forEach(Entity::discard);
     }
@@ -115,7 +115,7 @@ final class PlanetMobs {
                 continue;
             }
             if (e.getTags().contains(Hearths.GUARD)) continue;
-            if (e.getTags().contains(TAG) && !e.hasCustomName() && nearest(here, e) > FAR) far.add(e);
+            if (e.getTags().contains(TAG) && nearest(here, e) > FAR) far.add(e); // имя не в счёт: Spore сам называет защитника
             else mobs.add(m);
         }
         far.forEach(Entity::discard);
