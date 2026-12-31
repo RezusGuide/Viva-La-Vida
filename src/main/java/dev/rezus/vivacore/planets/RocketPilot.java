@@ -80,6 +80,16 @@ public final class RocketPilot {
         return seat != null && seat.player.equals(player.getUUID()) ? seat.controls : null;
     }
 
+    /** В полёте пульт числится за тем, кого в ракете нет (вышел из игры, погиб): освободить, иначе она разгонится с пассажирами. */
+    static void release(Entity rocket) {
+        if (!(rocket instanceof AbstractContraptionEntity craft) || craft.getControllingPlayer().isEmpty()) return;
+        UUID pilot = craft.getControllingPlayer().get();
+        for (Entity e : rocket.getIndirectPassengers()) if (e.getUUID().equals(pilot)) return;
+        craft.setControllingPlayer(null);
+        Seat seat = SEATS.get(rocket.getUUID());
+        if (seat != null && seat.player.equals(pilot)) SEATS.remove(rocket.getUUID());
+    }
+
     /** Игрока вернули за пульт, но он ещё ничего не нажал. */
     static boolean waiting(Entity rocket) {
         Seat seat = SEATS.get(rocket.getUUID());

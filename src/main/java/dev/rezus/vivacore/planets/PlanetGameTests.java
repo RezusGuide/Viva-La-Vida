@@ -364,6 +364,12 @@ public final class PlanetGameTests {
                 h.assertTrue(RocketRiders.hold(rocket), "никого: стоит");
                 other.startRiding(rocket, true);
                 h.assertTrue(!RocketRiders.hold(rocket), "остался другой: летит");
+                rocket.setControllingPlayer(other.getUUID());
+                RocketPilot.release(rocket);
+                h.assertTrue(rocket.getControllingPlayer().isPresent(), "пилот внутри: пульт его");
+                rocket.setControllingPlayer(pilot.getUUID());
+                RocketPilot.release(rocket);
+                h.assertTrue(rocket.getControllingPlayer().isEmpty(), "пилота в ракете нет: пульт свободен, скорость безопасная");
                 other.stopRiding();
                 // возвращение
                 pilot.setPos(h.absoluteVec(new net.minecraft.world.phys.Vec3(0.5, 70, 0.5)));

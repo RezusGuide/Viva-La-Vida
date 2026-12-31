@@ -110,7 +110,9 @@ public final class RocketCheck {
     public static float unpiloted(Entity rocket, float velocity) {
         if (velocity >= 0 || rocket.level().isClientSide) return velocity;
         try {
-            if (!String.valueOf(call(rocket, "getStatus")).equalsIgnoreCase("descending") || ((java.util.Optional<?>) call(rocket, "getControllingPlayer")).isPresent()) return velocity;
+            if (!String.valueOf(call(rocket, "getStatus")).equalsIgnoreCase("descending")) return velocity;
+            RocketPilot.release(rocket);
+            if (((java.util.Optional<?>) call(rocket, "getControllingPlayer")).isPresent()) return velocity;
             Object contraption = call(rocket, "getContraption");
             if (contraption.getClass().getField("hasAutoLander").getBoolean(contraption)) return velocity;
             return Math.max(velocity, -safeSpeed(rocket) * 0.8f / 20); // с запасом: за тик ракета ещё немного разгонится
