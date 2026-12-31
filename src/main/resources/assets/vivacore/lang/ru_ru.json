@@ -3978,7 +3978,7 @@
   "vivacore.planets.garden.done": "Теплица зелёная. Здесь опять растёт своё, а не чужое. Теплиц на планете: %s",
   "vivacore.companion.react.aether.back.1": "Пахнешь ветром и травой. Там наверху что, тоже трава?",
   "vivacore.companion.react.aether.back.2": "У тебя на плече пух. Чей? Я просто спрашиваю.",
-  "death.attack.vivacore.titan_beam": "%1$s под лучом: %2$s",
+  "death.attack.vivacore.titan_beam": "%1$s не успевает уйти от луча (%2$s)",
   "vivacore.resident.smith.name": "Полоскун",
   "vivacore.elder.ask.smith": "Кто стучит за деревней?",
   "vivacore.build.smithy": "Кузня",
