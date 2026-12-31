@@ -150,6 +150,7 @@ public final class Planets {
             Hearths.reset();
         });
         PlanetReturn.register(bus);
+        RocketRiders.register(bus);
     }
 
     private static void onServerTick(ServerTickEvent.Post event) {

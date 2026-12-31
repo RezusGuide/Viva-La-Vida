@@ -73,6 +73,13 @@ public final class RocketPilot {
         SEATS.put(rocket.getUUID(), seat);
     }
 
+    /** Пульт, за которым этот игрок; null — не пилот. */
+    @Nullable
+    static BlockPos controls(Entity rocket, Player player) {
+        Seat seat = SEATS.get(rocket.getUUID());
+        return seat != null && seat.player.equals(player.getUUID()) ? seat.controls : null;
+    }
+
     /** Игрока вернули за пульт, но он ещё ничего не нажал. */
     static boolean waiting(Entity rocket) {
         Seat seat = SEATS.get(rocket.getUUID());

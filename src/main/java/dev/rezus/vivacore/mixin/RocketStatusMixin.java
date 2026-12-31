@@ -2,11 +2,16 @@ package dev.rezus.vivacore.mixin;
 
 import dev.rezus.vivacore.planets.RocketCheck;
 import dev.rezus.vivacore.planets.RocketPilot;
+import dev.rezus.vivacore.planets.RocketRiders;
 import java.util.Collection;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.phys.Vec3;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
@@ -17,10 +22,24 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Northstar: ракета начала отсчёт — предупредить о топливе и скафандрах, к закрытой планете не пустить; на спуске — подсказать про пульт и тормоз ({@link RocketCheck}). Мода может не быть. */
+/** Northstar: ракета начала отсчёт — предупредить о топливе и скафандрах, к закрытой планете не пустить; на спуске — подсказать про пульт и тормоз ({@link RocketCheck}); кто вышел из игры в полёте, вернётся в неё ({@link RocketRiders}). Мода может не быть. */
 @Pseudo
 @Mixin(targets = "com.lightning.northstar.contraption.rocket.RocketContraptionEntity", remap = false)
-public abstract class RocketStatusMixin {
+public abstract class RocketStatusMixin implements RocketRiders.Craft {
+    @Shadow
+    @Final
+    private Map<UUID, Vec3> virtualSeats;
+
+    @Override
+    public Map<UUID, Vec3> vivacore$seats() {
+        return virtualSeats;
+    }
+
+    @Override
+    public boolean vivacore$flying() {
+        return RocketCheck.flying((Entity) (Object) this);
+    }
+
     @Inject(method = "setStatus", at = @At("HEAD"), require = 0)
     private void vivacore$check(@Coerce Object status, CallbackInfo ci) {
         RocketCheck.status((Entity) (Object) this, status);
@@ -33,8 +52,12 @@ public abstract class RocketStatusMixin {
     @Shadow
     private float landingHeight;
 
-    @Inject(method = "tickContraption", at = @At("HEAD"), require = 0)
+    @Inject(method = "tickContraption", at = @At("HEAD"), cancellable = true, require = 0)
     private void vivacore$slowWithoutPilot(CallbackInfo ci) {
+        if (RocketRiders.hold((Entity) (Object) this)) { // все вышли из игры посреди полёта: ждём на месте
+            ci.cancel();
+            return;
+        }
         RocketPilot.tick((Entity) (Object) this);
         velocity = RocketCheck.unpiloted((Entity) (Object) this, velocity);
     }

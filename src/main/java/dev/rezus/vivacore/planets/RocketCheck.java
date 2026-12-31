@@ -137,6 +137,15 @@ public final class RocketCheck {
         return !braking && speed > FAST && !(height >= HIGH) ? "vivacore.planets.rocket.brake" : null;
     }
 
+    /** Ракета не стоит на месте в ожидании: отсчёт, подъём или спуск. */
+    public static boolean flying(Entity rocket) {
+        try {
+            return !String.valueOf(call(rocket, "getStatus")).equalsIgnoreCase("waiting");
+        } catch (ReflectiveOperationException e) {
+            return false;
+        }
+    }
+
     static List<Component> warnings(ServerLevel level, Entity rocket) throws ReflectiveOperationException {
         List<Component> out = new ArrayList<>();
         Object contraption = call(rocket, "getContraption");

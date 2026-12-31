@@ -91,7 +91,9 @@ public final class PlanetData extends SavedData {
     private final Map<String, State> states = new HashMap<>();
     /** О сигнале с неба уже сказали (последняя стадия открыта). */
     boolean signal;
-    private static final String SIGNAL = "#signal";
+    private static final String SIGNAL = "#signal", ROCKETS = "#rockets";
+    /** Где ракеты, из которых кто-то вышел из игры, а другие летят дальше ({@link RocketRiders}). */
+    final Map<UUID, CompoundTag> rockets = new HashMap<>();
 
     static PlanetData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, ID);
@@ -109,8 +111,10 @@ public final class PlanetData extends SavedData {
     static PlanetData load(CompoundTag tag, HolderLookup.Provider registries) {
         PlanetData d = new PlanetData();
         d.signal = tag.getBoolean(SIGNAL);
+        CompoundTag rockets = tag.getCompound(ROCKETS);
+        for (String u : rockets.getAllKeys()) d.rockets.put(UUID.fromString(u), rockets.getCompound(u));
         for (String id : tag.getAllKeys()) {
-            if (id.equals(SIGNAL)) continue;
+            if (id.equals(SIGNAL) || id.equals(ROCKETS)) continue;
             CompoundTag t = tag.getCompound(id);
             State s = d.state(id);
             s.points = t.getDouble("points");
@@ -142,6 +146,9 @@ public final class PlanetData extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putBoolean(SIGNAL, signal);
+        CompoundTag flown = new CompoundTag();
+        rockets.forEach((u, t) -> flown.put(u.toString(), t.copy()));
+        tag.put(ROCKETS, flown);
         states.forEach((id, s) -> {
             CompoundTag t = new CompoundTag();
             t.putDouble("points", s.points);

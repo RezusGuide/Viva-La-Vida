@@ -305,6 +305,112 @@ public final class PlanetGameTests {
         h.succeed();
     }
 
+    /** Ракета для тестов: Northstar в них нет. */
+    private static final class TestRocket extends com.simibubi.create.content.contraptions.OrientedContraptionEntity implements RocketRiders.Craft {
+        final Map<UUID, net.minecraft.world.phys.Vec3> seats = new HashMap<>();
+        boolean flying = true;
+
+        TestRocket(ServerLevel level, net.minecraft.world.phys.Vec3 at) {
+            super(com.simibubi.create.AllEntityTypes.ORIENTED_CONTRAPTION.get(), level);
+            setContraption(new com.simibubi.create.content.contraptions.bearing.BearingContraption());
+            setPos(at);
+        }
+
+        @Override
+        public void tick() {}
+
+        @Override
+        public net.minecraft.world.phys.Vec3 getPassengerPosition(Entity e, float partial) {
+            return position().add(seats.getOrDefault(e.getUUID(), net.minecraft.world.phys.Vec3.ZERO));
+        }
+
+        @Override
+        public Map<UUID, net.minecraft.world.phys.Vec3> vivacore$seats() {
+            return seats;
+        }
+
+        @Override
+        public boolean vivacore$flying() {
+            return flying;
+        }
+    }
+
+    /** Вышел из игры в полёте: пустая ракета ждёт, с другими летит; вернулся — на своё место и за пульт; ракеты нет — на землю. */
+    @GameTest(template = "empty", batch = "planets", timeoutTicks = 200)
+    public static void riderComesBackToRocket(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer pilot = TestPlayers.player(h), other = TestPlayers.player(h);
+        BlockPos controls = new BlockPos(1, 2, 3), floor = h.absolutePos(new BlockPos(0, 60, 0));
+        var seat = new net.minecraft.world.phys.Vec3(1, 2, 0);
+        TestRocket rocket = new TestRocket(level, h.absoluteVec(new net.minecraft.world.phys.Vec3(0.5, 90, 0.5)));
+        level.addFreshEntity(rocket);
+        TestPlayers.listed(pilot, true);
+        TestPlayers.listed(other, true);
+        PlanetData d = PlanetData.get(level.getServer());
+        // сущность в мире видна не сразу
+        h.runAfterDelay(5, () -> {
+            try {
+                rocket.seats.put(pilot.getUUID(), seat);
+                pilot.startRiding(rocket, true);
+                rocket.setControllingPlayer(pilot.getUUID());
+                RocketPilot.control(rocket, controls, pilot);
+                h.assertTrue(!RocketRiders.hold(rocket), "игрок внутри: летит");
+                // выход: запись у игрока, пульт свободен, ракета ждёт
+                RocketRiders.left(pilot);
+                TestPlayers.listed(pilot, false);
+                pilot.stopRiding();
+                rocket.seats.clear();
+                h.assertTrue(pilot.getPersistentData().contains(RocketRiders.TAG) && rocket.getControllingPlayer().isEmpty(), "место записано, пульт свободен");
+                h.assertTrue(RocketRiders.hold(rocket), "никого: стоит");
+                other.startRiding(rocket, true);
+                h.assertTrue(!RocketRiders.hold(rocket), "остался другой: летит");
+                other.stopRiding();
+                // возвращение
+                pilot.setPos(h.absoluteVec(new net.minecraft.world.phys.Vec3(0.5, 70, 0.5)));
+                TestPlayers.listed(pilot, true);
+                RocketRiders.RETURNING.put(pilot.getUUID(), 0);
+                h.assertTrue(RocketRiders.hold(rocket), "вошёл, но ещё не в ракете: ждёт");
+                h.assertTrue(RocketRiders.back(pilot, 0), "ракета есть: сразу");
+                RocketRiders.RETURNING.remove(pilot.getUUID());
+                h.assertTrue(pilot.getVehicle() == rocket && seat.equals(rocket.seats.get(pilot.getUUID())), "на своём месте");
+                h.assertTrue(RocketPilot.waiting(rocket) && controls.equals(RocketPilot.controls(rocket, pilot)), "снова за пультом");
+                h.assertTrue(!pilot.getPersistentData().contains(RocketRiders.TAG) && d.rockets.get(rocket.getUUID()) == null && !RocketRiders.hold(rocket), "запись снята, летим");
+                // сел без него: встаёт у ракеты, а не в неё
+                RocketRiders.left(pilot);
+                pilot.stopRiding();
+                rocket.flying = false;
+                h.assertTrue(RocketRiders.back(pilot, 0) && pilot.getVehicle() == null && pilot.position().distanceTo(rocket.position().add(seat)) < 0.1, "ракета села: рядом с ней");
+                // ракеты нет: сперва ждём, потом земля
+                rocket.flying = true;
+                pilot.startRiding(rocket, true);
+                RocketRiders.left(pilot);
+                pilot.stopRiding();
+                CompoundTag lost = pilot.getPersistentData().getCompound(RocketRiders.TAG);
+                lost.putUUID("rocket", UUID.randomUUID());
+                level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
+                pilot.fallDistance = 500;
+                h.assertTrue(!RocketRiders.back(pilot, 0) && pilot.fallDistance == 0, "ещё ищем, не падает");
+                h.assertTrue(RocketRiders.back(pilot, 200) && pilot.blockPosition().equals(floor.above()), "на земле: " + pilot.blockPosition() + ", ждали " + floor.above());
+                h.assertTrue(!pilot.getPersistentData().contains(RocketRiders.TAG), "больше не возвращаем");
+                // память о ракете с другими переживает перезапуск
+                CompoundTag t = new CompoundTag();
+                t.putBoolean("landed", true);
+                d.rockets.put(rocket.getUUID(), t);
+                PlanetData again = PlanetData.load(d.save(new CompoundTag(), level.registryAccess()), level.registryAccess());
+                h.assertTrue(t.equals(again.rockets.get(rocket.getUUID())), "записано");
+            } finally {
+                TestPlayers.listed(pilot, false);
+                TestPlayers.listed(other, false);
+                RocketRiders.RETURNING.remove(pilot.getUUID());
+                RocketPilot.SEATS.remove(rocket.getUUID());
+                d.rockets.remove(rocket.getUUID());
+                rocket.discard();
+                level.removeBlock(floor, false);
+            }
+            h.succeed();
+        });
+    }
+
     /** Очаг встаёт, выжигается с очками; станция ждёт воздуха подряд, потом рядом с ней тихо. */
     @GameTest(template = "empty", batch = "planets", timeoutTicks = 600)
     public static void hearthBurnsAndStationBreathes(GameTestHelper h) {
