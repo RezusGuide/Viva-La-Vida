@@ -245,7 +245,7 @@ public final class ZhivaStory {
     }
 
     /** После пуска: что за сигнал, зачем туда и с чего начать — по одной, с перерывом. */
-    private static final java.util.List<String> SPACE = java.util.List.of("space.signal", "space.why", "space.moon");
+    private static final java.util.List<String> SPACE = java.util.List.of("space.signal", "space.why", "space.moon", "space.pets");
 
     private static boolean friendNear(ServerPlayer p) {
         double r = VivaConfig.zhivaFriendRadius();
@@ -269,8 +269,8 @@ public final class ZhivaStory {
         if (defence != null) return defence;
         return switch (key) {
             case "first.outside", "first.friend", "stage.2", "stage.5" -> "happy";
-            case "first.house", "first.village", "back", "quiet", "stage.3", "nexus.destroyed", "finale.earth", "moon.clean", "moon.home", "mars.clean", "mars.home", "smith.met", "smith.idea" -> "warm";
-            case "first.night", "first.death", "long_work", "orion.cancelled", "space.moon", "moon.arrive", "mars.arrive" -> "care";
+            case "first.house", "first.village", "back", "quiet", "stage.3", "nexus.destroyed", "finale.earth", "moon.clean", "moon.home", "mars.clean", "mars.home", "mercury.clean", "mercury.home", "venus.clean", "venus.home", "smith.met", "smith.idea" -> "warm";
+            case "first.night", "first.death", "long_work", "orion.cancelled", "space.moon", "space.pets", "moon.arrive", "mars.arrive", "mercury.arrive", "venus.arrive" -> "care";
             case "stage.4", "space.signal", "space.why" -> "worried";
             default -> "neutral";
         };
