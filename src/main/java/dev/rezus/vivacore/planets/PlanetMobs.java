@@ -69,14 +69,18 @@ final class PlanetMobs {
         return COUNT.getOrDefault(planet.id(), 0) >= planet.mobsMax();
     }
 
-    /** Планета чистая: наши заражённые, охрана и очаги исчезают сразу. Именные и чужие остаются. */
+    /** Планета чистая: заражённые, охрана и очаги исчезают сразу. Именные остаются. */
     static void clean(@Nullable ServerLevel level, Planet planet) {
         CALAMITIES.remove(planet.id());
-        if (level == null) return;
+        if (level != null) sweep(level);
+    }
+
+    /** Чистая планета, раз в секунду: заражённых на ней нет, откуда бы они ни взялись. */
+    static void sweep(ServerLevel level) {
         List<Entity> ours = new ArrayList<>();
         for (Entity e : level.getAllEntities()) {
             // умирающий последним ещё должен оставить добычу
-            if (e instanceof Mob m && m.isAlive() && !e.hasCustomName() && (e.getTags().contains(TAG) || e.getTags().contains(Hearths.TAG))) ours.add(e);
+            if (e instanceof Mob m && m.isAlive() && !e.hasCustomName() && (Factions.isSporeMob(e) || e.getTags().contains(TAG) || e.getTags().contains(Hearths.TAG))) ours.add(e);
         }
         ours.forEach(Entity::discard);
     }
@@ -234,8 +238,10 @@ final class PlanetMobs {
             here.stream().filter(p -> p.isAlive() && !p.isCreative() && !p.isSpectator())
                     .min(java.util.Comparator.comparingDouble(p -> p.distanceToSqr(m))).ifPresent(m::setTarget);
         }
-        if (nearest(here, m) <= VivaConfig.planetsCalamityNear()) return 0;
         List<ServerPlayer> outside = outside(level, here);
+        // рядом, но в породе под игроком (Газенбрехер прокопался и застрял) — тоже отстало, если никто никого не ранил
+        boolean fights = m.tickCount - m.getLastHurtMobTimestamp() < 20 || m.tickCount - m.getLastHurtByMobTimestamp() < 20;
+        if (nearest(here, m) <= VivaConfig.planetsCalamityNear() && (fights || outside.isEmpty() || level.canSeeSky(m.blockPosition()))) return 0;
         if (outside.isEmpty()) return lost; // под землю за ними не ходит
         if (lost + 1 < VivaConfig.planetsCalamityLost()) return lost + 1;
         ServerPlayer p = outside.get(level.random.nextInt(outside.size()));

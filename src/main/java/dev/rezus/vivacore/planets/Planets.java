@@ -224,6 +224,7 @@ public final class Planets {
             SuitWear.check(p);
         }
         if (s.clean) {
+            PlanetMobs.sweep(level);
             if (server.getTickCount() % 100 < 20) Nexus.fade(level);
             return;
         }
