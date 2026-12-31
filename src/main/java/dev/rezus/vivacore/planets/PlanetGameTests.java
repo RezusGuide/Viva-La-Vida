@@ -535,6 +535,25 @@ public final class PlanetGameTests {
         h.succeed();
     }
 
+    /** Открыта только Луна: к остальным и на орбиты нельзя, домой можно; карта закрытую планету не называет и не зовёт. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void onlyListedPlanetsAreOpen(GameTestHelper h) {
+        java.util.function.Function<String, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>> dim = d ->
+                net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, net.minecraft.resources.ResourceLocation.parse(d));
+        var before = List.copyOf(dev.rezus.vivacore.VivaConfig.PLANETS_OPEN.get());
+        try {
+            h.assertTrue(dev.rezus.vivacore.VivaConfig.PLANETS_OPEN.getDefault().equals(List.of("northstar:moon")), "по умолчанию — Луна");
+            dev.rezus.vivacore.VivaConfig.PLANETS_OPEN.set(List.of("northstar:moon"));
+            h.assertTrue(Planets.reachable(dim.apply("northstar:moon")) && Planets.reachable(dim.apply("minecraft:overworld")) && Planets.reachable(dim.apply("aether:the_aether")), "Луна, дом и не космос");
+            for (String d : List.of("mars", "mercury", "venus", "earth_orbit")) h.assertTrue(!Planets.reachable(dim.apply("northstar:" + d)), "закрыто: " + d);
+            dev.rezus.vivacore.VivaConfig.PLANETS_OPEN.set(List.of("northstar:moon", "northstar:mars"));
+            h.assertTrue(Planets.reachable(dim.apply("northstar:mars")) && !Planets.reachable(dim.apply("northstar:venus")), "Марс открыли");
+        } finally {
+            dev.rezus.vivacore.VivaConfig.PLANETS_OPEN.set(before);
+        }
+        h.succeed();
+    }
+
     private static Planet other(String id, String dimension, String more) {
         return Planet.parse(id, JsonParser.parseString("{\"dimension\": \"" + dimension + "\", \"goal\": 1000" + more + "}").getAsJsonObject());
     }

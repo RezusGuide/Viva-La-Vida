@@ -780,6 +780,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.DoubleValue PLANETS_SUIT_DURABILITY;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> PLANETS_POINTS;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> PLANETS_NO_SCORE;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> PLANETS_OPEN;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> PLANETS_RETURN_FROM;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> BOSS_MIN_MINUTES;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> EVENT_REWARDS;
@@ -2189,6 +2190,8 @@ public final class VivaConfig {
                         "400=gazenbreacher|hindenburg|kraken|leviathan",
                         "500=howitzer",
                         "2000=proto"), () -> "", o -> o instanceof String);
+        PLANETS_OPEN = BUILDER.comment("Куда пускать ракеты: измерения Northstar. К остальным ракета не начнёт отсчёт, даже если всё ближнее очищено. Домой можно всегда")
+                .defineListAllowEmpty("open", java.util.List.of("northstar:moon"), () -> "northstar:mars", o -> o instanceof String s && net.minecraft.resources.ResourceLocation.tryParse(s) != null);
         PLANETS_NO_SCORE = BUILDER.comment("Погиб от такого урона — очков нет: иначе планету очистит яма без людей").defineListAllowEmpty("noScoreDamage",
                 java.util.List.of("minecraft:freeze",
                         "minecraft:drown",
@@ -2924,6 +2927,7 @@ public final class VivaConfig {
     public static double planetsSuitDurability() { return d(PLANETS_SUIT_DURABILITY); }
     public static int planetsSuitOxygen() { return i(PLANETS_SUIT_OXYGEN); }
     public static java.util.List<? extends String> planetsPoints() { return c(PLANETS_POINTS); }
+    public static java.util.List<? extends String> planetsOpen() { return c(PLANETS_OPEN); }
     public static java.util.List<? extends String> planetsNoScore() { return c(PLANETS_NO_SCORE); }
     public static java.util.List<? extends String> planetsReturnFrom() { return c(PLANETS_RETURN_FROM); }
     public static double nexusHealth() { return d(NEXUS_HEALTH); }

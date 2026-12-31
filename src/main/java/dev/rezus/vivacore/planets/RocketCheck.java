@@ -57,11 +57,16 @@ public final class RocketCheck {
             pilot.sendSystemMessage(Component.translatable("vivacore.planets.rocket.later").withStyle(net.minecraft.ChatFormatting.RED));
             return true;
         }
-        if (!Planets.enabled()) return false;
         try {
             Object contraption = call(rocket, "getContraption"), destination = contraption.getClass().getField("destination").get(contraption);
             if (destination == null) return false;
-            @SuppressWarnings("unchecked") Planet first = Planets.barrier(level.getServer(), (ResourceKey<Level>) call(destination, "dimKey"));
+            @SuppressWarnings("unchecked") ResourceKey<Level> to = (ResourceKey<Level>) call(destination, "dimKey");
+            if (!Planets.reachable(to)) {
+                pilot.sendSystemMessage(Component.translatable("vivacore.planets.rocket.later").withStyle(net.minecraft.ChatFormatting.RED));
+                return true;
+            }
+            if (!Planets.enabled()) return false;
+            Planet first = Planets.barrier(level.getServer(), to);
             if (first == null) return false;
             pilot.sendSystemMessage(Component.translatable("vivacore.planets.rocket.closed", first.title(), Planets.percent(Planets.infection(level.getServer(), first)))
                     .withStyle(net.minecraft.ChatFormatting.RED));

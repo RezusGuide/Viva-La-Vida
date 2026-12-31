@@ -128,6 +128,11 @@ public final class Planets {
         return null;
     }
 
+    /** Открыта ли дорога туда вообще (planets.open). Домой — всегда; измерения не из космоса нас не касаются (Мыслитель, 1.01). */
+    static boolean reachable(ResourceKey<Level> to) {
+        return to == Level.OVERWORLD || !to.location().getNamespace().equals("northstar") || VivaConfig.planetsOpen().contains(to.location().toString());
+    }
+
     // ---------------------------------------------------------------- подключение
 
     public static void register(IEventBus bus) {
@@ -509,7 +514,8 @@ public final class Planets {
         for (Planet planet : all()) {
             ServerLevel level = level(server, planet);
             if (level == null) continue;
-            if (!open) {
+            if (!open || !reachable(planet.dimension())) {
+                open = false; // дальше закрытой не зовём, даже если она уже очищена
                 out.add(Component.translatable("vivacore.planets.map.unknown").withStyle(ChatFormatting.DARK_GRAY));
                 continue;
             }
@@ -525,7 +531,7 @@ public final class Planets {
             // дорога дальше — только когда эта планета чистая
             open = clean(server, planet);
         }
-        boolean ill = all().stream().anyMatch(q -> q.goal() > 0 && level(server, q) != null && !clean(server, q));
+        boolean ill = all().stream().anyMatch(q -> q.goal() > 0 && level(server, q) != null && reachable(q.dimension()) && !clean(server, q));
         if (ill) out.add(Component.translatable("vivacore.planets.map.hint").withStyle(ChatFormatting.GRAY));
         return out;
     }
