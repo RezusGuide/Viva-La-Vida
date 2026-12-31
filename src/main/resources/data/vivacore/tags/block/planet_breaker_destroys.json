@@ -1,0 +1,609 @@
+{
+  "values": [
+    "minecraft:stone",
+    "minecraft:deepslate",
+    "minecraft:tuff",
+    "minecraft:calcite",
+    "minecraft:basalt",
+    "minecraft:smooth_basalt",
+    "minecraft:blackstone",
+    "minecraft:andesite",
+    "minecraft:diorite",
+    "minecraft:granite",
+    "minecraft:gravel",
+    "minecraft:sand",
+    "minecraft:red_sand",
+    "minecraft:dirt",
+    "minecraft:coarse_dirt",
+    "minecraft:dripstone_block",
+    "minecraft:pointed_dripstone",
+    "minecraft:ice",
+    "minecraft:packed_ice",
+    "minecraft:blue_ice",
+    "minecraft:snow",
+    "minecraft:snow_block",
+    "minecraft:powder_snow",
+    "minecraft:magma_block",
+    "minecraft:obsidian",
+    "minecraft:glowstone",
+    "minecraft:amethyst_block",
+    "minecraft:budding_amethyst",
+    "minecraft:amethyst_cluster",
+    "minecraft:large_amethyst_bud",
+    "minecraft:medium_amethyst_bud",
+    "minecraft:small_amethyst_bud",
+    "minecraft:bone_block",
+    "minecraft:fire",
+    "minecraft:soul_fire",
+    "minecraft:soul_sand",
+    "minecraft:soul_soil",
+    {
+      "id": "northstar:argyre_leaves",
+      "required": false
+    },
+    {
+      "id": "northstar:argyre_log",
+      "required": false
+    },
+    {
+      "id": "northstar:bloom_fungus",
+      "required": false
+    },
+    {
+      "id": "northstar:bloom_fungus_block",
+      "required": false
+    },
+    {
+      "id": "northstar:bloom_fungus_stem_block",
+      "required": false
+    },
+    {
+      "id": "northstar:budding_lunar_sapphire_block",
+      "required": false
+    },
+    {
+      "id": "northstar:calorian_log",
+      "required": false
+    },
+    {
+      "id": "northstar:coiler_leaves",
+      "required": false
+    },
+    {
+      "id": "northstar:coiler_log",
+      "required": false
+    },
+    {
+      "id": "northstar:coiler_vines",
+      "required": false
+    },
+    {
+      "id": "northstar:frost",
+      "required": false
+    },
+    {
+      "id": "northstar:glowing_mars_roots",
+      "required": false
+    },
+    {
+      "id": "northstar:glowing_venus_vines",
+      "required": false
+    },
+    {
+      "id": "northstar:icicle",
+      "required": false
+    },
+    {
+      "id": "northstar:large_lunar_sapphire_bud",
+      "required": false
+    },
+    {
+      "id": "northstar:lunar_sapphire_cluster",
+      "required": false
+    },
+    {
+      "id": "northstar:lunar_sapphire_crystal",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_copper_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_deep_copper_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_deep_diamond_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_deep_gold_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_deep_iron_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_deep_quartz_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_deep_redstone_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_deep_stone",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_deep_titanium_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_deep_zinc_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_diamond_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_gold_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_gravel",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_iron_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_palm",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_quartz_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_redstone_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_roots",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_sand",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_soil",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_sprout",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_sprout_big",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_stone",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_titanium_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_tulip",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_worm_nest",
+      "required": false
+    },
+    {
+      "id": "northstar:mars_zinc_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:martian_grass",
+      "required": false
+    },
+    {
+      "id": "northstar:martian_strawberry_bush",
+      "required": false
+    },
+    {
+      "id": "northstar:martian_tall_grass",
+      "required": false
+    },
+    {
+      "id": "northstar:medium_lunar_sapphire_bud",
+      "required": false
+    },
+    {
+      "id": "northstar:mercury_cactus",
+      "required": false
+    },
+    {
+      "id": "northstar:mercury_copper_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mercury_deep_copper_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mercury_deep_diamond_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mercury_deep_glowstone_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mercury_deep_gold_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mercury_deep_iron_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mercury_deep_lapis_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mercury_deep_redstone_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mercury_deep_stone",
+      "required": false
+    },
+    {
+      "id": "northstar:mercury_deep_titanium_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mercury_deep_tungsten_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mercury_deep_zinc_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mercury_diamond_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mercury_glowstone_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mercury_gold_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mercury_iron_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mercury_lapis_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mercury_redstone_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mercury_shelf_fungus",
+      "required": false
+    },
+    {
+      "id": "northstar:mercury_shelf_fungus_block",
+      "required": false
+    },
+    {
+      "id": "northstar:mercury_stone",
+      "required": false
+    },
+    {
+      "id": "northstar:mercury_titanium_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mercury_tungsten_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:mercury_zinc_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:methane_ice",
+      "required": false
+    },
+    {
+      "id": "northstar:monolithite",
+      "required": false
+    },
+    {
+      "id": "northstar:moon_copper_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:moon_deep_copper_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:moon_deep_diamond_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:moon_deep_glowstone_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:moon_deep_gold_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:moon_deep_iron_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:moon_deep_lapis_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:moon_deep_redstone_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:moon_deep_stone",
+      "required": false
+    },
+    {
+      "id": "northstar:moon_deep_titanium_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:moon_deep_zinc_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:moon_diamond_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:moon_glowstone_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:moon_gold_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:moon_iron_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:moon_lapis_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:moon_redstone_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:moon_sand",
+      "required": false
+    },
+    {
+      "id": "northstar:moon_stone",
+      "required": false
+    },
+    {
+      "id": "northstar:moon_titanium_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:moon_zinc_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:plate_fungus",
+      "required": false
+    },
+    {
+      "id": "northstar:plate_fungus_cap_block",
+      "required": false
+    },
+    {
+      "id": "northstar:plate_fungus_stem_block",
+      "required": false
+    },
+    {
+      "id": "northstar:pointed_crimsite",
+      "required": false
+    },
+    {
+      "id": "northstar:small_lunar_sapphire_bud",
+      "required": false
+    },
+    {
+      "id": "northstar:spike_fungus",
+      "required": false
+    },
+    {
+      "id": "northstar:spike_fungus_block",
+      "required": false
+    },
+    {
+      "id": "northstar:tall_venus_mycelium",
+      "required": false
+    },
+    {
+      "id": "northstar:tower_fungus",
+      "required": false
+    },
+    {
+      "id": "northstar:tower_fungus_cap_block",
+      "required": false
+    },
+    {
+      "id": "northstar:tower_fungus_stem_block",
+      "required": false
+    },
+    {
+      "id": "northstar:venus_coal_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:venus_copper_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:venus_deep_copper_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:venus_deep_diamond_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:venus_deep_glowstone_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:venus_deep_gold_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:venus_deep_iron_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:venus_deep_quartz_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:venus_deep_redstone_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:venus_deep_stone",
+      "required": false
+    },
+    {
+      "id": "northstar:venus_deep_titanium_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:venus_deep_zinc_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:venus_diamond_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:venus_glowstone_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:venus_gold_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:venus_gravel",
+      "required": false
+    },
+    {
+      "id": "northstar:venus_iron_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:venus_plume",
+      "required": false
+    },
+    {
+      "id": "northstar:venus_quartz_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:venus_redstone_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:venus_stone",
+      "required": false
+    },
+    {
+      "id": "northstar:venus_titanium_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:venus_vines",
+      "required": false
+    },
+    {
+      "id": "northstar:venus_zinc_ore",
+      "required": false
+    },
+    {
+      "id": "northstar:volcanic_ash",
+      "required": false
+    },
+    {
+      "id": "northstar:volcanic_rock",
+      "required": false
+    },
+    {
+      "id": "northstar:wilter_leaves",
+      "required": false
+    },
+    {
+      "id": "northstar:wilter_log",
+      "required": false
+    },
+    {
+      "id": "create:asurine",
+      "required": false
+    },
+    {
+      "id": "create:crimsite",
+      "required": false
+    },
+    {
+      "id": "create:limestone",
+      "required": false
+    },
+    {
+      "id": "create:ochrum",
+      "required": false
+    },
+    {
+      "id": "create:scorchia",
+      "required": false
+    },
+    {
+      "id": "create:scoria",
+      "required": false
+    },
+    {
+      "id": "create:veridium",
+      "required": false
+    }
+  ]
+}

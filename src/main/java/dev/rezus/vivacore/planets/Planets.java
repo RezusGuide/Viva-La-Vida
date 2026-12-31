@@ -212,6 +212,7 @@ public final class Planets {
     static void second(ServerLevel level, Planet planet) {
         MinecraftServer server = level.getServer();
         State s = state(server, planet);
+        PlanetBreaker.second(level, planet, s);
         List<ServerPlayer> here = here(level);
         LANDINGS.entrySet().removeIf(e -> e.getValue().planet.equals(planet.id()) && here.stream().noneMatch(p -> p.getUUID().equals(e.getKey())));
         if (here.isEmpty()) {

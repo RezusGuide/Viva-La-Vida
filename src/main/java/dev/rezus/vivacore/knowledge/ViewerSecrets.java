@@ -30,6 +30,7 @@ public final class ViewerSecrets {
         for (MachineType t : MachineType.values()) n.add(ArmyEntities.egg(t).get());
         OrionBlocks.items().forEach(i -> n.add(i.get()));
         n.add(MissileRegistry.WARHEAD_ITEM.get());
+        if (!dev.rezus.vivacore.VivaConfig.breakerEnabled()) n.add(dev.rezus.vivacore.planets.PlanetBreaker.ITEM.get());
         OrionItems.all().forEach(i -> e.add(i.get()));
         e.add(OrionBlocks.SEISMIC_SENSOR_ITEM.get());
         e.add(VivaRegistries.IMPLANT_DEVICE_ITEM.get());

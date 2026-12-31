@@ -746,6 +746,13 @@ public final class VivaConfig {
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> ZONES_INFECTION_STUB;
     public static final ModConfigSpec.DoubleValue NEXUS_HEALTH;
     public static final ModConfigSpec.IntValue ZHIVA_SPACE_GAP;
+    public static final ModConfigSpec.BooleanValue BREAKER_ENABLED;
+    public static final ModConfigSpec.DoubleValue BREAKER_STRIKE;
+    public static final ModConfigSpec.DoubleValue BREAKER_LIMIT;
+    public static final ModConfigSpec.IntValue BREAKER_SECONDS;
+    public static final ModConfigSpec.IntValue BREAKER_RADIUS;
+    public static final ModConfigSpec.IntValue BREAKER_DEPTH;
+    public static final ModConfigSpec.IntValue BREAKER_CLEAR;
     public static final ModConfigSpec.BooleanValue PLANETS_ENABLED;
     public static final ModConfigSpec.BooleanValue PLANETS_LAUNCH;
     public static final ModConfigSpec.BooleanValue FRONT_STARVE;
@@ -2192,6 +2199,15 @@ public final class VivaConfig {
                         "2000=proto"), () -> "", o -> o instanceof String);
         PLANETS_OPEN = BUILDER.comment("Куда пускать ракеты: измерения Northstar. К остальным ракета не начнёт отсчёт, даже если всё ближнее очищено. Домой можно всегда")
                 .defineListAllowEmpty("open", java.util.List.of("northstar:moon"), () -> "northstar:mars", o -> o instanceof String s && net.minecraft.resources.ResourceLocation.tryParse(s) != null);
+        BUILDER.push("breaker");
+        BREAKER_ENABLED = BUILDER.comment("Планетарный уничтожитель (заметка 04). Выключен, пока не проверен в игре: не ставится и не запускается").define("enabled", false);
+        BREAKER_STRIKE = BUILDER.comment("Сколько процентов исходной цели планеты снимает один удар").defineInRange("strike", 15.0, 0.1, 100.0);
+        BREAKER_LIMIT = BUILDER.comment("Больше стольких процентов удары на одной планете не снимут: остаток чистят руками").defineInRange("limit", 60.0, 0.0, 100.0);
+        BREAKER_SECONDS = BUILDER.comment("Отсчёт до удара, секунды").defineInRange("seconds", 60, 5, 3600);
+        BREAKER_RADIUS = BUILDER.comment("Радиус кратера, блоки. Больше — дольше тик сервера").defineInRange("radius", 10, 1, 24);
+        BREAKER_DEPTH = BUILDER.comment("Глубина кратера, блоки").defineInRange("depth", 6, 1, 24);
+        BREAKER_CLEAR = BUILDER.comment("Ближе этого не должно быть построек, станций и ракет, иначе запуск откажет").defineInRange("clear", 16, 1, 48);
+        BUILDER.pop();
         PLANETS_NO_SCORE = BUILDER.comment("Погиб от такого урона — очков нет: иначе планету очистит яма без людей").defineListAllowEmpty("noScoreDamage",
                 java.util.List.of("minecraft:freeze",
                         "minecraft:drown",
@@ -2897,6 +2913,13 @@ public final class VivaConfig {
     public static boolean frontStarve() { return b(FRONT_STARVE); }
     public static boolean planetsEnabled() { return b(PLANETS_ENABLED); }
     public static boolean planetsLaunch() { return b(PLANETS_LAUNCH); }
+    public static boolean breakerEnabled() { return b(BREAKER_ENABLED); }
+    public static double breakerStrike() { return d(BREAKER_STRIKE); }
+    public static double breakerLimit() { return d(BREAKER_LIMIT); }
+    public static int breakerSeconds() { return i(BREAKER_SECONDS); }
+    public static int breakerRadius() { return i(BREAKER_RADIUS); }
+    public static int breakerDepth() { return i(BREAKER_DEPTH); }
+    public static int breakerClear() { return i(BREAKER_CLEAR); }
     public static int planetsStage() { return i(PLANETS_STAGE); }
     public static double planetsRegrowDays() { return d(PLANETS_REGROW_DAYS); }
     public static double planetsRegrowTell() { return d(PLANETS_REGROW_TELL); }

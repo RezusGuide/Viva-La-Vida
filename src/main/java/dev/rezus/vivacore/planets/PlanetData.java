@@ -74,6 +74,14 @@ public final class PlanetData extends SavedData {
         int stations;
         /** Сколько теплиц выросло. */
         int gardens;
+        /** Запущенный уничтожитель: где, сколько секунд осталось, кто запустил. Нет — null. */
+        @Nullable
+        BlockPos breaker;
+        int breakerLeft;
+        @Nullable
+        UUID breakerBy;
+        /** Сколько ударов уничтожителя планета уже получила. */
+        int strikes;
         /** Пороги Бедствий, которые ещё не убиты. */
         final List<Integer> calamities = new ArrayList<>();
 
@@ -124,6 +132,12 @@ public final class PlanetData extends SavedData {
             for (int i : t.getIntArray("calamities")) s.calamities.add(i);
             s.stations = t.getInt("stations");
             s.gardens = t.getInt("gardens");
+            s.strikes = t.getInt("strikes");
+            if (t.contains("breaker")) {
+                s.breaker = BlockPos.of(t.getLong("breaker"));
+                s.breakerLeft = t.getInt("breakerLeft");
+                if (t.hasUUID("breakerBy")) s.breakerBy = t.getUUID("breakerBy");
+            }
             for (Tag u : t.getList("earned", Tag.TAG_INT_ARRAY)) s.earned.add(NbtUtils.loadUUID(u));
             CompoundTag owed = t.getCompound("owed");
             for (String u : owed.getAllKeys()) {
@@ -158,6 +172,12 @@ public final class PlanetData extends SavedData {
             t.putIntArray("calamities", List.copyOf(s.calamities));
             t.putInt("stations", s.stations);
             t.putInt("gardens", s.gardens);
+            t.putInt("strikes", s.strikes);
+            if (s.breaker != null) {
+                t.putLong("breaker", s.breaker.asLong());
+                t.putInt("breakerLeft", s.breakerLeft);
+                if (s.breakerBy != null) t.putUUID("breakerBy", s.breakerBy);
+            }
             t.put("earned", uuids(s.earned));
             CompoundTag owed = new CompoundTag();
             s.owed.forEach((u, list) -> owed.putIntArray(u.toString(), list));

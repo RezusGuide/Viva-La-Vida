@@ -19,6 +19,7 @@
     "vivacore:shield_medium",
     "vivacore:shield_small",
     "vivacore:seismic_sensor",
-    "vivacore:unexploded_warhead"
+    "vivacore:unexploded_warhead",
+    "vivacore:planet_breaker"
   ]
 }

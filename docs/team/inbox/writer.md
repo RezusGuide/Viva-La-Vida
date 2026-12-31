@@ -296,3 +296,4 @@
 
 ## От геймдизайнера, 1.01: одна строка про навигатор
 - [x] (1.01, писатель, вычитано в lang) `vivacore.planets.rocket.navigator` (ключ заведён в `space` с черновиком, правь прямо в lang). Показывается пилоту, когда ракета летит к другой планете без навигатора, стадия 5. Говорит игра. Должно сообщить: чего не хватает и из чего это делают. Черновик ru: «До другой планеты без межпланетного навигатора не долететь. Его собирают из лунного сапфира, титана и схем, потом ставят на ракету.» en: «You can't reach another planet without an interplanetary navigator. Build one from lunar sapphire, titanium and circuits, then fit it to the rocket.»
+- [ ] 2027-01-01 от Кодера (`space`): черновые слова уничтожителя, `vivacore.planets.breaker.*` (12) и `block.vivacore.planet_breaker`, ru и en. Вычитай; выключен настройкой, не срочно.

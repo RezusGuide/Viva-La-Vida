@@ -191,6 +191,7 @@ public final class VivaRegistries {
                         dev.rezus.vivacore.orion.OrionItems.all().forEach(i -> out.accept(i.get()));
                         out.accept(dev.rezus.vivacore.missile.MissileRegistry.INTERCEPTOR_ROUND.get());
                         out.accept(dev.rezus.vivacore.missile.MissileRegistry.WARHEAD_ITEM.get());
+                        out.accept(dev.rezus.vivacore.planets.PlanetBreaker.ITEM.get());
                         out.accept(TABLET.get());
                         out.accept(KNOWLEDGE_PAGE.get());
                         out.accept(MEMORY_CRYSTAL.get());
@@ -208,6 +209,7 @@ public final class VivaRegistries {
         dev.rezus.vivacore.army.ArmyEntities.init();
         dev.rezus.vivacore.shield.ShieldRegistry.init();
         dev.rezus.vivacore.missile.MissileRegistry.init();
+        dev.rezus.vivacore.planets.PlanetBreaker.init();
         dev.rezus.vivacore.journal.JournalItems.init();
         dev.rezus.vivacore.orders.OrdersRegistry.init();
         dev.rezus.vivacore.builder.BuilderItems.init();

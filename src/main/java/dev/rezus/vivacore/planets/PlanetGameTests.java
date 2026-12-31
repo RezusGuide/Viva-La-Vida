@@ -19,6 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.MinecraftServer;
@@ -787,6 +788,59 @@ public final class PlanetGameTests {
     }
 
     /** Поиск пола в постройке не выходит за её короб: у перегородки в один блок — ничего, а не полпланеты. */
+    /** Уничтожитель: чужое рядом — отказ, отсчёт переживает перезапуск, удар один, постройка цела, больше предела не снять. */
+    @GameTest(template = "empty", batch = "planets", timeoutTicks = 600)
+    public static void breakerStrikesOnce(GameTestHelper h) {
+        inTheSky(h, (level, up) -> planet(h, (planet, s) -> {
+            boolean on = VivaConfig.breakerEnabled();
+            int clear = VivaConfig.breakerClear();
+            VivaConfig.BREAKER_CLEAR.set(10);
+            BlockState bomb = PlanetBreaker.BLOCK.get().defaultBlockState();
+            java.util.function.Function<BlockPos, String> why = at -> {
+                var no = PlanetBreaker.refusal(level, at);
+                return no == null ? "" : ((net.minecraft.network.chat.contents.TranslatableContents) no.getContents()).getKey().replace("vivacore.planets.breaker.", "");
+            };
+            try {
+                VivaConfig.BREAKER_ENABLED.set(false);
+                level.setBlock(up, bomb, 2);
+                h.assertTrue(why.apply(up).equals("off"), "выключен");
+                VivaConfig.BREAKER_ENABLED.set(true);
+                BlockPos hut = up.offset(4, 0, 0);
+                level.setBlock(hut, Blocks.OAK_PLANKS.defaultBlockState(), 2);
+                h.assertTrue(why.apply(up).equals("near"), "рядом дом: " + why.apply(up));
+                level.setBlock(hut, Blocks.AIR.defaultBlockState(), 2);
+                level.setBlock(up.above(5), Blocks.STONE.defaultBlockState(), 2);
+                h.assertTrue(why.apply(up).equals("sky"), "под крышей: " + why.apply(up));
+                level.setBlock(up.above(5), Blocks.AIR.defaultBlockState(), 2);
+                h.assertTrue(why.apply(up).isEmpty(), "можно: " + why.apply(up));
+
+                PlanetBreaker.start(level, planet, up, UUID.randomUUID());
+                h.assertTrue(why.apply(up).equals("busy"), "второй отсчёт");
+                for (int i = 0; i < 20; i++) PlanetBreaker.second(level, planet, s);
+                PlanetData back = PlanetData.load(PlanetData.get(level.getServer()).save(new CompoundTag(), level.registryAccess()), level.registryAccess());
+                h.assertTrue(up.equals(back.state("moon").breaker) && back.state("moon").breakerLeft == 40, "перезапуск: осталось " + back.state("moon").breakerLeft);
+                level.setBlock(hut, Blocks.OAK_PLANKS.defaultBlockState(), 2);
+                for (int i = 0; i < 100; i++) PlanetBreaker.second(level, planet, s);
+                h.assertTrue(s.strikes == 1 && Math.abs(s.points - planet.goal() * 0.15) < 1e-6 && s.breaker == null, "удар один, очков " + s.points);
+                h.assertTrue(level.getBlockState(up).isAir() && level.getBlockState(up.offset(2, -1, 2)).isAir() && level.getBlockState(hut).is(Blocks.OAK_PLANKS), "кратер есть, дом цел");
+                level.setBlock(hut, Blocks.AIR.defaultBlockState(), 2);
+
+                level.setBlock(up, bomb, 2);
+                PlanetBreaker.start(level, planet, up, UUID.randomUUID());
+                level.setBlock(up, Blocks.AIR.defaultBlockState(), 2);
+                PlanetBreaker.second(level, planet, s);
+                h.assertTrue(s.breaker == null && s.strikes == 1, "сломали — удара нет");
+                level.setBlock(up, bomb, 2);
+                s.strikes = 4;
+                h.assertTrue(why.apply(up).equals("limit"), "пятый удар: " + why.apply(up));
+            } finally {
+                level.setBlock(up, Blocks.AIR.defaultBlockState(), 2);
+                VivaConfig.BREAKER_ENABLED.set(on);
+                VivaConfig.BREAKER_CLEAR.set(clear);
+            }
+        }));
+    }
+
     /** Прото-разума пускаем только с меткой Бедствия и только туда, где он записан последним. */
     @GameTest(template = "empty", batch = "planets")
     public static void protoIsOnlyVenusCalamity(GameTestHelper h) {
