@@ -59,7 +59,11 @@ public abstract class RocketStatusMixin implements RocketRiders.Craft {
             return;
         }
         RocketPilot.tick((Entity) (Object) this);
-        if (((Entity) (Object) this).level().getGameTime() < vivacore$brake) manualBreaking = true; // читается только на спуске
+        // читается только на спуске; своё торможение отпускаем сами: Northstar помнит его до следующей клавиши, и ракета ползла бы до земли
+        boolean held = ((Entity) (Object) this).level().getGameTime() < vivacore$brake, must = RocketCheck.mustBrake((Entity) (Object) this, velocity, landingHeight);
+        if (held || must) manualBreaking = true;
+        else if (vivacore$auto) manualBreaking = false;
+        vivacore$auto = held || must;
         velocity = RocketCheck.unpiloted((Entity) (Object) this, velocity);
     }
 
@@ -88,6 +92,9 @@ public abstract class RocketStatusMixin implements RocketRiders.Craft {
 
     @Unique
     private long vivacore$brake;
+
+    @Unique
+    private boolean vivacore$auto;
 
     @Unique
     private Object vivacore$left;

@@ -133,6 +133,27 @@ public final class RocketCheck {
         return held.contains(4) ? now + BRAKE_HOLD : until;
     }
 
+    /** Пилот не тормозит, а дальше уже не успеть: ракета тормозит сама, своими двигателями (Мыслитель, 31.12). */
+    public static boolean mustBrake(Entity rocket, float velocity, float landing) {
+        if (velocity >= 0 || rocket.level().isClientSide) return false;
+        try {
+            return late(-velocity, rocket.getY() - landing, safeSpeed(rocket) / 20)
+                    && String.valueOf(call(rocket, "getStatus")).equalsIgnoreCase("descending");
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            if (!warned) VivaCore.LOGGER.warn("Viva Core: ракету у земли не притормозить", e);
+            warned = true;
+            return false;
+        }
+    }
+
+    /**
+     * Скорости — блоков за тик. Northstar тормозит не сильнее 0,025 за тик, то есть путь — v² / 0,05: со 100 блоков в секунду 500.
+     * Полуторный запас — на слабые двигатели. Высота NaN или бесконечность — земли не видно, решать рано.
+     */
+    static boolean late(float speed, double height, float safe) {
+        return speed > safe * 0.8f && height <= speed * speed / 0.05 * 1.5 + 10;
+    }
+
     /** Настройка Northstar landingMaxSafeSpeed, блоков в секунду: быстрее — взрыв при посадке. */
     private static float safeSpeed(Entity rocket) throws ReflectiveOperationException {
         Object server = Class.forName("com.lightning.northstar.config.NorthstarConfigs", true, rocket.getClass().getClassLoader()).getMethod("server").invoke(null);

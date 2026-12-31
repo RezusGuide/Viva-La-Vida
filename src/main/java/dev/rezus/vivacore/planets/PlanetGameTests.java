@@ -272,6 +272,12 @@ public final class PlanetGameTests {
         h.assertTrue(RocketCheck.advice(true, false, false, true, 100, 600) == null, "уже тормозит");
         h.assertTrue(RocketCheck.advice(true, false, false, false, 100, 1150) == null && RocketCheck.advice(true, false, false, false, 10, 50) == null, "рано или медленно");
         h.assertTrue(RocketCheck.advice(false, false, true, false, 100, 100) == null, "автопосадка сама");
+        // пилот не затормозил: ракета сама, пока тормозного пути хватает; с торможением 0,025 за тик садится мягко
+        h.assertTrue(!RocketCheck.late(5, 900, 0.5f) && RocketCheck.late(5, 700, 0.5f), "на полной скорости — с 760");
+        h.assertTrue(!RocketCheck.late(0.3f, 5, 0.5f) && !RocketCheck.late(5, Double.NaN, 0.5f) && !RocketCheck.late(5, Double.POSITIVE_INFINITY, 0.5f), "медленно или земли не видно");
+        float v = 5;
+        for (double y = 1500; y > 0; y -= v) v = RocketCheck.late(v, y, 0.5f) ? v - 0.018f : Math.min(5, v + 0.01f);
+        h.assertTrue(v < 0.5f, "без пилота и со слабыми двигателями: " + v);
         h.assertTrue("vivacore.planets.rocket.brake".equals(RocketCheck.advice(false, true, false, false, 4, 600)), "вернули за пульт — держи пробел");
         h.succeed();
     }
