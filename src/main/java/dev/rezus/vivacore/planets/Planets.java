@@ -406,7 +406,7 @@ public final class Planets {
         }
         if (s.clean) {
             s.calamities.clear();
-            PlanetMobs.clean(planet);
+            PlanetMobs.clean(level(server, planet), planet);
         }
         for (ServerPlayer p : List.copyOf(server.getPlayerList().getPlayers())) payDebts(p);
     }

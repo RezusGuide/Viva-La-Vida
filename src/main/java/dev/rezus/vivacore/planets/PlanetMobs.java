@@ -49,6 +49,8 @@ final class PlanetMobs {
         int seconds = VivaConfig.planetsCalamityWarning();
         @Nullable
         UUID who;
+        /** Сколько секунд оно далеко от игроков. */
+        int lost;
 
         Calamity(int at) {
             this.at = at;
@@ -67,8 +69,16 @@ final class PlanetMobs {
         return COUNT.getOrDefault(planet.id(), 0) >= planet.mobsMax();
     }
 
-    static void clean(Planet planet) {
+    /** Планета чистая: наши заражённые, охрана и очаги исчезают сразу. Именные и чужие остаются. */
+    static void clean(@Nullable ServerLevel level, Planet planet) {
         CALAMITIES.remove(planet.id());
+        if (level == null) return;
+        List<Entity> ours = new ArrayList<>();
+        for (Entity e : level.getAllEntities()) {
+            // умирающий последним ещё должен оставить добычу
+            if (e instanceof Mob m && m.isAlive() && !e.hasCustomName() && (e.getTags().contains(TAG) || e.getTags().contains(Hearths.TAG))) ours.add(e);
+        }
+        ours.forEach(Entity::discard);
     }
 
     /** Все улетели или погибли: Бедствие ждёт следующего прилёта. */
@@ -208,16 +218,50 @@ final class PlanetMobs {
 
     // ---------------------------------------------------------------- Бедствия
 
+    /** Под небом и не у свежей посадки. */
+    private static List<ServerPlayer> outside(ServerLevel level, List<ServerPlayer> here) {
+        return here.stream().filter(p -> level.canSeeSky(p.blockPosition()) && !Planets.landingSafe(level, p.blockPosition())).toList();
+    }
+
+    /**
+     * Секунда вышедшего Бедствия: потеряло цель — снова идёт к ближайшему игроку, долго не может дойти (застряло, упало в
+     * пещеру) — выходит заново в min…max блоках от того, кто под небом. Здоровье прежнее. Числа — геймдизайнер, 31.12.
+     *
+     * @return сколько секунд подряд оно далеко
+     */
+    static int chase(ServerLevel level, State s, Mob m, int lost, List<ServerPlayer> here, int min, int max) {
+        if (m.getTarget() == null || !m.getTarget().isAlive()) {
+            here.stream().filter(p -> p.isAlive() && !p.isCreative() && !p.isSpectator())
+                    .min(java.util.Comparator.comparingDouble(p -> p.distanceToSqr(m))).ifPresent(m::setTarget);
+        }
+        if (nearest(here, m) <= VivaConfig.planetsCalamityNear()) return 0;
+        List<ServerPlayer> outside = outside(level, here);
+        if (outside.isEmpty()) return lost; // под землю за ними не ходит
+        if (lost + 1 < VivaConfig.planetsCalamityLost()) return lost + 1;
+        ServerPlayer p = outside.get(level.random.nextInt(outside.size()));
+        BlockPos at = spot(level, s, p.blockPosition(), min, max, 12, level.random);
+        if (at == null || !level.canSeeSky(at)) return lost; // места нет — ещё раз через секунду
+        AABB box = m.getType().getDimensions().makeBoundingBox(at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5);
+        if (!level.noCollision(box) || level.containsAnyLiquid(box)) return lost;
+        VivaCore.LOGGER.info("Viva Core: Бедствие не дошло, {} → {}", m.blockPosition().toShortString(), at.toShortString());
+        m.getNavigation().stop();
+        m.resetFallDistance();
+        m.teleportTo(at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5);
+        if (!p.isCreative() && !p.isSpectator()) m.setTarget(p);
+        return 0;
+    }
+
     private static void calamity(ServerLevel level, Planet planet, State s, List<ServerPlayer> here) {
         if (s.calamities.isEmpty()) return;
         Calamity c = CALAMITIES.get(planet.id());
         if (c != null && c.who != null) {
             // пропало само (разгрузилось, убрал другой мод) — порог снова ждёт
-            if (level.getEntity(c.who) == null) CALAMITIES.remove(planet.id());
+            if (level.getEntity(c.who) instanceof Mob m) c.lost = chase(level, s, m, c.lost, here, VivaConfig.planetsCalamityBackMin(), VivaConfig.planetsCalamityBackMax());
+            else CALAMITIES.remove(planet.id());
             return;
         }
         // под землёй его не поставить: ждём, пока кто-нибудь выйдет под небо
-        List<ServerPlayer> outside = here.stream().filter(p -> level.canSeeSky(p.blockPosition()) && !Planets.landingSafe(level, p.blockPosition())).toList();
+        List<ServerPlayer> outside = outside(level, here);
         if (outside.isEmpty()) return;
         if (c == null) {
             CALAMITIES.put(planet.id(), new Calamity(s.calamities.stream().max(Integer::compare).orElseThrow()));

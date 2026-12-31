@@ -761,6 +761,10 @@ public final class VivaConfig {
     public static final ModConfigSpec.IntValue PLANETS_CALAMITY_WARNING;
     public static final ModConfigSpec.IntValue PLANETS_CALAMITY_MIN;
     public static final ModConfigSpec.IntValue PLANETS_CALAMITY_MAX;
+    public static final ModConfigSpec.IntValue PLANETS_CALAMITY_NEAR;
+    public static final ModConfigSpec.IntValue PLANETS_CALAMITY_LOST;
+    public static final ModConfigSpec.IntValue PLANETS_CALAMITY_BACK_MIN;
+    public static final ModConfigSpec.IntValue PLANETS_CALAMITY_BACK_MAX;
     public static final ModConfigSpec.DoubleValue PLANETS_HEARTH_POINTS;
     public static final ModConfigSpec.IntValue PLANETS_HEARTH_GUARD;
     public static final ModConfigSpec.IntValue PLANETS_FIRST_HEARTH_MIN;
@@ -2158,6 +2162,10 @@ public final class VivaConfig {
         PLANETS_CALAMITY_WARNING = BUILDER.comment("За сколько секунд предупреждают о Бедствии").defineInRange("calamityWarning", 60, 0, 600);
         PLANETS_CALAMITY_MIN = BUILDER.comment("Бедствие встаёт не ближе этого, блоки").defineInRange("calamityMin", 80, 16, 256);
         PLANETS_CALAMITY_MAX = BUILDER.comment("И не дальше этого").defineInRange("calamityMax", 120, 16, 256);
+        PLANETS_CALAMITY_NEAR = BUILDER.comment("Бедствие отстало, если до ближайшего игрока дальше этого, блоки").defineInRange("calamityNear", 48, 8, 256);
+        PLANETS_CALAMITY_LOST = BUILDER.comment("Сколько секунд отставшее Бедствие ищет дорогу само, потом выходит к игрокам заново").defineInRange("calamityLost", 60, 5, 3600);
+        PLANETS_CALAMITY_BACK_MIN = BUILDER.comment("Отставшее встаёт не ближе этого к игроку, блоки").defineInRange("calamityBackMin", 40, 8, 256);
+        PLANETS_CALAMITY_BACK_MAX = BUILDER.comment("И не дальше этого").defineInRange("calamityBackMax", 64, 8, 256);
         PLANETS_HEARTH_POINTS = BUILDER.comment("Очки за выжженный очаг").defineInRange("hearthPoints", 75.0, 0.0, 100000.0);
         PLANETS_HEARTH_GUARD = BUILDER.comment("Сколько заражённых охраняют очаг").defineInRange("hearthGuard", 8, 0, 64);
         PLANETS_FIRST_HEARTH_MIN = BUILDER.comment("Первый очаг — не ближе этого к первой посадке").defineInRange("firstHearthMin", 150, 32, 1000);
@@ -2898,6 +2906,10 @@ public final class VivaConfig {
     public static int planetsCalamityWarning() { return i(PLANETS_CALAMITY_WARNING); }
     public static int planetsCalamityMin() { return i(PLANETS_CALAMITY_MIN); }
     public static int planetsCalamityMax() { return i(PLANETS_CALAMITY_MAX); }
+    public static int planetsCalamityNear() { return i(PLANETS_CALAMITY_NEAR); }
+    public static int planetsCalamityLost() { return i(PLANETS_CALAMITY_LOST); }
+    public static int planetsCalamityBackMin() { return i(PLANETS_CALAMITY_BACK_MIN); }
+    public static int planetsCalamityBackMax() { return i(PLANETS_CALAMITY_BACK_MAX); }
     public static double planetsHearthPoints() { return d(PLANETS_HEARTH_POINTS); }
     public static int planetsHearthGuard() { return i(PLANETS_HEARTH_GUARD); }
     public static int planetsFirstHearthMin() { return i(PLANETS_FIRST_HEARTH_MIN); }

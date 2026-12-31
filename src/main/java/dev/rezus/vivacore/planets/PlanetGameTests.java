@@ -655,6 +655,36 @@ public final class PlanetGameTests {
         });
     }
 
+    /** Бедствие снова видит игрока, а застрявшее выходит к нему заново с тем же здоровьем; на чистой планете наших не остаётся. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void calamityComesBack(GameTestHelper h) {
+        planet(h, (planet, s) -> {
+            ServerLevel level = h.getLevel();
+            ServerPlayer p = TestPlayers.player(h);
+            p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            List<ServerPlayer> here = List.of(p);
+            var m = EntityType.RAVAGER.create(level);
+            m.setNoAi(true);
+            m.addTag(PlanetMobs.TAG);
+            m.moveTo(p.getX(), p.getY() + 70, p.getZ(), 0, 0);
+            level.addFreshEntity(m);
+            m.setHealth(33);
+            h.assertTrue(PlanetMobs.chase(level, s, m, 5, here, 3, 8) == 6 && m.getTarget() == p, "далеко: секунда в счёт, цель есть");
+            int lost = 59;
+            for (int i = 0; i < 40 && lost > 0; i++) lost = PlanetMobs.chase(level, s, m, lost, here, 3, 8);
+            h.assertTrue(lost == 0 && m.distanceTo(p) < 12 && m.getHealth() == 33, "вышло заново: " + lost + ", до игрока " + m.distanceTo(p) + ", здоровье " + m.getHealth());
+            h.assertTrue(PlanetMobs.chase(level, s, m, 40, here, 3, 8) == 0, "рядом: счёт с начала");
+            Entity named = EntityType.HUSK.create(level);
+            named.addTag(PlanetMobs.TAG);
+            named.setCustomName(net.minecraft.network.chat.Component.literal("свой"));
+            named.setPos(p.position());
+            level.addFreshEntity(named);
+            Planets.score(level.getServer(), planet, 1000, here);
+            h.assertTrue(m.isRemoved() && !named.isRemoved(), "чистая: наши ушли, именной остался");
+            named.discard();
+        });
+    }
+
     /** Чем чище планета, тем крупнее заражённые. */
     @GameTest(template = "empty", batch = "planets")
     public static void mobsGrowBigger(GameTestHelper h) {
