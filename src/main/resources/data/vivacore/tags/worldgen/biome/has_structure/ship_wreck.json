@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "#northstar:mercury_biomes",
+      "required": false
+    },
+    {
+      "id": "#northstar:venus_biomes",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "dimension": "northstar:venus",
+  "order": 4,
+  "goal": 20000,
+  "strength": 1.75,
+  "mobs_per_player": [14, 12, 10, 8],
+  "mobs_max": 60,
+  "mobs": {
+    "1": ["spore:inf_human", "spore:inf_husk", "spore:inf_villager", "spore:inf_diseased_villager", "spore:inf_wanderer", "spore:inf_witch", "spore:inf_pillager", "spore:inf_hazmat", "spore:spitter", "spore:scamper", "spore:plagued"],
+    "3": ["spore:knight", "spore:slasher", "spore:leaper", "spore:griefer", "spore:howler", "spore:inf_vindicator", "spore:inf_evoker", "spore:lacerator", "spore:chemist", "spore:thorn", "spore:jagd"],
+    "10": ["spore:brute", "spore:stalker", "spore:protector", "spore:inquisitor", "spore:wendigo", "spore:grober", "spore:biobloob", "spore:inf_contruct"],
+    "20": ["spore:ogre", "spore:hvindicator", "spore:hevoker", "spore:reaper", "spore:vanguard"]
+  },
+  "mix": [
+    [62, 32, 6, 0],
+    [50, 37, 11, 2],
+    [40, 40, 16, 4],
+    [30, 42, 22, 6]
+  ],
+  "calamities": {
+    "75": "spore:sieger",
+    "50": "spore:verfall",
+    "25": "spore:proto"
+  },
+  "hearth": {
+    "core": "spore:mound",
+    "growth": ["spore:umarmed", "spore:usurper", "spore:delusioner"],
+    "ground": "spore:mycelium_block",
+    "plants": ["spore:growths_small", "spore:growths_big"],
+    "structure": "vivacore:ship_wreck"
+  },
+  "deeds": {
+    "air": {
+      "points": 150,
+      "max": 20
+    }
+  },
+  "rewards": {
+    "75": ["northstar:tungsten_ingot 24"],
+    "50": ["spurs 96"],
+    "25": ["northstar:martian_steel_ingot 32"],
+    "0": ["spurs 192", "trophy northstar:venus_stone"]
+  }
+}

@@ -127,7 +127,7 @@ public final class Nexus {
     private static Entity place(ServerLevel level, BlockPos core) {
         if (!(BuiltInRegistries.ENTITY_TYPE.get(Early.PROTO).create(level) instanceof Mob m)) return null;
         m.addTag(TAG);
-        m.addTag("proto_nai");
+        m.addTag(QUIET);
         m.moveTo(core.getX() + 0.5, core.getY(), core.getZ() + 0.5, 0, 0);
         m.finalizeSpawn(level, level.getCurrentDifficultyAt(core), MobSpawnType.EVENT, null);
         var health = m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
@@ -141,8 +141,11 @@ public final class Nexus {
         return m;
     }
 
+    /** Метка Inquisition: этот Прото-разум её стартовое событие не запускает. */
+    public static final String QUIET = "proto_nai";
+
     /** Таймер Inquisition — на ноль: на нуле он не идёт и ничего не запускает. */
-    private static void calm(Entity e) {
+    public static void calm(Entity e) {
         var board = e.getServer().getScoreboard();
         var timer = board.getObjective(TIMER);
         if (timer == null) return;
@@ -170,10 +173,14 @@ public final class Nexus {
         if (now - woundedAt > FIGHT || !(e instanceof Mob)) return false;
         UUID id = Data.get(level.getServer()).proto;
         Entity proto = id == null ? null : level.getEntity(id);
-        return proto != null && proto.distanceToSqr(e) < GUARD_RANGE * GUARD_RANGE && crowded(level, proto, now);
+        return proto != null && near(proto, e) && crowded(level, proto, now);
     }
 
-    static boolean crowded(ServerLevel level, Entity proto, long now) {
+    public static boolean near(Entity proto, Entity e) {
+        return proto.distanceToSqr(e) < GUARD_RANGE * GUARD_RANGE;
+    }
+
+    public static boolean crowded(ServerLevel level, Entity proto, long now) {
         if (now - guardAt < GUARD_PAUSE) return true;
         double r = VivaConfig.bossPlayerRadius();
         long players = level.players().stream().filter(p -> p.isAlive() && !p.isSpectator() && p.distanceToSqr(proto) < r * r).count();

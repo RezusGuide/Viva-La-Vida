@@ -3,6 +3,8 @@ package dev.rezus.vivacore.planets;
 import dev.rezus.vivacore.VivaConfig;
 import dev.rezus.vivacore.VivaCore;
 import dev.rezus.vivacore.army.Factions;
+import dev.rezus.vivacore.orion.Early;
+import dev.rezus.vivacore.zones.Nexus;
 import dev.rezus.vivacore.planets.PlanetData.State;
 import dev.rezus.vivacore.shield.Shields;
 import java.util.ArrayList;
@@ -83,6 +85,18 @@ final class PlanetMobs {
             if (e instanceof Mob m && m.isAlive() && (e.getTags().contains(TAG) || e.getTags().contains(Hearths.TAG) || Factions.isSporeMob(e) && !e.hasCustomName())) ours.add(e);
         }
         ours.forEach(Entity::discard);
+    }
+
+    /** Прото-разум на планете бывает только её Бедствием (Венера); всех прочих не пускаем. */
+    static boolean last(Planet planet, java.util.Set<String> tags) {
+        return tags.contains(CALAMITY) && planet.calamities().containsValue(Early.PROTO.toString());
+    }
+
+    /** Рядом с раненым Прото-разумом его защитников — не больше, чем было у Нексуса: иначе он зовёт без предела. */
+    static boolean crowded(ServerLevel level, Planet planet, Entity e) {
+        Calamity c = CALAMITIES.get(planet.id());
+        return c != null && c.who != null && e instanceof Mob && level.getEntity(c.who) instanceof Mob m && Early.isProto(m) && Nexus.near(m, e)
+                && m.getLastHurtByMobTimestamp() > 0 && m.tickCount - m.getLastHurtByMobTimestamp() < 600 && Nexus.crowded(level, m, level.getGameTime());
     }
 
     /** Все улетели или погибли: Бедствие ждёт следующего прилёта. */
@@ -284,8 +298,9 @@ final class PlanetMobs {
         ServerPlayer near = outside.get(level.random.nextInt(outside.size()));
         BlockPos at = spot(level, s, near.blockPosition(), VivaConfig.planetsCalamityMin(), VivaConfig.planetsCalamityMax(), 12, level.random);
         if (at == null || !level.canSeeSky(at)) return; // место не нашлось — ещё раз через секунду
-        Mob m = spawn(level, planet, id, at.above(), MobSpawnType.EVENT, TAG, CALAMITY);
+        Mob m = spawn(level, planet, id, at.above(), MobSpawnType.EVENT, TAG, CALAMITY, Nexus.QUIET);
         if (m == null) return;
+        if (Early.isProto(m)) Nexus.calm(m);
         m.setPersistenceRequired();
         m.setTarget(near);
         c.who = m.getUUID();

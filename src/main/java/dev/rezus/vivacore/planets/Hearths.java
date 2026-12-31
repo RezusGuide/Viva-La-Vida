@@ -39,7 +39,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 
 /**
- * Очаги планеты: курган Spore и растущее рядом. Стоят в постройках планеты ({@code hearth.structure}, на Луне — лунные базы) и один
+ * Очаги планеты: курган Spore и растущее рядом. Стоят в постройках планеты ({@code hearth.structure}: на Луне и Марсе — станции Northstar, дальше — наши обломки) и один
  * — недалеко от первой посадки. Где стоит база, считаем по правилу генерации, не загружая чанков; очаг встаёт, когда игрок
  * подошёл. Выжгли всё растущее — очки; с постройкой потом делают дело планеты ({@link Planet.Deed}): возвращают воздух
  * или ставят маяк, — и заражённых рядом больше не бывает. На ожившей станции растят теплицу. На месте убитого новый очаг не встаёт.
@@ -209,19 +209,22 @@ final class Hearths {
             PlanetData.get(level.getServer()).setDirty();
             return false;
         }
+        // обломок стоит под небом: курган прячем под обшивку — там тень, и отсек можно закрыть
+        List<BlockPos> under = h.base ? floors.stream().filter(p -> !level.canSeeSky(p)).toList() : floors;
+        List<BlockPos> rooms = under.size() < 8 ? floors : under;
         // курган — где просторнее всего: больше всего пола рядом
         BlockPos center = null;
         int best = -1;
         for (int i = 0; i < 48; i++) {
-            BlockPos p = floors.get(level.random.nextInt(floors.size()));
+            BlockPos p = rooms.get(level.random.nextInt(rooms.size()));
             int n = 0;
-            for (BlockPos q : floors) if (q.distSqr(p) <= 36) n++;
+            for (BlockPos q : rooms) if (q.distSqr(p) <= 36) n++;
             if (n > best && level.noCollision(core.getDimensions().makeBoundingBox(p.getX() + 0.5, p.getY(), p.getZ() + 0.5).inflate(0.6, 0, 0.6))) {
                 best = n;
                 center = p;
             }
         }
-        if (center == null) center = floors.get(0);
+        if (center == null) center = rooms.get(0);
         BlockPos middle = center;
         h.pos = center;
         h.phase = Phase.ALIVE;

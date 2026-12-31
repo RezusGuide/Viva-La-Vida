@@ -457,7 +457,9 @@ public final class Planets {
     /** Не пускать ли сущность Spore на планету ({@link SporeGuard}). После победы на Земле здесь болезнь живёт своей жизнью. */
     public static boolean refuses(ServerLevel level, Planet planet, Entity e, boolean saved) {
         State s = state(level.getServer(), planet);
-        if (s.clean || dev.rezus.vivacore.orion.Early.isProto(e)) return true;
+        if (s.clean) return true;
+        if (dev.rezus.vivacore.orion.Early.isProto(e)) return !PlanetMobs.last(planet, e.getTags());
+        if (!saved && !e.getTags().contains(PlanetMobs.TAG) && PlanetMobs.crowded(level, planet, e)) return true;
         if (saved || e.getTags().contains(PlanetMobs.TAG) || e.getTags().contains(Hearths.TAG)) return false;
         if (dev.rezus.vivacore.zones.Front.grows(e.getType())) return !Hearths.grows(s, e.blockPosition());
         return e instanceof net.minecraft.world.entity.Mob && Factions.isSporeMob(e) && PlanetMobs.full(planet);

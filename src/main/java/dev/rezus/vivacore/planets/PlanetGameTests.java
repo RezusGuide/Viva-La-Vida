@@ -787,6 +787,44 @@ public final class PlanetGameTests {
     }
 
     /** Поиск пола в постройке не выходит за её короб: у перегородки в один блок — ничего, а не полпланеты. */
+    /** Прото-разума пускаем только с меткой Бедствия и только туда, где он записан последним. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void protoIsOnlyVenusCalamity(GameTestHelper h) {
+        Planet venus = Planets.byId("venus"), moon = Planets.byId("moon");
+        h.assertTrue("spore:proto".equals(venus.calamities().get(25)), "последнее Бедствие Венеры");
+        h.assertTrue(PlanetMobs.last(venus, java.util.Set.of(PlanetMobs.TAG, PlanetMobs.CALAMITY)), "Бедствие Венеры — можно");
+        h.assertTrue(!PlanetMobs.last(venus, java.util.Set.of(PlanetMobs.TAG)) && !PlanetMobs.last(venus, java.util.Set.of()), "сам пришёл — нет");
+        h.assertTrue(!PlanetMobs.last(moon, java.util.Set.of(PlanetMobs.TAG, PlanetMobs.CALAMITY)), "на Луне его нет");
+        h.succeed();
+    }
+
+    /** Обломок: в шаблонах есть пол под крышей, начало записано в генерацию, очаг встаёт внутри, а не снаружи. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void wrecksHaveRooms(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var structure = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).get(ResourceLocation.parse("vivacore:ship_wreck"));
+        h.assertTrue(structure != null, "постройка есть");
+        for (String id : List.of("mercury", "venus")) h.assertTrue(ResourceLocation.parse("vivacore:ship_wreck").equals(Planets.byId(id).hearthStructure()), id + ": очаги в обломках");
+        for (String id : List.of("split", "nose", "pods")) {
+            var wreck = level.getStructureManager().get(ResourceLocation.parse("vivacore:wreck/" + id)).orElse(null);
+            h.assertTrue(wreck != null && wreck.getSize().getX() > 20, id + ": шаблон есть");
+            BlockPos at = h.absolutePos(BlockPos.ZERO).above(120);
+            var settings = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings();
+            var box = wreck.getBoundingBox(settings, at);
+            for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) level.getChunk(x, z);
+            wreck.placeInWorld(level, at, at, settings, level.random, 2);
+            try {
+                List<BlockPos> floors = new java.util.ArrayList<>();
+                Hearths.floors(level, box, floors);
+                long under = floors.stream().filter(p -> !level.canSeeSky(p)).count();
+                h.assertTrue(under >= 40, id + ": пола под крышей " + under);
+            } finally {
+                for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
+        }
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "planets")
     public static void baseFloorsStayInside(GameTestHelper h) {
         ServerLevel level = h.getLevel();
