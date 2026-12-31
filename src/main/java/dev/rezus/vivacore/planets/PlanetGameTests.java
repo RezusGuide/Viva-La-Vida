@@ -694,13 +694,13 @@ public final class PlanetGameTests {
             h.assertTrue(lost == 0 && m.distanceTo(p) < 12 && m.getHealth() == 33, "вышло заново: " + lost + ", до игрока " + m.distanceTo(p) + ", здоровье " + m.getHealth());
             h.assertTrue(PlanetMobs.chase(level, s, m, 40, here, 3, 8) == 0, "рядом: счёт с начала");
             // рядом, но под камнем: драки нет — счёт идёт, ранил — с начала
-            BlockPos roof = m.blockPosition().above(6);
-            level.setBlockAndUpdate(roof, Blocks.STONE.defaultBlockState());
+            var above = m.position();
+            m.setPos(above.x, level.getMinBuildHeight() + 1, above.z);
             m.tickCount = 1000;
             h.assertTrue(PlanetMobs.chase(level, s, m, 40, here, 3, 8) == 41, "застряло в породе рядом");
             m.setLastHurtMob(p);
             h.assertTrue(PlanetMobs.chase(level, s, m, 40, here, 3, 8) == 0, "дерётся — не отстало");
-            level.removeBlock(roof, false);
+            m.setPos(above);
             Entity named = EntityType.HUSK.create(level);
             named.addTag(PlanetMobs.TAG);
             named.setCustomName(net.minecraft.network.chat.Component.literal("свой"));
