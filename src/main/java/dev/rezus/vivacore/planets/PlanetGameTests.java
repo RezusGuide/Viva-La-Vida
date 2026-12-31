@@ -384,6 +384,7 @@ public final class PlanetGameTests {
                 // выход: запись у игрока, пульт свободен, ракета ждёт
                 RocketRiders.left(pilot);
                 TestPlayers.listed(pilot, false);
+                h.assertTrue(RocketRiders.hold(rocket), "вышел, но остался в пассажирах: стоит");
                 pilot.stopRiding();
                 rocket.seats.clear();
                 h.assertTrue(pilot.getPersistentData().contains(RocketRiders.TAG) && rocket.getControllingPlayer().isEmpty(), "место записано, пульт свободен");

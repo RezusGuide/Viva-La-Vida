@@ -93,7 +93,7 @@ public final class RocketRiders {
         if (!(rocket.level() instanceof ServerLevel level) || !(rocket instanceof AbstractContraptionEntity craft) || !(rocket instanceof Craft c)) return false;
         boolean second = level.getGameTime() % 20 == 0, flying = c.vivacore$flying(), aboard = false;
         for (Entity e : rocket.getPassengers()) {
-            for (Entity x : e.getSelfAndPassengers().toList()) if (x instanceof ServerPlayer p) {
+            for (Entity x : e.getSelfAndPassengers().toList()) if (x instanceof ServerPlayer p && online(level.getServer(), p.getUUID()) == p) { // вышедший может остаться в пассажирах
                 aboard = true;
                 if (flying && second) remember(craft, p);
             }

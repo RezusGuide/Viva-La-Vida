@@ -84,7 +84,7 @@ public final class RocketPilot {
     static void release(Entity rocket) {
         if (!(rocket instanceof AbstractContraptionEntity craft) || craft.getControllingPlayer().isEmpty()) return;
         UUID pilot = craft.getControllingPlayer().get();
-        for (Entity e : rocket.getIndirectPassengers()) if (e.getUUID().equals(pilot)) return;
+        for (Entity e : rocket.getIndirectPassengers()) if (e.getUUID().equals(pilot) && !e.isRemoved()) return;
         craft.setControllingPlayer(null);
         Seat seat = SEATS.get(rocket.getUUID());
         if (seat != null && seat.player.equals(pilot)) SEATS.remove(rocket.getUUID());
