@@ -26,4 +26,4 @@
 | ключ | ru | en |
 |---|---|---|
 | `planets.rocket.heat` | %1$s: скафандр не для жары. Там, куда вы летите, в нём сгорают. Нужен жаростойкий, все четыре части. | %1$s: this suit is not made for heat. Where you are going, people burn in it. Wear a heat-resistant one, all four pieces. |
-| `planets.garden.hint` | Внутри снова есть воздух, можно сажать. Семена поищите в сундуках станции. Растений для теплицы: %s | There is air inside again, so you can plant. Look for seeds in the station's chests. Plants needed for a greenhouse: %s |
+| `planets.garden.hint` | Внутри снова есть воздух, можно сажать. Семена ищите в сундуках станции. Они спят, сначала разбудите их дома, на заводе. Растений для теплицы: %s | There is air inside again, so you can plant. Look for seeds in the station's chests. They are dormant, so wake them first, in a factory back home. Plants needed for a greenhouse: %s |
