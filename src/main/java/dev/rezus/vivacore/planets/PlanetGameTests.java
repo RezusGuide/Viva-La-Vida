@@ -305,6 +305,30 @@ public final class PlanetGameTests {
         h.succeed();
     }
 
+    /** Скафандр: износ делится на число из настроек, дробь — случаем; Жива предупреждает при одной пятой. Тормоз держится секунду после нажатия. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void suitWearAndBrake(GameTestHelper h) {
+        h.assertTrue(SuitWear.share(10, 4, 0.6) == 2 && SuitWear.share(10, 4, 0.4) == 3, "удар рубаки: 2,5 в среднем");
+        h.assertTrue(SuitWear.share(1, 4, 0.2) == 1 && SuitWear.share(1, 4, 0.3) == 0 && SuitWear.share(7, 1, 0) == 7, "мелкий удар и делитель 1");
+        var iron = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE);
+        h.assertTrue(SuitWear.wear(iron, 10) == 10, "чужая броня — как была");
+        h.assertTrue(SuitWear.worn(176, 220) && !SuitWear.worn(175, 220) && !SuitWear.worn(0, 0), "пятая часть");
+        long until = RocketCheck.brake(List.of(4), 100, 0);
+        h.assertTrue(until == 120 && RocketCheck.brake(List.of(), 110, until) == 120 && RocketCheck.brake(List.of(1), 130, until) == 120, "пробел держит ещё 20 тиков");
+        h.succeed();
+    }
+
+    /** Покой после посадки: удар рукой и снаряд — драка, имплант (indirectMagic) — нет. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void implantIsNotFight(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.player(h);
+        var sources = h.getLevel().damageSources();
+        var arrow = EntityType.ARROW.create(h.getLevel());
+        h.assertTrue(Planets.ownHand(sources.playerAttack(p), p) && Planets.ownHand(sources.arrow(arrow, p), p), "сам");
+        h.assertTrue(!Planets.ownHand(sources.indirectMagic(p, p), p), "имплант");
+        h.succeed();
+    }
+
     /** Ракета для тестов: Northstar в них нет. */
     private static final class TestRocket extends com.simibubi.create.content.contraptions.OrientedContraptionEntity implements RocketRiders.Craft {
         final Map<UUID, net.minecraft.world.phys.Vec3> seats = new HashMap<>();
@@ -312,7 +336,9 @@ public final class PlanetGameTests {
 
         TestRocket(ServerLevel level, net.minecraft.world.phys.Vec3 at) {
             super(com.simibubi.create.AllEntityTypes.ORIENTED_CONTRAPTION.get(), level);
-            setContraption(new com.simibubi.create.content.contraptions.bearing.BearingContraption());
+            var c = new com.simibubi.create.content.contraptions.bearing.BearingContraption();
+            c.bounds = new net.minecraft.world.phys.AABB(BlockPos.ZERO);
+            setContraption(c);
             setPos(at);
         }
 

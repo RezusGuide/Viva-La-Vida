@@ -59,12 +59,14 @@ public abstract class RocketStatusMixin implements RocketRiders.Craft {
             return;
         }
         RocketPilot.tick((Entity) (Object) this);
+        if (((Entity) (Object) this).level().getGameTime() < vivacore$brake) manualBreaking = true; // читается только на спуске
         velocity = RocketCheck.unpiloted((Entity) (Object) this, velocity);
     }
 
     @Inject(method = "control", at = @At("HEAD"), require = 0)
     private void vivacore$pilot(BlockPos controls, Collection<Integer> held, Player player, CallbackInfoReturnable<Boolean> cir) {
         RocketPilot.control((Entity) (Object) this, controls, player);
+        vivacore$brake = RocketCheck.brake(held, player.level().getGameTime(), vivacore$brake);
     }
 
     @Shadow
@@ -83,6 +85,9 @@ public abstract class RocketStatusMixin implements RocketRiders.Craft {
     private void vivacore$noPilot(BlockPos controls, CallbackInfo ci) {
         RocketPilot.stop((Entity) (Object) this);
     }
+
+    @Unique
+    private long vivacore$brake;
 
     @Unique
     private Object vivacore$left;

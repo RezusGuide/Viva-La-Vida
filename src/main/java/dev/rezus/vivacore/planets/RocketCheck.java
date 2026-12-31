@@ -125,6 +125,14 @@ public final class RocketCheck {
 
     private static boolean warned;
 
+    /** Сколько тиков тормоз держится после последнего нажатия: при слабом FPS или связи удержание рвётся, и ракета тормозила рывками до взрыва. */
+    private static final int BRAKE_HOLD = 20;
+
+    /** До какого тика тормозить; пробел у Create — клавиша 4. */
+    public static long brake(java.util.Collection<Integer> held, long now, long until) {
+        return held.contains(4) ? now + BRAKE_HOLD : until;
+    }
+
     /** Настройка Northstar landingMaxSafeSpeed, блоков в секунду: быстрее — взрыв при посадке. */
     private static float safeSpeed(Entity rocket) throws ReflectiveOperationException {
         Object server = Class.forName("com.lightning.northstar.config.NorthstarConfigs", true, rocket.getClass().getClassLoader()).getMethod("server").invoke(null);

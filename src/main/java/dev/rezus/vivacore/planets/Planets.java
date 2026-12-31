@@ -214,7 +214,10 @@ public final class Planets {
             PlanetMobs.empty(level, planet);
             return;
         }
-        for (ServerPlayer p : here) landing(p, planet);
+        for (ServerPlayer p : here) {
+            landing(p, planet);
+            SuitWear.check(p);
+        }
         if (s.clean) {
             if (server.getTickCount() % 100 < 20) Nexus.fade(level);
             return;
@@ -296,8 +299,14 @@ public final class Planets {
                 && dev.rezus.vivacore.protection.SporeGuard.isSporeType(e.getEntity().getType())) e.setCanceled(true);
     }
 
+    /** Ударил сам — рукой или снарядом. Имплант бьёт без игрока (indirectMagic), это не драка (геймдизайнер, 31.12). */
+    static boolean ownHand(net.minecraft.world.damagesource.DamageSource s, ServerPlayer p) {
+        return !s.is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC)
+                && (s.getDirectEntity() == p || s.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile);
+    }
+
     private static void onFight(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post e) {
-        if (!LANDINGS.isEmpty() && e.getSource().getEntity() instanceof ServerPlayer p && e.getEntity() != p) {
+        if (!LANDINGS.isEmpty() && e.getSource().getEntity() instanceof ServerPlayer p && e.getEntity() != p && ownHand(e.getSource(), p)) {
             Landing l = LANDINGS.get(p.getUUID());
             if (l != null) l.fought = true;
         }

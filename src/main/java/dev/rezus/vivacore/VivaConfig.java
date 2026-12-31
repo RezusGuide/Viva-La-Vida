@@ -773,6 +773,7 @@ public final class VivaConfig {
     public static final ModConfigSpec.IntValue PLANETS_RETURN_SECONDS;
     public static final ModConfigSpec.DoubleValue PLANETS_FUEL_RESERVE;
     public static final ModConfigSpec.IntValue PLANETS_SUIT_OXYGEN;
+    public static final ModConfigSpec.DoubleValue PLANETS_SUIT_DURABILITY;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> PLANETS_POINTS;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> PLANETS_NO_SCORE;
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> PLANETS_RETURN_FROM;
@@ -2168,6 +2169,7 @@ public final class VivaConfig {
         PLANETS_AIR_QUIET = BUILDER.comment("Ближе этого к живой станции заражённые не появляются").defineInRange("airQuiet", 32.0, 0.0, 256.0);
         PLANETS_RETURN_SECONDS = BUILDER.comment("/viva return: сколько секунд стоять на месте").defineInRange("returnSeconds", 15, 1, 600);
         PLANETS_FUEL_RESERVE = BUILDER.comment("Ракета: топлива меньше, чем туда и обратно, умноженное на это, — предупреждение").defineInRange("fuelReserve", 1.1, 0.0, 10.0);
+        PLANETS_SUIT_DURABILITY = BUILDER.comment("Во сколько раз дольше служат скафандры Northstar: износ каждой части делится на это число; 1 — как в самом моде").defineInRange("suitDurability", 4.0, 1.0, 100.0);
         PLANETS_SUIT_OXYGEN = BUILDER.comment("Ракета: кислорода в скафандре меньше стольких секунд — предупреждение").defineInRange("suitOxygen", 1200, 0, 100000);
         PLANETS_POINTS = BUILDER.comment("Очки за убитых: «очки=моб|моб»; без мода — spore. Кого нет в списке, за того ноль").defineListAllowEmpty("points",
                 java.util.List.of("1=inf_human|inf_husk|inf_villager|inf_diseased_villager|inf_wanderer|inf_witch|inf_pillager|inf_player|inf_drowned|inf_hazmat|bairn|spitter|plagued|braiomil|scamper|scavenger|saugling|mephitic|conductor",
@@ -2907,6 +2909,7 @@ public final class VivaConfig {
     public static double planetsAirQuiet() { return d(PLANETS_AIR_QUIET); }
     public static int planetsReturnSeconds() { return i(PLANETS_RETURN_SECONDS); }
     public static double planetsFuelReserve() { return d(PLANETS_FUEL_RESERVE); }
+    public static double planetsSuitDurability() { return d(PLANETS_SUIT_DURABILITY); }
     public static int planetsSuitOxygen() { return i(PLANETS_SUIT_OXYGEN); }
     public static java.util.List<? extends String> planetsPoints() { return c(PLANETS_POINTS); }
     public static java.util.List<? extends String> planetsNoScore() { return c(PLANETS_NO_SCORE); }
