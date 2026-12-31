@@ -25,7 +25,10 @@ import net.minecraft.world.level.Level;
 public final class RocketCheck {
     private RocketCheck() {}
 
-    private static final TagKey<Item> SEALING = tag("oxygen_sealing"), SOURCES = tag("oxygen_sources");
+    private static final TagKey<Item> SEALING = tag("oxygen_sealing"), SOURCES = tag("oxygen_sources"), HEAT = tag("heat_resistant");
+
+    /** Жарче этого Northstar поджигает всех, у кого не каждая часть скафандра держит жару ({@code NorthstarTemperature.tickEntity}). */
+    private static final float BURNS = 300;
 
     private static TagKey<Item> tag(String name) {
         return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("northstar", name));
@@ -150,8 +153,27 @@ public final class RocketCheck {
             if (to != null && to.dimension() != Level.OVERWORLD) for (Entity e : rocket.getPassengers()) {
                 if (e instanceof ServerPlayer p && !p.isCreative() && !suited(p)) out.add(Component.translatable("vivacore.planets.rocket.suit", p.getDisplayName()));
             }
+            if (to != null && to != level && scorching(hottest(to))) for (Entity e : rocket.getPassengers()) {
+                if (e instanceof ServerPlayer p && !p.isCreative() && !holdsHeat(p.getArmorSlots())) out.add(Component.translatable("vivacore.planets.rocket.heat", p.getDisplayName()));
+            }
         }
         return out;
+    }
+
+    /** Самая высокая температура измерения по данным Northstar (на Меркурии — днём под небом); нет данных — NaN. */
+    private static float hottest(Level to) throws ReflectiveOperationException {
+        Object dimension = call(to, "northstar$dimension");
+        return dimension != null && call(dimension, "averageTemperature") instanceof org.joml.Vector2f t ? Math.max(t.x, t.y) : Float.NaN;
+    }
+
+    static boolean scorching(float temperature) {
+        return temperature > BURNS;
+    }
+
+    /** Держат ли жару все четыре части: Northstar хватает одной неподходящей, чтобы поджечь. */
+    static boolean holdsHeat(Iterable<ItemStack> armor) {
+        for (ItemStack a : armor) if (!a.is(HEAT)) return false;
+        return true;
     }
 
     private static float cost(Object contraption, Level from, Level to) throws ReflectiveOperationException {

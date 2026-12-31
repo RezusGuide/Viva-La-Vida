@@ -249,6 +249,19 @@ public final class PlanetGameTests {
         h.succeed();
     }
 
+    /** Жара: порог Northstar — 300 градусов, на Луне и Марсе предупреждения нет; одна часть без защиты — уже предупреждаем. */
+    @GameTest(template = "empty", batch = "planets")
+    public static void heatWarning(GameTestHelper h) {
+        h.assertTrue(!RocketCheck.scorching(-183) && !RocketCheck.scorching(-100) && !RocketCheck.scorching(Float.NaN), "Луна, Марс, нет данных — тихо");
+        h.assertTrue(RocketCheck.scorching(434) && RocketCheck.scorching(464), "Меркурий днём и Венера");
+        // без Northstar метку несёт только незерит из ванили
+        var hot = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_LEGGINGS);
+        var iron = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE);
+        h.assertTrue(!RocketCheck.holdsHeat(List.of(hot, iron)) && !RocketCheck.holdsHeat(List.of(hot, net.minecraft.world.item.ItemStack.EMPTY)), "одна часть не держит");
+        if (net.neoforged.fml.ModList.get().isLoaded("northstar")) h.assertTrue(RocketCheck.holdsHeat(List.of(hot, hot, hot, hot)), "все держат");
+        h.succeed();
+    }
+
     /** Спуск ракеты: без пилота зовём к пульту, быстрому и низкому — тормозить, автопосадке не мешаем. */
     @GameTest(template = "empty", batch = "planets")
     public static void descentAdvice(GameTestHelper h) {
