@@ -76,11 +76,11 @@ public abstract class RocketStatusMixin implements RocketRiders.Craft {
     @Shadow
     private boolean hadSpaceDown;
 
-    /** Northstar уже решил стартовать, но ещё никого не посадил. Пробел отмечаем нажатым, иначе причина повторялась бы, пока его держат. */
+    /** Куда лететь, Northstar уже знает и сейчас проверит топливо и двигатели. Своё говорим раньше, чтобы ракету не достраивали зря. Пробел отмечаем нажатым, иначе причина повторялась бы, пока его держат. */
     @Inject(method = "control", at = @At(value = "INVOKE",
-            target = "Lcom/lightning/northstar/contraption/rocket/RocketContraptionEntity;mountPassengers()V"), cancellable = true, require = 0)
+            target = "Lcom/lightning/northstar/contraption/rocket/RocketContraption;isClearForLaunch(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/level/Level;)Z"), cancellable = true, require = 0)
     private void vivacore$closed(BlockPos controls, Collection<Integer> held, Player player, CallbackInfoReturnable<Boolean> cir) {
-        if (!RocketCheck.closed((Entity) (Object) this, player)) return;
+        if (!RocketCheck.closed((Entity) (Object) this, player) && !RocketCheck.lost((Entity) (Object) this, player)) return;
         hadSpaceDown = true;
         cir.setReturnValue(true);
     }

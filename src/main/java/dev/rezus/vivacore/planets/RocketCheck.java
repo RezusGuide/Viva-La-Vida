@@ -72,6 +72,26 @@ public final class RocketCheck {
         }
     }
 
+    /** К другой планете без навигатора Northstar не пускает, но причину не называет (геймдизайнер, 1.01). true — сказали сами. */
+    public static boolean lost(Entity rocket, net.minecraft.world.entity.player.Player pilot) {
+        if (!(rocket.level() instanceof ServerLevel level)) return false;
+        try {
+            Object contraption = call(rocket, "getContraption"), destination = contraption.getClass().getField("destination").get(contraption);
+            if (destination == null || contraption.getClass().getField("hasInterplanetaryNavigator").getBoolean(contraption)) return false;
+            @SuppressWarnings("unchecked") ServerLevel to = level.getServer().getLevel((ResourceKey<Level>) call(destination, "dimKey"));
+            if (to == null) return false;
+            Object from = call(level, "northstar$planet"), there = call(to, "northstar$planet");
+            Class<?> planet = Class.forName("com.lightning.northstar.planet.Planet", true, rocket.getClass().getClassLoader());
+            if (!(boolean) Class.forName("com.lightning.northstar.planet.data.PlanetProperties", true, rocket.getClass().getClassLoader())
+                    .getMethod("isInterplanetary", planet, planet).invoke(null, from, there)) return false;
+            pilot.sendSystemMessage(Component.translatable("vivacore.planets.rocket.navigator").withStyle(net.minecraft.ChatFormatting.RED));
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            VivaCore.LOGGER.warn("Viva Core: навигатор перед взлётом проверить не вышло", e);
+            return false;
+        }
+    }
+
     /** Планеты выключены (planets.enabled), и оператор не снял запрет: с Земли не летаем, домой — можно (Мыслитель, 31.12). */
     static boolean grounded(ResourceKey<Level> from) {
         return from == Level.OVERWORLD && !Planets.enabled() && !VivaConfig.planetsLaunch();
