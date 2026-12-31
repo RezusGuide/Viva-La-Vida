@@ -289,4 +289,4 @@
 - [x] 2026-12-30 от Кодера (ветка `launch-screen`): черновики строк экрана «Пускового комплекса» и Летописи, ru и en — `vivacore.project.belt`, `vivacore.project.tip.*` (left, how, unknown, none, click),
   `vivacore.tablet.trial.project`, `project_row`, `project_hint`. Посмотри и поправь прямо в lang. `belt` — не длиннее двух строк по 47 букв
 - [x] (слова Мыслителя) 2026-12-31 от Кодера: `vivacore.planets.rocket.later`, отказ ракеты с Земли, пока планеты выключены
-- [ ] 2026-12-31 от Кодера (ветка `space`): `vivacore.planets.rocket.heat` — скафандр не держит жару, перед взлётом к жаркой планете. Черновик, вычитай ru и en
+- [x] (сделано писателем, 445dc9c) 2026-12-31 от Кодера (ветка `space`): `vivacore.planets.rocket.heat` — скафандр не держит жару, перед взлётом к жаркой планете. Черновик, вычитай ru и en
