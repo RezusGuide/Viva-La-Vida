@@ -40,11 +40,14 @@ public final class RocketPilot {
 
     static final Map<UUID, Seat> SEATS = new HashMap<>();
 
-    /** Из миксина: игрок жмёт клавиши за пультом. После прилёта первое нажатие делает его пилотом. */
-    public static void control(Entity rocket, BlockPos controls, Player player) {
+    /**
+     * Из миксина: клиент за пультом прислал клавиши held. После прилёта и входа в игру пилотом делает только пробел: первое
+     * сообщение приходит пустым, едва клиент загрузится, и ракета срывалась с безопасной скорости (геймдизайнер, 31.12).
+     */
+    public static void control(Entity rocket, BlockPos controls, java.util.Collection<Integer> held, Player player) {
         if (rocket.level().isClientSide || !(rocket instanceof AbstractContraptionEntity craft)) return;
         Seat seat = SEATS.get(rocket.getUUID());
-        if (seat != null && seat.waiting && (!seat.player.equals(player.getUUID()) || !seat.controls.equals(controls))) return;
+        if (seat != null && seat.waiting && (!seat.player.equals(player.getUUID()) || !seat.controls.equals(controls) || !RocketCheck.brakes(held))) return;
         if (seat != null && seat.waiting && craft.getControllingPlayer().isEmpty()) craft.setControllingPlayer(player.getUUID());
         if (seat == null || seat.waiting || !seat.player.equals(player.getUUID()) || !seat.controls.equals(controls)) {
             SEATS.put(rocket.getUUID(), new Seat(player.getUUID(), controls.immutable()));

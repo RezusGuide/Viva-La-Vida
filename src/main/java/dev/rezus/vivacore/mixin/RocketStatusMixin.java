@@ -69,7 +69,7 @@ public abstract class RocketStatusMixin implements RocketRiders.Craft {
 
     @Inject(method = "control", at = @At("HEAD"), require = 0)
     private void vivacore$pilot(BlockPos controls, Collection<Integer> held, Player player, CallbackInfoReturnable<Boolean> cir) {
-        RocketPilot.control((Entity) (Object) this, controls, player);
+        RocketPilot.control((Entity) (Object) this, controls, held, player);
         vivacore$brake = RocketCheck.brake(held, player.level().getGameTime(), vivacore$brake);
     }
 

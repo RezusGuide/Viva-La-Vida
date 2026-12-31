@@ -294,14 +294,17 @@ public final class PlanetGameTests {
         try {
             h.assertTrue(RocketPilot.leaving(from) == null, "за пультом никого");
             from.setControllingPlayer(p.getUUID());
-            RocketPilot.control(from, controls, p);
+            RocketPilot.control(from, controls, List.of(4), p);
             Object left = RocketPilot.leaving(from);
             RocketPilot.stop(from); // пассажиров высаживают посреди перехода
             RocketPilot.arrived(to, left);
             h.assertTrue(left != null && RocketPilot.waiting(to) && to.getControllingPlayer().isEmpty(), "прилетели: ждём нажатия, ракета ещё без пилота");
-            RocketPilot.control(to, controls, other);
+            RocketPilot.control(to, controls, List.of(4), other);
             h.assertTrue(to.getControllingPlayer().isEmpty(), "чужое нажатие не в счёт");
-            RocketPilot.control(to, controls, p);
+            RocketPilot.control(to, controls, List.of(), p);
+            RocketPilot.control(to, controls, List.of(0), p);
+            h.assertTrue(to.getControllingPlayer().isEmpty() && RocketPilot.waiting(to), "клиент загрузился, пробела не было: скорость безопасная");
+            RocketPilot.control(to, controls, List.of(4), p);
             h.assertTrue(to.getControllingPlayer().filter(p.getUUID()::equals).isPresent() && !RocketPilot.waiting(to), "первое нажатие — снова пилот");
             RocketPilot.stop(to);
             h.assertTrue(RocketPilot.leaving(to) == null, "отпустил пульт — не вернём");
@@ -385,7 +388,7 @@ public final class PlanetGameTests {
                 rocket.seats.put(pilot.getUUID(), seat);
                 pilot.startRiding(rocket, true);
                 rocket.setControllingPlayer(pilot.getUUID());
-                RocketPilot.control(rocket, controls, pilot);
+                RocketPilot.control(rocket, controls, List.of(4), pilot);
                 h.assertTrue(!RocketRiders.hold(rocket), "игрок внутри: летит");
                 // выход: запись у игрока, пульт свободен, ракета ждёт
                 RocketRiders.left(pilot);

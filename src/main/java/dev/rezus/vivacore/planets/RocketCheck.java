@@ -130,7 +130,11 @@ public final class RocketCheck {
 
     /** До какого тика тормозить; пробел у Create — клавиша 4. */
     public static long brake(java.util.Collection<Integer> held, long now, long until) {
-        return held.contains(4) ? now + BRAKE_HOLD : until;
+        return brakes(held) ? now + BRAKE_HOLD : until;
+    }
+
+    static boolean brakes(java.util.Collection<Integer> held) {
+        return held.contains(4);
     }
 
     /** Пилот не тормозит, а дальше уже не успеть: ракета тормозит сама, своими двигателями (Мыслитель, 31.12). */
