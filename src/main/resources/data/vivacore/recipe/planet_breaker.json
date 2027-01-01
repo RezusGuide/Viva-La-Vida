@@ -1,0 +1,36 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "northstar"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "createnuclear"
+    }
+  ],
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "T": {
+      "item": "northstar:tungsten_block"
+    },
+    "U": {
+      "item": "createnuclear:raw_uranium_block"
+    },
+    "C": {
+      "item": "northstar:advanced_circuit"
+    }
+  },
+  "pattern": [
+    "TUT",
+    "UCU",
+    "TUT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "vivacore:planet_breaker"
+  },
+  "show_notification": false
+}

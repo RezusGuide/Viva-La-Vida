@@ -46,6 +46,27 @@ public class PackRecipeGameTests {
         h.succeed();
     }
 
+    /** Уничтожитель: рецепт один, механический, 3×3 (4 блока вольфрама, 4 сырого урана, схема); сломанный без инструментов с чарами отдаёт себя. */
+    @GameTest(template = "empty", batch = "pack_breaker")
+    public static void breakerRecipeAndDrop(GameTestHelper h) {
+        Item bomb = dev.rezus.vivacore.planets.PlanetBreaker.ITEM.get();
+        var at = new net.minecraft.core.BlockPos(1, 1, 1);
+        var drops = net.minecraft.world.level.block.Block.getDrops(dev.rezus.vivacore.planets.PlanetBreaker.BLOCK.get().defaultBlockState(),
+                h.getLevel(), h.absolutePos(at), null, null, new net.minecraft.world.item.ItemStack(Items.NETHERITE_PICKAXE));
+        h.assertTrue(drops.size() == 1 && drops.getFirst().is(bomb), "выпало: " + drops);
+        if (ModList.get().isLoaded("northstar") && ModList.get().isLoaded("createnuclear")) {
+            var recipes = h.getLevel().getRecipeManager().getRecipes().stream()
+                    .filter(r -> r.value().getResultItem(h.getLevel().registryAccess()).is(bomb)).toList();
+            h.assertTrue(recipes.size() == 1, "рецептов: " + recipes.size());
+            var counts = new java.util.TreeMap<String, Integer>();
+            recipes.getFirst().value().getIngredients().forEach(i -> {
+                for (var s : i.getItems()) counts.merge(BuiltInRegistries.ITEM.getKey(s.getItem()).toString(), 1, Integer::sum);
+            });
+            h.assertTrue(counts.equals(java.util.Map.of("northstar:tungsten_block", 4, "createnuclear:raw_uranium_block", 4, "northstar:advanced_circuit", 1)), "рецепт: " + counts);
+        }
+        h.succeed();
+    }
+
     /** Моб в воде спрашивает клетку вне поиска пути (так делает MoveControl, когда он пятится): Improved Mobs на этом ронял сервер. */
     @GameTest(template = "empty", batch = "pack_swim")
     public static void swimCellWithoutMob(GameTestHelper h) {
