@@ -281,7 +281,7 @@
 | dragonworks_shells | Драконьи снаряды | 9 |  | ingredients, look_player | Кровь дракона обжигает даже в склянке. А если зарядить её в ствол? |
 | interceptor | Перехватчик | 1 |  | ingredients, look_player | Ракета летит быстрее стрелы. Чем её достать? |
 
-## Стадия 5 «Озарение» — 21
+## Стадия 5 «Озарение» — 22
 
 | id | Название | Предметов | Мобы | Как изучить | Подсказка |
 |---|---|---|---|---|---|
@@ -305,4 +305,5 @@
 | northstar_air | Дом без неба | 15 |  | ingredients, ingredients, ingredients, look | В скафандре можно ходить. А снять его и выспаться? |
 | northstar_metals | Титан и вольфрам | 30 |  | pickup, pickup, pickup, pickup | Железный корпус сомнёт ещё на взлёте. |
 | northstar_planets | Другие миры | 94 | frozen_zombie, mars_cobra, mars_moth, mars_toad, mars_worm, mercury_raptor, mercury_roach, mercury_tortoise, moon_eel, moon_lunargrade, moon_snail, venus_mimic, venus_scorpion, venus_stone_bull, venus_vulture | pickup, pickup, pickup, pickup, pickup, pickup, look | Камень под ногами серый и лёгкий. Что в нём? |
+| planet_breaker | Планетарный уничтожитель | 1 |  | pickup, look | Если бить по одному, жизни не хватит. А если ударить по самой земле? |
 | cnbridge | Корабль за край неба | 5 |  | ingredients, look | Дирижабль упирается в потолок неба. А если пробить? |

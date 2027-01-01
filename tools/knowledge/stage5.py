@@ -163,6 +163,13 @@ def build(b, S):
        "The stone underfoot is grey and light. What is in it?"),
       entities=["northstar:frozen_zombie", "northstar:mars_cobra", "northstar:mars_moth", "northstar:mars_toad", "northstar:mars_worm", "northstar:mercury_raptor", "northstar:mercury_roach", "northstar:mercury_tortoise", "northstar:moon_eel", "northstar:moon_lunargrade", "northstar:moon_snail", "northstar:venus_mimic", "northstar:venus_scorpion", "northstar:venus_stone_bull", "northstar:venus_vulture"],
       exclude=["northstar:raw_ice_cream_cone"])
+    # оружие Меркурия и Венеры: четыре удара вместо 60 % боёв (решение Мыслителя 1.01)
+    k("planet_breaker", S, ["vivacore:planet_breaker"],
+      take("northstar:raw_tungsten_ore") + [{"type": "look"}],
+      ("Планетарный уничтожитель", "Уран, вольфрам и минута, чтобы убежать. Земля под ним сгорит вместе с болезнью. Поставь подальше от своих и от ракеты.",
+       "Если бить по одному, жизни не хватит. А если ударить по самой земле?"),
+      ("Planet Breaker", "Uranium, tungsten and one minute to run. The ground beneath burns together with the sickness. Place it far from your friends and your rocket.",
+       "Striking them one by one would take a lifetime. What if you strike the ground itself?"))
     k("cnbridge", S, ["cnbridge:dimensional_drive", "cnbridge:telemetry_reader", "cnbridge:altitude_sensor", "cnbridge:gyroscope",
                       "cnbridge:thruster"], BLOCK,
       ("Корабль за край неба", "Привод переносит за край неба весь корабль, с палубой, печкой и теми, кто на борту. Гироскоп держит его ровно.",

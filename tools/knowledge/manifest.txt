@@ -203,6 +203,7 @@ physics_assembly
 pig
 piglins
 pipes_and_pumps
+planet_breaker
 platinum
 potato_weapons
 precision_parts

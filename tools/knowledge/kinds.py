@@ -66,10 +66,10 @@ _CHAINS = {
     "cannon_foundry": ("cannon_shells",),
     "cannon_shells": ("cbc_advanced",),
     # стадия 5
-    "uranium": ("enrichment",),
+    "uranium": ("enrichment", "planet_breaker"),
     "enrichment": ("reactor",),
     "northstar_telescope": ("northstar_circuits",),
-    "northstar_circuits": ("northstar_rocketry",),
+    "northstar_circuits": ("northstar_rocketry", "planet_breaker"),
     "northstar_life_support": ("northstar_air",),
 }
 
