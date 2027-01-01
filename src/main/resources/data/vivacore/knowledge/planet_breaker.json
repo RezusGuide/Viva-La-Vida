@@ -1,0 +1,22 @@
+{
+  "name": "vivacore.knowledge.planet_breaker",
+  "stage": "ozarenie",
+  "items": [
+    "vivacore:planet_breaker"
+  ],
+  "learn": [
+    {
+      "type": "pickup",
+      "item": "northstar:raw_tungsten_ore"
+    },
+    {
+      "type": "look"
+    }
+  ],
+  "requires": [
+    "northstar_circuits",
+    "uranium"
+  ],
+  "hint": "vivacore.knowledge.planet_breaker.hint",
+  "text": "vivacore.knowledge.planet_breaker.text"
+}

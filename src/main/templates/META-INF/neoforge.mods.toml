@@ -66,6 +66,14 @@ config="${mod_id}.mixins.json"
     ordering="AFTER"
     side="BOTH"
 
+# Добыча с мобов планет (data/northstar/loot_table) должна перекрыть пустые таблицы Northstar
+[[dependencies.${mod_id}]]
+    modId="northstar"
+    type="optional"
+    versionRange="[0.6,)"
+    ordering="AFTER"
+    side="BOTH"
+
 # Наши data/chromeware (сильные импланты — из деталей машин) должны перекрыть рецепты мода
 [[dependencies.${mod_id}]]
     modId="chromeware"

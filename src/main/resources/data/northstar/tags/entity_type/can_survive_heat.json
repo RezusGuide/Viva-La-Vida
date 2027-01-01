@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "#spore:fungus_entities", "required": false },
+    { "id": "spore:chemist", "required": false }
+  ]
+}
