@@ -12,6 +12,8 @@ OUT = ROOT / 'src/main/resources/data/vivacore/structure/wreck'
 PAD = 7  # столько нижних слоёв шаблона под землёй; в worldgen/structure/ship_wreck.json start_height = 1 - PAD
 AIR = 'minecraft:air'
 PANEL, DENT, BURNT, VENT = ('vivacore:hull_' + n for n in ('panel', 'panel_dented', 'panel_burnt', 'vent'))
+BARREL = 'minecraft:barrel|facing=up,open=false'
+LOOT = 'vivacore:chests/ship_wreck'
 R = 5.4
 
 
@@ -102,6 +104,7 @@ class Site:
         for name, n in (('supply_crate', crates), ('dead_console', consoles)):
             for p in [p for p in floors if wall(p) and self.b[p] == AIR][:n]:
                 self.b[p] = 'vivacore:' + name + ('' if name == 'supply_crate' else '|facing=' + wall(p)[0])
+        self.b[[p for p in floors if wall(p) and self.b[p] == AIR][-1]] = BARREL  # одна на обломок (решение Геймдизайнера)
         high = sorted(p for p, v in self.b.items() if v == AIR and wall(p) and self.b.get((p[0], p[1] - 1, p[2])) == AIR and self.b.get((p[0], p[1] - 2, p[2])) == AIR)
         self.rnd.shuffle(high)
         for name, n in (('emergency_light_red', lamps), ('cable_bundle', cables)):
@@ -123,10 +126,11 @@ class Site:
             out = tag(8, 'Name', text(n))
             if props: out += tag(10, 'Properties', b''.join(tag(8, *(lambda k, w: (k, text(w)))(*q.split('='))) for q in props.split(',')) + b'\0')
             return out + b'\0'
+        chest = tag(10, 'nbt', tag(8, 'id', text('minecraft:barrel')) + tag(8, 'LootTable', text(LOOT)) + b'\0')
         body = tag(3, 'DataVersion', struct.pack('>i', 3955)) + tag(9, 'size', ints(size)) + tag(9, 'entities', b'\0' + struct.pack('>i', 0))
         body += tag(9, 'palette', b'\x0a' + struct.pack('>i', len(palette)) + b''.join(state(v) for v in palette))
         body += tag(9, 'blocks', b'\x0a' + struct.pack('>i', len(blocks)) + b''.join(
-            tag(9, 'pos', ints(p)) + tag(3, 'state', struct.pack('>i', palette.index(v))) + b'\0' for p, v in sorted(blocks.items())))
+            tag(9, 'pos', ints(p)) + tag(3, 'state', struct.pack('>i', palette.index(v))) + (chest if v == BARREL else b'') + b'\0' for p, v in sorted(blocks.items())))
         OUT.mkdir(parents=True, exist_ok=True)
         (OUT / f'{name}.nbt').write_bytes(gzip.compress(tag(10, '', body + b'\0'), mtime=0))
         print(name, size, len([v for v in blocks.values() if v != AIR]), 'блоков')

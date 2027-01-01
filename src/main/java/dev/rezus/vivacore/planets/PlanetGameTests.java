@@ -872,6 +872,14 @@ public final class PlanetGameTests {
                 Hearths.floors(level, box, floors);
                 long under = floors.stream().filter(p -> !level.canSeeSky(p)).count();
                 h.assertTrue(under >= 40, id + ": пола под крышей " + under);
+                List<String> loot = new java.util.ArrayList<>();
+                for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+                    if (level.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity b) {
+                        loot.add(b.getLootTable() == null ? "пусто" : b.getLootTable().location().toString());
+                        h.assertTrue(!level.canSeeSky(p.above()) && level.getBlockState(p.above()).isAir(), id + ": бочка под крышей, открыть можно");
+                    }
+                }
+                h.assertTrue(loot.equals(List.of("vivacore:chests/ship_wreck")), id + ": бочка с добычей одна, " + loot);
             } finally {
                 for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
             }

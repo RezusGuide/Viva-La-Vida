@@ -3970,6 +3970,7 @@
   "vivacore.planets.rocket.later": "The sky is not ready for you yet. The road to the planets will open later.",
   "vivacore.planets.hearth.beacon": "The nest is dead. Now this place needs a beacon: put a Rocket Waypoint nearby and hold it for %s min without a break. Friends are not the only ones who will follow its signal.",
   "block.vivacore.planet_breaker": "Planet Breaker",
+  "block.vivacore.planet_breaker.desc": "Removes part of a planet's infection.\nGood for one strike.\nBreak it before it strikes and you get the block back.",
   "vivacore.planets.breaker.off": "The breaker cannot be started yet: its time has not come.",
   "vivacore.planets.breaker.place": "There is nothing for the breaker to do here. It is meant for an infected planet you already have a way to.",
   "vivacore.planets.breaker.clean": "This planet is already clean. Save the breaker for another one.",

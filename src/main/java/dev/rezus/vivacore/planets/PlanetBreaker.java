@@ -30,6 +30,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -71,6 +74,12 @@ public final class PlanetBreaker extends Block {
     @Override
     protected MapCodec<? extends Block> codec() {
         return CODEC;
+    }
+
+    /** Подсказка строки не переносит, поэтому каждое предложение — своей строкой. */
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext ctx, List<Component> lines, TooltipFlag flag) {
+        for (String line : Component.translatable(getDescriptionId() + ".desc").getString().split("\n")) lines.add(Component.literal(line).withStyle(ChatFormatting.GRAY));
     }
 
     // ---------------------------------------------------------------- поставить и запустить
